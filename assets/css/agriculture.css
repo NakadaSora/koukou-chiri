@@ -61,4 +61,4 @@
 .bars.fd-b { flex: 0 0 372px; min-width: 372px; } .bars.fd-b .bar { grid-template-columns: 8.4em 1fr; } .bars.fd-b .bar i { width: calc(var(--v) * (100% - 128px)); } .bars.fd-b .jp { font-weight: 700; }
 @media (max-width: 760px) { .legend.fd .cg > span { margin: 0; } .legend.fd .cb { flex: none; } .bars.fd-b { flex-basis: 316px; min-width: 316px; } }
 @media (max-width: 760px) { [data-unit="agriculture"] .tabs a { flex: 1 0 auto; padding: 0 2px; font-size: 12px; } }
-@media (max-width: 365px) { [data-unit="agriculture"] .wide-only { display: none; } }
+@media (max-width: 374px) { [data-unit="agriculture"] .wide-only { display: none; } }

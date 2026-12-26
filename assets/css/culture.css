@@ -14,7 +14,7 @@
 .stage.figst { height: auto; background: var(--sea); color: #fff; overflow-x: auto; overscroll-behavior-x: contain; }
 .stage.figst[hidden] { display: none; }
 .ftree, .seasec { display: block; width: 100%; height: auto; max-height: max(430px, calc(100vh - 320px)); }
-.ftree { padding: 6px 10px; } .slide { display: none; }
+.ftree { padding: 6px 10px; }
 .ftree text, .seasec text { font-family: var(--sans); fill: #fff; } .ftree [data-code], .seasec [data-code] { cursor: pointer; }
 .ft-l { fill: none; stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; } .ft-hot { stroke-width: 9; }
 .ft-dim { opacity: .2; } .ft-off { opacity: .3; }
@@ -55,7 +55,10 @@
 @media (max-width: 760px) {
   .tabs a { letter-spacing: -.02em; }
   .cult .legend.po { flex-wrap: nowrap; gap: 14px; align-items: flex-end; } .cult .legend.po .cg { flex: none; } .cult .legend.po .cg:has(> .gn) { padding-top: 37px; } .cult .legend.po .cg > button.gn { position: absolute; inset: 0 0 auto; height: 34px; } .seg { margin-top: 20px; } .seg a { min-height: 38px; }
-  .ftree { width: 860px; } .seasec { width: 760px; } .slide { display: block; position: sticky; left: 0; width: max-content; padding: 8px 14px 0; font-size: 12px; color: #c6d5dc; }
   .can { grid-template-columns: 1fr 1fr; padding: 10px; position: sticky; left: 0; } .can h2 { grid-column: 1 / -1; } .can h2 b { display: inline; margin-left: 8px; }
   .bars.pop { flex: 0 0 330px; min-width: 330px; }
 }
+/* 系統図と断面図の、スマホの縦用の形（small）。図の幅がほぼ画面の幅なので、文字は本文に近い大きさで書く */
+.ftree.sm, .seasec.sm { max-height: none; } .ftree.sm { padding: 4px 0; } .q-fig svg.sm { min-width: 0; }
+.ftree.sm .ft-l { stroke-width: 4.5; } .ftree.sm .ft-hot { stroke-width: 7; } .ftree.sm .ft-y { font-size: 11px; } .ftree.sm .ft-a { font-size: 11.5px; } .ftree.sm .ft-n { font-size: 12px; stroke-width: 4px; } .ftree.sm .ft-e { font-size: 10.8px; stroke-width: 4px; } .ftree.sm .ft-c text { font-size: 13.5px; }
+.seasec.sm .se-b { font-size: 13px; stroke-width: 4px; } .seasec.sm .se-k { font-size: 10.8px; stroke-width: 3px; } .seasec.sm .se-s { font-size: 12.5px; stroke-width: 4px; }

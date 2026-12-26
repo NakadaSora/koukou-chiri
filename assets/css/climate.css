@@ -2,28 +2,11 @@
 .lg { min-width: min-content; }      /* せまい画面で、記号が枠からはみ出して「すべて表示」にかくれないように */
 /* 中くらいの幅で、「すべて表示」まで1画面におさめる */
 @media (min-width: 761px) and (max-width: 1240px) { .legend { gap: 6px; } .lc { min-width: 40px; padding: 5px 4px; } .lc .code { font-size: 16px; } .lg-name.grp-b { padding: 0 6px; } }
-
-/* 地図と、その上に重ねるボタン。ボタンを地図の外に置けるように、地図（.stage）とは別の箱にしてある */
-.mapbox { position: relative; }
-/* スマホの縦。世界全体（経度360度、北緯83.5度〜南緯76度）が、切れずに画面の幅に入る高さにする。
- * 比率は geomap.js の図法で計算した値。地図が低くなるので、ボタンは重ねずに地図の下へ並べる */
-@media (max-width: 760px) and (orientation: portrait) {
-  .mapbox { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px; padding-bottom: 8px; background: var(--sea); }
-  .mapbox .stage { flex: 0 0 100%; height: auto; aspect-ratio: 360 / 186.2; }
-  .mapbox .map-ui { position: static; } .mapbox .ui-season { order: 1; } .mapbox .ui-layers { flex: 1; padding-left: 8px; } .mapbox .ui-zoom { flex-direction: row; gap: 5px; padding-right: 8px; }
-  .mapbox .map-ui button { background: #24495b; } .mapbox .map-ui button[aria-pressed=true] { background: #fff; }
-}
-/* スマホの横。上のバーと帯を1段ずつにして、残り全部を地図にする */
+/* スマホの横では、選ぶ帯を1段にして地図を広くとる（地図の高さは unit.css） */
 @media (orientation: landscape) and (max-height: 500px) {
-  body:has(#v-map.on) { --bar: 36px; }
-  body:has(#v-map.on) .top { grid-template: "brand tabs sheet" 1fr / auto 1fr auto; column-gap: 18px; background: var(--paper); border-bottom: 1px solid var(--line); }
-  body:has(#v-map.on) :is(.units, .top h1) { display: none; }
-  body:has(#v-map.on) .tabs { margin: 0; padding: 0; } body:has(#v-map.on) .tabs a { flex: none; padding: 0 9px; font-size: 13px; }
-  body:has(#v-map.on) .sheet-btn { min-height: 28px; padding: 0 9px; }
   .legend { gap: 5px; height: 48px; padding: 5px 10px 7px; } .lg { display: flex; gap: 2px; flex: var(--s) 1 auto; }
   .lg-name.grp-b { width: auto; min-width: 28px; min-height: 36px; margin: 0; padding: 0 7px; border-radius: 6px 0 0 6px; font-size: 0; } .lg-name.grp-b .code { font-size: 16px; } .grp-b::after, .grp-b:not(.solo) > span::after { content: none; }
   .lg-cells { flex: 1; } .lc { flex: var(--s) 1 34px; min-width: 32px; height: 36px; padding: 0 3px; text-align: center; } .lc .code { font-size: 15px; line-height: 36px; } .lc small { display: none; }
   .grp-b + .lg-cells .lc:first-child { border-radius: 0; } .grp-b + .lg-cells .lc:last-child, .grp-b + .lg-cells .lc:only-child { border-radius: 0 6px 6px 0; }
   .lg-tools { margin-right: -10px; padding-right: 10px; } .lg-tools:has(button:enabled) { right: -10px; } .lg-tools button { height: 36px; width: auto; padding: 0 9px; font-size: 12px; white-space: nowrap; }
-  .mapbox .stage { height: calc(100vh - 84px); height: calc(100svh - 84px); min-height: 180px; }
 }

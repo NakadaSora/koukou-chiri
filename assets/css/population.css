@@ -78,4 +78,4 @@
   .stage.tst { height: 380px; } .town { overflow-x: auto; overflow-y: hidden; -webkit-overflow-scrolling: touch; } .stage.tst .town-in, .tw-q .town-in { width: 720px; } .q-map.tw-q { height: 340px; } .tw-graph { width: 190px; left: 8px; top: 8px; padding: 6px 8px 4px; } .tw .key { font-size: 12px; }
   .bars.cr3 { flex: 0 0 720px; } .mn { flex: 0 0 104px; } .q-opts.three { grid-template-columns: 1fr; } .ui-layers [data-layer] { min-height: 34px; }
 }
-@media (max-width: 365px) { .popu .tabs a { padding: 0 1px; letter-spacing: -.03em; } }
+@media (max-width: 374px) { .popu .tabs a { padding: 0 1px; letter-spacing: -.03em; } }
