@@ -57,7 +57,7 @@
   const tooltip = (c, p) => `<b class="code">${c}</b>　<b>${Z[c].name}</b><small>${latlon(p)}</small>`;
   function initMap() {
     map = new GeoMap($('#stage'), {
-      zones: window.CLIMATE_ZONES, colors, tooltip, center: innerWidth < 700 ? [100, 18] : [155, 12],
+      zones: window.CLIMATE_ZONES, colors, tooltip, center: innerWidth < 700 ? [150, 12] : [155, 12],      // 太平洋が真ん中。スマホの縦では、ちょうど世界1周分が画面の幅に入る（climate.css）。150 なら、西の端のアイスランドも東の端のブラジルも欠けない
       onPick: c => { if (c) toggle(c); },
       onMarker: id => {
         focus = id; $$('.card').forEach(x => x.classList.toggle('on', x.dataset.id === id));
@@ -120,6 +120,9 @@
     return `<div class="p-intro"><h2>${sel.join(' と ')}</h2></div><div class="cmp">
       ${[['rule', '判定の条件']].concat(ROWS).map(([k, n]) => `<h3>${n}</h3><ul>${sel.map(c => pickRow(c, tag(c), fmt(Z[c][k]), k === 'rule')).join('')}</ul>`).join('')}</div>`;
   }
+  /* スマホの縦では、見どころを押したら地図をバーのすぐ下まで動かし、光った所と説明の出だしを続けて見せる。common.js の位置合わせより後に動かす */
+  const upright = matchMedia('(max-width: 760px) and (orientation: portrait)');
+  const toMap = () => { if (upright.matches) setTimeout(() => scrollTo({ top: $('.mapbox').getBoundingClientRect().top + scrollY - $('.top').offsetHeight, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })); };
   const toPanel = () => { if (innerWidth <= 1080) panel.scrollIntoView({ block: 'start' }); };      // 解説が地図の下にある画面では、解説の先頭を見せる
   panel.addEventListener('click', e => {
     const t = e.target.closest('[data-tour]'), l = e.target.closest('[data-look]'), q = e.target.closest('[data-grp]');
@@ -129,7 +132,7 @@
       const x = tours[+t.dataset.tour]; tour = x;
       ['currents', 'belts'].forEach(n => setLayer(n, !!x.layers[n]));
       if (x.season) setSeason(x.season);
-      pick(x.codes, true); map.view(x.view);
+      pick(x.codes, true); map.view(x.view); toMap();
     }
     if (l) { map.view(Z[l.dataset.look].look); if (innerWidth <= 1080) $('#stage').scrollIntoView({ behavior: 'smooth', block: 'center' }); }
     if (e.target.closest('[data-home]')) { ['currents', 'belts'].forEach(n => setLayer(n, false)); pick([]); map.view(null); }
