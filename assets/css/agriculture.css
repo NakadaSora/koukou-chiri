@@ -1,0 +1,64 @@
+/* 農業のページだけの見た目（ほかは unit.css と landform.css） */
+.ff { display: block; width: 100%; height: auto; border-radius: 6px; }
+.ff-t { font: 500 13px var(--sans); fill: var(--ink); } .ff-b { font-weight: 700; } .ff-w { fill: #fff; }
+.fig.wide-f { flex: 0 0 300px; min-width: 300px; }
+.p-fig figcaption { margin-top: 5px; font-size: 12.5px; color: var(--ink2); }
+
+/* 作物を選ぶ帯。.cg は雨温図の部品（site.css）と同じ名前なので、.legend の中だけに効かせる */
+.legend.cr { display: grid; grid-template-columns: repeat(24, minmax(0, 1fr)); gap: 7px 12px; padding: 10px 14px 11px; }
+.legend .cg { display: flex; align-items: stretch; gap: 3px; min-width: 0; font-family: inherit; }
+.cg > span { flex: none; align-self: center; width: 4.4em; font-size: 11.5px; font-weight: 700; line-height: 1.3; color: var(--ink2); }
+.cb { flex: var(--n) 1 0; min-width: 0; height: 36px; padding: 0 4px; border: 1px solid #c3d0d6; border-radius: 6px; background: #fff; text-align: center; font-size: 12.5px; font-weight: 700; white-space: nowrap; overflow: hidden; transition: background .15s, border-color .15s; }
+.cb:hover { border-color: var(--ink); background: var(--bg); }
+.cb[aria-pressed=true] { background: var(--ink); border-color: var(--ink); color: #fff; }
+
+/* 地図の左上。生産・輸出の切り替えと、色の見方 */
+.ag-top { position: absolute; left: 12px; top: 12px; z-index: 4; display: flex; flex-wrap: wrap; align-items: flex-start; gap: 8px; max-width: calc(100% - 76px); pointer-events: none; }
+.ag-top > * { position: static; pointer-events: auto; } .ag-top .map-key { max-width: 100%; pointer-events: none; min-height: 34px; align-items: center; }
+.map-key .sq { width: 16px; height: 12px; border-radius: 2px; background: var(--z); } .map-key .ln { width: 22px; height: 0; border-top: 3px solid var(--z); }
+
+/* 解説 */
+.cr-head { padding: 18px 22px 14px; background: var(--sea); color: #fff; } .cr-head h2 { font-size: 24px; } .cr-head p { margin-top: 2px; font-size: 13px; font-weight: 500; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 2px 0 14px; }
+.chips a, .chips button { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 3px 11px; border: 1px solid #c3d0d6; border-radius: 6px; font-size: 13px; font-weight: 700; text-decoration: none; }
+.chips a:hover, .chips button:hover { border-color: var(--ink); background: var(--bg); } .chips i { width: 11px; height: 11px; border-radius: 3px; background: var(--z); box-shadow: inset 0 0 0 1px rgba(18, 35, 44, .25); }
+.chips .code { font-size: 14px; }
+.rk { width: 100%; border-collapse: collapse; margin: 0 0 16px; font-size: 13.5px; line-height: 1.5; } .rk th, .rk td { padding: 6px 4px; border-top: 1px solid var(--line2); text-align: left; font-weight: 500; }
+.rk thead th { border-top: 0; font-size: 12px; color: var(--ink2); } .rk tbody th button { font-weight: 700; } .rk tbody th button:hover { text-decoration: underline; text-underline-offset: 3px; }
+.rk b { font: 700 15px var(--code); } .rk small { color: var(--ink2); font-size: 12px; } .rk .no1 { color: var(--key); }
+.split .box-k { box-shadow: inset 0 0 0 1px rgba(18, 35, 44, .18); }
+.lf-head { box-shadow: inset 0 -1px 0 var(--line); }
+
+/* 横棒 */
+.bars.one { flex: 0 0 300px; min-width: 300px; } .bars.top1 { flex: 1 0 900px; max-width: none; }
+.bars.top1 .bars-cols { grid-template-columns: repeat(3, 1fr); }
+.bars.cr2 h4 { font-size: 12.5px; color: var(--ink2); margin-bottom: 2px; } .bars.cr2 .bar { grid-template-columns: 8.5em 1fr; } .bars.cr2 .jp { font-weight: 700; }
+.bars.top1 .bar { grid-template-columns: 6.4em 1fr; } .bars.top1 .bar i { width: calc(var(--v) * (100% - 142px)); } .bars.top1 .bar b { font: 600 12px var(--sans); }
+
+/* 一覧表・クイズ */
+.list.cr-t table { min-width: 1240px; } .list.tm table { min-width: 720px; } .list ol { counter-reset: n; } .list td ol li { white-space: nowrap; } .list td ol li small { color: var(--ink2); font-family: var(--code); }
+.list tbody th.pl { padding: 11px 14px; font-size: 14px; line-height: 1.45; }
+.list tbody th button.cn { border-left-color: var(--sea); }
+.q-bars { max-width: 560px; margin: 0 auto; padding: 12px 18px; border: 1px solid var(--line); border-radius: 8px; } .q-bars h4 { margin-bottom: 6px; font-size: 13.5px; } .q-bars .bar { grid-template-columns: 9em 1fr; min-height: 30px; font-size: 14px; } .q-bars .bar i { height: 17px; } .q-bars .bar:hover { background: none; }
+
+/* 列をそろえると作物の名前がはみ出す幅では、名前の長さに合わせて並べる */
+@media (min-width: 761px) and (max-width: 1339px) { .legend.cr:not(.rs) { display: flex; flex-wrap: wrap; } .legend.cr:not(.rs) .cg { flex: 1 1 auto; width: auto; } .legend.cr:not(.rs) .cg > span { width: auto; } .legend.cr:not(.rs) .cb { flex: 1 0 auto; padding: 0 7px; } }
+@media (max-width: 1240px) { .cb { font-size: 12px; } .legend.cr { gap: 6px 8px; } .cg > span { width: 3.6em; font-size: 11px; } }
+@media (max-width: 760px) {
+  .legend.cr { display: flex; gap: 14px; } .legend .cg { flex: none; width: auto; font-family: inherit; flex-wrap: nowrap; align-items: flex-end; position: relative; padding-top: 20px; } .cg > span { position: absolute; top: 0; left: 2px; width: auto; white-space: nowrap; } .cb { flex: none; padding: 0 12px; height: 40px; }
+  .legend.lf .lc[data-code=plant] { width: 124px; }
+  .ag-top { left: 8px; top: 8px; max-width: calc(100% - 60px); gap: 5px; } .ag-top .map-key { gap: 3px 7px; padding: 5px 8px; font-size: 11px; } .ag-top .map-key .cap { display: none; } .map-key .sq { width: 10px; height: 10px; margin-right: 3px; } .fig.wide-f, .bars.one { flex: 0 0 272px; min-width: 272px; } .bars.top1 { flex: 0 0 760px; } .bars.cr2 { flex: 0 0 540px; }
+}
+/* 中くらいの幅で、「オアシ／ス」のように字の途中で折れないように */
+@media (min-width: 761px) and (max-width: 1240px) { .legend.lf .lc { min-width: min-content; padding: 5px 4px; word-break: keep-all; } }
+
+/* 食料・水産・林業 */
+.legend.fd { grid-template-columns: repeat(8, minmax(0, 1fr)); } .legend.fd .cg { grid-column: span var(--g); } .legend.fd .cb { flex: 1 0 0; } .legend.fd .cg > span { width: auto; margin-right: 5px; }
+.split.one-k li button { grid-template-columns: 1fr auto; }
+.fd-h { margin-bottom: 6px; font-size: 12.5px; color: var(--ink2); }
+.nb.fd-g li { display: block; padding: 0; } .fd-g button { display: block; width: 100%; padding: 8px 6px; text-align: left; line-height: 1.6; } .fd-g button:hover { background: var(--bg); } .fd-g small { margin-left: 8px; font-size: 12px; color: var(--ink2); } .fd-g button > span { display: block; }
+.fd-t td:nth-child(2) { white-space: nowrap; } .fd-t td:last-child { white-space: nowrap; }
+.bars.fd-b { flex: 0 0 372px; min-width: 372px; } .bars.fd-b .bar { grid-template-columns: 8.4em 1fr; } .bars.fd-b .bar i { width: calc(var(--v) * (100% - 128px)); } .bars.fd-b .jp { font-weight: 700; }
+@media (max-width: 760px) { .legend.fd .cg > span { margin: 0; } .legend.fd .cb { flex: none; } .bars.fd-b { flex-basis: 316px; min-width: 316px; } }
+@media (max-width: 760px) { [data-unit="agriculture"] .tabs a { flex: 1 0 auto; padding: 0 2px; font-size: 12px; } }
+@media (max-width: 365px) { [data-unit="agriculture"] .wide-only { display: none; } }

@@ -1,0 +1,49 @@
+/* 環境問題と災害のページだけの見た目（ほかは unit.css、landform.css、terrain.css、agriculture.css、industry.css、population.css、culture.css、trade.css） */
+
+/* しくみの図 */
+.stage.mech { height: auto; position: relative; background: #cfe3ec; overflow: hidden; }
+.stage.mech svg { display: block; width: 100%; height: auto; max-height: max(400px, calc(100vh - 400px)); }
+.stage[hidden] { display: none !important; }
+.mt { font-family: var(--sans); font-weight: 700; fill: #12232c; paint-order: stroke; stroke: rgba(255, 255, 255, .85); stroke-width: 4px; stroke-linejoin: round; } .mt.nh { stroke: none; }
+.mg text { font-family: var(--sans); fill: #fff; font-weight: 700; }
+
+/* 4つの段階 */
+.envi .time { grid-template-columns: auto minmax(0, 1fr) auto; }
+.stg { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; padding: 2px 0 3px; } .stg:empty { display: none; }
+.stg button { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 40px; padding: 4px 8px; border: 1px solid #b9c6cc; border-radius: 6px; font-size: 13.5px; font-weight: 700; line-height: 1.35; } .stg button:hover { border-color: var(--ink); }
+.stg b, .sl b { flex: none; width: 21px; height: 21px; border-radius: 50%; background: var(--ink); color: #fff; font: 700 12.5px/21px var(--code); text-align: center; }
+.stg button[aria-pressed=true] { background: var(--ink); border-color: var(--ink); color: #fff; } .stg button[aria-pressed=true] b { background: #fff; color: var(--ink); }
+.envi #tm-out { min-width: 13em; font-size: 15px; line-height: 1.45; } .envi #tm-out[hidden] { display: none; }
+
+/* 解説の、段階の一覧 */
+.sl { margin: 0 0 16px; } .sl button { display: grid; grid-template-columns: 21px 1fr; gap: 2px 10px; width: 100%; padding: 9px 10px; margin: 0 -10px; width: calc(100% + 20px); border-radius: 7px; font-size: 14px; line-height: 1.7; text-align: left; } .sl button:hover { background: var(--bg); }
+.sl b { margin-top: 1px; } .sl strong { font-size: 14.5px; } .sl span { grid-column: 2; } .sl button.on { background: #fff3d6; box-shadow: inset 0 0 0 1px #e2c26a; }
+
+/* 下の帯の、小さなしくみの図 */
+.th { flex: 0 0 210px; padding: 0 0 9px; border: 1px solid var(--line); border-radius: 8px; background: #fff; overflow: hidden; text-align: left; scroll-snap-align: start; scroll-margin-left: 16px; } .th:hover { border-color: var(--ink); }
+.th svg { display: block; width: 100%; height: auto; } .th b { display: block; padding: 8px 12px 0; font-size: 14px; } .th small { display: block; padding: 1px 12px 0; font-size: 12px; line-height: 1.5; color: var(--ink2); }
+.th svg .mg, .th svg .mt, .q-mech .mg, .q-mech .mt { display: none; }
+
+/* 土地と災害の早見表、警戒レベル */
+.mx { flex: 0 0 auto; scroll-snap-align: start; scroll-margin-left: 16px; border: 1px solid var(--line); border-radius: 8px; background: #fff; padding: 8px 12px 10px; } .mx h3 { font-size: 13.5px; margin-bottom: 6px; }
+.mx table { border-collapse: collapse; font-size: 12.5px; } .mx th, .mx td { padding: 3px 7px; border-top: 1px solid var(--line2); text-align: center; white-space: nowrap; } .mx thead th { border: 0; font-weight: 700; color: var(--ink2); }
+.mx tbody th { text-align: left; padding: 0 10px 0 0; } .mx tbody th button { display: flex; align-items: center; gap: 7px; min-height: 28px; font-weight: 700; } .mx tbody th button:hover { text-decoration: underline; text-underline-offset: 3px; } .mx i { flex: none; width: 12px; height: 12px; border-radius: 3px; background: var(--z); }
+.mx tr.on { background: #fff3d6; } .mx .col { background: #eef3f5; }
+.r2, .r1, .r0 { display: inline-block; min-width: 4.2em; padding: 1px 6px; border-radius: 4px; font-size: 12px; font-weight: 700; } .r2 { background: #b8341f; color: #fff; } .r1 { background: #f5dc93; color: var(--ink); } .r0 { color: #6b7e88; font-weight: 500; }
+.lvl td:first-child { padding: 0; } .lvl .n { display: grid; place-items: center; width: 34px; height: 28px; border-radius: 4px; background: var(--z); color: var(--zi); font: 700 15px var(--code); box-shadow: inset 0 0 0 1px rgba(18, 35, 44, .25); } .lvl td { text-align: left !important; } .lvl .w { white-space: normal; min-width: 210px; line-height: 1.5; }
+.rsk { margin: 0 0 16px; } .rsk li { display: flex; justify-content: space-between; align-items: center; padding: 6px 0; border-top: 1px solid var(--line2); font-size: 14px; font-weight: 600; } .rsk button { font-weight: 700; text-align: left; } .rsk button:hover { text-decoration: underline; text-underline-offset: 3px; }
+
+.envi .bars.solo:not(.mono) .bar i { width: calc(var(--v) * (100% - 92px)); }
+.envi .relief-in { min-height: 100%; }
+.q-mech { border-radius: 8px; overflow: hidden; } .q-mech svg { display: block; width: 100%; height: auto; }
+.q-graph { max-width: 520px; margin: 0 auto; } .q-graph svg { border: 1px solid var(--line); border-radius: 8px; }
+
+@media (max-width: 760px) {
+  .envi .tabs a { flex: 1 0 auto; padding: 0 2px; font-size: 12px; }
+  .stage.mech { height: auto; overflow-x: auto; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch; } .stage.mech svg { width: 720px; height: 331px; max-height: none; }
+  .stg button { flex-direction: column; justify-content: flex-start; gap: 3px; padding: 6px 2px 7px; font-size: 11.5px; line-height: 1.3; } .stg { gap: 5px; }
+  .envi .time { padding: 8px 12px; }
+}
+/* 選ぶ帯。折り返した行のチップが広がりすぎないようにする */
+.envi .legend.po .cb { max-width: 200px; }
+.th { display: flex; flex-direction: column; } .th svg { flex: none; } .th svg .ml, .q-mech .ml { display: none; }

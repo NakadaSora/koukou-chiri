@@ -1,0 +1,55 @@
+/* 入口のタブ「まずこの◯つ」。9単元すべてで使う。形は common.js の startSheet が作る */
+ol.st { display: grid; gap: 16px; }
+ol.st > li { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); overflow: hidden; }
+.st-fig { display: grid; align-items: center; background: var(--sea); }
+.st-map { width: 100%; height: 100%; min-height: 330px; cursor: default; } .st-map.world { height: auto; min-height: 0; aspect-ratio: 1.94; }
+.st-map .ui-season { left: 12px; bottom: 12px; } .st-map .ui-season button { min-height: 40px; padding: 0 18px; font-size: 14px; }
+.st-text { padding: 20px 24px 22px; }
+.st-text h3 { display: grid; grid-template-columns: 30px 1fr; gap: 11px; align-items: start; font-size: 18px; word-break: auto-phrase; }
+.st-text h3 i { width: 30px; height: 30px; border-radius: 50%; background: var(--ink); color: #fff; font: 700 16px/30px var(--code); text-align: center; }
+.st-text > p { margin-top: 10px; font-size: 15px; line-height: 1.85; }
+.st-text ul { word-break: auto-phrase; margin-top: 14px; border-bottom: 1px solid var(--line2); }
+.st-text li a { display: grid; grid-template-columns: 46px 1fr; gap: 11px; align-items: center; padding: 7px 4px; border-top: 1px solid var(--line2); font-size: 13.5px; line-height: 1.5; text-decoration: none; }
+.st-text li a:hover { background: var(--bg); } .st-text li b { display: block; font-size: 14px; } .st-text .one b { display: inline; margin-right: 8px; }
+.st-go { display: inline-block; margin-top: 12px; font-size: 13.5px; font-weight: 700; text-underline-offset: 3px; }
+.st-why { border-top: 1px solid var(--line); } .st-why h4 { font-size: 16px; word-break: auto-phrase; }
+.st-why dl { display: grid; grid-template-columns: 54px 1fr; gap: 12px 11px; margin-top: 14px; font-size: 15px; line-height: 1.75; }
+.st-why dt { height: 26px; border-radius: 3px; font-size: 12px; white-space: nowrap; font-weight: 700; line-height: 26px; text-align: center; } .st-why .lo { background: #a9dcfb; } .st-why .hi { background: #f8d891; }
+/* 断面図。字の大きさは、図がちぢむスマホでも読めるように下で大きくする */
+.st-cell { display: block; width: 100%; border-top: 1px solid rgba(255, 255, 255, .2); font-family: var(--sans); }
+.st-cell text { fill: #dbe7ec; font-size: 16px; } .st-cell .b { font-weight: 700; fill: #fff; } .st-cell .lo { fill: #a9dcfb; } .st-cell .hi { fill: #f8d891; }
+.st-cell .low { fill: rgba(96, 190, 255, .2); } .st-cell .high { fill: rgba(255, 196, 84, .2); }
+.st-cell .soil { fill: #55706b; } .st-cell .wood { fill: #2f8a55; } .st-cell .sand { fill: #dcae45; } .st-cell .trees { fill: #3fa468; stroke: #2f8a55; stroke-width: 3; }
+.st-cell .cl { fill: none; stroke: rgba(255, 255, 255, .5); stroke-width: 5; } .st-cell .back { stroke-width: 3.5; } .st-cell marker path { fill: #fff; }
+.st-cell .cl-dot { fill: none; stroke: #fff; stroke-width: 7; stroke-linecap: round; stroke-dasharray: 0 30; animation: cl-go 1.5s linear infinite; }
+/* 雨の量と農業の断面図（農業） */
+.st-cell .dry { fill: rgba(255, 196, 84, .2); } .st-cell .wet1 { fill: rgba(96, 190, 255, .06); } .st-cell .wet2 { fill: rgba(96, 190, 255, .16); } .st-cell .wet3 { fill: rgba(96, 190, 255, .28); }
+.st-cell .tn-globe { fill: #1b4152; stroke: rgba(255, 255, 255, .45); stroke-width: 1.5; } .st-cell .tn { fill: none; stroke-width: 7; } .st-cell .tn-no { fill: none; stroke: rgba(255, 255, 255, .6); stroke-width: 2.5; stroke-dasharray: 5 5; }
+.st-cell .cut { fill: none; stroke: rgba(255, 255, 255, .55); stroke-width: 1.5; stroke-dasharray: 5 5; }
+.st-cell .cloud { fill: #eef4f6; } .st-cell .rain { fill: none; stroke: #7cc8f7; stroke-width: 3; stroke-linecap: round; stroke-dasharray: 12 10; animation: cl-rain .9s linear infinite; }
+@keyframes cl-go { to { stroke-dashoffset: -30; } } @keyframes cl-rain { to { stroke-dashoffset: -22; } }
+/* 印が色だけの行と、印のない行。白い紙の図 */
+.st-text li .st-c { grid-template-columns: 20px 1fr; } .st-text li .st-c i { width: 20px; height: 20px; border-radius: 4px; background: var(--z); box-shadow: inset 0 0 0 1px rgba(18, 35, 44, .2); } .st-text li .st-only { grid-template-columns: 1fr; }
+.st-why dt[style] { background: var(--z); }
+/* 線の見本や、資源の印がつく行。断面図（大地形） */
+.st-text li .st-l { grid-template-columns: 56px 1fr; } .st-text li .st-s { grid-template-columns: 24px 1fr; } .st-s svg { width: 24px; height: 24px; }
+.st-map .map-key.low { top: auto; bottom: 12px; }
+.st-figs { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 16px; align-content: center; padding: 20px 24px; } .st-figs figure { margin: 0; max-width: 620px; } .st-figs figcaption { margin-bottom: 6px; font-size: 13.5px; font-weight: 700; } .st-figs svg { display: block; width: 100%; height: auto; border-radius: 6px; } .st-figs .sc-t { font-size: 16px; }
+/* 立体の図（小地形）。動かせない小さな図なので、名前は光らせた地形だけに出す */
+.st-map .rl, .st-map .tw { pointer-events: none; }
+/* 3つの人口ピラミッドと、都市の模型（人口と都市） */
+.st-map.st-pyr { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; align-items: center; padding: 20px 22px; background: #f7f9fa; } .st-pyr figure { margin: 0; text-align: center; } .st-pyr b { font-size: 15px; } .st-pyr svg { display: block; width: 100%; margin: 8px 0; } .st-pyr figcaption { font-size: 14px; font-weight: 700; } .st-pyr small { display: block; color: var(--ink2); font-size: 12.5px; font-weight: 400; }
+/* 流れの図（貿易と交通）。輸入と輸出を左右にならべる */
+.st-map.st-flow { display: grid; grid-template-columns: 1fr 1fr; align-items: center; background: var(--sea); } .st-flow figure { margin: 0; padding: 14px 10px; color: #fff; text-align: center; } .st-flow figcaption { font-size: 15px; font-weight: 700; } .st-flow .fl-n { cursor: default; } .st-flow .fl-n:hover .fl-w { text-decoration: none; }
+/* 地図のかわりに、紙の図をならべる */
+.st-map.st-paperbox { display: grid; align-items: center; min-height: 0; background: #fff; border-right: 1px solid var(--line2); }
+.st-map.town { overflow: hidden; background: linear-gradient(#c9dce6, #e9f1f4 70%); }
+.st-figs .wide { grid-column: 1 / -1; }
+.st-paper { align-self: center; margin: 0; padding: 22px 24px; } .st-paper > svg { width: 100%; max-width: 500px; margin: 0 auto; } .st-paper figcaption { max-width: 500px; margin: 0 auto 8px; font-size: 13.5px; font-weight: 700; }
+.st-end { display: flex; align-items: center; justify-content: space-between; gap: 20px; margin-top: 22px; } .st-end p { max-width: 46em; color: var(--ink2); } .st-end .btn { flex: none; }
+
+@media (max-width: 900px) { ol.st > li { grid-template-columns: minmax(0, 1fr); } .st-map { height: auto; min-height: 0; aspect-ratio: 2.1; } .st-map.st-paperbox { aspect-ratio: auto; border: 0; border-bottom: 1px solid var(--line2); } }
+@media (max-width: 760px) {
+  .st-map, .st-map.world { aspect-ratio: 1.85; } .st-map .map-key { padding: 4px 8px; gap: 2px 9px; font-size: 11px; } .st-map.st-pyr { gap: 6px; padding: 14px 12px; } .st-map.relief { aspect-ratio: 1.6; } .st-map .rl .key, .st-map .tw .key { padding: 1px 4px; font-size: 11px; } .st-figs .wide .st-t { font-size: 22px; } .st-text { padding: 16px 16px 18px; } .st-cell text { font-size: 24px; } .st-paper { padding: 16px 12px; } .st-end { display: block; } .st-end .btn { width: 100%; margin-top: 14px; }
+  .st-map.st-paperbox, .st-map.st-flow { aspect-ratio: auto; } .st-flow figure { padding: 10px 4px; } .st-flow figcaption { font-size: 13px; }
+}

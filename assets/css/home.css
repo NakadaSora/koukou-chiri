@@ -1,0 +1,25 @@
+/* ホーム。上の図と単元のボタンだけ。太平洋の広い海を、そのまま見出しの置き場所にする */
+.hero { position: relative; background: var(--sea); color: #fff; overflow: hidden; }
+.hero-map { height: calc(100vh - 62px); min-height: 640px; cursor: default; }      /* 62px は下の出典の高さ */
+.hero-text { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -52%); width: 420px; text-align: center; }
+.credits { padding: 18px 20px 20px; text-align: center; text-wrap: balance; }
+.hero h1 { font-size: 52px; font-weight: 800; letter-spacing: .01em; line-height: 1.2; white-space: nowrap; }
+.hero p { margin: 14px 0 24px; font-size: 20px; font-weight: 600; line-height: 1.6; color: #d3e3ea; }
+.hero-abc { display: flex; justify-content: center; gap: 6px; margin-bottom: 26px; }
+.hero-abc button { width: 74px; padding: 8px 0 7px; border-radius: 6px; background: rgba(255, 255, 255, .1); color: #fff; font-size: 12.5px; font-weight: 600; line-height: 1.4; text-align: center; border-bottom: 4px solid var(--z); transition: background .15s, color .15s; }
+.hero-abc button .code { display: block; font-size: 24px; line-height: 1.2; }
+.hero-abc button:hover { background: rgba(255, 255, 255, .2); }
+.hero-abc button[aria-pressed=true] { background: #fff; color: var(--ink); }
+.hero-go { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.hero .btn { min-height: 50px; padding: 8px 24px; white-space: nowrap; border: 0; font-size: 16px; color: var(--ink); }
+.hero .btn.lead { grid-column: 1 / -1; font-size: 20px; }      /* 気候区分だけ横いっぱい。高さと字の太さはほかと同じ。残りの8つが2列にそろう */
+.hero .btn:hover { background: #dfeaee; }
+
+@media (max-width: 760px) {
+  .hero-map { height: 300px; min-height: 0; }
+  .hero-text { position: static; transform: none; width: auto; padding: 22px 18px 34px; }
+  .hero h1 { font-size: 40px; } .hero p { font-size: 17px; margin: 8px 0 18px; }
+  .hero .btn { padding: 8px 10px; font-size: 15px; } .hero .btn.lead { font-size: 18px; }
+  .hero-abc button { flex: 1; width: auto; font-size: 11.5px; }
+}
+@media (max-width: 350px) { .hero-text { padding: 22px 13px 30px; } .hero-go { gap: 8px; } .hero .btn { padding: 8px 4px; font-size: 13px; } }

@@ -1,0 +1,4 @@
+/* 気候区分のページだけの見た目（「まずこの5つ」のタブは start.css） */
+.lg { min-width: min-content; }      /* せまい画面で、記号が枠からはみ出して「すべて表示」にかくれないように */
+/* 中くらいの幅で、「すべて表示」まで1画面におさめる */
+@media (min-width: 761px) and (max-width: 1240px) { .legend { gap: 6px; } .lc { min-width: 40px; padding: 5px 4px; } .lc .code { font-size: 16px; } .lg-name.grp-b { padding: 0 6px; } }
