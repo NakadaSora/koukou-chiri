@@ -1,0 +1,149 @@
+/* どの単元のページでも使う小さな道具と、赤シート */
+window.CHIRI = (function () {
+  'use strict';
+  const $ = (s, r) => (r || document).querySelector(s), $$ = (s, r) => [...(r || document).querySelectorAll(s)];
+  const sum = a => a.reduce((x, y) => x + y, 0), sign = n => String(n).replace('-', '−');
+  /* [[語]] を、赤シートで隠せる赤い文字にする */
+  const fmt = s => s.replace(/\[\[(.+?)\]\]/g, '<span class="key">$1</span>');
+  /* 塗りの上の文字は、明るさを見て黒か白にする */
+  const inkOn = h => {
+    const v = [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255).map(x => x <= .04045 ? x / 12.92 : ((x + .055) / 1.055) ** 2.4);
+    return .2126 * v[0] + .7152 * v[1] + .0722 * v[2] > .2 ? '#12232c' : '#ffffff';
+  };
+  const latlon = ([lo, la]) => `${la < 0 ? '南緯' : '北緯'}${Math.abs(la).toFixed(0)}度　${lo < 0 ? '西経' : '東経'}${Math.abs(lo).toFixed(0)}度`;
+  const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const same = (a, b) => a.length === b.length && b.every(x => a.includes(x));
+  const store = { get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) { /* 保存できない環境では何もしない */ } } };
+
+  /* ==== 入口のタブ「まずこの◯つ」 ====
+   * どの単元も同じ形にする。地図は、できあがった .st-map に呼ぶ側が描く。
+   * o.items = [{ title, text, world（世界全体の地図か）, over（地図に重ねる HTML）, one（名前と説明を続けて書くか）,
+   *              rows: [{ href, cls, mark, name, text }], go: { href, attr, text }, why: { fig, title, lead, rows: [[見出し, 文, 色か型]] } }] */
+  const startSheet = (root, o) => {
+    const row = r => `<li><a href="${r.href}"${r.cls ? ` class="${r.cls}"` : ''}>${r.mark || ''}<span><b>${r.name}</b>${r.text}</span></a></li>`;
+    const why = w => `${w.fig}<div class="st-text st-why"><h4>${w.title}</h4><p>${fmt(w.lead)}</p><dl>${w.rows.map(([k, v, z]) => `<dt${z[0] === '#' ? ` style="--z:${z}"` : ` class="${z}"`}>${k}</dt><dd>${fmt(v)}</dd>`).join('')}</dl></div>`;
+    root.innerHTML = `<h2>まずこの${o.items.length}つ</h2><p class="lead">${o.lead}</p>
+      <ol class="st">${o.items.map((t, i) => `<li class="box"><div class="st-fig"><div class="st-map${t.world ? ' world' : ''}" role="group" aria-label="${t.title}の${o.pic || '地図'}">${t.over || ''}</div></div>
+        <div class="st-text"><h3><i>${i + 1}</i>${t.title}</h3><p>${fmt(t.text)}</p>
+        <ul${t.one ? ' class="one"' : ''}>${t.rows.map(row).join('')}</ul>
+        ${t.go ? `<a class="st-go" href="${t.go.href}"${t.go.attr || ''}>${t.go.text || 'まとめて地図で見る'} →</a>` : ''}</div>
+        ${t.why ? why(t.why) : ''}</li>`).join('')}</ol>
+      <div class="st-end"><p>${o.end}</p><a class="btn main" href="${o.next[0]}">${o.next[1]}</a></div>`;
+    dressKeys(root);
+  };
+
+  /* ==== グループ（熱帯、自給的農業など）の全体の説明へ行く入口 ====
+   * 色つきの名前は押せて、灰色の字だけの名前はただの見出し、と全単元でそろえる。
+   * 解説の中のものは data-grp（グループ）か data-pick（1つ）を持つので、押したときの動きは各ページの panel の click で決める */
+  const tint = h => `--z:${h};--zi:${inkOn(h)}`;
+  /* 上の帯。1つしかないグループは、押すとその1つの解説になるので「›」を付けない */
+  const groupBtn = (g, color, label, cls) => `<button type="button" class="${cls || 'lg-name'} grp-b${g.codes.length > 1 ? '' : ' solo'}" data-group="${g.id}" title="${g.name}" style="${tint(color)}"><span>${label || g.name}</span></button>`;
+  /* 1つの解説の上 */
+  const groupUp = (g, color, name) => g.codes.length > 1 ? `<button type="button" class="p-up" data-grp="${g.id}" style="${tint(color)}"><span>${name || g.name}${/る$/.test(g.name) ? '' : 'の'}${g.codes.length}つを見くらべる</span><i aria-hidden="true">→</i></button>` : '';
+  /* 最初の一覧。グループの見出しと、1つずつの行 */
+  const groupHead = (g, color) => `<h3 class="p-gh"><button type="button" class="p-up" data-grp="${g.id}" style="${tint(color)}"><span>${g.name}<small>${fmt(g.rule)}</small></span><i aria-hidden="true">→</i></button></h3>`;
+  /* 見くらべの行。main なら行ごと押せて、そうでなければ札（tag）だけが押せる。どちらも、その1つの解説へ行く（data-pick） */
+  const pickRow = (c, tag, html, main) => main ? `<li class="go"><button type="button" data-pick="${c}">${tag}<span>${html}</span></button></li>`
+    : `<li>${tag.replace(/^<span/, `<button type="button" data-pick="${c}"`).replace(/<\/span>$/, '</button>')}<span>${html}</span></li>`;
+  const PICK_NOTE = '<small>押すと、1つずつの説明へ</small>';
+  const goRow = (attr, mark, html) => `<li class="go"><button type="button" ${attr}>${mark}<span>${html}</span></button></li>`;
+
+  /* ==== 単元の切り替え ====
+   * 上の帯の1段目に、全単元（units.js）をいつも並べる。どこからでも1回押せば移れる。いまの単元だけ白くする */
+  (function () {
+    const h = $('.top h1'), units = (window.UNITS || []).filter(u => u.href); if (!h || !units.length) return;
+    const now = document.body.dataset.unit + '.html', nav = document.createElement('nav');
+    nav.className = 'units'; nav.setAttribute('aria-label', '単元');
+    nav.innerHTML = units.map(u => `<a href="${u.href}" aria-label="${u.title}"${u.href === now ? ' aria-current="page"' : ''}><span>${u.title}</span><span class="s">${u.short || u.title}</span></a>`).join('');
+    h.after(nav);
+  })();
+
+  /* ==== 赤シート ==== */
+  const sheetBtn = $('#sheet');
+  function dressKeys(root) {
+    const on = document.body.classList.contains('sheet');
+    $$('.key', root).forEach(k => {
+      if (on) { k.tabIndex = 0; k.setAttribute('role', 'button'); if (!k.classList.contains('seen')) k.setAttribute('aria-label', '隠れている語。押すと表示'); }
+      else { k.removeAttribute('tabindex'); k.removeAttribute('role'); k.removeAttribute('aria-label'); k.classList.remove('seen'); }
+    });
+  }
+  if (sheetBtn) sheetBtn.onclick = () => {
+    const on = document.body.classList.toggle('sheet');
+    sheetBtn.setAttribute('aria-pressed', on); $$('.key.seen').forEach(k => k.classList.remove('seen')); dressKeys(document);
+  };
+  const reveal = e => {
+    const k = e.target.closest && e.target.closest('.key');
+    if (!k || !document.body.classList.contains('sheet')) return;
+    if (e.type === 'keydown') { if (e.key !== 'Enter' && e.key !== ' ') return; e.preventDefault(); }
+    k.classList.toggle('seen');
+    if (k.classList.contains('seen')) k.removeAttribute('aria-label'); else k.setAttribute('aria-label', '隠れている語。押すと表示');
+    e.stopPropagation(); e.preventDefault();
+  };
+  document.addEventListener('click', reveal, true); document.addEventListener('keydown', reveal, true);
+
+  /* ==== 見どころ ====
+   * 押すと、その行の下に中身が開く。開くのは1つだけで、開いている行をもう一度押すと閉じる。
+   * L は見どころの配列（または [見どころ, 番号] の組）、open は開いている見どころ、body はその中身の HTML。
+   * o = { title, key（ボタンの data-◯◯。はじめは tour）, home（閉じるときの data-◯◯。はじめは home）, mark（題名の右の印） }
+   * 開く・閉じるの動きは、ほかのボタンと同じく各ページの panel の click で決める */
+  const tourList = (L, open, body, o = {}) => `<h3 class="p-sec">${o.title || '見どころ'}</h3><div class="tours">${L.map((x, i) => Array.isArray(x) ? x : [x, i]).map(([t, i]) => {
+    const on = t === open;
+    return `<div class="tour${on ? ' on' : ''}" data-row="${i}"><h4><button type="button" data-${on ? o.home || 'home' : o.key || 'tour'}="${i}" aria-expanded="${on}"><span>${t.title}</span>${o.mark ? o.mark(t) : ''}<i aria-hidden="true"></i></button></h4>${on ? `<div class="p-body tour-b"><p>${fmt(t.text)}</p><button type="button" class="btn tour-up" data-see>上の図を見る ↑</button>${body(t)}</div>` : ''}</div>`;
+  }).join('')}</div>`;
+  const panelBox = $('#panel'), calmly = () => matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+  /* 解説を書きかえたあとの位置。見どころが開いたままなら動かさず、ほかの所から開いたときはその行を、それ以外は先頭を見せる */
+  let lastTour = '';
+  /* 何かを選んでいるときの解説のいちばん上に、選ぶ前へもどすボタンを置く。グループ全体や1つ前へ行くボタンがあれば、右にならべる。
+   * all は [押したときの data-◯◯, 名前]。はじめから同じ働きのボタンがある解説では、その名前を使う */
+  function allBar([attr, label]) {
+    const bar = document.createElement('div'); bar.className = 'p-nav'; let f = panelBox.firstElementChild;
+    if (f && f.matches(`.back[data-${attr}]`)) { label = f.textContent.replace(/^← /, ''); f.remove(); }
+    bar.innerHTML = `<button type="button" class="p-all" data-${attr}><i aria-hidden="true">←</i>${label}</button>`;
+    f = panelBox.firstElementChild; panelBox.prepend(bar); if (f && f.matches('.p-up, .back')) bar.append(f);
+    const n = bar.nextElementSibling; if (n && n.style.height === '12px') n.remove(); else if (n) n.style.marginTop = '';
+  }
+  const panelTop = all => {
+    if (all) allBar(all);
+    const r = $('.tour.on', panelBox), id = r ? $('h4', r).textContent : '';
+    if (!r) panelBox.scrollTop = 0; else if (id !== lastTour) panelBox.scrollTop += r.getBoundingClientRect().top - panelBox.getBoundingClientRect().top;
+    lastTour = id;
+  };
+  if (panelBox) {
+    let hold = null;
+    panelBox.addEventListener('click', e => {
+      const r = e.target.closest('.tour'), b = r && e.target.closest('button'); hold = b ? { id: r.dataset.row, y: r.getBoundingClientRect().top, head: !!b.closest('h4') } : null;
+      if (e.target.closest('[data-see]')) { const s = $$('.stage').find(x => x.offsetParent); if (s) s.scrollIntoView({ behavior: calmly(), block: s.offsetHeight > innerHeight * .8 ? 'start' : 'center' }); }
+    }, true);
+    /* 各ページが書きかえたあと。上の行が閉じても、押した行は画面の同じ所に残し、開いた中身が下にはみ出すぶんだけ送る */
+    const settle = h => {
+      const r = $(`.tour[data-row="${h.id}"]`, panelBox); if (!r) return;
+      const own = getComputedStyle(panelBox).overflowY === 'auto', by = (d, behavior) => { if (Math.abs(d) >= 1) (own ? panelBox : window).scrollBy({ top: d, behavior }); };
+      if (!own && !h.head) return;      // せまい画面で中身のボタンを押したときは、上の図へ動くので、もどさない
+      by(r.getBoundingClientRect().top - h.y, 'instant'); if (!h.head) return;
+      $('h4 button', r).focus({ preventScroll: true });
+      if (r.classList.contains('on')) {
+        const p = panelBox.getBoundingClientRect(), a = r.getBoundingClientRect(), top = own ? p.top : $('.top').getBoundingClientRect().bottom, end = own ? Math.min(p.bottom, innerHeight) : innerHeight;
+        by(Math.max(Math.min(a.bottom + 12 - end, a.top - top), Math.min(0, a.top - top)), calmly());
+      }
+    };
+    document.addEventListener('click', () => { const h = hold; hold = null; if (h) Promise.resolve().then(() => settle(h)); });      // links.js が入口を付け足すのを待ってから測る
+  }
+
+  /* いま開いているタブをもう一度押したら、選ぶ前（すべて表示）にもどす。ほかのタブから来たときは、選んだものを残す */
+  const tabs = $('.tabs');
+  if (tabs && panelBox) tabs.addEventListener('click', e => {
+    const a = e.target.closest('a[aria-current]'); if (!a || e.metaKey || e.ctrlKey || e.shiftKey) return;
+    if (panelBox.offsetParent) {
+      const b = $('.p-all', panelBox) || $('.tour.on h4 button', panelBox); if (b) b.click();
+      const z = $$('#zoom [data-zoom="0"]').find(x => x.offsetParent); if (z) z.click();
+    }
+    setTimeout(() => { scrollTo(0, 0); a.focus({ preventScroll: true }); });      // 見どころを閉じたあとの位置合わせ（settle）より後にする
+  });
+
+  /* 地図に重ねた部品の位置。国名の札がかくれないようによける */
+  const covered = stage => { const s = stage.getBoundingClientRect(); return $$('#key:not([hidden]), #metric:not([hidden]), #zoom', stage).map(e => { const r = e.getBoundingClientRect(); return [r.left - s.left, r.top - s.top, r.right - s.left, r.bottom - s.top]; }); };
+  /* 国名の札を置く位置と、地図を寄せる位置（農業、資源と工業で使う） */
+  const AT = { CN: [103, 35], IN: [79, 22], US: [-99, 40], BR: [-53, -9], RU: [95, 62], CA: [-105, 57], AU: [134, -25], AR: [-65, -36], UA: [31.5, 49], FR: [2.5, 46.8], DE: [10.4, 51], ID: [114, -2.5], VN: [107.5, 15], TH: [101, 15.5], BD: [90, 24], PK: [69, 30], MM: [96, 21], CI: [-5.6, 7.4], GH: [-1, 8], NG: [8, 9.6], CM: [12.6, 5.6], CD: [23, -3], ET: [39.5, 8.6], KE: [38, .6], UG: [32.4, 1.4], CO: [-73, 4], EC: [-78.4, -1.4], GT: [-90.3, 15.6], CR: [-84, 10], PH: [122.5, 12], MY: [102.2, 4], LK: [80.7, 7.6], TR: [35, 39], ES: [-3.6, 40], IT: [12.6, 42.8], PT: [-8.2, 39.6], GR: [22, 39.4], TN: [9.4, 34.4], MA: [-6.4, 32], EG: [29.6, 26.6], SA: [45, 24], IR: [54, 32.6], DZ: [3, 28], IQ: [43.4, 33], UZ: [63.6, 41.6], KZ: [67, 48], PL: [19.4, 52], NL: [5.4, 52.3], NZ: [171.6, -43.4], ZA: [24, -30], MX: [-102, 24], PY: [-58.4, -23.4], CL: [-71, -33], UY: [-56, -33], KH: [105, 12.6], DK: [9.4, 56], TZ: [35, -6.4], AE: [54.4, 24], JP: [138, 36.5], BE: [4.6, 50.6], RO: [25, 46], BJ: [2.3, 9.6], NP: [84, 28.3], PG: [143.8, -6.4], GN: [-11, 10.6], JM: [-77.3, 18.1], BO: [-64.8, -17], ZM: [27.6, -14], ZW: [29.8, -19], BW: [24, -22], AO: [17.6, -12.4], KW: [47.6, 29.3], QA: [51.2, 25.3], OM: [57, 21], NO: [9, 61.4], SE: [15.4, 62.4], FI: [26, 63.4], VE: [-66, 7], RW: [29.9, -2], MN: [103.6, 46.8], CZ: [15.4, 49.8], SK: [19.4, 48.7], HU: [19.3, 47.1], BG: [25.2, 42.7], KR: [127.8, 36.3], KP: [126.8, 40], TW: [121, 23.7], IS: [-18.6, 65], GB: [-1.8, 53], IE: [-8, 53.2], CH: [8.2, 46.8], AT: [14.2, 47.6], TM: [59.4, 39], LY: [17.4, 27], MR: [-10.4, 20.2], NC: [165.5, -21.4], MG: [46.6, -19.4], BH: [50.5, 26], CU: [-79, 21.8], LA: [103, 18.8], SI: [14.8, 46.1], SG: [103.8, 1.3], HK: [114.2, 22.3], LS: [28.3, -29.6], NA: [17, -22], NE: [9, 17], ML: [-3, 17], CG: [15, -1], GA: [11.6, -.6], AZ: [47.6, 40.4], SY: [38.4, 35], JO: [36.4, 31.2], BY: [28, 53.6], RS: [20.8, 44.2], GE: [43.4, 42.2], KG: [74.6, 41.4], TJ: [71, 38.6], BT: [90.4, 27.4], MZ: [36, -16], SD: [30, 15.6] };
+
+  return { $, $$, sum, sign, fmt, inkOn, latlon, shuffle, same, store, dressKeys, startSheet, groupBtn, groupUp, groupHead, goRow, pickRow, PICK_NOTE, tourList, panelTop, covered, AT };
+})();
