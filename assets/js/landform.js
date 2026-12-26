@@ -1,7 +1,7 @@
 /* 大地形のページ */
 (function () {
   'use strict';
-  const { $, $$, sum, fmt, inkOn, latlon, shuffle, same, store, dressKeys, tourList, panelTop, startSheet, groupBtn, groupUp, groupHead, goRow, pickRow, PICK_NOTE } = window.CHIRI;
+  const { $, $$, sum, fmt, inkOn, latlon, shuffle, same, store, dressKeys, tourList, panelTop, showFig, startSheet, groupBtn, groupUp, groupHead, goRow, pickRow, PICK_NOTE } = window.CHIRI;
   const L = window.LANDFORM, U = L.units, G = L.groups, P = L.plates, PL = window.PLATES, share = window.LANDFORM_ZONES.share, section = window.section;
   const CODES = Object.keys(U), ZONES = CODES.filter(c => !U[c].line), EDGES = CODES.filter(c => U[c].line), PCODES = Object.keys(P);
   const groupOf = c => G.find(g => g.codes.includes(c)), pick1 = (o, f) => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, f(v)]));
@@ -107,7 +107,7 @@
   const MOTION = [PL.arrows.map(([code, lon, lat, e, n, zoom]) => ({ code, lon, lat, e, n, zoom })), PCODES.map(c => ({ code: c, lon: P[c].at[0], lat: P[c].at[1], small: P[c].small, zoom: P[c].zoom, text: P[c].name.replace('プレート', '') })).concat(L.near.map(n => Object.assign({ near: 3.2 }, n)))];
   function initMap() {
     map = new GeoMap($('#stage'), {
-      zones: window.LANDFORM_ZONES, colors: zoneColors, lines: LINES, tooltip, tint: .14, center: innerWidth < 700 ? [110, 14] : [155, 8],
+      zones: window.LANDFORM_ZONES, colors: zoneColors, lines: LINES, tooltip, tint: .14, center: innerWidth < 700 ? [150, 8] : [155, 8],
       onPick: (c, p, l) => {
         if (mode === 'plate') { if (c) pickPlate(plate === c ? null : c, false); return; }
         if (l) toggle(l.t); else if (c && c !== 'isl') toggle(c);
@@ -153,7 +153,7 @@
   strip.addEventListener('click', e => {
     const s = e.target.closest('[data-id]'), c = e.target.closest('[data-code]'), p = e.target.closest('[data-plate]');
     if (s) focusPlace(s.dataset.id, true); if (c) pick([c]); if (p) pickPlate(plate === p.dataset.plate ? null : p.dataset.plate);
-    if ((s || c || p) && innerWidth <= 1080) $('#stage').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    if ((s || c || p) && innerWidth <= 1080) showFig($('#stage'));
   });
   const places = () => PLACES.filter(p => sel.includes(p.k));
 
@@ -226,7 +226,7 @@
       <ul class="nb">${neighbors(c).map(([t, os]) => `<li>${chip(t)}<span><b>${U[t].name}</b><br>${os.map(o => P[o].name.replace('プレート', '')).join('、')}</span></li>`).join('')}</ul>
       <div class="p-btns"><button type="button" class="btn" data-plook="${c}">地図を寄せる</button></div></div>`;
   }
-  const toMap = () => { if (innerWidth <= 1080) $('#stage').scrollIntoView({ behavior: 'smooth', block: 'center' }); };
+  const toMap = () => { if (innerWidth <= 1080) showFig($('#stage')); };
   const toPanel = () => { if (innerWidth <= 1080) panel.scrollIntoView({ block: 'start' }); };      // 解説が地図の下にある画面では、解説の先頭を見せる
   function openTour(i) {
     tour = L.tours[i]; Object.keys(layers).forEach(n => setLayer(n, tour.layers.includes(n)));
@@ -299,7 +299,7 @@
       ${q.kind === 'tap' ? '' : `<div class="q-opts txt">${q.opts.map(c => `<button type="button" class="opt${done && c === q.c ? ' good' : done && c === a ? ' bad' : ''}" data-ans="${c}"${done ? ' disabled' : ''}>${nm(c)}</button>`).join('')}</div>`}
       <div aria-live="polite">${done ? `<div class="q-next"><p class="say" style="margin:0"><b class="${right ? 'o' : 'x'}">${right ? '正解' : '不正解'}</b>　${right ? '' : (q.kind === 'tap' ? `押した所は${nm(a)}。` : `正しくは${nm(q.c)}。`)}${why(q)}</p><button type="button" class="btn main" data-next style="flex:none">${Qz.i + 1 < N ? '次へ' : '結果を見る'}</button></div>` : ''}</div></div>`;
     if (isMap) {
-      const plates = ['plate', 'tap'].includes(q.kind), home = innerWidth < 700 ? [100, 12] : [155, 8];
+      const plates = ['plate', 'tap'].includes(q.kind), home = innerWidth < 700 ? [150, 8] : [155, 8];
       const active = q.kind === 'zone' ? [q.c] : q.kind === 'plate' || (q.kind === 'tap' && done) ? [q.c] : q.kind === 'range' && done ? RANGE[q.c] : ['none'];
       const m = new GeoMap($('#q-map'), { zones: plates ? PL.zones : window.LANDFORM_ZONES, colors: plates ? plateColors : zoneColors, clip: !plates, tint: 0, active, center: q.kind === 'zone' || q.kind === 'edge' ? home : q.p ? [q.p.lon, q.p.lat] : q.kind === 'plate' && innerWidth < 700 ? [P[q.c].look.lon, P[q.c].look.lat] : home, zoom: q.p ? 1.6 : 1,
         lines: plates || q.kind === 'edge' || (q.kind === 'where' && done) ? LINES : null, lineActive: q.kind === 'edge' || q.kind === 'where' ? [q.c] : null,

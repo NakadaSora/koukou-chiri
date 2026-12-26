@@ -1,7 +1,7 @@
 /* 資源と工業のページ */
 (function () {
   'use strict';
-  const { $, $$, fmt, inkOn, latlon, shuffle, same, store, dressKeys, tourList, panelTop, startSheet, groupBtn, groupUp, groupHead, goRow, pickRow, PICK_NOTE, covered, AT } = window.CHIRI;
+  const { $, $$, fmt, inkOn, latlon, shuffle, same, store, dressKeys, tourList, panelTop, showFig, startSheet, groupBtn, groupUp, groupHead, goRow, pickRow, PICK_NOTE, covered, AT } = window.CHIRI;
   const I = window.IND, R = I.res, P = I.power, U = I.units, G = I.groups, ST = window.RES_STATS, PW = window.POWER, W = window.COUNTRIES, N = W.names, ZN = window.IND_ZONES, fig = window.indFig;
   const RES = I.resGroups.flatMap(g => g.codes), SRC = Object.keys(P), CODES = G.flatMap(g => g.codes), PLACES = I.places.map(p => Object.assign({ color: U[p.k].color }, p));
   const zoneColors = Object.fromEntries(CODES.map(c => [c, U[c].color])), zs = h => `--z:${h};--zi:${inkOn(h)}`, nm = c => N[c] || c, us = s => s.replace('アメリカ合衆国', 'アメリカ');
@@ -154,7 +154,7 @@
   }
   function initMap() {
     map = new GeoMap($('#stage'), {
-      zones: ZN.zones, colors: zoneColors, lines: LINES, tooltip, avoid: () => covered($('#stage')), tint: .14, center: innerWidth < 700 ? [100, 14] : [155, 10],
+      zones: ZN.zones, colors: zoneColors, lines: LINES, tooltip, avoid: () => covered($('#stage')), tint: .14, center: innerWidth < 700 ? [150, 10] : [155, 10],
       onPick: c => { if (mode === 'ind') { if (c) toggle(c); } else if (c && (mode === 'res' || PW.c[c])) pickLand(land === c ? null : c); },
       onSymbol: s => { if (!sel.includes(s.k)) toggle(s.k); focusPlace(s.id); }, onMarker: id => focusPlace(id)
     });
@@ -328,7 +328,7 @@
     else if (k[0] === 'p') { const t = I.powerTours[n]; pickSrc(t.src, t); map.view(t.view); }
     else { const t = I.tours[n]; layers.belts = false; pick(t.codes, t); $('[data-layer=belts]').setAttribute('aria-pressed', false); map.view(t.view); }
   };
-  const toMap = () => { if (innerWidth <= 1080) $('#stage').scrollIntoView({ behavior: 'smooth', block: 'center' }); };
+  const toMap = () => { if (innerWidth <= 1080) showFig($('#stage')); };
   const go = h => { if (location.hash === h) route(); else location.hash = h; };
   const toPanel = () => { if (innerWidth <= 1080) panel.scrollIntoView({ block: 'start' }); };      // 解説が地図の下にある画面では、解説の先頭を見せる
   panel.addEventListener('click', e => {
@@ -408,7 +408,7 @@
       <div class="q-opts txt">${q.opts.map(c => `<button type="button" class="opt${done && c === q.c ? ' good' : done && c === a ? ' bad' : ''}" data-ans="${c}"${done ? ' disabled' : ''}>${qn(q, c)}</button>`).join('')}</div>
       <div aria-live="polite">${done ? `<div class="q-next"><p class="say" style="margin:0"><b class="${right ? 'o' : 'x'}">${right ? '正解' : '不正解'}</b>　${right ? '' : `正しくは${qn(q, q.c)}。`}${why(q)}</p><button type="button" class="btn main" data-next style="flex:none">${Qz.i + 1 < Q ? '次へ' : '結果を見る'}</button></div>` : ''}</div></div>`;
     if (isMap) {
-      const opt = { center: innerWidth < 700 ? [100, 12] : [155, 10], tint: 0 }; let m;
+      const opt = { center: innerWidth < 700 ? [150, 10] : [155, 10], tint: 0 }; let m;
       if (q.kind === 'place') {
         m = new GeoMap($('#q-map'), Object.assign(opt, { zones: ZN.zones, colors: zoneColors, active: done ? [q.c] : ['none'], center: [q.p.lon, q.p.lat], zoom: 2.2 })); m.show('border', true);
         m.setMarkers([{ id: q.p.id, lon: q.p.lon, lat: q.p.lat, label: q.p.n.replace(/（.*/, ''), color: done ? q.p.color : '#ffffff' }]);

@@ -1,7 +1,7 @@
 /* 貿易と交通のページ */
 (function () {
   'use strict';
-  const { $, $$, fmt, inkOn, shuffle, store, dressKeys, tourList, panelTop, covered, startSheet, AT } = window.CHIRI;
+  const { $, $$, fmt, inkOn, shuffle, store, dressKeys, tourList, panelTop, showFig, covered, startSheet, AT } = window.CHIRI;
   const D = window.TRD, W = window.COUNTRIES, N = W.names, T = window.TRADE, GF = window.GOODS_FLOW, TOP = window.TRADE_TOP, NS = window.NET_STATS, SH = window.SHOP, fig = window.tradeFig, FF = window.flowFig;
   const LC = D.types.flatMap(t => t.codes), GC = D.goodsGroups.flatMap(g => g.codes), MC = D.moveGroups.flatMap(g => g.codes), XC = D.netGroups.flatMap(g => g.codes), RC = D.trips.flatMap(t => t.codes);
   const SHORT = { US: 'アメリカ', HK: 'ホンコン', CF: '中央アフリカ共和国' }, nm = c => c === '--' ? 'その他' : SHORT[c] || N[c] || c, zs = h => `--z:${h};--zi:${inkOn(h)}`, NONE = '#2e4a59', PICK = '#ffd35c', PALE = '#8fb6c6';
@@ -132,7 +132,7 @@
   const FADE = [0, .3, .52, .7, .84], step = (x, v) => { const i = x.cut.findIndex(c => v >= c); return i < 0 ? x.cut.length : i; }, topOf = k => TOP[k] && TOP[k][1][0], strong = k => topOf(k)[1] >= 50;
   function initMap() {
     map = new GeoMap($('#stage'), {
-      zones: W, colors: Object.fromEntries(Object.keys(W.rings).map(k => [k, NONE])), lines: LINES, muted: NONE, tint: .1, center: small() ? [100, 24] : [155, 12], avoid: () => covered($('#stage')), tooltip: tip,
+      zones: W, colors: Object.fromEntries(Object.keys(W.rings).map(k => [k, NONE])), lines: LINES, muted: NONE, tint: .1, center: small() ? [150, 12] : [155, 12], avoid: () => covered($('#stage')), tooltip: tip,
       onMarker: id => { if (mode === 'move') pick(place(id).g, sub === id ? null : id); },
       onSymbol: s => { if (mode === 'move' && s.id) pick(place(s.id).g, sub === s.id ? null : s.id); else if (mode === 'route' && s.id) choose(s.id); },
       onPick: (c, p, l) => {
@@ -341,7 +341,7 @@
     pick(t.land && mode === 'trade' ? t.land : t.good || t.fam || t.g || t.route || t.code || null, t.sel || t.id || (mode === 'net' ? t.land : null), t);
     if (onMap()) { const p = mode === 'move' && t.id && place(t.id); if (p) map.view({ lon: p.p[0], lat: p.p[1], zoom: t.z || 2.4 }); else home(); }
   }
-  const toMap = () => { if (innerWidth <= 1080) $$('.stage').find(x => !x.hidden).scrollIntoView({ behavior: calm.matches ? 'auto' : 'smooth', block: onMap() ? 'center' : 'start' }); };
+  const toMap = () => { if (innerWidth <= 1080) showFig($$('.stage').find(x => !x.hidden), onMap() ? 'center' : 'start'); };
 
   /* ==== 描き直し ==== */
   function render() {
@@ -422,7 +422,7 @@
     if (shopQ(q)) shop.quiz.after(q);
     if (q.kind === 'fam' || q.kind === 'spot') {
       const c = Object.fromEntries(Object.keys(W.rings).map(k => [k, NONE])), L = Object.keys(TOP).filter(k => c[k] && q.kind === 'fam' && topOf(k)[0] === q.c), p = q.kind === 'spot' && place(q.c); L.forEach(k => { c[k] = PICK; });
-      const m = new GeoMap($('#q-map'), { zones: W, colors: c, active: L.length ? L : ['none'], muted: p ? '#5d7f8e' : NONE, tint: .06, center: p ? p.p : small() ? [70, 20] : [155, 12], zoom: p ? 2.2 : 1 });
+      const m = new GeoMap($('#q-map'), { zones: W, colors: c, active: L.length ? L : ['none'], muted: p ? '#5d7f8e' : NONE, tint: .06, center: p ? p.p : small() ? [150, 12] : [155, 12], zoom: p ? 2.2 : 1 });
       m.show('grid', false); m.show('border', true); if (p) m.setMarkers([{ id: q.c, lon: p.p[0], lat: p.p[1], label: done ? p.n : 'ここ', color: PICK }]);
     }
     if (done) { const n = $('[data-next]', el); n.focus({ preventScroll: true }); if (n.getBoundingClientRect().bottom > innerHeight) n.scrollIntoView({ block: 'end', behavior: 'smooth' }); }

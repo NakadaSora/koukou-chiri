@@ -449,14 +449,18 @@
       });
     }
     _drawMotion(c, text, font) {
-      const small = this.w < 560, on = code => !this.active || !this.codes.includes(code) || this.active.has(code);
+      const small = this.w < 560, phone = (small && innerWidth < 760) || innerHeight <= 500, on = code => !this.active || !this.codes.includes(code) || this.active.has(code);
+      /* スマホでは、名前や前の数字と重なる速さの数字をはぶく */
+      const mine = []; if (phone) { c.font = '700 10.5px ' + font; this.names.forEach(n => { if (n.dodge || (n.zoom && this.zoom * this.w / 1000 < n.zoom) || (n.near && this.zoom < n.near)) return; const at = small && n.small ? n.small : [n.lon, n.lat], [x, y] = this.toScreen(at[0], at[1]), w = c.measureText(n.text).width / 2 + 2; mine.push([x - w, y - 11, x + w, y + 4]); }); }
       this.motion.forEach(m => {
         const [x, y] = this.toScreen(m.lon, m.lat), v = Math.hypot(m.e, m.n); if (x < -60 || x > this.w + 60 || y < 0 || y > this.h || v < .5 || (m.zoom && this.zoom < m.zoom)) return;
-        const L = (12 + v * 6.5) * (small ? .7 : 1), ux = m.e / v, uy = -m.n / v, ex = x + ux * L, ey = y + uy * L;
+        const L = (12 + v * 6.5) * (phone ? .5 : small ? .7 : 1), q = phone ? .68 : 1, ux = m.e / v, uy = -m.n / v, ex = x + ux * L, ey = y + uy * L;
         c.globalAlpha = on(m.code) ? 1 : .22; c.lineCap = 'round'; c.beginPath(); c.moveTo(x, y); c.lineTo(ex, ey);
-        c.strokeStyle = 'rgba(8,26,36,.75)'; c.lineWidth = 7; c.stroke(); c.strokeStyle = '#fff'; c.lineWidth = 3.4; c.stroke();
-        c.beginPath(); c.moveTo(ex + ux * 9, ey + uy * 9); c.lineTo(ex - uy * 7, ey + ux * 7); c.lineTo(ex + uy * 7, ey - ux * 7); c.closePath(); c.fillStyle = '#fff'; c.strokeStyle = 'rgba(8,26,36,.75)'; c.lineWidth = 2; c.stroke(); c.fill();
-        c.font = '600 ' + (small ? 9 : 11) + 'px ' + font; text(v.toFixed(0) + 'cm', x - ux * 6, y - uy * 6 + (uy > 0 ? -5 : 13), '#fff', ux > 0 ? 'end' : 'start');
+        c.strokeStyle = 'rgba(8,26,36,.75)'; c.lineWidth = 7 * q; c.stroke(); c.strokeStyle = '#fff'; c.lineWidth = 3.4 * q; c.stroke();
+        c.beginPath(); c.moveTo(ex + ux * 9 * q, ey + uy * 9 * q); c.lineTo(ex - uy * 7 * q, ey + ux * 7 * q); c.lineTo(ex + uy * 7 * q, ey - ux * 7 * q); c.closePath(); c.fillStyle = '#fff'; c.strokeStyle = 'rgba(8,26,36,.75)'; c.lineWidth = 2; c.stroke(); c.fill();
+        c.font = '600 ' + (small ? 9 : 11) + 'px ' + font;
+        if (phone) { const tw = c.measureText(v.toFixed(0) + 'cm').width, tx = x - ux * 6, ty = y - uy * 6 + (uy > 0 ? -5 : 13), b = [ux > 0 ? tx - tw : tx, ty - 9, ux > 0 ? tx : tx + tw, ty + 2]; if (mine.some(u => b[0] < u[2] && b[2] > u[0] && b[1] < u[3] && b[3] > u[1])) return; mine.push(b); }
+        text(v.toFixed(0) + 'cm', x - ux * 6, y - uy * 6 + (uy > 0 ? -5 : 13), '#fff', ux > 0 ? 'end' : 'start');
       });
       const used = this.markers.filter(m => m.el && !m.el.hidden && m.box).map(m => m.box).concat(this.opt.avoid ? this.opt.avoid() : []), late = [];
       this.names.forEach(n => {

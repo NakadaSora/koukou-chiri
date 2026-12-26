@@ -91,6 +91,14 @@ window.CHIRI = (function () {
     return `<div class="tour${on ? ' on' : ''}" data-row="${i}"><h4><button type="button" data-${on ? o.home || 'home' : o.key || 'tour'}="${i}" aria-expanded="${on}"><span>${t.title}</span>${o.mark ? o.mark(t) : ''}<i aria-hidden="true"></i></button></h4>${on ? `<div class="p-body tour-b"><p>${fmt(t.text)}</p><button type="button" class="btn tour-up" data-see>上の図を見る ↑</button>${body(t)}</div>` : ''}</div>`;
   }).join('')}</div>`;
   const panelBox = $('#panel'), calmly = () => matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+  /* 地図や図を見せる。スマホの縦では、図の上のはしを画面の上のバーのすぐ下にそろえ、光った所と説明の出だしを続けて見せる（settle より後に動かす）。
+   * ほかの画面では block の位置へ動かす。el をはぶくと、いま出ている図 */
+  const upright = matchMedia('(max-width: 760px) and (orientation: portrait)');
+  const showFig = (el, block = 'center') => {
+    el = el || $$('.stage').find(x => x.offsetParent); if (!el) return;
+    if (!upright.matches) { el.scrollIntoView({ behavior: calmly(), block }); return; }
+    setTimeout(() => { const b = el.closest('.mapbox') || el; scrollTo({ top: b.getBoundingClientRect().top + scrollY - $('.top').offsetHeight, behavior: calmly() }); });
+  };
   /* 解説を書きかえたあとの位置。見どころが開いたままなら動かさず、ほかの所から開いたときはその行を、それ以外は先頭を見せる */
   let lastTour = '';
   /* 何かを選んでいるときの解説のいちばん上に、選ぶ前へもどすボタンを置く。グループ全体や1つ前へ行くボタンがあれば、右にならべる。
@@ -112,7 +120,7 @@ window.CHIRI = (function () {
     let hold = null;
     panelBox.addEventListener('click', e => {
       const r = e.target.closest('.tour'), b = r && e.target.closest('button'); hold = b ? { id: r.dataset.row, y: r.getBoundingClientRect().top, head: !!b.closest('h4') } : null;
-      if (e.target.closest('[data-see]')) { const s = $$('.stage').find(x => x.offsetParent); if (s) s.scrollIntoView({ behavior: calmly(), block: s.offsetHeight > innerHeight * .8 ? 'start' : 'center' }); }
+      if (e.target.closest('[data-see]')) { const s = $$('.stage').find(x => x.offsetParent); if (s) showFig(s, s.offsetHeight > innerHeight * .8 ? 'start' : 'center'); }
     }, true);
     /* 各ページが書きかえたあと。上の行が閉じても、押した行は画面の同じ所に残し、開いた中身が下にはみ出すぶんだけ送る */
     const settle = h => {
@@ -123,6 +131,9 @@ window.CHIRI = (function () {
       $('h4 button', r).focus({ preventScroll: true });
       if (r.classList.contains('on')) {
         const p = panelBox.getBoundingClientRect(), a = r.getBoundingClientRect(), top = own ? p.top : $('.top').getBoundingClientRect().bottom, end = own ? Math.min(p.bottom, innerHeight) : innerHeight;
+        /* スマホの縦では、開いた見どころの図を先に見せる。図が縦に長く、説明が画面のずっと下になるときは動かさない（「上の図を見る」で行ける） */
+        const fig = upright.matches && $$('.stage').find(x => x.offsetParent), far = fig ? r.getBoundingClientRect().top - (fig.closest('.mapbox') || fig).getBoundingClientRect().top + $('.top').offsetHeight : 1e4;
+        if (far < innerHeight + 130) { showFig(fig); return; }
         by(Math.max(Math.min(a.bottom + 12 - end, a.top - top), Math.min(0, a.top - top)), calmly());
       }
     };
@@ -141,9 +152,24 @@ window.CHIRI = (function () {
   });
 
   /* 地図に重ねた部品の位置。国名の札がかくれないようによける */
-  const covered = stage => { const s = stage.getBoundingClientRect(); return $$('#key:not([hidden]), #metric:not([hidden]), #zoom', stage).map(e => { const r = e.getBoundingClientRect(); return [r.left - s.left, r.top - s.top, r.right - s.left, r.bottom - s.top]; }); };
+  const covered = stage => { const s = stage.getBoundingClientRect(); return $$('#key:not([hidden]), #metric:not([hidden]), #zoom', stage.closest('.mapbox') || stage).map(e => { const r = e.getBoundingClientRect(); return [r.left - s.left, r.top - s.top, r.right - s.left, r.bottom - s.top]; }); };
+  /* スマホの立体図と模型の名札。画面のはしで切れる札は反対がわへ出し、重なる札は上下へずらす。L は { el, x, y } の配列、W と H は図の大きさ */
+  function tidyTags(L, W, H) {
+    const phone = innerWidth < 760 || innerHeight <= 500, used = L.map(m => [m.x - 6, m.y - 6, m.x + 6, m.y + 6]);
+    L.map((m, i) => [m, i]).sort((a, b) => b[0].el.classList.contains('on') - a[0].el.classList.contains('on') || a[0].y - b[0].y).forEach(([m, i]) => {
+      const el = m.el, key = el.lastElementChild; if (el.dataset.side == null) el.dataset.side = el.classList.contains('left') ? 'left' : '';
+      key.style.marginTop = ''; el.classList.toggle('left', el.dataset.side === 'left'); if (!phone) return;
+      const w = key.offsetWidth, h = key.offsetHeight, first = el.dataset.side === 'left'; let best = null;
+      [first, !first].forEach(left => [0, -.55, .55, -1.05, 1.05, -1.6, 1.6].forEach(d => {
+        const x = left ? m.x - 8 - w : m.x + 8, y = m.y + d * h, b = [x, y - h / 2, x + w, y + h / 2], out = Math.max(0, 2 - b[0]) + Math.max(0, b[2] - W + 2) + Math.max(0, 2 - b[1]) + Math.max(0, b[3] - H + 2);
+        let hit = 0; used.forEach((u, k) => { if (k !== i) hit += Math.max(0, Math.min(b[2], u[2]) - Math.max(b[0], u[0])) * Math.max(0, Math.min(b[3], u[3]) - Math.max(b[1], u[1])); });
+        const cost = out * 150 + hit * 3 + Math.abs(d) * 14 + (left !== first ? 5 : 0); if (!best || cost < best.cost) best = { cost, left, d, b };
+      }));
+      el.classList.toggle('left', best.left); key.style.marginTop = best.d ? (best.d * h).toFixed(1) + 'px' : ''; used.push(best.b);
+    });
+  }
   /* 国名の札を置く位置と、地図を寄せる位置（農業、資源と工業で使う） */
   const AT = { CN: [103, 35], IN: [79, 22], US: [-99, 40], BR: [-53, -9], RU: [95, 62], CA: [-105, 57], AU: [134, -25], AR: [-65, -36], UA: [31.5, 49], FR: [2.5, 46.8], DE: [10.4, 51], ID: [114, -2.5], VN: [107.5, 15], TH: [101, 15.5], BD: [90, 24], PK: [69, 30], MM: [96, 21], CI: [-5.6, 7.4], GH: [-1, 8], NG: [8, 9.6], CM: [12.6, 5.6], CD: [23, -3], ET: [39.5, 8.6], KE: [38, .6], UG: [32.4, 1.4], CO: [-73, 4], EC: [-78.4, -1.4], GT: [-90.3, 15.6], CR: [-84, 10], PH: [122.5, 12], MY: [102.2, 4], LK: [80.7, 7.6], TR: [35, 39], ES: [-3.6, 40], IT: [12.6, 42.8], PT: [-8.2, 39.6], GR: [22, 39.4], TN: [9.4, 34.4], MA: [-6.4, 32], EG: [29.6, 26.6], SA: [45, 24], IR: [54, 32.6], DZ: [3, 28], IQ: [43.4, 33], UZ: [63.6, 41.6], KZ: [67, 48], PL: [19.4, 52], NL: [5.4, 52.3], NZ: [171.6, -43.4], ZA: [24, -30], MX: [-102, 24], PY: [-58.4, -23.4], CL: [-71, -33], UY: [-56, -33], KH: [105, 12.6], DK: [9.4, 56], TZ: [35, -6.4], AE: [54.4, 24], JP: [138, 36.5], BE: [4.6, 50.6], RO: [25, 46], BJ: [2.3, 9.6], NP: [84, 28.3], PG: [143.8, -6.4], GN: [-11, 10.6], JM: [-77.3, 18.1], BO: [-64.8, -17], ZM: [27.6, -14], ZW: [29.8, -19], BW: [24, -22], AO: [17.6, -12.4], KW: [47.6, 29.3], QA: [51.2, 25.3], OM: [57, 21], NO: [9, 61.4], SE: [15.4, 62.4], FI: [26, 63.4], VE: [-66, 7], RW: [29.9, -2], MN: [103.6, 46.8], CZ: [15.4, 49.8], SK: [19.4, 48.7], HU: [19.3, 47.1], BG: [25.2, 42.7], KR: [127.8, 36.3], KP: [126.8, 40], TW: [121, 23.7], IS: [-18.6, 65], GB: [-1.8, 53], IE: [-8, 53.2], CH: [8.2, 46.8], AT: [14.2, 47.6], TM: [59.4, 39], LY: [17.4, 27], MR: [-10.4, 20.2], NC: [165.5, -21.4], MG: [46.6, -19.4], BH: [50.5, 26], CU: [-79, 21.8], LA: [103, 18.8], SI: [14.8, 46.1], SG: [103.8, 1.3], HK: [114.2, 22.3], LS: [28.3, -29.6], NA: [17, -22], NE: [9, 17], ML: [-3, 17], CG: [15, -1], GA: [11.6, -.6], AZ: [47.6, 40.4], SY: [38.4, 35], JO: [36.4, 31.2], BY: [28, 53.6], RS: [20.8, 44.2], GE: [43.4, 42.2], KG: [74.6, 41.4], TJ: [71, 38.6], BT: [90.4, 27.4], MZ: [36, -16], SD: [30, 15.6] };
 
-  return { $, $$, sum, sign, fmt, inkOn, latlon, shuffle, same, store, dressKeys, startSheet, groupBtn, groupUp, groupHead, goRow, pickRow, PICK_NOTE, tourList, panelTop, covered, AT };
+  return { $, $$, sum, sign, fmt, inkOn, latlon, shuffle, same, store, dressKeys, startSheet, groupBtn, groupUp, groupHead, goRow, pickRow, PICK_NOTE, tourList, panelTop, showFig, covered, tidyTags, AT };
 })();

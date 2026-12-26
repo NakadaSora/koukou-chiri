@@ -1,7 +1,7 @@
 /* 環境問題と災害のページ */
 (function () {
   'use strict';
-  const { $, $$, fmt, inkOn, shuffle, store, dressKeys, tourList, panelTop, covered, startSheet, AT } = window.CHIRI;
+  const { $, $$, fmt, inkOn, shuffle, store, dressKeys, tourList, panelTop, showFig, covered, startSheet, AT } = window.CHIRI;
   const D = window.ENVC, W = window.COUNTRIES, JP = window.JAPAN, PL = window.PLATES, S = window.ENV_STATS, N = W.names, M = window.MECH, fig = window.envFig;
   const EC = D.envGroups.flatMap(g => g.codes), DC = D.disGroups.flatMap(g => g.codes), HC = D.hotGroups.flatMap(g => g.codes), JC = D.jpGroups.flatMap(g => g.codes), RC = Object.keys(D.risk), LC = Object.keys(D.land), IT = D.item;
   const TAB = { env: 'env', where: 'env', dis: 'dis', japan: 'dis', town: 'town' }, SEG = [['env', 'しくみの図', 'where', '世界の地図'], ['dis', 'しくみの図', 'japan', '日本の地図']];
@@ -71,25 +71,23 @@
 
   /* ==== しくみの図 ==== */
   const stepOf = x => Math.max(0, Math.min(3, Math.ceil(x * 4 - .02) - 1));
-  let follow = true;
+  const figK = () => innerWidth >= 760 && innerHeight > 500 ? 1 : innerHeight > innerWidth ? 1.8 : 1.3;      // 図の文字の大きさ。スマホでは図の全体が入るまで縮むので、そのぶん大きくする
   function drawMech() {
-    const c = code(); svg.innerHTML = M.fig(c, t, { k: small() ? 1.26 : 1 }); slider.value = t;
+    const c = code(); svg.innerHTML = M.fig(c, t, { k: figK() }); if (figK() > 1.5) M.thin(svg); slider.value = t;
     const i = stepOf(t); $$('#stg button').forEach((b, k) => b.setAttribute('aria-pressed', k === i)); $$('.sl button', panel).forEach((b, k) => b.classList.toggle('on', k === i));
-    if (small() && follow) { const box = $('#mech-fig'); box.scrollLeft = M.at(c, t) / 1000 * 720 - box.clientWidth / 2; }
   }
-  $('#mech-fig').addEventListener('pointerdown', () => { follow = false; });
   let raf = 0, rise = false, held = false;      // rise は町の水位を上げている間、held は▶で止めたあと（次の▶は続きから）
   function stop() { cancelAnimationFrame(raf); raf = 0; if (rise && R) { R.run = (R.run || 0) + 1; R.setLevel(level); } rise = false; const b = $('#play'); b.classList.remove('on'); b.setAttribute('aria-label', wet() ? '水位を上げる' : 'はじめから動かす'); }
   /* to まで動かす。1段階に約2.4秒 */
   function run(to, from) {
-    stop(); follow = true; if (from != null) t = from; if (calm.matches) { t = to; drawMech(); return; }
+    stop(); if (from != null) t = from; if (calm.matches) { t = to; drawMech(); return; }
     let last = 0, drawn = 0; $('#play').classList.add('on'); $('#play').setAttribute('aria-label', '止める');
     const go = n => { t = Math.min(to, t + (last ? Math.min(60, n - last) : 0) * .000104); last = n; if (n - drawn > 24 || t >= to) { drawMech(); drawn = n; } if (t < to) raf = requestAnimationFrame(go); else stop(); }; raf = requestAnimationFrame(go);
   }
   const drawSteps = () => { $('#stg').innerHTML = onMech() ? IT[code()].n.map((s, i) => `<button type="button" data-step="${i}"><b>${i + 1}</b><span>${s}</span></button>`).join('') : ''; };
   const toStep = i => { i = +i; run((i + 1) / 4, i / 4); };
   $('#stg').addEventListener('click', e => { const b = e.target.closest('[data-step]'); if (b) toStep(b.dataset.step); });
-  slider.addEventListener('input', () => { stop(); if (onMech()) { t = +slider.value; follow = true; drawMech(); } else { level = +slider.value; if (R) { R.run = (R.run || 0) + 1; R.setLevel(level); } levelText(); } });
+  slider.addEventListener('input', () => { stop(); if (onMech()) { t = +slider.value; drawMech(); } else { level = +slider.value; if (R) { R.run = (R.run || 0) + 1; R.setLevel(level); } levelText(); } });
   $('#play').addEventListener('click', () => {
     if (onMech()) { if (raf) stop(); else run(1, t > .985 ? 0 : t); return; }
     if (!R) return; if (rise) { stop(); held = true; return; }
@@ -119,7 +117,7 @@
   const PT = [...new Set(PL.lines.map(l => l.t))], LINES = { q: PL.zones.q, list: PL.lines, colors: Object.fromEntries(PT.map(k => [k, '#ffffff'])) };
   function initMap() {
     map = new GeoMap($('#stage'), {
-      zones: W, colors: Object.fromEntries(Object.keys(W.rings).map(k => [k, NONE])), lines: LINES, muted: NONE, tint: .1, plainCurrents: true, center: small() ? [100, 24] : [155, 12], avoid: () => covered($('#stage')), tooltip: tip,
+      zones: W, colors: Object.fromEntries(Object.keys(W.rings).map(k => [k, NONE])), lines: LINES, muted: NONE, tint: .1, plainCurrents: true, center: small() ? [150, 12] : [155, 12], avoid: () => covered($('#stage')), tooltip: tip,
       onMarker: id => pick(spot(id).g, sub === id ? null : id), onSymbol: s => { if (s.id) pick(spot(s.id).g, sub === s.id ? null : s.id); },
       onPick: c => { if (c && mode === 'where' && choro(code()) && val(code(), c) != null) pick(code(), sub === c ? null : c); }
     });
@@ -134,7 +132,7 @@
   const quakes = f => S.quakes.map(q => ({ lon: q[0], lat: q[1], color: deep(q[2]), size: (q[3] >= 7.5 ? 1.5 : q[3] >= 7 ? 1 : .62) * f, name: `${q[4]}年　M${q[3].toFixed(1)}`, info: `深さ 約${q[2]}km`, quiet: true })).sort((a, b) => b.size - a.size);
   const SNOWWIND = () => [[[128.5, 45], [137, 39.6]], [[127, 41.5], [134.6, 36.8]]].map(([a, b]) => ({ from: a, to: b, color: '#ffffff', w: 7, bend: .08 }));
   const HOME = { japan: { lon: 137.6, lat: 37.8, zoom: 8.4 }, quake: { lon: 139, lat: 36, zoom: 5.4 }, snow: { lon: 137, lat: 38.4, zoom: 7.4 }, cold: { lon: 143, lat: 40.4, zoom: 8.6 } };
-  const lookAt = p => map.view({ lon: p.p[0], lat: p.p[1], zoom: p.z || 3 }), home = () => map.view(mode === 'japan' ? (z => Object.assign({}, z, { zoom: z.zoom * (small() ? .74 : 1) }))(HOME[code()] || HOME.japan) : null);
+  const lookAt = p => map.view({ lon: p.p[0], lat: p.p[1], zoom: p.z || 3 }), home = () => map.view(mode === 'japan' ? (z => Object.assign({}, z, { zoom: z.zoom * (innerHeight <= 500 ? .68 : small() ? .74 : 1) }))(HOME[code()] || HOME.japan) : null);
   function paint() {
     const x = code(), jp = mode === 'japan', Z = jp ? JP : x === 'dry' ? window.CLIMATE_ZONES : W; let base = Object.fromEntries(Object.keys(Z.rings).map(k => [k, NONE])), on = ['none'], muted = NONE, syms = [], flows = [];
     if (jp) {
@@ -239,18 +237,18 @@
     else if ((v = got('land')) != null) { pick(v); toFig(); }
     else if (got('up') != null) pick(code()); else if (got('home') != null) pick(null);
   });
-  const toFig = () => { if (innerWidth <= 1080) { const s = $$('.stage').find(x => !x.hidden); if (s) s.scrollIntoView({ behavior: calm.matches ? 'auto' : 'smooth', block: small() ? 'start' : 'center' }); } };
+  const toFig = () => { if (innerWidth <= 1080) { const s = $$('.stage').find(x => !x.hidden); if (s) showFig(s, small() ? 'start' : 'center'); } };
 
   /* ==== 描き直し ==== */
   function render() {
     drawLegend(); legend.classList.toggle('has', !!sel); $$('[data-code]', legend).forEach(b => b.setAttribute('aria-pressed', sel === b.dataset.code));
-    $('#stage').hidden = !onMap(); $('#mech-fig').hidden = !onMech(); $('#town-fig').hidden = mode !== 'town'; $('#time').hidden = !(onMech() || wet()); $('#tm-out').hidden = !wet();
+    $('#stage').hidden = !onMap(); $('.mapbox').classList.toggle('near', mode === 'japan'); $('#mech-fig').hidden = !onMech(); $('#town-fig').hidden = mode !== 'town'; $('#time').hidden = !(onMech() || wet()); $('#tm-out').hidden = !wet();
     $('#tm-name').textContent = wet() ? risk().lab : '図の進みぐあい'; svg.setAttribute('aria-label', onMech() ? `${IT[code()].name}のしくみの図` : ''); $$('#layers [data-layer]').forEach(b => { b.hidden = b.dataset.layer === 'border' ? mode === 'japan' || code() === 'sea' : !(choro(code()) || ['quake', 'snow', 'cold'].includes(code())); b.setAttribute('aria-pressed', layers[b.dataset.layer]); });
     drawPanel(); drawStrip(); dressKeys(strip); drawKey(); drawSteps();
     if (onMap()) { map._resize(); paint(); } else if (onMech()) drawMech(); else { slider.value = level; drawTown(); }
     const on2 = $('[data-code][aria-pressed=true]', legend); if (on2 && legend.scrollWidth > legend.clientWidth) { const b = on2.getBoundingClientRect(), r = legend.getBoundingClientRect(); if (b.left < r.left + 8 || b.right > r.right - 8) legend.scrollLeft += b.left - r.left - r.width / 2 + b.width / 2; }
   }
-  let wide = small(); addEventListener('resize', () => { if (wide !== small()) { wide = small(); if ($('#v-map').classList.contains('on') && onMech()) drawMech(); } });
+  let wide = figK(); addEventListener('resize', () => { if (wide !== figK()) { wide = figK(); if ($('#v-map').classList.contains('on')) { if (onMech()) drawMech(); else if (mode === 'japan' && map && !sub) home(); } } });
 
   /* ==== 一覧表 ==== */
   function renderList() {
@@ -305,7 +303,7 @@
       <div aria-live="polite">${done ? `<div class="q-next"><p class="say" style="margin:0"><b class="${right ? 'o' : 'x'}">${right ? '正解' : '不正解'}</b>　${right ? '' : `正しくは${qn(q, q.c)}。`}${why(q)}</p><button type="button" class="btn main" data-next style="flex:none">${Qz.i + 1 < Q ? '次へ' : '結果を見る'}</button></div>` : ''}</div></div>`;
     if (q.kind === 'where' || q.kind === 'jp') {
       const jp = q.kind === 'jp', d = jp && D.jp[q.c], Z = jp ? JP : W, c = Object.fromEntries(Object.keys(Z.rings).map(k => [k, jp ? '#5f8494' : NONE])); if (jp && d.full1) { d.full1.forEach(k => { c[k] = PICK; }); d.part.forEach(k => { c[k] = mixc(PICK, '#456675', .5); }); }
-      const m = new GeoMap($('#q-map'), { zones: Z, colors: c, active: jp ? Object.keys(Z.rings) : ['none'], muted: jp ? '#456675' : '#5d7f8e', tint: .06, clip: true, center: jp ? [138, 37] : small() ? [70, 20] : [155, 12], zoom: jp ? (small() ? 4.6 : 6) : 1 });
+      const m = new GeoMap($('#q-map'), { zones: Z, colors: c, active: jp ? Object.keys(Z.rings) : ['none'], muted: jp ? '#456675' : '#5d7f8e', tint: .06, clip: true, center: jp ? [138, 37] : small() ? [150, 12] : [155, 12], zoom: jp ? (small() ? 4.6 : 6) : 1 });
       m.show('grid', false); if (!jp) m.show('border', true); const P = (jp ? D.jspots : D.spots).filter(p => p.g === q.c);
       if (jp && q.c === 'quake') m.setSymbols(S.quakes.map(x => ({ lon: x[0], lat: x[1], color: PICK, size: x[3] >= 7 ? 1 : .6, name: '', info: '', quiet: true }))); else m.setMarkers(P.map(p => ({ id: p.id, lon: p.p[0], lat: p.p[1], label: done ? p.n.replace(/（.*/, '') : '', color: PICK })));
     }

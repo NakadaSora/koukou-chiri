@@ -1,7 +1,7 @@
 /* 民族・宗教・国家のページ */
 (function () {
   'use strict';
-  const { $, $$, fmt, inkOn, shuffle, same, store, dressKeys, tourList, panelTop, startSheet, groupBtn, groupUp, groupHead, goRow, covered, AT } = window.CHIRI;
+  const { $, $$, fmt, inkOn, shuffle, same, store, dressKeys, tourList, panelTop, showFig, startSheet, groupBtn, groupUp, groupHead, goRow, covered, AT } = window.CHIRI;
   const D = window.CULT, W = window.COUNTRIES, N = W.names, ZN = window.CULTURE_ZONES, fig = window.cultFig, SS = window.seaSection;
   const F = D.faith, L = D.lang, O = D.off, NA = D.nation, U = D.union, S = D.sea, J = D.isles;
   const FC = D.faithGroups.flatMap(g => g.codes), LC = D.langGroups.flatMap(g => g.codes), NC = D.nationGroups.flatMap(g => g.codes), UC = D.unionGroups.flatMap(g => g.codes);
@@ -11,7 +11,7 @@
   const TREE = Object.fromEntries(FC.map(c => [c, { name: F[c].name, color: F[c].color, ink: inkOn(F[c].color) }]));
   const DICT = { faith: F, tree: F, lang: L, off: O, nation: NA, union: U, sea: S, isles: J }, TAB = { faith: 'faith', tree: 'faith', lang: 'lang', off: 'lang', nation: 'nation', union: 'union', sea: 'sea', isles: 'sea' };
   const SEG = [['faith', '地図', 'tree', '系統図'], ['lang', '語族', 'off', '公用語'], ['sea', '断面図', 'isles', '日本の海']];
-  const HOME = { isles: { lon: 137, lat: 33.4, zoom: 4.7 } };
+  const HOME = { get isles() { return { lon: 137, lat: 33.4, zoom: innerHeight <= 500 ? 3.2 : 4.7 }; } };      // スマホの横は地図が低いので、引いて全部の島を入れる
   const ITEMS = [...D.issues.map(i => Object.assign({ kind: 'issue' }, i)), ...D.borders.map(b => Object.assign({ kind: 'border', g: b.t }, b)), ...D.lands.map(b => Object.assign({ kind: 'land', g: b.t }, b))], item = id => ITEMS.find(i => i.id === id), itemsOf = g => ITEMS.filter(i => i.g === g);
   /* 国境線は、名前ごとに光らせられるように分ける。tord はトルデシリャス条約の線 */
   const LN = window.CULTURE_LINES, LINES = { q: LN.q, list: LN.list.map(l => ({ t: l.a, d: l.d })).concat({ t: 'tord', d: [-46.6 * LN.q, 40 * LN.q, 0, -100 * LN.q] }), colors: Object.assign({ tord: '#ffffff' }, Object.fromEntries(D.borders.map(b => [b.id, NA[b.t].color]))) };
@@ -82,7 +82,7 @@
   const mixc = (a, b, t) => '#' + [1, 3, 5].map(i => Math.round(parseInt(a.slice(i, i + 2), 16) * (1 - t) + parseInt(b.slice(i, i + 2), 16) * t).toString(16).padStart(2, '0')).join('');
   function initMap() {
     map = new GeoMap($('#stage'), {
-      zones: ZN.faith, colors: zoneColors(F), lines: LINES, muted: NONE, tint: .16, center: innerWidth < 700 ? [70, 22] : [155, 12], avoid: () => covered($('#stage')),
+      zones: ZN.faith, colors: zoneColors(F), lines: LINES, muted: NONE, tint: .16, center: innerWidth < 700 ? [150, 12] : [155, 12], avoid: () => covered($('#stage')),
       tooltip: tip, onMarker: id => focusSpot(id, true),
       onPick: c => {
         if (mode === 'union') { if (c && N[c]) pick([], null, cur === c ? null : c); return; }
@@ -167,13 +167,12 @@
   const refocus = (el, c, key) => { if (key) { const n = $(`[data-code="${c}"][tabindex]`, el); if (n) n.focus({ preventScroll: true }); } };
   pressable($('#tree-fig'), (c, k) => { choose(c); refocus($('#tree-fig'), c, k); });
   pressable($('#sea-fig'), (c, k) => { choose(c); refocus($('#sea-fig'), c, k); });
-  /* スマホでは図が画面より広い。系統図は名札のある右はし、断面図は船の所を見せる */
-  let seen = false;
-  function drawTree() { const b = $('#tree-fig'), x = seen ? b.scrollLeft : 1e4; b.innerHTML = '<p class="slide">左右に動かすと、全体が見える</p>' + faithTree(TREE, { on: faithOn() }); b.scrollLeft = x; seen = true; }
+  /* スマホの縦では、文字が読めるように組みなおした図を使う */
+  const upright = matchMedia('(max-width: 760px) and (orientation: portrait)'); upright.addEventListener('change', () => { if (mode === 'tree') drawTree(); if (mode === 'sea') drawSea(); if (mode === 'isles' && map && !sel.length) home(); });
+  function drawTree() { $('#tree-fig').innerHTML = faithTree(TREE, { on: faithOn(), small: upright.matches }); }
   function drawSea() {
-    const z = SS.at(nmile), c = D.canAt[z], cls = { '○': 'o', '×': 'x', '△': 't' }, box = $('#sea-fig'), land = one() === 'land' || one() === 'air';
-    box.innerHTML = seaSection(S, { on: one(), nm: nmile }) + `<div class="can"><h2>外国の船にできること<b>${S[z].name}では</b></h2>${D.can.map(([k, n]) => `<div class="${cls[c[k][0]]}"><i>${c[k][0]}</i>${n}<small>${c[k][1]}</small></div>`).join('')}</div>`;
-    if (small()) box.scrollLeft = land ? 0 : SS.X(nmile) / 1100 * box.scrollWidth - box.clientWidth / 2;
+    const z = SS.at(nmile), c = D.canAt[z], cls = { '○': 'o', '×': 'x', '△': 't' }, box = $('#sea-fig');
+    box.innerHTML = seaSection(S, { on: one(), nm: nmile, small: upright.matches }) + `<div class="can"><h2>外国の船にできること<b>${S[z].name}では</b></h2>${D.can.map(([k, n]) => `<div class="${cls[c[k][0]]}"><i>${c[k][0]}</i>${n}<small>${c[k][1]}</small></div>`).join('')}</div>`;
     slider.value = nmile; $('#tm-out').innerHTML = `${Math.round(nmile)}海里<small>約${Math.round(nmile * 1.852)}km</small>`;
   }
   let raf = 0;
@@ -296,14 +295,14 @@
     pick(t.codes || (t.code ? [t.code] : []), t, t.id); if (mode === 'sea' && t.code && SS.mid[t.code]) { nmile = SS.mid[t.code]; drawSea(); }
     const v = t.at || (typeof t.view === 'object' ? t.view : HOME[mode]); if (onMap()) map.view(v || null);
   }
-  const toMap = () => { if (innerWidth <= 1080) $$('.stage').find(x => !x.hidden).scrollIntoView({ behavior: calm.matches ? 'auto' : 'smooth', block: 'center' }); };
+  const toMap = () => { if (innerWidth <= 1080) showFig($$('.stage').find(x => !x.hidden)); };
 
   /* ==== 描き直し ==== */
   function render() {
     drawLegend(); legend.classList.toggle('has', sel.length > 0);
     $$('[data-code]', legend).forEach(b => b.setAttribute('aria-pressed', sel.includes(b.dataset.code)));
     $$('[data-group]', legend).forEach(b => b.setAttribute('aria-pressed', same(sel, D.faithGroups.find(g => g.id === b.dataset.group).codes)));
-    $('#stage').hidden = !onMap(); $('#tree-fig').hidden = mode !== 'tree'; $('#sea-fig').hidden = $('#time').hidden = mode !== 'sea';
+    $('#stage').hidden = !onMap(); $('.mapbox').classList.toggle('near', mode === 'isles'); $('#tree-fig').hidden = mode !== 'tree'; $('#sea-fig').hidden = $('#time').hidden = mode !== 'sea';
     $$('#layers [data-layer]').forEach(b => { b.hidden = !b.dataset.for.split(' ').includes(mode) || (mode === 'faith' && b.dataset.layer !== 'border' && !sel.length); b.setAttribute('aria-pressed', layers[b.dataset.layer]); });
     if (onMap()) { map._resize(); paint(); } else if (mode === 'tree') drawTree(); else drawSea();
     drawKey(); drawPanel(); drawStrip(); dressKeys(strip);
@@ -370,12 +369,12 @@
     const q = Qz.qs[Qz.i], a = Qz.ans, done = a != null, right = a === q.c, hint = { fhint: 1, lhint: 1, uhint: 1, shint: 1, who: 1 }[q.kind], figure = q.kind === 'tree' || q.kind === 'ship';
     el.innerHTML = `<div class="q-bar" role="img" aria-label="${Q}問中${Qz.i + 1}問目">${Qz.qs.map((_, i) => `<i class="${i < Qz.res.length ? (Qz.res[i] ? 'o' : 'x') : i === Qz.i ? 'now' : ''}"></i>`).join('')}</div>
       <div class="box q-card"><h3><small>${Qz.i + 1} / ${Q}</small>${TITLE[q.kind]}</h3>
-      ${hint ? `<p class="q-hint">${q.kind === 'who' ? plain(item(q.c).f) + '。' : QD[q.kind][q.c].hint}</p>` : figure ? `<div class="q-fig">${q.kind === 'tree' ? faithTree(TREE, { on: [q.c], ask: done ? null : q.c, hide: q.opts }) : seaSection(S, { nm: q.nm, on: done ? q.c : null, ask: !done })}</div>` : '<div class="q-map" id="q-map"></div>'}
+      ${hint ? `<p class="q-hint">${q.kind === 'who' ? plain(item(q.c).f) + '。' : QD[q.kind][q.c].hint}</p>` : figure ? `<div class="q-fig">${q.kind === 'tree' ? faithTree(TREE, { on: [q.c], ask: done ? null : q.c, hide: q.opts, small: upright.matches }) : seaSection(S, { nm: q.nm, on: done ? q.c : null, ask: !done, small: upright.matches })}</div>` : '<div class="q-map" id="q-map"></div>'}
       <div class="q-opts txt">${q.opts.map(c => `<button type="button" class="opt${done && c === q.c ? ' good' : done && c === a ? ' bad' : ''}" data-ans="${c}"${done ? ' disabled' : ''}>${qn(q, c)}</button>`).join('')}</div>
       <div aria-live="polite">${done ? `<div class="q-next"><p class="say" style="margin:0"><b class="${right ? 'o' : 'x'}">${right ? '正解' : '不正解'}</b>　${right ? '' : `正しくは${qn(q, q.c)}。`}${why(q)}</p><button type="button" class="btn main" data-next style="flex:none">${Qz.i + 1 < Q ? '次へ' : '結果を見る'}</button></div>` : ''}</div></div>`;
     if (figure) { const b = $('.q-fig', el), x = q.kind === 'tree' ? 1 : SS.X(q.nm) / 1100; b.scrollLeft = x * b.scrollWidth - b.clientWidth * (q.kind === 'tree' ? 1 : .5); }
     if (!hint && !figure) {
-      const it = item(q.c), o = { center: innerWidth < 700 ? [70, 20] : [155, 12], muted: NONE, tint: .06 }; let m; const box = $('#q-map');
+      const it = item(q.c), o = { center: innerWidth < 700 ? [150, 12] : [155, 12], muted: NONE, tint: .06 }; let m; const box = $('#q-map');
       if (q.kind === 'fmap') m = new GeoMap(box, Object.assign(o, { zones: ZN.faith, colors: Object.fromEntries(FC.map(c => [c, PICK])), active: [q.c], view: 0 }));
       else if (q.kind === 'lmap') m = new GeoMap(box, Object.assign(o, { zones: ZN.lang, colors: Object.fromEntries(LC.map(c => [c, PICK])), active: [q.c] }));
       else if (q.kind === 'imap') { m = new GeoMap(box, Object.assign(o, { zones: ZN.issue, colors: Object.fromEntries(D.issues.map(i => [i.id, PICK])), active: [q.c], center: it.p, zoom: Math.max(1.6, it.z * .6) })); m.setMarkers([{ id: q.c, lon: it.p[0], lat: it.p[1], label: done ? it.n : 'ここ', color: '#ffffff' }]); }

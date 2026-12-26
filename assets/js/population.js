@@ -1,7 +1,7 @@
 /* 人口と都市のページ */
 (function () {
   'use strict';
-  const { $, $$, fmt, inkOn, latlon, sign, shuffle, store, dressKeys, tourList, panelTop, covered, startSheet, AT } = window.CHIRI;
+  const { $, $$, fmt, inkOn, latlon, sign, shuffle, store, dressKeys, tourList, panelTop, showFig, covered, startSheet, AT } = window.CHIRI;
   const D = window.POPU, S = window.POPS.s, W = window.COUNTRIES, N = W.names, C = window.CITIES, PY = window.PYRAMID, fig = window.popFig, Town = window.Town;
   const T = D.types, I = D.ind, Z = D.zones, SC = D.scenes, K = D.kinds, NOW = 2025, calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const INDS = D.indGroups.flatMap(g => g.codes), KINDS = D.kindGroups.flatMap(g => g.codes), zs = h => `--z:${h};--zi:${inkOn(h)}`, SHORT = { HK: 'ホンコン', MO: 'マカオ' }, nm = c => SHORT[c] || N[c] || c;
@@ -155,7 +155,7 @@
   function initMap() {
     const col = {}; Object.keys(W.rings).forEach(k => { col[k] = NONE; });
     map = new GeoMap($('#stage'), {
-      zones: W, colors: col, muted: NONE, tooltip, avoid: () => covered($('#stage')), tint: 0, center: innerWidth < 700 ? [100, 14] : [155, 10],
+      zones: W, colors: col, muted: NONE, tooltip, avoid: () => covered($('#stage')), tint: 0, center: innerWidth < 700 ? [150, 10] : [155, 10],
       onPick: c => { if (c && S[c] && mode === 'pop') pickPopLand(land === c ? null : c); }, onSymbol: s => { if (s.k && s.k !== kind) pickKind(s.k); focusCity(s.id); }, onMarker: id => focusCity(id)
     });
     map.show('motion', true); map.show('grid', false); map.show('border', true);
@@ -336,7 +336,7 @@
     render(); if (mode === 'pop' || mode === 'mega') map.view(t.view || null); if (from != null) run(from, to);
   }
 
-  const toMap = () => { if (innerWidth <= 1080) $(mode === 'pyr' ? '#pst' : mode === 'city' ? '#town' : '#stage').scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'start' }); };
+  const toMap = () => { if (innerWidth <= 1080) showFig($(mode === 'pyr' ? '#pst' : mode === 'city' ? '#town' : '#stage'), 'start'); };
   const go = h => { if (location.hash === h) route(); else location.hash = h; };
   panel.addEventListener('click', e => {
     const got = k => { const x = e.target.closest(`[data-${k}]`); return x ? x.dataset[k] : null; }; let v;
@@ -402,7 +402,7 @@
     if ($('#q-map')) {
       const col = {}, on = []; Object.keys(W.rings).forEach(k => { col[k] = NONE; });
       if (q.kind === 'ind') LANDS.forEach(k => { const i = q.c === 'u' ? 'urb' : q.c, v = val(i, k, NOW); if (v == null) return; const n = binsOf(i).filter(b => v >= b).length; col[k] = RAMP.amber[n]; on.push(k); });
-      const m = new GeoMap($('#q-map'), { zones: W, colors: col, muted: q.kind === 'place' ? '#3a5868' : NONE, active: on.length ? on : ['none'], tint: 0, center: q.p ? [q.p.lon, q.p.lat] : innerWidth < 700 ? [100, 12] : [155, 10], zoom: q.p ? 2.2 : 1, tooltip: q.p ? null : c => `<b>${nm(c)}</b>` }); m.show('grid', false); m.show('border', !!q.p);
+      const m = new GeoMap($('#q-map'), { zones: W, colors: col, muted: q.kind === 'place' ? '#3a5868' : NONE, active: on.length ? on : ['none'], tint: 0, center: q.p ? [q.p.lon, q.p.lat] : innerWidth < 700 ? [150, 10] : [155, 10], zoom: q.p ? 2.2 : 1, tooltip: q.p ? null : c => `<b>${nm(c)}</b>` }); m.show('grid', false); m.show('border', !!q.p);
       if (q.p) m.setMarkers([{ id: q.p.id, lon: q.p.lon, lat: q.p.lat, label: q.p.n, color: '#ffffff' }]);
     }
     if ($('#q-town')) { const s = q.s || q.c, t = new Town($('#q-town'), { colors: Object.fromEntries(Object.entries(Z).map(([k, v]) => [k, v.color])) }); t.setScene(s, s === 'jp' ? 3 : 0); t.setActive(q.kind === 'zone' ? [q.c] : []); const b = $('#q-town'); b.scrollLeft = (b.scrollWidth - b.clientWidth) / 2; }

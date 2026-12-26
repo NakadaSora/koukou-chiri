@@ -39,12 +39,22 @@ window.MECH = (function () {
 
   /* ---- 文字 ---- */
   const wide = s => [...s].reduce((a, c) => a + (/[ -~｡-ﾟ]/.test(c) ? .6 : 1), 0);
-  const T = (x, y, s, o) => { o = o || {}; return `<text x="${n1(x)}" y="${n1(y)}" text-anchor="${o.a || 'middle'}" class="mt${o.h === false ? ' nh' : ''}" style="font-size:${n1((o.s || 16) * K)}px${o.c ? ';fill:' + o.c : ''}">${s}</text>`; };
+  const T = (x, y, s, o) => { o = o || {}; if (K > 1.5 && (o.a || 'middle') === 'middle') { const w = wide(s) * (o.s || 16) * K / 2 + 4; x = cl(x, w, 1000 - w); } return `<text x="${n1(x)}" y="${n1(y)}" text-anchor="${o.a || 'middle'}" class="mt${o.h === false ? ' nh' : ''}" style="font-size:${n1((o.s || 16) * K)}px${o.c ? ';fill:' + o.c : ''}">${s}</text>`; };
   /* 名札。to があれば、そこまで線を引く。長いときは | で2行にする */
   function tag(x, y, s, o) {
     o = o || {}; const z = (o.s || 16) * K, ls = s.split('|'), w = Math.max(...ls.map(wide)) * z + 20, h = ls.length * z * 1.32 + 9; x = cl(x, w / 2 + 6, 994 - w / 2); y = cl(y, h / 2 + 6, 454 - h / 2);
     const ln = o.to ? '<g class="ml">' + L(`M${n1(x)} ${n1(y)}L${o.to[0]} ${o.to[1]}`, '#fff', 4.4) + L(`M${n1(x)} ${n1(y)}L${o.to[0]} ${o.to[1]}`, '#12232c', 2) + C(o.to[0], o.to[1], 4.4, '#12232c', 'stroke="#fff" stroke-width="1.6"') + '</g>' : '';
     return ln + `<g class="mg">${R(x - w / 2, y - h / 2, w, h, o.c || '#12232c', 6, 'stroke="#fff" stroke-width="1.4"')}${ls.map((l, i) => `<text x="${n1(x)}" y="${n1(y - h / 2 + 4.5 + z * (.94 + i * 1.32))}" text-anchor="middle" style="font-size:${n1(z)}px">${l}</text>`).join('')}</g>`;
+  }
+
+  /* スマホで文字を大きくしたとき、重なる名札は、あとから出たほうだけを残す */
+  function thin(svg) {
+    const kept = [], hit = (a, b) => Math.min(a.right, b.right) - Math.max(a.left, b.left) > 2 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 2, opa = g => { const p = g.parentNode; return p.getAttribute && p.getAttribute('opacity') != null ? +p.getAttribute('opacity') : 1; };
+    [...svg.querySelectorAll('.mg')].map(g => [g, g.getBoundingClientRect(), opa(g)]).reverse().forEach(([g, b, o]) => {
+      if (!kept.some(k => hit(k, b))) { if (o > .4) kept.push(b); return; }
+      g.style.display = 'none'; const l = g.previousElementSibling; if (l && l.classList.contains('ml')) l.style.display = 'none';
+    });
+    svg.querySelectorAll('.mt').forEach(t => { const b = t.getBoundingClientRect(); if (kept.some(k => hit(k, b))) t.style.display = 'none'; });
   }
 
   /* ---- 絵の部品（どれも足もとが原点） ---- */
@@ -192,7 +202,7 @@ window.MECH = (function () {
     if (b > 0 && c < .95) { for (let x = 274; x < 262 + 330 * f; x += 44) s += L(`M${x} 303v${n1(20 + 8 * Math.sin(t * 30 + x))}`, '#2f7199', 3, 'opacity=".8"'); }
     if (c > 0) { for (let x = 286; x < 590; x += 50) s += arrow([[x, gw + 4], [x, 262 - 8 * Math.sin(t * 24 + x)]], '#3f82e0', 3.4, c, { halo: false }); let q = ''; for (let i = 0; i < 90 * sal; i++) q += C(256 + rnd(i) * 344, 301 + rnd(i + 8) * 5, 2.6, '#fff', 'stroke="#c9b98f" stroke-width=".7"'); s += q; }
     if (d > 0) { let q = ''; for (let i = 0; i < 90; i++) { const u = (rnd(i) + t * 3) % 1; q += C(mix(900, 420, u), 330 - u * 90 - rnd(i + 60) * 44, 2.4, i % 2 ? '#fff' : '#c9a86a', 'stroke="#a98f5c" stroke-width=".6"'); } s += fade(d, q + flow([[830, 236], [700, 206], [560, 214]], '#8a6a3a', 8, t, d)); }
-    s += tag(94, 412, '山の雪どけ水', { to: [96, 236] }) + fade(IN(a) * OUT(b), tag(806, 252, '川の水が、湖をみたしていた')) + fade(IN(b), (c < .6 ? tag(424, 224, '川の水を綿花の畑へ引く（かんがい）', { to: [424, 270] }) : '') + (d < .5 ? tag(826, 250, '湖に水がとどかず、小さくなる', { to: [806, Math.round(wl)] }) : '')) + fade(IN(c), tag(360, 432, '水のやりすぎで地下水が上がる', { to: [360, Math.round(gw) + 6] }) + (d < .5 ? tag(420, 210, '水が蒸発し、塩だけが地表に残る（塩害）', { to: [436, 298] }) : '')) + fade(IN(d), tag(744, 166, '干上がった湖の底から、塩と砂が飛ぶ', { c: '#7a4f16' }) + tag(420, 226, '塩害で、作物が育たない', { to: [436, 298], c: '#7a4f16' }));
+    s += tag(94, 412, '山の雪どけ水', { to: [96, 236] }) + fade(IN(a) * OUT(b), tag(806, 252, '川の水が、湖をみたしていた')) + fade(IN(b), (c < .6 ? tag(424, 224, '川の水を綿花の畑へ引く（かんがい）', { to: [424, 270] }) : '') + (d < .5 ? tag(826, K > 1.5 ? 164 : 250, '湖に水がとどかず、小さくなる', { to: [806, Math.round(wl)] }) : '')) + fade(IN(c), tag(360, 432, '水のやりすぎで地下水が上がる', { to: [360, Math.round(gw) + 6] }) + (d < .5 ? tag(420, 210, '水が蒸発し、塩だけが地表に残る（塩害）', { to: [436, 298] }) : '')) + fade(IN(d), tag(744, 166, '干上がった湖の底から、塩と砂が飛ぶ', { c: '#7a4f16' }) + tag(420, 226, '塩害で、作物が育たない', { to: [436, 298], c: '#7a4f16' }));
     return s;
   } };
 
@@ -240,7 +250,7 @@ window.MECH = (function () {
   } };
 
   return {
-    fig(code, t, o) { K = (o && o.k) || 1; return F[code].draw(cl(t, 0, 1)); }, at: (code, t) => four(F[code].fx, t), has: c => !!F[c], add(o) { Object.assign(F, o); }, wide: 1000, high: 460,
+    thin, fig(code, t, o) { K = (o && o.k) || 1; return F[code].draw(cl(t, 0, 1)); }, at: (code, t) => four(F[code].fx, t), has: c => !!F[c], add(o) { Object.assign(F, o); }, wide: 1000, high: 460,
     kit: { G, mix, mixc, cl, rnd, P, L, R, C, E, T, at, fade, poly, curve, arrow, flow, tag, cloud, house, block, tree, pine, factory, car, man, cow, fish, boat, sun, rain, snow, smoke, waves, shake, SKY, ground, n1 }
   };
 })();

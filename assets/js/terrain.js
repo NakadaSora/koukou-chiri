@@ -1,7 +1,7 @@
 /* 小地形のページ */
 (function () {
   'use strict';
-  const { $, $$, fmt, inkOn, shuffle, same, store, dressKeys, tourList, panelTop, startSheet, groupBtn, groupUp, groupHead, goRow, pickRow, PICK_NOTE } = window.CHIRI;
+  const { $, $$, fmt, inkOn, shuffle, same, store, dressKeys, tourList, panelTop, showFig, startSheet, groupBtn, groupUp, groupHead, goRow, pickRow, PICK_NOTE } = window.CHIRI;
   const T = window.TERRAIN, U = T.units, S = T.scenes, G = T.groups, K = T.kinds, STEPS = window.STEPS, stepSvg = window.stepSvg;
   const CODES = Object.keys(U), KEYS = Object.keys(S), inScene = s => CODES.filter(c => U[c].scene === s), groupOf = c => G.find(g => g.codes.includes(c));
   const colors = Object.fromEntries(CODES.map(c => [c, U[c].color])), zs = h => `--z:${h};--zi:${inkOn(h)}`, full = c => U[c].full || U[c].name;
@@ -139,7 +139,7 @@
     if (s) focusPlace(s.dataset.id, true);
     if (c) { pick([c.dataset.code]); toStage(); }
   });
-  const toStage = () => { if (innerWidth <= 1080) stage.scrollIntoView({ behavior: smooth(), block: 'center' }); };
+  const toStage = () => { if (innerWidth <= 1080) showFig(stage); };
 
   function render() {
     const group = G.find(g => g.codes.length > 1 && same(sel, g.codes));

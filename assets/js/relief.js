@@ -134,9 +134,10 @@
         let x = m.x, z, y = m.y;
         if (m.z != null) { z = m.z; y = 0; if (this.mapT > .5) { m.el.hidden = true; return; } } else { const i = Math.round(y * s.K) * s.NX + Math.round(x * s.K); z = (this.H || s.h)[i]; }
         m.el.hidden = false;
-        m.el.style.transform = `translate(${(x / W0 * this.w).toFixed(1)}px,${(v.y0 - y * v.s - z * v.c).toFixed(1)}px)`;
+        m.px = x / W0 * this.w; m.py = v.y0 - y * v.s - z * v.c; m.el.style.transform = `translate(${m.px.toFixed(1)}px,${m.py.toFixed(1)}px)`;
         m.el.classList.toggle('off', !!this.active && !this.active.has(m.code)); m.el.classList.toggle('on', !!this.active && this.active.has(m.code));
       });
+      if (window.CHIRI) window.CHIRI.tidyTags(this.labels.filter(m => !m.el.hidden).map(m => ({ el: m.el, x: m.px, y: m.py })), this.w, this.h);
     }
 
     /* 土地の1マスごとの、高さと色。水・氷・光る所をここで重ねる */

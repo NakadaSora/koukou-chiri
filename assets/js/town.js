@@ -224,8 +224,9 @@
     /* マス目の位置（小数も可）から画面の位置へ */
     at(i, j, z) { return [this.x0 + (i - j) * this.a, this.y0 + (i + j) * this.a / 2 - (z || 0) * this.a / 15]; }
     _place() {
-      if (!this.w || !this.cells.length) return;
-      this.labels.forEach(l => { if (!l.el) return; const c = this.cells[Math.round(l.i) * N + Math.round(l.j)], [x, y] = this.at(l.i + .5, l.j + .5, l.z == null ? (c ? c.h : 0) : l.z); l.el.style.transform = `translate(${x}px,${y}px)`; l.el.classList.toggle('left', !!l.left); });
+      if (!this.w || !this.cells.length) return; const on = [];
+      this.labels.forEach(l => { if (!l.el) return; const c = this.cells[Math.round(l.i) * N + Math.round(l.j)], [x, y] = this.at(l.i + .5, l.j + .5, l.z == null ? (c ? c.h : 0) : l.z); l.el.style.transform = `translate(${x}px,${y}px)`; l.el.dataset.side = l.left ? 'left' : ''; l.el.classList.toggle('left', !!l.left); if (!l.el.hidden) on.push({ el: l.el, x, y }); });
+      if (window.CHIRI) window.CHIRI.tidyTags(on, this.w, this.h);
     }
     _kick() { if (!this.raf) { this.last = 0; this.raf = requestAnimationFrame(this._tick); } }
     _tick(now) {

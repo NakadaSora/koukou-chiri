@@ -1,7 +1,7 @@
 /* 気候区分のページ */
 (function () {
   'use strict';
-  const { $, $$, sum, sign, fmt, inkOn, latlon, shuffle, same, store, dressKeys, tourList, panelTop, groupBtn, groupUp, groupHead, goRow, pickRow, PICK_NOTE, startSheet } = window.CHIRI;
+  const { $, $$, sum, sign, fmt, inkOn, latlon, shuffle, same, store, dressKeys, tourList, panelTop, showFig, groupBtn, groupUp, groupHead, goRow, pickRow, PICK_NOTE, startSheet } = window.CHIRI;
   const { zones: Z, groups: G, tours } = window.CLIMATE, S = window.STATIONS, share = window.CLIMATE_ZONES.share;
   const CODES = Object.keys(Z), groupOf = c => G.find(g => g.codes.includes(c));
   const colors = {}; CODES.forEach(c => { colors[c] = Z[c].color; });
@@ -120,9 +120,6 @@
     return `<div class="p-intro"><h2>${sel.join(' と ')}</h2></div><div class="cmp">
       ${[['rule', '判定の条件']].concat(ROWS).map(([k, n]) => `<h3>${n}</h3><ul>${sel.map(c => pickRow(c, tag(c), fmt(Z[c][k]), k === 'rule')).join('')}</ul>`).join('')}</div>`;
   }
-  /* スマホの縦では、見どころを押したら地図をバーのすぐ下まで動かし、光った所と説明の出だしを続けて見せる。common.js の位置合わせより後に動かす */
-  const upright = matchMedia('(max-width: 760px) and (orientation: portrait)');
-  const toMap = () => { if (upright.matches) setTimeout(() => scrollTo({ top: $('.mapbox').getBoundingClientRect().top + scrollY - $('.top').offsetHeight, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })); };
   const toPanel = () => { if (innerWidth <= 1080) panel.scrollIntoView({ block: 'start' }); };      // 解説が地図の下にある画面では、解説の先頭を見せる
   panel.addEventListener('click', e => {
     const t = e.target.closest('[data-tour]'), l = e.target.closest('[data-look]'), q = e.target.closest('[data-grp]');
@@ -132,9 +129,9 @@
       const x = tours[+t.dataset.tour]; tour = x;
       ['currents', 'belts'].forEach(n => setLayer(n, !!x.layers[n]));
       if (x.season) setSeason(x.season);
-      pick(x.codes, true); map.view(x.view); toMap();
+      pick(x.codes, true); map.view(x.view);
     }
-    if (l) { map.view(Z[l.dataset.look].look); if (innerWidth <= 1080) $('#stage').scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+    if (l) { map.view(Z[l.dataset.look].look); if (innerWidth <= 1080) showFig($('#stage')); }
     if (e.target.closest('[data-home]')) { ['currents', 'belts'].forEach(n => setLayer(n, false)); pick([]); map.view(null); }
   });
 
@@ -329,7 +326,7 @@
       <div aria-live="polite">${done ? `<div class="q-next"><p class="say" style="margin:0"><b class="${right ? 'o' : 'x'}">${right ? '正解' : '不正解'}</b>　${right ? '' : (q.kind === 'tap' ? `押した所は ${a}。` : `正しくは ${q.c}（${Z[q.c].name}）。`)}${q.kind === 'graph' ? q.s.name + `（${q.s.country}）。` : ''}${Z[q.c].catch}。</p><button type="button" class="btn main" data-next style="flex:none">${Qz.i + 1 < N ? '次へ' : '結果を見る'}</button></div>` : ''}</div></div>`;
     if ($('#q-map')) {
       qMap = new GeoMap($('#q-map'), { zones: window.CLIMATE_ZONES, colors, tint: 0, active: q.kind === 'tap' && !done ? ['none'] : [q.c],
-        center: innerWidth < 700 ? [90, 15] : [155, 12], onPick: c => { if (q.kind === 'tap' && Qz.ans == null && c) answer(c); }, tooltip: done ? tooltip : null });
+        center: innerWidth < 700 ? [150, 12] : [155, 12], onPick: c => { if (q.kind === 'tap' && Qz.ans == null && c) answer(c); }, tooltip: done ? tooltip : null });
     }
     if (done) { const n = $('[data-next]', el); n.focus({ preventScroll: true }); if (n.getBoundingClientRect().bottom > innerHeight) n.scrollIntoView({ block: 'end', behavior: 'smooth' }); }
   }

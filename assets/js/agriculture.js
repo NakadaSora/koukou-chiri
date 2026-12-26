@@ -1,7 +1,7 @@
 /* 農業のページ */
 (function () {
   'use strict';
-  const { $, $$, sum, fmt, inkOn, latlon, shuffle, same, store, dressKeys, tourList, panelTop, groupBtn, groupUp, groupHead, goRow, pickRow, PICK_NOTE, startSheet, covered, AT } = window.CHIRI;
+  const { $, $$, sum, fmt, inkOn, latlon, shuffle, same, store, dressKeys, tourList, panelTop, showFig, groupBtn, groupUp, groupHead, goRow, pickRow, PICK_NOTE, startSheet, covered, AT } = window.CHIRI;
   const A = window.AGRI, U = A.units, G = A.groups, C = A.crops, ST = window.CROP_STATS, W = window.COUNTRIES, N = W.names, ZN = window.AGRI_ZONES, fig = window.farmFig;
   const CODES = Object.keys(U), CROPS = Object.keys(C), PLACES = A.places.map(p => Object.assign({ color: U[p.k].color }, p));
   const zoneColors = Object.assign({ non: '#4a6675' }, Object.fromEntries(CODES.map(c => [c, U[c].color])));
@@ -117,7 +117,7 @@
   }
   function initMap() {
     map = new GeoMap($('#stage'), {
-      zones: ZN.zones, colors: zoneColors, lines: LINES, tooltip, avoid: () => covered($('#stage')), tint: .14, center: innerWidth < 700 ? [100, 14] : [155, 10],
+      zones: ZN.zones, colors: zoneColors, lines: LINES, tooltip, avoid: () => covered($('#stage')), tint: .14, center: innerWidth < 700 ? [150, 10] : [155, 10],
       onPick: c => { if (mode === 'food') { if (c) food.pickLand(c); } else if (mode === 'crop') { if (c) pickLand(land === c ? null : c); } else if (c && c !== 'non') toggle(c); }, onMarker: id => mode === 'food' ? food.focus(id) : focusPlace(id)
     });
     map.show('motion', true);
@@ -265,7 +265,7 @@
       ${pl.length ? `<h3 style="font-size:12.5px;color:var(--ink2);margin-bottom:4px">主な産地</h3><ul class="nb">${pl.map(p => `<li style="grid-template-columns:1fr"><span><b>${p.n}</b><br>${p.f}</span></li>`).join('')}</ul>` : ''}
       <div class="p-btns"><button type="button" class="btn" data-go="#food/${k}">食料・漁業・林業の数字</button>${AT[k] ? `<button type="button" class="btn" data-llook="${k}">地図を寄せる</button>` : ''}</div></div>`;
   }
-  const toMap = () => { if (innerWidth <= 1080) $('#stage').scrollIntoView({ behavior: 'smooth', block: 'center' }); };
+  const toMap = () => { if (innerWidth <= 1080) showFig($('#stage')); };
   const go = h => { if (location.hash === h) route(); else location.hash = h; };
   const openTour = i => { tour = A.tours[i]; setLines(tour.lines); pick(tour.codes, true); map.view(tour.view); };
   const toPanel = () => { if (innerWidth <= 1080) panel.scrollIntoView({ block: 'start' }); };      // 解説が地図の下にある画面では、解説の先頭を見せる
@@ -345,7 +345,7 @@
       <div class="q-opts txt">${q.opts.map(c => `<button type="button" class="opt${done && c === q.c ? ' good' : done && c === a ? ' bad' : ''}" data-ans="${c}"${done ? ' disabled' : ''}>${qn(q, c)}</button>`).join('')}</div>
       <div aria-live="polite">${done ? `<div class="q-next"><p class="say" style="margin:0"><b class="${right ? 'o' : 'x'}">${right ? '正解' : '不正解'}</b>　${right ? '' : `正しくは${qn(q, q.c)}。`}${why(q)}</p><button type="button" class="btn main" data-next style="flex:none">${Qz.i + 1 < Q ? '次へ' : '結果を見る'}</button></div>` : ''}</div></div>`;
     if (isMap) {
-      const home = innerWidth < 700 ? [100, 12] : [155, 10], base = { center: home, tint: 0, interactive: true };
+      const home = innerWidth < 700 ? [150, 10] : [155, 10], base = { center: home, tint: 0, interactive: true };
       let m;
       if (q.kind === 'zone' || q.kind === 'place') {
         m = new GeoMap($('#q-map'), Object.assign(base, { zones: ZN.zones, colors: zoneColors, active: q.kind === 'zone' || done ? [q.c] : ['none'], tooltip: done ? c => c === 'non' ? '' : `<b>${U[c].name}</b>` : null }, q.p ? { center: [q.p.lon, q.p.lat], zoom: 1.7 } : {}));
