@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>貿易と交通 | 高校地理攻略</title>
+<meta name="description" content="国を選ぶと、輸出と輸入の品目と相手国が太さでわかる流れの図。海峡・港・空港・鉄道の地図、遠回りくらべ、通信と観光、赤シート、クイズで覚える高校地理の学習ページ。">
+<link rel="stylesheet" href="assets/css/site.css">
+<link rel="stylesheet" href="assets/css/unit.css">
+<link rel="stylesheet" href="assets/css/landform.css">
+<link rel="stylesheet" href="assets/css/agriculture.css">
+<link rel="stylesheet" href="assets/css/industry.css">
+<link rel="stylesheet" href="assets/css/population.css">
+<link rel="stylesheet" href="assets/css/culture.css">
+<link rel="stylesheet" href="assets/css/trade.css">
+<link rel="stylesheet" href="assets/css/start.css">
+</head>
+<body class="cult trd" data-unit="trade">
+<header class="top">
+  <a class="brand" href="index.html">高校地理<span>攻略</span></a>
+  <h1>貿易と交通</h1>
+  <nav class="tabs" aria-label="貿易と交通の内容">
+    <a href="#trade"><span class="wide-only">国の</span>貿易</a><a href="#start">まずこの6つ</a><a href="#goods">品目の流れ</a><a href="#move">交通</a><a href="#net">通信と観光</a><a href="#shop">商業</a><a href="#list">一覧表</a><a href="#quiz">クイズ</a>
+  </nav>
+  <button class="sheet-btn" id="sheet" type="button" aria-pressed="false"><i></i>赤シート</button>
+</header>
+
+<main>
+  <section class="view" id="v-start" aria-label="まずこの6つ"><div class="wrap" id="start"></div></section>
+  <section class="view" id="v-map" aria-label="図と地図">
+    <div class="left">
+      <div class="legend" id="legend" role="group" aria-label="見るものを選ぶ"></div>
+      <div class="stage figst" id="flow-fig" hidden></div>
+      <div class="stage tst" id="shop-st" aria-label="街の模型" hidden><div id="shop-box"></div><p class="sh-when" id="shop-when" aria-live="polite"></p></div>
+      <div class="stage" id="stage" aria-label="貿易と交通の地図">
+        <div class="ag-top"><div class="map-key" id="key" hidden></div></div>
+        <div class="map-ui ui-layers" id="layers">
+          <button type="button" data-layer="lanes" data-for="move" aria-pressed="true">おもな航路</button>
+          <button type="button" data-layer="names" data-for="top net serv" aria-pressed="true">名前</button>
+          <button type="button" data-layer="border" data-for="top move net serv" aria-pressed="true">国境</button>
+        </div>
+        <div class="map-ui ui-zoom" id="zoom">
+          <button type="button" data-zoom="1.6" aria-label="拡大">＋</button><button type="button" data-zoom="0.625" aria-label="縮小">−</button><button type="button" data-zoom="0" aria-label="全体を表示">全体</button>
+        </div>
+      </div>
+      <div class="time" id="time" hidden>
+        <button type="button" class="play" id="play" aria-label="船を出発させる"></button>
+        <label class="tm"><span class="tm-n">横浜を出てからの日数</span><input type="range" id="tm-in" min="0" max="35" step="0.1" value="0"><span class="tm-t" id="tm-ticks" aria-hidden="true"></span></label>
+        <output id="tm-out" for="tm-in"></output>
+      </div>
+      <div class="strip" id="strip"></div>
+    </div>
+    <aside class="panel" id="panel" aria-label="解説"></aside>
+  </section>
+
+  <section class="view" id="v-list" aria-label="一覧表"><div class="wide" id="list"></div></section>
+  <section class="view" id="v-quiz" aria-label="クイズ"><div class="wrap"><div class="quiz" id="quiz"></div></div></section>
+</main>
+
+<footer class="credits">
+  <h2>データと図について</h2>
+  <ul>
+    <li>国ごとの貿易と品目の流れは、フランスの国際経済研究所 CEPII の <a href="https://www.cepii.fr/CEPII/en/bdd_modele/bdd_modele_item.asp?id=37">BACI（V202601）</a>から集計しました（<a href="https://www.etalab.gouv.fr/licence-ouverte-open-licence/">Etalab Open Licence 2.0</a>。Gaulier &amp; Zignago, 2010）。国際連合の貿易統計で、輸出した国と輸入した国の報告のずれを整えたデータです。日本の財務省の統計とは、金額や割合が少しちがいます。</li>
+    <li>品目は、国際的な分類（HS1992年版）をもとに、このサイトでまとめました。集積回路は機械類に、はきものは布といっしょにしています。輸出には、輸入した物をそのまま売る分もふくまれる国があります。台湾の値は、統計の「ほかに分類されないアジア」のものです。1995年の南アフリカ共和国は、まわりの国を合わせた値です。</li>
+    <li>貿易の値は2024年と1995年のものです。2026年のホルムズ海峡の混乱など、そのあとの変化は入っていません。</li>
+    <li>コンテナの取扱量は、<a href="https://www.mlit.go.jp/statistics/details/content/002045536.pdf">国土交通省の資料</a>（2024年の速報値。Lloyd's List による）、空港の旅客数は国際空港評議会（ACI）の2024年の値（<a href="https://en.wikipedia.org/wiki/List_of_busiest_airports_by_international_passenger_traffic">Wikipedia</a> の一覧）です。</li>
+    <li>日本の輸送の割合は、<a href="https://www.mlit.go.jp/road/toukei_chousa/road_db/pdf/2026/15-1.pdf">国土交通省の資料</a>によります。旅客は、2010年度から自家用車を数えなくなったので、2009年度までをくらべました。</li>
+    <li>「遠回りくらべ」の距離のうち、スエズ運河と北極海航路は<a href="https://www.mlit.go.jp/sogoseisaku/ocean_policy/content/001476544.pdf">国土交通省の資料</a>の値、ほかはこの地図の線の長さから計算した目安です。日数は、時速約33km（18ノット）で休まず進むとしたときの目安で、港に寄る時間はふくみません。鉄道は5日としました。</li>
+    <li>インターネット、携帯電話、固定電話は、<a href="https://data.worldbank.org/">世界銀行</a>の値です（<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>。もとは国際電気通信連合）。</li>
+    <li>観光客の数、収入、支出は、国連世界観光機関の値です（<a href="https://en.wikipedia.org/wiki/World_Tourism_rankings">Wikipedia</a> の一覧）。アラブ首長国連邦の観光収入は、2025年の値がまだないので入れていません（2024年は570億ドル）。日本を訪れた人の数は、<a href="https://www.jnto.go.jp/statistics/data/_files/20260121_1615-3.pdf">日本政府観光局</a>の推計値です。</li>
+    <li>海底ケーブルの割合と陸揚げの場所は、<a href="https://www.soumu.go.jp/johotsusintokei/whitepaper/ja/r05/html/nd132130.html">総務省「情報通信白書」</a>によります。</li>
+    <li>産業別の就業者の割合は、<a href="https://data.worldbank.org/indicator/SL.SRV.EMPL.ZS">世界銀行</a>の値です（<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>。もとは国際労働機関 ILO の推計、2025年）。日本の1950年と1970年は国勢調査（<a href="https://www.ipss.go.jp/syoushika/tohkei/Data/Popular2026/T08-07.files/sheet001.htm">国立社会保障・人口問題研究所の表</a>）で、数え方が少しちがいます。</li>
+    <li>店の売り上げは、経済産業省の商業動態統計（2025年の速報値。<a href="https://www.kyushu.meti.go.jp/keiki/chosa/store_pdf/store_2025cy.pdf">九州経済産業局の資料</a>など）、百貨店の1991年は<a href="https://www.meti.go.jp/statistics/toppage/report/archive/kako/20170217_1.html">経済産業省の分析</a>、ネット通販は経済産業省の「電子商取引に関する市場調査」（<a href="https://netshop.impress.co.jp/n/2026/10/21/16900">2025年の値の記事</a>）によります。</li>
+    <li>商店街は<a href="https://www.chusho.meti.go.jp/shogyo/shogyo/2022/220408shoutengai.html">中小企業庁の調査（2021年度）</a>、買い物に困る人は<a href="https://www.maff.go.jp/j/press/kanbo/kihyo01/240227.html">農林水産政策研究所の推計（2020年）</a>、インドのソフトウェアの輸出は<a href="https://rbi.org.in/Scripts/BS_PressReleaseDisplay.aspx?prid=63625">インド準備銀行の調査（2025〜26年度）</a>、コンテンツ産業は<a href="https://www.meti.go.jp/shingikai/mono_info_service/entertainment_creative/pdf/20250624_1.pdf">経済産業省の資料</a>によります。</li>
+    <li>「買い物の場所」の街の模型は、時代ごとの特徴をまとめた模式図で、実在の町ではありません。</li>
+    <li>航路、海底ケーブル、鉄道、川、パイプラインの線は、おもな所だけをかいた模式図です。</li>
+    <li>海峡や運河の説明は、2026年12月の時点です。ホルムズ海峡と紅海の状況は、変わり続けています。</li>
+    <li>海岸線と国の形は Natural Earth によります。おもに実効支配にもとづく線で、日本の教科書の表記と異なる所があります。</li>
+  </ul>
+</footer>
+
+<script src="assets/data/world.js"></script>
+<script src="assets/data/countries.js"></script>
+<script src="assets/data/trade-flows.js"></script>
+<script src="assets/data/trade-goods.js"></script>
+<script src="assets/data/trade-top.js"></script>
+<script src="assets/data/net-stats.js"></script>
+<script src="assets/data/shop-content.js"></script>
+<script src="assets/data/jobs-stats.js"></script>
+<script src="assets/data/trade-content.js"></script>
+<script src="assets/data/units.js"></script>
+<script src="assets/js/common.js"></script>
+<script src="assets/js/geomap.js"></script>
+<script src="assets/js/flow.js"></script>
+<script src="assets/js/trade-figs.js"></script>
+<script src="assets/js/town.js"></script>
+<script src="assets/js/shop-figs.js"></script>
+<script src="assets/js/shop.js"></script>
+<script src="assets/js/trade.js"></script>
+<script src="assets/data/links.js"></script>
+<script src="assets/data/link-lands.js"></script>
+<script src="assets/js/links.js"></script>
+</body>
+</html>

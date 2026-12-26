@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>環境問題と災害 | 高校地理攻略</title>
+<meta name="description" content="温暖化・砂漠化・酸性雨などの環境問題と、地震・津波・高潮・洪水などの日本の災害を、原因から結果までつまみで動かせる図で学ぶ。世界と日本の地図、危ない土地がわかる防災の町、赤シート、クイズつきの高校地理の学習ページ。">
+<link rel="stylesheet" href="assets/css/site.css">
+<link rel="stylesheet" href="assets/css/unit.css">
+<link rel="stylesheet" href="assets/css/landform.css">
+<link rel="stylesheet" href="assets/css/terrain.css">
+<link rel="stylesheet" href="assets/css/agriculture.css">
+<link rel="stylesheet" href="assets/css/industry.css">
+<link rel="stylesheet" href="assets/css/population.css">
+<link rel="stylesheet" href="assets/css/culture.css">
+<link rel="stylesheet" href="assets/css/trade.css">
+<link rel="stylesheet" href="assets/css/environment.css">
+<link rel="stylesheet" href="assets/css/start.css">
+</head>
+<body class="cult trd envi" data-unit="environment">
+<header class="top">
+  <a class="brand" href="index.html">高校地理<span>攻略</span></a>
+  <h1>環境問題と災害</h1>
+  <nav class="tabs" aria-label="環境問題と災害の内容">
+    <a href="#env">環境問題</a><a href="#start">まずこの5つ</a><a href="#dis">日本の災害</a><a href="#town">防災の町</a><a href="#list">一覧表</a><a href="#quiz">クイズ</a>
+  </nav>
+  <button class="sheet-btn" id="sheet" type="button" aria-pressed="false"><i></i>赤シート</button>
+</header>
+
+<main>
+  <section class="view" id="v-start" aria-label="まずこの5つ"><div class="wrap" id="start"></div></section>
+  <section class="view" id="v-map" aria-label="図と地図">
+    <div class="left">
+      <div class="legend" id="legend" role="group" aria-label="見るものを選ぶ"></div>
+      <div class="stage mech" id="mech-fig" hidden><svg viewBox="0 0 1000 460" role="img" id="mech-svg"></svg></div>
+      <div class="stage tr-stage" id="town-fig" aria-label="防災の町の立体図" hidden><p class="tr-wait">町をつくっています</p></div>
+      <div class="stage" id="stage" aria-label="環境問題と災害の地図">
+        <div class="ag-top"><div class="map-key" id="key" hidden></div></div>
+        <div class="map-ui ui-layers" id="layers">
+          <button type="button" data-layer="names" aria-pressed="true">名前</button>
+          <button type="button" data-layer="border" aria-pressed="true">国境</button>
+        </div>
+        <div class="map-ui ui-zoom" id="zoom">
+          <button type="button" data-zoom="1.6" aria-label="拡大">＋</button><button type="button" data-zoom="0.625" aria-label="縮小">−</button><button type="button" data-zoom="0" aria-label="全体を表示">全体</button>
+        </div>
+      </div>
+      <div class="time" id="time" hidden>
+        <button type="button" class="play" id="play" aria-label="はじめから動かす"></button>
+        <label class="tm"><span class="tm-n" id="tm-name">図の進みぐあい</span><input type="range" id="tm-in" min="0" max="1" step="0.004" value="0"></label>
+        <output id="tm-out" for="tm-in" hidden></output>
+        <div class="stg" id="stg" role="group" aria-label="4つの段階"></div>
+      </div>
+      <div class="strip" id="strip"></div>
+    </div>
+    <aside class="panel" id="panel" aria-label="解説"></aside>
+  </section>
+
+  <section class="view" id="v-list" aria-label="一覧表"><div class="wide" id="list"></div></section>
+  <section class="view" id="v-quiz" aria-label="クイズ"><div class="wrap"><div class="quiz" id="quiz"></div></div></section>
+</main>
+
+<footer class="credits">
+  <h2>データと図について</h2>
+  <ul>
+    <li>しくみの図と防災の町は、原因と結果の順番をつかむための模式図です。大きさや高さ、進む速さは、わかりやすいように変えています。</li>
+    <li>国ごとの二酸化炭素の排出量（2024年）と森林の割合は、<a href="https://data.worldbank.org/">世界銀行</a>の値です（<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>）。排出量は、土地の使い方が変わったことによる分をふくみません。もとの資料は、排出量が欧州委員会の EDGAR、森林が国連食糧農業機関（FAO）です。旧ソ連などの国は、森林の1990年の値がないので、1992〜93年の値とくらべました。</li>
+    <li>二酸化炭素の濃さは<a href="https://gml.noaa.gov/ccgg/trends/">アメリカ海洋大気庁（NOAA）</a>、世界の平均気温は<a href="https://data.giss.nasa.gov/gistemp/">アメリカ航空宇宙局（NASA）の GISTEMP</a>、オゾンホールの面積は<a href="https://www.data.jma.go.jp/env/ozonehp/link_hole_areamax.html">気象庁</a>の値です。オゾン層の見通しは、<a href="https://csl.noaa.gov/assessments/ozone/2026/">世界気象機関などの2026年の評価</a>によります。</li>
+    <li>地震の場所は、<a href="https://earthquake.usgs.gov/earthquakes/search/">アメリカ地質調査所（USGS）</a>の一覧から、1990年以降のマグニチュード6以上をのせました。過去の地震の規模と被害は、<a href="https://www.data.jma.go.jp/eqev/data/higai/higai1996-new.html">気象庁</a>の一覧によります。能登半島地震の死者の数は、災害のあとの体調の悪化などでなくなった人をふくみ、今後変わることがあります。</li>
+    <li>南海トラフの地震の確率は、<a href="https://www.jishin.go.jp/evaluation/long_term_evaluation/lte_summary/">地震調査研究推進本部</a>の2025年9月の見直しによります。計算のしかたによって、20〜50%という値も示されています。</li>
+    <li>台風の平年値、津波と火山の説明は<a href="https://www.jma.go.jp/">気象庁</a>、土砂災害の件数は国土交通省（2025年）、酸性雨の値は環境省（2023年度）によります。防災気象情報は、2026年5月に始まった新しい形です。</li>
+    <li>豪雪地帯は、法律で指定された道府県です。割合は2010年代の値です。冷害のおこりやすい県は、1993年の作況指数などをもとに、このサイトで選びました。</li>
+    <li>火山は、教科書によく出るものを選びました。酸性雨、砂漠化、海のごみの場所の円やピンは、おおよその位置です。</li>
+    <li>プレートの境界は Peter Bird（2003）の PB2002 によります。海岸線、国と都道府県の形は Natural Earth によります。おもに実効支配にもとづく線で、日本の教科書の表記と異なる所があります。</li>
+    <li>乾燥帯の範囲は、Beck ほか（2023）の気候データから計算しました。</li>
+    <li>防災の町の危なさは、土地の種類ごとのめやすです。じっさいの場所は、市町村のハザードマップで確かめてください。</li>
+  </ul>
+</footer>
+
+<script src="assets/data/world.js"></script>
+<script src="assets/data/countries.js"></script>
+<script src="assets/data/climate-zones.js"></script>
+<script src="assets/data/plates.js"></script>
+<script src="assets/data/japan.js"></script>
+<script src="assets/data/env-stats.js"></script>
+<script src="assets/data/env-content.js"></script>
+<script src="assets/data/units.js"></script>
+<script src="assets/js/common.js"></script>
+<script src="assets/js/geomap.js"></script>
+<script src="assets/js/relief.js"></script>
+<script src="assets/js/terrain-scenes.js"></script>
+<script src="assets/js/mech.js"></script>
+<script src="assets/js/mech-dis.js"></script>
+<script src="assets/js/env-figs.js"></script>
+<script src="assets/js/environment.js"></script>
+<script src="assets/data/links.js"></script>
+<script src="assets/data/link-lands.js"></script>
+<script src="assets/js/links.js"></script>
+</body>
+</html>

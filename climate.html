@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>気候区分 | 高校地理攻略</title>
+<meta name="description" content="ケッペンの気候区分を、選ぶと光る世界地図、雨温図、判定の練習、赤シート、クイズで覚える高校地理の学習ページ。">
+<link rel="stylesheet" href="assets/css/site.css">
+<link rel="stylesheet" href="assets/css/unit.css">
+<link rel="stylesheet" href="assets/css/start.css">
+<link rel="stylesheet" href="assets/css/climate.css">
+</head>
+<body data-unit="climate">
+<header class="top">
+  <a class="brand" href="index.html">高校地理<span>攻略</span></a>
+  <h1>気候区分</h1>
+  <nav class="tabs" aria-label="気候区分の内容">
+    <a href="#map">地図</a><a href="#start">まずこの6つ</a><a href="#judge">雨温図で判定</a><a href="#list">一覧表</a><a href="#quiz">クイズ</a>
+  </nav>
+  <button class="sheet-btn" id="sheet" type="button" aria-pressed="false"><i></i>赤シート</button>
+</header>
+
+<main>
+  <section class="view" id="v-start" aria-label="まずこの6つ"><div class="wrap" id="start"></div></section>
+
+  <section class="view" id="v-map" aria-label="地図">
+    <div class="left">
+      <div class="legend" id="legend" role="group" aria-label="気候区分を選ぶ"></div>
+      <div class="stage" id="stage" aria-label="世界の気候区分の地図">
+        <div class="map-ui ui-layers" id="layers">
+          <button type="button" data-layer="grid" aria-pressed="true">緯線</button>
+          <button type="button" data-layer="currents" aria-pressed="false">海流</button>
+          <button type="button" data-layer="belts" aria-pressed="false">気圧帯</button>
+          <div class="ui-season" id="season" hidden><button type="button" data-season="-1" aria-pressed="false">1月</button><button type="button" data-season="1" aria-pressed="true">7月</button></div>
+          <button type="button" data-layer="border" aria-pressed="false">国境</button>
+        </div>
+        <div class="map-ui ui-zoom" id="zoom">
+          <button type="button" data-zoom="1.6" aria-label="拡大">＋</button><button type="button" data-zoom="0.625" aria-label="縮小">−</button><button type="button" data-zoom="0" aria-label="世界全体を表示">全体</button>
+        </div>
+      </div>
+      <div class="strip" id="strip"></div>
+    </div>
+    <aside class="panel" id="panel" aria-live="polite"></aside>
+  </section>
+
+  <section class="view" id="v-judge" aria-label="雨温図で判定"><div class="wrap" id="judge"></div></section>
+  <section class="view" id="v-list" aria-label="一覧表"><div class="wide" id="list"></div></section>
+  <section class="view" id="v-quiz" aria-label="クイズ"><div class="wrap"><div class="quiz" id="quiz"></div></div></section>
+</main>
+
+<footer class="credits">
+  <h2>データと地図について</h2>
+  <ul>
+    <li>気候区分は、Beck et al. (2023) <cite>Scientific Data</cite> 10, 724 の月別気温・降水量（1991〜2020年平均、CC BY 4.0）から、高校地理の基準（C と D の境は最寒月−3℃）で計算し、細かい斑点をならしたものです。教科書の地図とは境界が少しちがう所があります。</li>
+    <li>雨温図は、気象庁「<a href="https://www.data.jma.go.jp/cpd/monitor/nrmlist/">世界の地点別平年値</a>」「<a href="https://www.data.jma.go.jp/stats/etrn/">過去の気象データ検索</a>」（1991〜2020年平年値）を加工して作成しました。</li>
+    <li>海岸線と国境は Natural Earth によります。国境は実効支配にもとづく線で、日本の教科書の表記と異なる所があります。</li>
+    <li>海流・気圧帯・風の矢印は、位置関係をつかむための模式図です。</li>
+  </ul>
+</footer>
+
+<script src="assets/data/world.js"></script>
+<script src="assets/data/climate-zones.js"></script>
+<script src="assets/data/climate-content.js"></script>
+<script src="assets/data/stations.js"></script>
+<script src="assets/data/units.js"></script>
+<script src="assets/js/common.js"></script>
+<script src="assets/js/geomap.js"></script>
+<script src="assets/js/climagraph.js"></script>
+<script src="assets/js/climate.js"></script>
+<script src="assets/data/links.js"></script>
+<script src="assets/data/link-lands.js"></script>
+<script src="assets/js/links.js"></script>
+</body>
+</html>

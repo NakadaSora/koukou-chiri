@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>農業 | 高校地理攻略</title>
+<meta name="description" content="世界の農業地域区分と、作物の生産国・輸出国、食料問題、水産業、林業を、選ぶと光る世界地図、しくみの図、赤シート、クイズで覚える高校地理の学習ページ。">
+<link rel="stylesheet" href="assets/css/site.css">
+<link rel="stylesheet" href="assets/css/unit.css">
+<link rel="stylesheet" href="assets/css/landform.css">
+<link rel="stylesheet" href="assets/css/start.css">
+<link rel="stylesheet" href="assets/css/agriculture.css">
+</head>
+<body data-unit="agriculture">
+<header class="top">
+  <a class="brand" href="index.html">高校地理<span>攻略</span></a>
+  <h1>農業</h1>
+  <nav class="tabs" aria-label="農業の内容">
+    <a href="#map">農業地域</a><a href="#start">まずこの7つ</a><a href="#crop">作物の産地</a><a href="#food">食料<span class="wide-only">・水産・林業</span></a><a href="#list">一覧表</a><a href="#quiz">クイズ</a>
+  </nav>
+  <button class="sheet-btn" id="sheet" type="button" aria-pressed="false"><i></i>赤シート</button>
+</header>
+
+<main>
+  <section class="view" id="v-start" aria-label="まずこの7つ"><div class="wrap" id="start"></div></section>
+  <section class="view" id="v-map" aria-label="地図">
+    <div class="left">
+      <div class="legend" id="legend" role="group" aria-label="光らせるものを選ぶ"></div>
+      <div class="stage" id="stage" aria-label="世界の農業の地図">
+        <div class="ag-top" id="ag-top">
+          <div class="map-ui ui-season" id="metric" role="group" aria-label="生産と輸出の切り替え" hidden>
+            <button type="button" data-metric="prod">生産</button><button type="button" data-metric="exp">輸出</button>
+          </div>
+          <div class="map-key" id="key" hidden></div>
+        </div>
+        <div class="map-ui ui-layers" id="layers">
+          <button type="button" data-layer="p1000" data-for="map" aria-pressed="false">雨1000mmの線</button>
+          <button type="button" data-layer="p500" data-for="map" aria-pressed="false">雨500mmの線</button>
+          <button type="button" data-layer="w100" data-for="map" aria-pressed="false">西経100度</button>
+          <button type="button" data-layer="rank" data-for="crop food" aria-pressed="false">上位の国</button>
+          <button type="button" data-layer="pins" data-for="crop" aria-pressed="false">主な産地</button>
+          <button type="button" data-layer="grid" aria-pressed="false">緯線</button>
+          <button type="button" data-layer="border" aria-pressed="false">国境</button>
+        </div>
+        <div class="map-ui ui-zoom" id="zoom">
+          <button type="button" data-zoom="1.6" aria-label="拡大">＋</button><button type="button" data-zoom="0.625" aria-label="縮小">−</button><button type="button" data-zoom="0" aria-label="世界全体を表示">全体</button>
+        </div>
+      </div>
+      <div class="strip" id="strip"></div>
+    </div>
+    <aside class="panel" id="panel" aria-label="解説"></aside>
+  </section>
+
+  <section class="view" id="v-list" aria-label="一覧表"><div class="wide" id="list"></div></section>
+  <section class="view" id="v-quiz" aria-label="クイズ"><div class="wrap"><div class="quiz" id="quiz"></div></div></section>
+</main>
+
+<footer class="credits">
+  <h2>データと地図について</h2>
+  <ul>
+    <li>作物の生産と輸出は、FAO. 2025–2026. FAOSTAT: Crops and livestock products（<a href="https://www.fao.org/faostat/en/#data/QCL">生産</a>、<a href="https://www.fao.org/faostat/en/#data/TCL">貿易</a>、2026年12月に取得、<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>）から割合を計算しました。2024年の値で、パーム油の生産だけ2023年です。FAO の推計をふくみ、教科書や統計集の年度とは順位がちがうことがあります。FAO がこのサイトを推奨しているわけではありません。</li>
+    <li>輸出には、輸入した品物の再輸出をふくみます。香港、マカオ、台湾は中国と分けて数えています。</li>
+    <li>穀物の自給率、1人1日の食料、木材の生産と輸出は、FAO. 2026. FAOSTAT: <a href="https://www.fao.org/faostat/en/#data/FBS">Food Balances</a>、<a href="https://www.fao.org/faostat/en/#data/FO">Forestry</a>（2026年12月に取得、CC BY 4.0）から計算しました。穀物の自給率は、国内の生産量を国内で使った量（家畜の飼料をふくむ）で割った値で、日本でよく使うカロリーベースの食料自給率とはちがいます。</li>
+    <li>栄養不足の割合、漁獲量、養殖の生産量は、世界銀行の <a href="https://data.worldbank.org/indicator/SN.ITK.DEFC.ZS">World Development Indicators</a>（もとは FAO、CC BY 4.0）によります。漁獲量と養殖には海藻をふくみます。</li>
+    <li>日本の品目別の自給率は、農林水産省「<a href="https://www.maff.go.jp/j/zyukyu/zikyu_ritu/012.html">食料自給率</a>」、日本の漁業のうつりかわりは、水産庁「<a href="https://www.jfa.maff.go.jp/j/kikaku/wpaper/r05_h/trend/1/t1_2_1.html">令和5年度 水産白書</a>」を加工しました。漁場と海流は、位置関係をつかむための模式図です。</li>
+    <li>農業地域区分は、ホイットルセーの区分をもとに、位置関係をつかむために描いた模式図です。教科書や地図帳によって、塗り分けや区分の名前がちがう所があります。</li>
+    <li>降水量の線と、産地の気温・降水量は、Beck et al. (2023) <cite>Scientific Data</cite> 10, 724 の月別気温・降水量（1991〜2020年平均、CC BY 4.0）から計算しました。</li>
+    <li>海岸線と国の形は Natural Earth によります。おもに実効支配にもとづく線で、日本の教科書の表記と異なる所があります。北方領土は日本、クリミア半島はウクライナとして塗っています。</li>
+    <li>しくみの図は、わかりやすくするために形や大きさを変えています。</li>
+  </ul>
+</footer>
+
+<script src="assets/data/world.js"></script>
+<script src="assets/data/agri-zones.js"></script>
+<script src="assets/data/countries.js"></script>
+<script src="assets/data/crop-stats.js"></script>
+<script src="assets/data/crop-climate.js"></script>
+<script src="assets/data/agri-content.js"></script>
+<script src="assets/data/food-stats.js"></script>
+<script src="assets/data/food-content.js"></script>
+<script src="assets/data/units.js"></script>
+<script src="assets/js/common.js"></script>
+<script src="assets/js/geomap.js"></script>
+<script src="assets/js/farm-figs.js"></script>
+<script src="assets/js/food-figs.js"></script>
+<script src="assets/js/food.js"></script>
+<script src="assets/js/agriculture.js"></script>
+<script src="assets/data/links.js"></script>
+<script src="assets/data/link-lands.js"></script>
+<script src="assets/js/links.js"></script>
+</body>
+</html>

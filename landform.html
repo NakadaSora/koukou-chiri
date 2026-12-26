@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>大地形 | 高校地理攻略</title>
+<meta name="description" content="プレートの境界と造山帯を、選ぶと光る世界地図、断面図、赤シート、クイズで覚える高校地理の学習ページ。">
+<link rel="stylesheet" href="assets/css/site.css">
+<link rel="stylesheet" href="assets/css/unit.css">
+<link rel="stylesheet" href="assets/css/landform.css">
+<link rel="stylesheet" href="assets/css/start.css">
+</head>
+<body data-unit="landform">
+<header class="top">
+  <a class="brand" href="index.html">高校地理<span>攻略</span></a>
+  <h1>大地形</h1>
+  <nav class="tabs" aria-label="大地形の内容">
+    <a href="#map">造山帯と境界</a><a href="#start">まずこの6つ</a><a href="#plate">プレート</a><a href="#list">一覧表</a><a href="#quiz">クイズ</a>
+  </nav>
+  <button class="sheet-btn" id="sheet" type="button" aria-pressed="false"><i></i>赤シート</button>
+</header>
+
+<main>
+  <section class="view" id="v-start" aria-label="まずこの6つ"><div class="wrap" id="start"></div></section>
+  <section class="view" id="v-map" aria-label="地図">
+    <div class="left">
+      <div class="legend" id="legend" role="group" aria-label="光らせるものを選ぶ"></div>
+      <div class="stage" id="stage" aria-label="世界の大地形の地図">
+        <div class="map-key" id="key" hidden></div>
+        <div class="map-ui ui-layers" id="layers">
+          <button type="button" data-layer="volcano" aria-pressed="false">火山</button>
+          <button type="button" data-layer="quake" aria-pressed="false">大地震</button>
+          <button type="button" data-layer="res" aria-pressed="false">資源</button>
+          <button type="button" data-layer="motion" aria-pressed="false">プレートの動き</button>
+          <button type="button" data-layer="grid" aria-pressed="false">緯線</button>
+          <button type="button" data-layer="border" aria-pressed="false">国境</button>
+        </div>
+        <div class="map-ui ui-zoom" id="zoom">
+          <button type="button" data-zoom="1.6" aria-label="拡大">＋</button><button type="button" data-zoom="0.625" aria-label="縮小">−</button><button type="button" data-zoom="0" aria-label="世界全体を表示">全体</button>
+        </div>
+      </div>
+      <div class="strip" id="strip"></div>
+    </div>
+    <aside class="panel" id="panel" aria-live="polite"></aside>
+  </section>
+
+  <section class="view" id="v-list" aria-label="一覧表"><div class="wide" id="list"></div></section>
+  <section class="view" id="v-quiz" aria-label="クイズ"><div class="wrap"><div class="quiz" id="quiz"></div></div></section>
+</main>
+
+<footer class="credits">
+  <h2>データと地図について</h2>
+  <ul>
+    <li>プレートの境界は、Bird (2003) <cite>Geochemistry, Geophysics, Geosystems</cite> 4(3), 1027 の PB2002 を、Hugo Ahlenius, Nordpil が変換したデータ（<a href="https://github.com/fraxen/tectonicplates">tectonicplates</a>、<a href="https://opendatacommons.org/licenses/by/1-0/">ODC-By 1.0</a>）です。もとの52枚を、高校で習う14枚にまとめました。境界の種類は、プレートの動きと照らし合わせて分けています。</li>
+    <li>プレートの動く向きと速さは、NNR-MORVEL56（Argus et al. 2011 <cite>Geochemistry, Geophysics, Geosystems</cite> 12, Q11001）から計算しました。地球全体の平均を基準にした値なので、アフリカなどを止めて描いた教科書の図とは、向きや速さがちがいます。</li>
+    <li>安定陸塊と造山帯の範囲は、位置関係をつかむための模式図です。教科書や地図帳によって、塗り分けがちがう所があります。</li>
+    <li>地震の震央と規模は USGS（日本の地震の規模は気象庁）、海岸線と国境は Natural Earth によります。国境は実効支配にもとづく線で、日本の教科書の表記と異なる所があります。</li>
+    <li>断面図は、しくみを示すために高さや厚さを強調しています。山の高さは、およその値です。</li>
+  </ul>
+</footer>
+
+<script src="assets/data/world.js"></script>
+<script src="assets/data/landform-zones.js"></script>
+<script src="assets/data/plates.js"></script>
+<script src="assets/data/landform-content.js"></script>
+<script src="assets/data/units.js"></script>
+<script src="assets/js/common.js"></script>
+<script src="assets/js/geomap.js"></script>
+<script src="assets/js/section.js"></script>
+<script src="assets/js/landform.js"></script>
+<script src="assets/data/links.js"></script>
+<script src="assets/data/link-lands.js"></script>
+<script src="assets/js/links.js"></script>
+</body>
+</html>

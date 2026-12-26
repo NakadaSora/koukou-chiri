@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>小地形 | 高校地理攻略</title>
+<meta name="description" content="河川・海岸・サンゴ礁・氷河・カルストの地形を、押すと光る立体の図、地形図、でき方の図、クイズで覚える高校地理の学習ページ。">
+<link rel="stylesheet" href="assets/css/site.css">
+<link rel="stylesheet" href="assets/css/unit.css">
+<link rel="stylesheet" href="assets/css/landform.css">
+<link rel="stylesheet" href="assets/css/terrain.css">
+<link rel="stylesheet" href="assets/css/start.css">
+</head>
+<body class="terrain" data-unit="terrain">
+<header class="top">
+  <a class="brand" href="index.html">高校地理<span>攻略</span></a>
+  <h1>小地形</h1>
+  <nav class="tabs" aria-label="小地形の内容">
+    <a href="#river">河川</a><a href="#start">まずこの6つ</a><a href="#coast">海岸</a><a href="#reef">サンゴ礁</a><a href="#glacier">氷河</a><a href="#karst">カルスト</a><a href="#list">一覧表</a><a href="#quiz">クイズ</a>
+  </nav>
+  <button class="sheet-btn" id="sheet" type="button" aria-pressed="false"><i></i>赤シート</button>
+</header>
+
+<main>
+  <section class="view" id="v-start" aria-label="まずこの6つ"><div class="wrap" id="start"></div></section>
+  <section class="view" id="v-map" aria-label="地形の図">
+    <div class="left">
+      <div class="legend tr" id="legend" role="group" aria-label="光らせる地形を選ぶ"></div>
+      <div class="stage tr-stage" id="stage"><p class="tr-wait">図をつくっています</p></div>
+      <div class="tr-bar" id="bar">
+        <div class="seg" role="group" aria-label="見る向き"><button type="button" data-view="3d" aria-pressed="true">立体</button><button type="button" data-view="map" aria-pressed="false">地形図</button></div>
+        <button type="button" class="tg" data-toggle="contour" aria-pressed="false">等高線</button>
+        <button type="button" class="tg" data-toggle="names" aria-pressed="true">名前</button>
+        <label class="lv" id="lv"><b id="lv-name"></b><span id="lv-from"></span><input type="range" id="lv-in" min="0" max="1" step="0.01" value="0"><span id="lv-to"></span></label>
+      </div>
+      <div class="strip" id="strip"></div>
+    </div>
+    <aside class="panel" id="panel" aria-live="polite"></aside>
+  </section>
+
+  <section class="view" id="v-list" aria-label="一覧表"><div class="wide" id="list"></div></section>
+  <section class="view" id="v-quiz" aria-label="クイズ"><div class="wrap"><div class="quiz" id="quiz"></div></div></section>
+</main>
+
+<footer class="credits">
+  <h2>図と資料について</h2>
+  <ul>
+    <li>5つの図は、地形の並び方と形をつかむための模式図です。実在の場所ではなく、高さや大きさの比は強調しています。「地形図」も、この図を真上から見たもので、国土地理院の地形図ではありません。</li>
+    <li>地形の定義と日本の代表例は、国土地理院「<a href="https://www.gsi.go.jp/kikaku/tenkei_top.html">日本の典型地形</a>」を参考にしました。教科書によって、呼び方や分け方がちがうことがあります。</li>
+    <li>場所を示す世界地図の海岸線は、Natural Earth によります。</li>
+  </ul>
+</footer>
+
+<script src="assets/data/world.js"></script>
+<script src="assets/data/terrain-content.js"></script>
+<script src="assets/data/units.js"></script>
+<script src="assets/js/common.js"></script>
+<script src="assets/js/geomap.js"></script>
+<script src="assets/js/relief.js"></script>
+<script src="assets/js/terrain-scenes.js"></script>
+<script src="assets/js/steps.js"></script>
+<script src="assets/js/terrain.js"></script>
+<script src="assets/data/links.js"></script>
+<script src="assets/data/link-lands.js"></script>
+<script src="assets/js/links.js"></script>
+</body>
+</html>

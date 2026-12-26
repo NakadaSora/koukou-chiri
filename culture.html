@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>民族・宗教・国家 | 高校地理攻略</title>
+<meta name="description" content="宗教と言葉の分布が光る世界地図、宗教の系統図、船を動かせる領海と排他的経済水域の断面図、国境と国家群、赤シート、クイズで覚える高校地理の学習ページ。">
+<link rel="stylesheet" href="assets/css/site.css">
+<link rel="stylesheet" href="assets/css/unit.css">
+<link rel="stylesheet" href="assets/css/landform.css">
+<link rel="stylesheet" href="assets/css/agriculture.css">
+<link rel="stylesheet" href="assets/css/industry.css">
+<link rel="stylesheet" href="assets/css/population.css">
+<link rel="stylesheet" href="assets/css/culture.css">
+<link rel="stylesheet" href="assets/css/start.css">
+</head>
+<body class="cult" data-unit="culture">
+<header class="top">
+  <a class="brand" href="index.html">高校地理<span>攻略</span></a>
+  <h1>民族・宗教・国家</h1>
+  <nav class="tabs" aria-label="民族・宗教・国家の内容">
+    <a href="#faith">宗教</a><a href="#start">まずこの6つ</a><a href="#lang">言語</a><a href="#nation">民族<span class="wide-only">と国境</span></a><a href="#union">国家<span class="wide-only">群</span></a><a href="#sea"><span class="wide-only">領土と</span>海</a><a href="#list">一覧表</a><a href="#quiz">クイズ</a>
+  </nav>
+  <button class="sheet-btn" id="sheet" type="button" aria-pressed="false"><i></i>赤シート</button>
+</header>
+
+<main>
+  <section class="view" id="v-start" aria-label="まずこの6つ"><div class="wrap" id="start"></div></section>
+  <section class="view" id="v-map" aria-label="図と地図">
+    <div class="left">
+      <div class="legend" id="legend" role="group" aria-label="見るものを選ぶ"></div>
+      <div class="stage" id="stage" aria-label="民族・宗教・国家の地図">
+        <div class="ag-top"><div class="map-key" id="key" hidden></div></div>
+        <div class="map-ui ui-layers" id="layers">
+          <button type="button" data-layer="flows" data-for="faith" aria-pressed="false">広まった道</button>
+          <button type="button" data-layer="sites" data-for="faith" aria-pressed="false">聖地</button>
+          <button type="button" data-layer="names" data-for="nation union off" aria-pressed="true">名前</button>
+          <button type="button" data-layer="border" data-for="faith lang off nation union isles" aria-pressed="true">国境</button>
+        </div>
+        <div class="map-ui ui-zoom" id="zoom">
+          <button type="button" data-zoom="1.6" aria-label="拡大">＋</button><button type="button" data-zoom="0.625" aria-label="縮小">−</button><button type="button" data-zoom="0" aria-label="全体を表示">全体</button>
+        </div>
+      </div>
+      <div class="stage figst" id="tree-fig" hidden></div>
+      <div class="stage figst" id="sea-fig" hidden></div>
+      <div class="time" id="time" hidden>
+        <button type="button" class="play" id="play" aria-label="船を動かす"></button>
+        <label class="tm"><span class="tm-n">船の位置（海岸からの海里）</span><input type="range" id="tm-in" min="1" max="250" step="1" value="6"><span class="tm-t" id="tm-ticks" aria-hidden="true"></span></label>
+        <output id="tm-out" for="tm-in"></output>
+      </div>
+      <div class="strip" id="strip"></div>
+    </div>
+    <aside class="panel" id="panel" aria-label="解説"></aside>
+  </section>
+
+  <section class="view" id="v-list" aria-label="一覧表"><div class="wide" id="list"></div></section>
+  <section class="view" id="v-quiz" aria-label="クイズ"><div class="wrap"><div class="quiz" id="quiz"></div></div></section>
+</main>
+
+<footer class="credits">
+  <h2>データと図について</h2>
+  <ul>
+    <li>宗教と言葉の分布は、国ごとに代表を1つ決め、国の中の大きなちがいを加えて、このサイトで描いた模式図です。じっさいには、1つの地域にいろいろな宗教や言葉の人がいます。伝統的な信仰や、特定の宗教を信じない人は示していません。教科書や地図帳と、範囲や分け方がちがう所があります。</li>
+    <li>地図では、エチオピアとアルメニアの古いキリスト教を正教会と同じ色に、オマーンのイバード派をスンナ派と同じ色にしました。どちらも、別の系統です。</li>
+    <li>宗教ごとの信者の数と割合は、<a href="https://www.pewresearch.org/religion/2025/06/09/how-the-global-religious-landscape-changed-from-2010-to-2020/">Pew Research Center（2025年発表）</a>の2020年の値をもとにしました。イスラム教の「約20億人」は、割合から計算したものです。宗派ごとの割合は、おおよその目安です。</li>
+    <li>民族問題の範囲は模式図です。争いの説明は、立場によって見方がちがいます。犠牲者や難民の数にも幅があります。</li>
+    <li>おもな年・数字・公用語・加盟国は、国際連合、各国の憲法、外務省、水産庁などの資料とくらべました（2026年12月）。ただし、資料で確かめられなかった説明も残っています。公用語は、憲法や法律に定めのない国では、じっさいに広く使われている言葉をあてています。</li>
+    <li>北方領土・竹島・尖閣諸島の説明は、<a href="https://www.mofa.go.jp/mofaj/territory/page1w_000013.html">外務省「日本の領土をめぐる情勢」</a>にもとづく、日本政府の立場です。</li>
+    <li>国家群の加盟国は、2026年12月の時点です。加盟国の人口は、国際連合の <a href="https://population.un.org/wpp/">World Population Prospects 2024</a>（<a href="https://creativecommons.org/licenses/by/3.0/igo/">CC BY 3.0 IGO</a>）の2025年の値を足したものです。</li>
+    <li>日本の海の地図は、海岸と島から200海里と、外国との中間の線を計算した模式図です。正式な境界ではありません。広さは、海上保安庁の値とは少しちがいます。沖ノ鳥島の説明は、<a href="https://www.ktr.mlit.go.jp/keihin/keihin_index130.html">国土交通省京浜河川事務所</a>の資料によります。</li>
+    <li>領海と排他的経済水域の断面図は、横の長さを縮めた模式図です。「海岸から」の距離は、正しくは、海岸の低潮線などをもとに決めた「基線」から測ります。</li>
+    <li>海岸線と国の形は Natural Earth によります。おもに実効支配にもとづく線で、日本の教科書の表記と異なる所があります。北方領土は日本、クリミア半島はウクライナとして塗っています。</li>
+  </ul>
+</footer>
+
+<script src="assets/data/world.js"></script>
+<script src="assets/data/countries.js"></script>
+<script src="assets/data/culture-zones.js"></script>
+<script src="assets/data/culture-lines.js"></script>
+<script src="assets/data/culture-content.js"></script>
+<script src="assets/data/units.js"></script>
+<script src="assets/js/common.js"></script>
+<script src="assets/js/geomap.js"></script>
+<script src="assets/js/faith-tree.js"></script>
+<script src="assets/js/sea-section.js"></script>
+<script src="assets/js/culture-figs.js"></script>
+<script src="assets/js/culture.js"></script>
+<script src="assets/data/links.js"></script>
+<script src="assets/data/link-lands.js"></script>
+<script src="assets/js/links.js"></script>
+</body>
+</html>

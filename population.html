@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>人口と都市 | 高校地理攻略</title>
+<meta name="description" content="年を動かせる人口ピラミッド、押せる都市の模型、出生率・高齢化・大都市が光る世界地図、赤シート、クイズで覚える高校地理の学習ページ。">
+<link rel="stylesheet" href="assets/css/site.css">
+<link rel="stylesheet" href="assets/css/unit.css">
+<link rel="stylesheet" href="assets/css/landform.css">
+<link rel="stylesheet" href="assets/css/agriculture.css">
+<link rel="stylesheet" href="assets/css/industry.css">
+<link rel="stylesheet" href="assets/css/population.css">
+<link rel="stylesheet" href="assets/css/start.css">
+</head>
+<body class="popu" data-unit="population">
+<header class="top">
+  <a class="brand" href="index.html">高校地理<span>攻略</span></a>
+  <h1>人口と都市</h1>
+  <nav class="tabs" aria-label="人口と都市の内容">
+    <a href="#pyr"><span class="wide-only">人口</span>ピラミッド</a><a href="#start">まずこの6つ</a><a href="#pop"><span class="wide-only">世界の</span>人口</a><a href="#city">都市と村<span class="wide-only">落</span></a><a href="#mega">世界の都市</a><a href="#list">一覧表</a><a href="#quiz">クイズ</a>
+  </nav>
+  <button class="sheet-btn" id="sheet" type="button" aria-pressed="false"><i></i>赤シート</button>
+</header>
+
+<main>
+  <section class="view" id="v-start" aria-label="まずこの6つ"><div class="wrap" id="start"></div></section>
+  <section class="view" id="v-map" aria-label="図と地図">
+    <div class="left">
+      <div class="legend" id="legend" role="group" aria-label="見るものを選ぶ"></div>
+      <div class="stage" id="stage" aria-label="世界の人口と都市の地図">
+        <div class="ag-top"><div class="map-key" id="key" hidden></div></div>
+        <div class="map-ui ui-layers" id="layers">
+          <button type="button" data-layer="names" aria-pressed="true">国の名前</button>
+          <button type="button" data-layer="flows" aria-pressed="false">人の移動の矢印</button>
+          <button type="button" data-layer="border" aria-pressed="true">国境</button>
+        </div>
+        <div class="map-ui ui-zoom" id="zoom">
+          <button type="button" data-zoom="1.6" aria-label="拡大">＋</button><button type="button" data-zoom="0.625" aria-label="縮小">−</button><button type="button" data-zoom="0" aria-label="世界全体を表示">全体</button>
+        </div>
+      </div>
+      <div class="stage pst" id="pst" hidden></div>
+      <div class="stage tst" id="town" hidden><div id="town-box"></div><div class="tw-graph" id="graph" hidden></div></div>
+      <div class="time" id="time">
+        <button type="button" class="play" id="play" aria-label="動かす"></button>
+        <label class="tm"><span class="tm-n" id="tm-name">年</span><input type="range" id="tm-in" min="1950" max="2100" step="1" value="2025"><span class="tm-t" id="tm-ticks" aria-hidden="true"></span></label>
+        <output id="tm-out" for="tm-in"></output>
+        <button type="button" class="tg" id="tm-now">今</button>
+        <p class="tm-cap" id="tm-cap" hidden></p>
+      </div>
+      <div class="strip" id="strip"></div>
+    </div>
+    <aside class="panel" id="panel" aria-label="解説"></aside>
+  </section>
+
+  <section class="view" id="v-list" aria-label="一覧表"><div class="wide" id="list"></div></section>
+  <section class="view" id="v-quiz" aria-label="クイズ"><div class="wrap"><div class="quiz" id="quiz"></div></div></section>
+</main>
+
+<footer class="credits">
+  <h2>データと図について</h2>
+  <ul>
+    <li>人口ピラミッド、出生率、死亡率、人口などは、国際連合の <a href="https://population.un.org/wpp/">World Population Prospects 2024</a>（United Nations, Department of Economic and Social Affairs, Population Division、<a href="https://creativecommons.org/licenses/by/3.0/igo/">CC BY 3.0 IGO</a>）を加工しました。2023年までは推計、2024年からは予測（中位推計）です。5年ごとの値の間は、直線でつないでいます。</li>
+    <li>都市人口率と大都市の人口は、国際連合の <a href="https://population.un.org/wup/">World Urbanization Prospects 2025</a>（同、CC BY 3.0 IGO）を加工しました。大都市の人口は、市の境界ではなく、人が密に住む範囲でかぞえた値です。前の版（2018年）とは順位がちがい、教科書では東京が1位のことがあります。</li>
+    <li>人口ピラミッドの型の区切りは、このサイトで決めた目安です。15歳未満が33%以上を富士山型、10歳未満が30〜49歳の世代よりずっと少ないものをつぼ型、20〜49歳の男性が女性よりずっと多いものを「働き手の転入が多い」、ほかを釣鐘型としました。</li>
+    <li>高齢化の速さは、内閣府「<a href="https://www8.cao.go.jp/kourei/whitepaper/w-2019/html/zenbun/s1_1_2.html">令和元年版高齢社会白書</a>」によります。東京の昼と夜の人口は、総務省「令和2年国勢調査」の値を、<a href="https://www.city.toshima.lg.jp/documents/47020/2-7-r4.pdf">豊島区の資料</a>から写しました。</li>
+    <li>都市と村落の模型と、しくみの図は模式図です。実在の場所の形や大きさではありません。人の移動の矢印は、代表的な流れだけを示しています。</li>
+    <li>海岸線と国の形は Natural Earth によります。おもに実効支配にもとづく線で、日本の教科書の表記と異なる所があります。北方領土は日本、クリミア半島はウクライナとして塗っています。</li>
+  </ul>
+</footer>
+
+<script src="assets/data/world.js"></script>
+<script src="assets/data/countries.js"></script>
+<script src="assets/data/pyramids.js"></script>
+<script src="assets/data/pop-stats.js"></script>
+<script src="assets/data/cities.js"></script>
+<script src="assets/data/population-content.js"></script>
+<script src="assets/data/units.js"></script>
+<script src="assets/js/common.js"></script>
+<script src="assets/js/geomap.js"></script>
+<script src="assets/js/pyramid.js"></script>
+<script src="assets/js/town.js"></script>
+<script src="assets/js/population-figs.js"></script>
+<script src="assets/js/population.js"></script>
+<script src="assets/data/links.js"></script>
+<script src="assets/data/link-lands.js"></script>
+<script src="assets/js/links.js"></script>
+</body>
+</html>
