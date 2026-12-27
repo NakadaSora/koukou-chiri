@@ -278,7 +278,7 @@
   }
   const backTo = () => mode === 'res' ? (res ? R[res].name : null) : src ? P[src].name : null;
   const landBtns = k => `<div class="p-btns">${AT[k] ? `<button type="button" class="btn" data-llook="${k}">地図を寄せる</button>` : ''}</div>`;
-  const backBtn = () => backTo() ? `<button type="button" class="back" data-lclear>← ${backTo()}の地図へ</button>` : '';
+  const backBtn = () => backTo() ? `<button type="button" class="back" data-lclear>${backTo()}の地図へ</button>` : '';
   const inds = k => { const L = PLACES.filter(p => p.c.split('・').includes(nm(k))); return L.length ? `${sub('この国の工業地域')}<ul class="nb">${L.map(p => `<li style="grid-template-columns:1fr"><span>${tag(p.k)} <b>${p.n}</b><br>${p.f}</span></li>`).join('')}</ul>` : ''; };
   function landPanel(k) {
     const L = RES.map(c => [c, rankOf(c, 'prod', k), second(c) ? rankOf(c, second(c), k) : 0]).filter(x => (x[1] && x[1] <= 10) || (x[2] && x[2] <= 10)).sort((a, b) => Math.min(a[1] || 99, a[2] || 99) - Math.min(b[1] || 99, b[2] || 99));

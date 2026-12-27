@@ -8,7 +8,7 @@ window.CHIRI = (function () {
   /* 塗りの上の文字は、明るさを見て黒か白にする */
   const inkOn = h => {
     const v = [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255).map(x => x <= .04045 ? x / 12.92 : ((x + .055) / 1.055) ** 2.4);
-    return .2126 * v[0] + .7152 * v[1] + .0722 * v[2] > .2 ? '#12232c' : '#ffffff';
+    return .2126 * v[0] + .7152 * v[1] + .0722 * v[2] > .2 ? '#1d1d1f' : '#ffffff';
   };
   const latlon = ([lo, la]) => `${la < 0 ? '南緯' : '北緯'}${Math.abs(la).toFixed(0)}度　${lo < 0 ? '西経' : '東経'}${Math.abs(lo).toFixed(0)}度`;
   const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
@@ -26,7 +26,7 @@ window.CHIRI = (function () {
       <ol class="st">${o.items.map((t, i) => `<li class="box"><div class="st-fig"><div class="st-map${t.world ? ' world' : ''}" role="group" aria-label="${t.title}の${o.pic || '地図'}">${t.over || ''}</div></div>
         <div class="st-text"><h3><i>${i + 1}</i>${t.title}</h3><p>${fmt(t.text)}</p>
         <ul${t.one ? ' class="one"' : ''}>${t.rows.map(row).join('')}</ul>
-        ${t.go ? `<a class="st-go" href="${t.go.href}"${t.go.attr || ''}>${t.go.text || 'まとめて地図で見る'} →</a>` : ''}</div>
+        ${t.go ? `<a class="st-go" href="${t.go.href}"${t.go.attr || ''}>${t.go.text || 'まとめて地図で見る'}</a>` : ''}</div>
         ${t.why ? why(t.why) : ''}</li>`).join('')}</ol>
       <div class="st-end"><p>${o.end}</p><a class="btn main" href="${o.next[0]}">${o.next[1]}</a></div>`;
     dressKeys(root);
@@ -39,9 +39,9 @@ window.CHIRI = (function () {
   /* 上の帯。1つしかないグループは、押すとその1つの解説になるので「›」を付けない */
   const groupBtn = (g, color, label, cls) => `<button type="button" class="${cls || 'lg-name'} grp-b${g.codes.length > 1 ? '' : ' solo'}" data-group="${g.id}" title="${g.name}" style="${tint(color)}"><span>${label || g.name}</span></button>`;
   /* 1つの解説の上 */
-  const groupUp = (g, color, name) => g.codes.length > 1 ? `<button type="button" class="p-up" data-grp="${g.id}" style="${tint(color)}"><span>${name || g.name}${/る$/.test(g.name) ? '' : 'の'}${g.codes.length}つを見くらべる</span><i aria-hidden="true">→</i></button>` : '';
+  const groupUp = (g, color, name) => g.codes.length > 1 ? `<button type="button" class="p-up" data-grp="${g.id}" style="${tint(color)}"><span>${name || g.name}${/る$/.test(g.name) ? '' : 'の'}${g.codes.length}つを見くらべる</span></button>` : '';
   /* 最初の一覧。グループの見出しと、1つずつの行 */
-  const groupHead = (g, color) => `<h3 class="p-gh"><button type="button" class="p-up" data-grp="${g.id}" style="${tint(color)}"><span>${g.name}<small>${fmt(g.rule)}</small></span><i aria-hidden="true">→</i></button></h3>`;
+  const groupHead = (g, color) => `<h3 class="p-gh"><button type="button" class="p-up" data-grp="${g.id}" style="${tint(color)}"><span>${g.name}<small>${fmt(g.rule)}</small></span></button></h3>`;
   /* 見くらべの行。main なら行ごと押せて、そうでなければ札（tag）だけが押せる。どちらも、その1つの解説へ行く（data-pick） */
   const pickRow = (c, tag, html, main) => main ? `<li class="go"><button type="button" data-pick="${c}">${tag}<span>${html}</span></button></li>`
     : `<li>${tag.replace(/^<span/, `<button type="button" data-pick="${c}"`).replace(/<\/span>$/, '</button>')}<span>${html}</span></li>`;
@@ -106,7 +106,7 @@ window.CHIRI = (function () {
    * 開く・閉じるの動きは、ほかのボタンと同じく各ページの panel の click で決める */
   const tourList = (L, open, body, o = {}) => `<h3 class="p-sec">${o.title || '見どころ'}</h3><div class="tours">${L.map((x, i) => Array.isArray(x) ? x : [x, i]).map(([t, i]) => {
     const on = t === open;
-    return `<div class="tour${on ? ' on' : ''}" data-row="${i}"><h4><button type="button" data-${on ? o.home || 'home' : o.key || 'tour'}="${i}" aria-expanded="${on}"><span>${t.title}</span>${o.mark ? o.mark(t) : ''}<i aria-hidden="true"></i></button></h4>${on ? `<div class="p-body tour-b"><p>${fmt(t.text)}</p><button type="button" class="btn tour-up" data-see>上の図を見る ↑</button>${body(t)}</div>` : ''}</div>`;
+    return `<div class="tour${on ? ' on' : ''}" data-row="${i}"><h4><button type="button" data-${on ? o.home || 'home' : o.key || 'tour'}="${i}" aria-expanded="${on}"><span>${t.title}</span>${o.mark ? o.mark(t) : ''}<i aria-hidden="true"></i></button></h4>${on ? `<div class="p-body tour-b"><p>${fmt(t.text)}</p><button type="button" class="btn tour-up" data-see>上の図を見る</button>${body(t)}</div>` : ''}</div>`;
   }).join('')}</div>`;
   const panelBox = $('#panel'), calmly = () => matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
   /* 地図や図を見せる。スマホの縦では、図の上のはしを画面の上のバーのすぐ下にそろえ、光った所と説明の出だしを続けて見せる（settle より後に動かす）。
@@ -123,8 +123,8 @@ window.CHIRI = (function () {
    * all は [押したときの data-◯◯, 名前]。はじめから同じ働きのボタンがある解説では、その名前を使う */
   function allBar([attr, label]) {
     const bar = document.createElement('div'); bar.className = 'p-nav'; let f = panelBox.firstElementChild;
-    if (f && f.matches(`.back[data-${attr}]`)) { label = f.textContent.replace(/^← /, ''); f.remove(); }
-    bar.innerHTML = `<button type="button" class="p-all" data-${attr}><i aria-hidden="true">←</i>${label}</button>`;
+    if (f && f.matches(`.back[data-${attr}]`)) { label = f.textContent; f.remove(); }
+    bar.innerHTML = `<button type="button" class="p-all" data-${attr}>${label}</button>`;
     f = panelBox.firstElementChild; panelBox.prepend(bar); if (f && f.matches('.p-up, .back')) bar.append(f);
     const n = bar.nextElementSibling; if (n && n.style.height === '12px') n.remove(); else if (n) n.style.marginTop = '';
   }

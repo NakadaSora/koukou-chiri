@@ -7,7 +7,7 @@
   const p = (d, c, o) => `<path d="${d}" fill="${c || 'none'}"${o ? ' ' + o : ''}/>`;
   const line = (d, c, w, o) => p(d, 'none', `stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"${o ? ' ' + o : ''}`);
   const dot = (x, y, q, c, o) => `<circle cx="${x}" cy="${y}" r="${q}" fill="${c}"${o ? ' ' + o : ''}/>`;
-  const INK = '#12232c', PALE = '#f7f9fa', LINE = '#d5dee2', SKY = '#eaf4f8', SEA = '#8fc3e0', DEEP = '#4d8db8', SOIL = '#c9b080', RED = '#d7402f', COLD = '#2f6fc0', GRN = '#3f9a5c', ORG = '#e08a12', STEEL = '#5d7482', WOOD = '#8a6a4a';
+  const INK = '#1d1d1f', PALE = '#f5f5f7', LINE = '#d2d2d7', SKY = '#eaf4f8', SEA = '#8fc3e0', DEEP = '#4d8db8', SOIL = '#c9b080', RED = '#d7402f', COLD = '#2f6fc0', GRN = '#3f9a5c', ORG = '#e08a12', STEEL = '#6e6e73', WOOD = '#8a6a4a';
   const arrow = (x1, y1, x2, y2, c, w) => {
     const L = Math.hypot(x2 - x1, y2 - y1), ux = (x2 - x1) / L, uy = (y2 - y1) / L, k = 9;
     return line(`M${x1} ${y1}L${x2 - ux * k} ${y2 - uy * k}`, c, w || 2.6) + p(`M${x2} ${y2}L${x2 - ux * k * 1.3 - uy * k * .62} ${y2 - uy * k * 1.3 + ux * k * .62}L${x2 - ux * k * 1.3 + uy * k * .62} ${y2 - uy * k * 1.3 - ux * k * .62}Z`, c);

@@ -7,7 +7,7 @@
   const p = (d, c, o) => `<path d="${d}" fill="${c || 'none'}"${o ? ' ' + o : ''}/>`;
   const line = (d, c, w, o) => p(d, 'none', `stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"${o ? ' ' + o : ''}`);
   const dot = (x, y, q, c) => `<circle cx="${x}" cy="${y}" r="${q}" fill="${c}"/>`;
-  const INK = '#12232c', PALE = '#f7f9fa', LINE = '#d5dee2', SKY = '#eaf4f8', SEA = '#7db7d9', DEEP = '#4a86b0', RED = '#d7402f', STEEL = '#5d7482', LAND = '#c9b48a', GOLD = '#e0a92e', GRN = '#2f9d77', BLUE = '#3f82e0', PUR = '#8b6ac0';
+  const INK = '#1d1d1f', PALE = '#f5f5f7', LINE = '#d2d2d7', SKY = '#eaf4f8', SEA = '#7db7d9', DEEP = '#4a86b0', RED = '#d7402f', STEEL = '#6e6e73', LAND = '#c9b48a', GOLD = '#e0a92e', GRN = '#2f9d77', BLUE = '#3f82e0', PUR = '#8b6ac0';
   const frame = c => r(0, 0, 360, 200, c || PALE, 0);
   const arrow = (x1, y1, x2, y2, c, w) => {
     const L = Math.hypot(x2 - x1, y2 - y1), ux = (x2 - x1) / L, uy = (y2 - y1) / L, k = 8;
@@ -25,7 +25,7 @@
     }],
     food: ['食べてはいけないもの', () => {
       const R = [['イスラム教', '×', '○', '×'], ['ヒンドゥー教', '△', '×', '△'], ['ユダヤ教', '×', '○', '○'], ['キリスト教', '○', '○', '○']], X = [172, 238, 304];
-      return frame() + ['豚肉', '牛肉', '酒'].map((s, i) => t(X[i], 28, s, { b: 1, s: 15 })).join('') + R.map((a, j) => { const y = 42 + j * 37; return r(12, y, 336, 33, j % 2 ? '#fff' : '#eaf0f2', 4) + t(24, y + 22, a[0], { a: 'start', b: 1 }) + a.slice(1).map((m, i) => `<text x="${X[i]}" y="${y + 24}" text-anchor="middle" style="font:700 20px var(--sans)" fill="${m === '×' ? RED : m === '○' ? GRN : STEEL}">${m}</text>`).join(''); }).join('') + t(348, 196, '△ さける人が多い', { a: 'end', s: 11.5 });
+      return frame() + ['豚肉', '牛肉', '酒'].map((s, i) => t(X[i], 28, s, { b: 1, s: 15 })).join('') + R.map((a, j) => { const y = 42 + j * 37; return r(12, y, 336, 33, j % 2 ? '#fff' : '#ededf0', 4) + t(24, y + 22, a[0], { a: 'start', b: 1 }) + a.slice(1).map((m, i) => `<text x="${X[i]}" y="${y + 24}" text-anchor="middle" style="font:700 20px var(--sans)" fill="${m === '×' ? RED : m === '○' ? GRN : STEEL}">${m}</text>`).join(''); }).join('') + t(348, 196, '△ さける人が多い', { a: 'end', s: 11.5 });
     }],
     five: ['イスラム教の五行（5つのつとめ）', () => {
       const L = [['信仰告白', '神は1つと唱える'], ['礼拝', '1日5回、メッカへ向かう'], ['喜捨（きしゃ）', '貧しい人へ施す'], ['断食', 'ラマダーン月の昼'], ['巡礼', '一生に一度は、メッカへ']];

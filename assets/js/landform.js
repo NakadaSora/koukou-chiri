@@ -57,7 +57,7 @@
 
   function drawLegend() {
     legend.className = 'legend ' + (mode === 'map' ? 'lf' : 'pl');
-    if (mode === 'plate') { legend.innerHTML = PCODES.map(c => `<button type="button" class="lc" data-plate="${c}" title="${P[c].name}" style="${zs(P[c].color)}">${P[c].name.replace('プレート', '')}</button>`).join(''); return; }
+    if (mode === 'plate') { legend.innerHTML = PCODES.map(c => `<button type="button" class="lc" data-plate="${c}" title="${P[c].name}" style="${zs(P[c].color)}">${P[c].name.replace('プレート', '').replace('・', '・<wbr>')}</button>`).join(''); return; }
     const w = { shield: 1, plat: 1, old: 1, pac: 1.15, alp: 1.6, spread: 1.15, sub: 1.1, col: .95, slip: 1.15 };
     legend.innerHTML = G.map(g => `<div class="lg" style="--s:${sum(g.codes.map(c => w[c]))}">${groupBtn(g, g.color === '#ffffff' ? '#a9b8c0' : g.color)}
       <div class="lg-cells">${g.codes.map(c => `<button type="button" class="lc${U[c].line ? ' ln' : ''}" data-code="${c}" title="${U[c].full}" style="--s:${w[c]};${U[c].line ? '' : zs(U[c].color)}">${U[c].line ? sample(c) + U[c].short : `${U[c].short}<small>約${Math.round(share[c])}%</small>`}</button>`).join('')}</div></div>`).join('') +

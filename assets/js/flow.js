@@ -11,7 +11,7 @@ window.flowFig = (function () {
   const pct = v => { const p = v * 100; return p >= 9.95 ? Math.round(p) : p >= .95 ? p.toFixed(1).replace(/\.0$/, '') : p >= .05 ? p.toFixed(1) : '0'; };
   /* 10億ドル → 億ドル・兆ドル */
   const money = b => b >= 1000 ? `${(b / 1000).toFixed(b >= 10000 ? 1 : 2)}兆ドル` : b >= 10 ? `${Math.round(b * 10).toLocaleString('en-US')}億ドル` : `${f1(b * 10)}億ドル`;
-  const ink = h => { const v = [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)); return .299 * v[0] + .587 * v[1] + .114 * v[2] > 128 ? '#12232c' : '#ffffff'; };
+  const ink = h => { const v = [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)); return .299 * v[0] + .587 * v[1] + .114 * v[2] > 128 ? '#1d1d1f' : '#ffffff'; };
   const band = (x0, a0, a1, x1, b0, b1) => { const m = (x0 + x1) / 2; return `M${f1(x0)} ${f1(a0)}C${f1(m)} ${f1(a0)} ${f1(m)} ${f1(b0)} ${f1(x1)} ${f1(b0)}V${f1(b1)}C${f1(m)} ${f1(b1)} ${f1(m)} ${f1(a1)} ${f1(x0)} ${f1(a1)}Z`; };
   const rect = (x, y, w, h, c, r) => `<rect x="${f1(Math.min(x, x + w))}" y="${f1(y)}" width="${f1(Math.abs(w))}" height="${f1(Math.max(h, 1.5))}" fill="${c}"${r ? ` rx="${r}"` : ''}/>`;
   /* 列の中に、名前が重ならない間かくで並べる */

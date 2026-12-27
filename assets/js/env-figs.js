@@ -3,7 +3,7 @@
  * speed は計算した値。river・two・ph は、しくみをつかむための模式図 */
 (function () {
   'use strict';
-  const S = window.ENV_STATS, INK = '#12232c', MUTE = '#5d7482', GRID = '#dde4e8', PALE = '#f7f9fa', RED = '#d7402f', BLUE = '#2f7fd0', ORG = '#e08a2e', PUR = '#7a5ad0', GRN = '#2f9d77', SEA = '#7db7d9';
+  const S = window.ENV_STATS, INK = '#1d1d1f', MUTE = '#6e6e73', GRID = '#e8e8ed', PALE = '#f5f5f7', RED = '#d7402f', BLUE = '#2f7fd0', ORG = '#e08a2e', PUR = '#7a5ad0', GRN = '#2f9d77', SEA = '#7db7d9';
   const t = (x, y, s, o) => `<text x="${x}" y="${y}" class="ff-t${o && o.b ? ' ff-b' : ''}${o && o.w ? ' ff-w' : ''}" text-anchor="${(o && o.a) || 'middle'}"${o && (o.s || o.c) ? ` style="${o.s ? `font-size:${o.s}px;` : ''}${o.c ? `fill:${o.c}` : ''}"` : ''}>${s}</text>`;
   const r = (x, y, w, h, c, q) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${q == null ? 3 : q}" fill="${c}"/>`;
   const p = (d, c, o) => `<path d="${d}" fill="${c || 'none'}"${o ? ' ' + o : ''}/>`, line = (d, c, w, o) => p(d, 'none', `stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"${o ? ' ' + o : ''}`);
@@ -28,7 +28,7 @@
       const m = (v, y, a, b, up) => line(`M${x(v)} ${up ? y + 6 : y - 16}V${up ? 82 : 120}`, INK, 1.4) + t(x(v), up ? y - 12 : y, a, { b: 1, s: 13 }) + t(x(v), up ? y + 3 : y + 16, b, { s: 12, c: MUTE });
       return s + m(2.2, 50, 'レモン汁', '約2', 1) + m(5.6, 50, 'ふつうの雨', '5.6より大きい', 1) + m(5.03, 152, '日本の雨の平均', '5.03（2023年度）') + m(3, 152, '酢', '約3') + t(346, 192, '7が中性', { a: 'end', s: 12, c: MUTE }); }],
     two: ['海溝型と内陸型のちがい', () => { const R = [['', '海溝型', '内陸型'], ['規模', 'M8〜9もある', 'M7くらい'], ['ゆれる範囲', '広い', 'せまい'], ['ゆれ方', '長く続く', '短くはげしい'], ['津波', '来る', '海底なら来る'], ['くり返し', '数十〜数百年', '千年以上']];
-      return frame() + R.map((a, j) => { const y = 6 + j * 32; return (j ? r(8, y, 344, 28, j % 2 ? '#eaf0f2' : '#fff', 4) : '') + a.map((s, i) => s ? t([20, 158, 282][i], y + 19, s, { a: i ? 'middle' : 'start', b: !j || !i, s: j ? 13 : 15, c: !j ? [INK, '#b8341f', '#8a4a26'][i] : INK }) : '').join(''); }).join(''); }],
+      return frame() + R.map((a, j) => { const y = 6 + j * 32; return (j ? r(8, y, 344, 28, j % 2 ? '#ededf0' : '#fff', 4) : '') + a.map((s, i) => s ? t([20, 158, 282][i], y + 19, s, { a: i ? 'middle' : 'start', b: !j || !i, s: j ? 13 : 15, c: !j ? [INK, '#b8341f', '#8a4a26'][i] : INK }) : '').join(''); }).join(''); }],
     speed: ['津波の速さは、海の深さで決まる', () => { const D = [[4000, 713, 'ジェット機'], [500, 252, '新幹線'], [100, 113, '高速道路の車'], [10, 36, '短距離走の選手']];
       return frame() + t(8, 18, '海の深さ', { a: 'start', s: 12, c: MUTE }) + t(92, 18, '速さ（時速）と、同じくらいのもの', { a: 'start', s: 12, c: MUTE }) + D.map(([m, v, s], i) => { const y = 28 + i * 43, w = v / 713 * 150; return t(80, y + 22, m.toLocaleString() + 'm', { a: 'end', b: 1, s: 15 }) + r(90, y + 5, w, 24, BLUE, 3) + t(96 + w, y + 22, `約${Math.round(v / 10) * 10}km`, { a: 'start', b: 1, s: 13.5 }) + t(96 + w, y + 37, s, { a: 'start', s: 11.5, c: MUTE }); }).join(''); }],
     river: ['川の長さと、かたむき（模式図）', () => { const sx = v => 34 + v / 1300 * 316, sy = v => 172 - v / 2800 * 140, D = [['常願寺川', 56, 2661, RED], ['信濃川', 367, 2475, ORG], ['セーヌ川', 777, 470, GRN], ['ライン川', 1233, 2345, BLUE]];

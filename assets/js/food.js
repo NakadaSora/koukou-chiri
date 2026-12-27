@@ -83,7 +83,7 @@ window.foodView = function (o) {
     <p class="p-trap"><b>間違えやすい点</b>${fmt(I[c].trap)}</p></div>`;
   function landPanel(k) {
     const rows = [...MAPS.slice(0, 1), 'kcal', ...MAPS.slice(1)].map(c => c === 'kcal' ? (S.kcal.v[k] ? `<tr><th scope="row">1人1日の食料</th><td><b>${S.kcal.v[k].toLocaleString()}</b> kcal</td><td><small>世界の平均 ${S.kcal.world.toLocaleString()}</small></td></tr>` : '') : `<tr><th scope="row"><button type="button" data-food="${c}">${I[c].name}</button></th><td><b>${show(c, k)}</b></td><td>${I[c].share && val(c, k) ? `<b class="${rankOf(c, k) === 1 ? 'no1' : ''}">${rankOf(c, k)}</b>位 <small>${pct(val(c, k))}</small>` : c === 'fuel' ? `<small>世界は ${S.fuel.world}%</small>` : '<small>—</small>'}</td></tr>`);
-    return `${item ? `<button type="button" class="back" data-fback>← ${I[item].name}の地図へ</button>` : ''}<div class="cr-head"><h2>${nm(k)}</h2><p>食料・水産業・林業の数字（2024年）</p></div>
+    return `${item ? `<button type="button" class="back" data-fback>${I[item].name}の地図へ</button>` : ''}<div class="cr-head"><h2>${nm(k)}</h2><p>食料・水産業・林業の数字（2024年）</p></div>
       <div class="p-body"><table class="rk fd-t"><thead><tr><th>項目</th><th>この国</th><th>世界の中で</th></tr></thead><tbody>${rows.join('')}</tbody></table>
       <div class="p-btns"><button type="button" class="btn" data-go="#crop/${k}">この国の作物を見る</button>${AT[k] ? `<button type="button" class="btn" data-llook="${k}">地図を寄せる</button>` : ''}</div></div>`;
   }

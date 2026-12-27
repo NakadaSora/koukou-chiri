@@ -6,7 +6,7 @@
  */
 window.section = (function () {
   'use strict';
-  const SEA = '#a9d6ea', OCEAN = '#4a6473', LAND = '#d3bb90', LAND2 = '#bfa273', MANTLE = '#f5d5b8', HOT = '#e2502f', INK = '#12232c';
+  const SEA = '#a9d6ea', OCEAN = '#4a6473', LAND = '#d3bb90', LAND2 = '#bfa273', MANTLE = '#f5d5b8', HOT = '#e2502f', INK = '#1d1d1f';
   let n = 0;
   const T = (x, y, s, o) => { o = o || {}; return `<text x="${x}" y="${y}" text-anchor="${o.a || 'middle'}" class="sc-t${o.w ? ' sc-w' : ''}${o.b ? ' sc-b' : ''}${o.k ? ' sc-k' : ''}">${s}</text>`; };
   const arrow = (x, y, dx, dy) => {

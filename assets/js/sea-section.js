@@ -36,7 +36,7 @@
       <path d="M236 ${SEA}H1100" stroke="#fff" stroke-width="2" opacity=".75"/>
       ${o.ask ? '' : mile(400, '12海里', '約22km', 34) + mile(532, '24海里', '約44km', 34) + mile(880, '200海里', '約370km', 34)}
       ${name('air', 214, 60)}${name('land', 82, 164)}${name('terr', 340, 232)}${name('cont', 466, 221)}${name('eez', 720, 262, o.small ? '排他的経済水域' : '排他的経済水域（EEZ）')}${name('high', 992, 262)}${name('shelf', 560, 312)}${o.ask ? '' : tx(940, 412, '条件を満たせば、さらに先へ', 'se-k') + tx(640, 98, '自由に飛べる空', 'se-k')}
-      <g class="se-ship" transform="translate(${sx} 0)"><path d="M0 ${SEA + 6}V${bedY(sx) - 4}" class="se-w"/><path d="M-26 ${SEA - 11}H27L18 ${SEA + 5}H-19Z" fill="#fff" stroke="#12232c" stroke-width="2"/><path d="M-15 ${SEA - 12}V${SEA - 25}H2V${SEA - 12}M-9 ${SEA - 26}V${SEA - 35}H-3V${SEA - 26}" fill="#e2553f" stroke="#12232c" stroke-width="2"/>${tx(0, SEA - 44, o.ask ? `海岸から${Math.round(nm)}海里` : '外国の船', 'se-s')}</g>
+      <g class="se-ship" transform="translate(${sx} 0)"><path d="M0 ${SEA + 6}V${bedY(sx) - 4}" class="se-w"/><path d="M-26 ${SEA - 11}H27L18 ${SEA + 5}H-19Z" fill="#fff" stroke="#1d1d1f" stroke-width="2"/><path d="M-15 ${SEA - 12}V${SEA - 25}H2V${SEA - 12}M-9 ${SEA - 26}V${SEA - 35}H-3V${SEA - 26}" fill="#e2553f" stroke="#1d1d1f" stroke-width="2"/>${tx(0, SEA - 44, o.ask ? `海岸から${Math.round(nm)}海里` : '外国の船', 'se-s')}</g>
     </svg>`;
   };
   function small(Z, o) {
@@ -55,7 +55,7 @@
       ${area('land', LANDP)}<path d="M76 ${S0}H390" stroke="#fff" stroke-width="1.6" opacity=".75"/>
       ${o.ask ? '' : mile(150, '12海里', '約22km') + mile(214, '24海里', '約44km') + mile(336, '200海里', '約370km')}
       ${name('air', 70, 52)}${name('land', 28, 122)}${name('terr', 114, 172)}${name('cont', 182, 167)}${name('eez', 276, 196)}${name('high', 364, 196)}${name('shelf', 214, 236)}${o.ask ? '' : tx(386, 316, '条件を満たせば、さらに先へ', 'se-k', 'end') + tx(262, 76, '自由に飛べる空', 'se-k')}
-      <g class="se-ship"><path d="M${sx} ${S0 + 5}V${bedY(X(nm)) * .75 - 3}" class="se-w"/><g transform="translate(${sx} ${S0}) scale(.72)"><path d="M-26 -11H27L18 5H-19Z" fill="#fff" stroke="#12232c" stroke-width="2"/><path d="M-15 -12V-25H2V-12M-9 -26V-35H-3V-26" fill="#e2553f" stroke="#12232c" stroke-width="2"/></g>${tx(lx, S0 - 32, says, 'se-s')}</g>
+      <g class="se-ship"><path d="M${sx} ${S0 + 5}V${bedY(X(nm)) * .75 - 3}" class="se-w"/><g transform="translate(${sx} ${S0}) scale(.72)"><path d="M-26 -11H27L18 5H-19Z" fill="#fff" stroke="#1d1d1f" stroke-width="2"/><path d="M-15 -12V-25H2V-12M-9 -26V-35H-3V-26" fill="#e2553f" stroke="#1d1d1f" stroke-width="2"/></g>${tx(lx, S0 - 32, says, 'se-s')}</g>
     </svg>`;
   }
   Object.assign(window.seaSection, { at, X, mid: { terr: 6, cont: 18, eez: 110, high: 232 }, max: 250 });

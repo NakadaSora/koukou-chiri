@@ -35,7 +35,7 @@
   const leave = (to, why) => { const f = last(), v = read(); if (f && f.at === to) v.pop(); else v.push({ at: here(), to, why: why || '', name: title() }); write(v); };
   const bar = document.createElement('div'); bar.className = 'ret'; bar.hidden = true; top.after(bar);
   function drawBar() {
-    const f = last(), s = f ? `<a href="${href(f.at)}"><i aria-hidden="true">←</i><span>${L.unit[unitOf(f.at)]}${f.name ? `の「${f.name}」` : ''}に戻る</span></a>${f.why && f.to === here() ? `<p>${f.why}</p>` : ''}<button type="button" aria-label="この帯を閉じる">×</button>` : '';
+    const f = last(), s = f ? `<a href="${href(f.at)}"><span>${L.unit[unitOf(f.at)]}${f.name ? `の「${f.name}」` : ''}に戻る</span></a>${f.why && f.to === here() ? `<p>${f.why}</p>` : ''}<button type="button" aria-label="この帯を閉じる">×</button>` : '';
     if (bar.dataset.now !== s) { bar.innerHTML = s; bar.dataset.now = s; } bar.hidden = !f; document.documentElement.classList.toggle('has-ret', !!f);
   }
   bar.addEventListener('click', e => { if (e.target.closest('button')) { write([]); drawBar(); draw(true); } else if (e.target.closest('a') && !newTab(e)) { const v = read(); v.pop(); write(v); } });
@@ -51,7 +51,7 @@
   const landHere = () => { const m = page !== 'climate' && page !== 'landform' && location.hash.match(LAND_AT); return m && names[m[1]] ? m[1] : null; };
 
   /* ==== 解説の下の入口 ==== */
-  const row = o => `<a href="${href(o.to)}" data-to="${o.to}" data-why="${o.why}"><small>${L.unit[unitOf(o.to)]}${o.back ? '<em>さっき見ていた所</em>' : ''}</small><b>${L.name[o.to]}</b><span>${o.why}</span><i aria-hidden="true">→</i></a>`;
+  const row = o => `<a href="${href(o.to)}" data-to="${o.to}" data-why="${o.why}"><small>${L.unit[unitOf(o.to)]}${o.back ? '<em>さっき見ていた所</em>' : ''}</small><b>${L.name[o.to]}</b><span>${o.why}</span></a>`;
   function html() {
     const h = location.hash.slice(1), k = landHere(); let list = [];
     if (h.includes('/')) {

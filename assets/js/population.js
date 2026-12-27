@@ -10,7 +10,7 @@
 
   /* ==== 値と色 ==== */
   const NONE = '#2e4a59', LOW = '#4f6b7a';
-  const RAMP = { amber: [LOW, '#a07f48', '#cf9531', '#f3bb3a', '#ffeaa0'], pink: [LOW, '#99708f', '#c573ae', '#f294ca', '#ffd6ee'], green: [LOW, '#5f8f74', '#6fb58c', '#8fdcab', '#d2ffdc'], nat: ['#5b8ff0', '#86714a', '#cf9531', '#f3bb3a', '#ffeaa0'], mig: ['#78a8ff', '#4f74b8', '#66757d', '#b36a3c', '#ff9350'] };
+  const RAMP = { amber: [LOW, '#a07f48', '#cf9531', '#f3bb3a', '#ffeaa0'], pink: [LOW, '#99708f', '#c573ae', '#f294ca', '#ffd6ee'], green: [LOW, '#5f8f74', '#6fb58c', '#8fdcab', '#d2ffdc'], nat: ['#5b8ff0', '#86714a', '#cf9531', '#f3bb3a', '#ffeaa0'], mig: ['#78a8ff', '#4f74b8', '#6e6e73', '#b36a3c', '#ff9350'] };
   const BAR = { amber: '#d9992c', pink: '#d768b0', green: '#4aa873', nat: '#d9992c', mig: '#e07a3c' };
   const val = (i, k, y) => i === 'inc' ? PY.val(k, 'b', y) - PY.val(k, 'd', y) : i === 'urb' ? PY.val(k, 'u', Math.min(y, 2050)) : PY.val(k, i, y);
   const people = v => v >= 1e5 ? (v / 1e5).toFixed(v >= 1e6 ? 1 : 2) + '億人' : v >= 1e3 ? Math.round(v / 10).toLocaleString() + '万人' : (v / 10).toFixed(1) + '万人';       // v は千人
@@ -227,7 +227,7 @@
   function graph(t) {
     const q = Math.min(2, t | 0), f = t - q, mix = A => A[q].map((v, i) => v + (A[q + 1][i] - v) * f), X = i => 14 + i / 8 * 214, Y = v => 92 - v * 78;
     const path = L => { const p = L.map((v, i) => [X(i), Y(v)]); let s = `M${p[0][0]} ${p[0][1].toFixed(1)}`; for (let i = 0; i < p.length - 1; i++) { const a = p[i - 1] || p[i], b = p[i], c = p[i + 1], d = p[i + 2] || c; s += `C${(b[0] + (c[0] - a[0]) / 6).toFixed(1)} ${(b[1] + (c[1] - a[1]) / 6).toFixed(1)} ${(c[0] - (d[0] - b[0]) / 6).toFixed(1)} ${(c[1] - (d[1] - b[1]) / 6).toFixed(1)} ${c[0]} ${c[1].toFixed(1)}`; } return s; }, n = path(mix(NIGHT));
-    return `<svg viewBox="0 0 242 112" role="img" aria-label="都心からの距離と、昼と夜の人の多さ"><path d="${n}L228 92L14 92Z" fill="#3f82e0" opacity=".2"/><path d="${path(mix(DAY))}" fill="none" stroke="#d98a1c" stroke-width="2.4" stroke-dasharray="5 4"/><path d="${n}" fill="none" stroke="#2f6fc8" stroke-width="3"/><path d="M14 10V92H234" fill="none" stroke="#12232c" stroke-width="1.3"/><text x="14" y="107" class="gt">都心</text><text x="232" y="107" class="gt" text-anchor="end">郊外</text><path d="M126 12h18" stroke="#2f6fc8" stroke-width="3"/><text x="149" y="16" class="gt">夜に住む人</text><path d="M126 28h18" stroke="#d98a1c" stroke-width="2.4" stroke-dasharray="5 4"/><text x="149" y="32" class="gt">昼にいる人</text></svg>`;
+    return `<svg viewBox="0 0 242 112" role="img" aria-label="都心からの距離と、昼と夜の人の多さ"><path d="${n}L228 92L14 92Z" fill="#3f82e0" opacity=".2"/><path d="${path(mix(DAY))}" fill="none" stroke="#d98a1c" stroke-width="2.4" stroke-dasharray="5 4"/><path d="${n}" fill="none" stroke="#2f6fc8" stroke-width="3"/><path d="M14 10V92H234" fill="none" stroke="#1d1d1f" stroke-width="1.3"/><text x="14" y="107" class="gt">都心</text><text x="232" y="107" class="gt" text-anchor="end">郊外</text><path d="M126 12h18" stroke="#2f6fc8" stroke-width="3"/><text x="149" y="16" class="gt">夜に住む人</text><path d="M126 28h18" stroke="#d98a1c" stroke-width="2.4" stroke-dasharray="5 4"/><text x="149" y="32" class="gt">昼にいる人</text></svg>`;
   }
   const drawGraph = () => { $('#graph').innerHTML = `<h3>人の多さ（模式図）</h3>${graph(era)}`; };
 
@@ -286,7 +286,7 @@
   /* ---- 解説 ---- */
   const sec = t => `<h3 class="p-sec">${t}</h3>`, tours = L => tourList(L, tour, tourBody);
   const pFig = k => `<figure class="p-fig" style="margin:0 0 16px">${fig(k)}<figcaption>${fig.title(k)}</figcaption></figure>`, dl = L => `<dl>${L.filter(x => x[1]).map(([a, b]) => `<dt>${a}</dt><dd>${fmt(b)}</dd>`).join('')}</dl>`, trap = t => t ? `<p class="p-trap"><b>間違えやすい点</b>${fmt(t)}</p>` : '';
-  const head = (t, s) => `<div class="cr-head"><h2>${t}</h2>${s ? `<p>${s}</p>` : ''}</div>`, lead = (t, s) => `<div class="p-intro"><h2>${t}</h2><p>${s}</p></div>`, back = (s, a) => `<button type="button" class="back" data-${a || 'home'}>← ${s}</button>`;
+  const head = (t, s) => `<div class="cr-head"><h2>${t}</h2>${s ? `<p>${s}</p>` : ''}</div>`, lead = (t, s) => `<div class="p-intro"><h2>${t}</h2><p>${s}</p></div>`, back = (s, a) => `<button type="button" class="back" data-${a || 'home'}>${s}</button>`;
   const rowsOf = (L, attr) => `<div class="zl">${L.map(([c, color, a, b]) => `<button type="button" data-${attr}="${c}"${color ? `><i style="--z:${color}"></i>` : ' class="no">'}<span><b>${a}</b>${b}</span></button>`).join('')}</div>`;
   const LIST = () => ({ pyr: D.pyrTours, pop: D.popTours, city: D.cityTours, mega: D.megaTours })[mode];
 

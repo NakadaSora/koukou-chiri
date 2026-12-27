@@ -43,8 +43,8 @@ window.MECH = (function () {
   /* 名札。to があれば、そこまで線を引く。長いときは | で2行にする */
   function tag(x, y, s, o) {
     o = o || {}; const z = (o.s || 16) * K, ls = s.split('|'), w = Math.max(...ls.map(wide)) * z + 20, h = ls.length * z * 1.32 + 9; x = cl(x, w / 2 + 6, 994 - w / 2); y = cl(y, h / 2 + 6, 454 - h / 2);
-    const ln = o.to ? '<g class="ml">' + L(`M${n1(x)} ${n1(y)}L${o.to[0]} ${o.to[1]}`, '#fff', 4.4) + L(`M${n1(x)} ${n1(y)}L${o.to[0]} ${o.to[1]}`, '#12232c', 2) + C(o.to[0], o.to[1], 4.4, '#12232c', 'stroke="#fff" stroke-width="1.6"') + '</g>' : '';
-    return ln + `<g class="mg">${R(x - w / 2, y - h / 2, w, h, o.c || '#12232c', 6, 'stroke="#fff" stroke-width="1.4"')}${ls.map((l, i) => `<text x="${n1(x)}" y="${n1(y - h / 2 + 4.5 + z * (.94 + i * 1.32))}" text-anchor="middle" style="font-size:${n1(z)}px">${l}</text>`).join('')}</g>`;
+    const ln = o.to ? '<g class="ml">' + L(`M${n1(x)} ${n1(y)}L${o.to[0]} ${o.to[1]}`, '#fff', 4.4) + L(`M${n1(x)} ${n1(y)}L${o.to[0]} ${o.to[1]}`, '#1d1d1f', 2) + C(o.to[0], o.to[1], 4.4, '#1d1d1f', 'stroke="#fff" stroke-width="1.6"') + '</g>' : '';
+    return ln + `<g class="mg">${R(x - w / 2, y - h / 2, w, h, o.c || '#1d1d1f', 8)}${ls.map((l, i) => `<text x="${n1(x)}" y="${n1(y - h / 2 + 4.5 + z * (.94 + i * 1.32))}" text-anchor="middle" style="font-size:${n1(z)}px">${l}</text>`).join('')}</g>`;
   }
 
   /* スマホで文字を大きくしたとき、重なる名札は、あとから出たほうだけを残す */
@@ -67,7 +67,7 @@ window.MECH = (function () {
   const car = (x, y, s, c) => at(x, y, s, P('M-24 -6V-15H-14L-7 -24H10L18 -15H24V-6Z', c || '#d7402f', 'stroke="#3b2622" stroke-width="1.2" stroke-linejoin="round"') + P('M-9 -15L-4 -21H1V-15ZM4 -15V-21H9L14 -15Z', '#dcebf2') + C(-13, -5, 5, '#26343b') + C(13, -5, 5, '#26343b'));
   const man = (x, y, s, c) => at(x, y, s, C(0, -31, 5.4, '#e9b98f', 'stroke="#5d4a3c" stroke-width="1"') + P('M-6.5 -24H6.5L5 -10H-5Z', c || '#3f82e0') + R(-4.6, -11, 4, 11, '#35454f') + R(.6, -11, 4, 11, '#35454f'));
   const cow = (x, y, s, flip) => at(x, y, s, `<g${flip ? ' transform="scale(-1 1)"' : ''}>` + R(-15, -9, 4, 9, '#6b4a35') + R(9, -9, 4, 9, '#6b4a35') + P('M-19 -20Q-18 -25 -8 -24H10Q17 -24 17 -17V-8H-17Q-20 -10 -19 -20Z', '#9a6b4b', 'stroke="#4e3425" stroke-width="1"') + P('M14 -25L22 -29L30 -22L27 -15L16 -16Z', '#86593c', 'stroke="#4e3425" stroke-width="1"') + E(-3, -19, 6, 4, '#f3ece0') + '</g>');
-  const fish = (x, y, s, c, r) => at(x, y, s, P('M-22 0Q-6 -13 14 0Q-6 13 -22 0ZM10 0L25 -9V9Z', c || '#e08a2e', 'stroke="#26343b" stroke-width="1.1" stroke-linejoin="round"') + C(-13, -2, 1.9, '#12232c'), r);
+  const fish = (x, y, s, c, r) => at(x, y, s, P('M-22 0Q-6 -13 14 0Q-6 13 -22 0ZM10 0L25 -9V9Z', c || '#e08a2e', 'stroke="#26343b" stroke-width="1.1" stroke-linejoin="round"') + C(-13, -2, 1.9, '#1d1d1f'), r);
   const boat = (x, y, s, r) => at(x, y, s, P('M-42 -12H44L32 8H-32Z', '#35607c', 'stroke="#1c3543" stroke-width="1.4" stroke-linejoin="round"') + R(-16, -30, 28, 18, '#f3f6f7', 1, 'stroke="#1c3543" stroke-width="1.2"') + R(-11, -26, 7, 7, '#7fb0c9') + R(1, -26, 7, 7, '#7fb0c9') + L('M22 -12V-42', '#1c3543', 2.4), r);
   const sun = (x, y, r) => { let s = ''; for (let i = 0; i < 12; i++) { const a = i * Math.PI / 6; s += `M${n1(x + Math.cos(a) * r * 1.22)} ${n1(y + Math.sin(a) * r * 1.22)}L${n1(x + Math.cos(a) * r * 1.5)} ${n1(y + Math.sin(a) * r * 1.5)}`; } return L(s, '#f2a02e', r * .14) + C(x, y, r, '#ffc93f', 'stroke="#f2a02e" stroke-width="2"'); };
   /* 雨。amt は 0〜1 の強さ */
@@ -105,7 +105,7 @@ window.MECH = (function () {
     s += fade(IN(a), tag(206, 206, '日光は大気を通りぬける')) + fade(IN(b), tag(604, 40, '地面から出た熱の一部は、宇宙へにげる', { to: [456, 66] }) + (c < .5 ? tag(700, 262, '温室効果ガスが、|熱を地表へもどす', { to: [562, 200] }) : ''));
     s += fade(IN(c), tag(178, 420, '化石燃料をもやすと、二酸化炭素がふえる') + tag(742, 262, 'もどる熱がふえる', { to: [600, 214], c: '#a52c1f' }));
     /* 温度計 */
-    s += fade(.3 + d * .7, R(842, 40, 16, 104, '#fff', 8, 'stroke="#12232c" stroke-width="2"') + C(850, 152, 15, '#d7402f', 'stroke="#12232c" stroke-width="2"') + R(846.5, 128 - d * 56, 7, 22 + d * 56, '#d7402f', 3)) + fade(IN(d), tag(936, 74, '気温が上がる', { to: [862, 74], c: '#a52c1f' }) + tag(918, 392, '氷河がとける', { to: [938, 280] }) + tag(746, 430, '海面が上がり、低い島が水につかる'));
+    s += fade(.3 + d * .7, R(842, 40, 16, 104, '#fff', 8, 'stroke="#1d1d1f" stroke-width="2"') + C(850, 152, 15, '#d7402f', 'stroke="#1d1d1f" stroke-width="2"') + R(846.5, 128 - d * 56, 7, 22 + d * 56, '#d7402f', 3)) + fade(IN(d), tag(936, 74, '気温が上がる', { to: [862, 74], c: '#a52c1f' }) + tag(918, 392, '氷河がとける', { to: [938, 280] }) + tag(746, 430, '海面が上がり、低い島が水につかる'));
     return s;
   } };
 
@@ -148,10 +148,10 @@ window.MECH = (function () {
     /* 工場・発電所・自動車 */
     s += factory(88, 372, 1.15) + factory(224, 372, .95) + at(326, 372, 1, P('M-22 0Q-12 -34 -17 -62H17Q12 -34 22 0Z', '#c9d2d6', 'stroke="#5d6b74" stroke-width="1.6"')) + car(386, 390, 1) + car(300, 392, .9, '#3f82e0');
     s += fade(.25 + a * .75, smoke(114, 262, t, 8, '#a08a4a', 70, .9) + smoke(246, 284, t, 7, '#a08a4a', 70, .9) + smoke(326, 312, t, 5, '#c9ced1', 50) + smoke(364, 378, t, 4, '#a08a4a', -30, .5));
-    s += L('M470 214V372', '#12232c', 2.4, 'stroke-dasharray="10 8" opacity=".65"') + T(470, 204, '国境', { s: 15 });
+    s += L('M470 214V372', '#1d1d1f', 2.4, 'stroke-dasharray="10 8" opacity=".65"') + T(470, 204, '国境', { s: 15 });
     /* 風で流れる */
     for (let i = 0; i < 26; i++) { const u = cl(b * 1.35 - rnd(i) * .35, 0, 1); if (a > .3) s += C(mix(160 + rnd(i + 7) * 200, 590 + rnd(i + 31) * 250, u), mix(210 - rnd(i + 50) * 60, 96 + rnd(i + 12) * 40, u), 4.4, i % 2 ? '#c9a227' : '#c06a2e', `opacity="${.9 * a}"`); }
-    s += fade(b, flow([[250, 116], [420, 72], [560, 82]], '#5d7482', 8, t, b));
+    s += fade(b, flow([[250, 116], [420, 72], [560, 82]], '#6e6e73', 8, t, b));
     s += cloud(620, 96, 1.25, dark) + cloud(756, 84, 1.45, dark) + cloud(876, 104, 1.1, dark) + rain(560, 940, 130, 368, c, t, '#8a7a1e');
     /* 森・湖・石像 */
     [[560, 372], [588, 344], [612, 372], [640, 330], [662, 366], [690, 346], [716, 372]].forEach(([x, y], i) => { const k = G(d, i * .08, .45 + i * .08); s += k > .85 ? tree(x, y, 1, 0, 1) : pine(x, y, 1, mixc('#3f7a4c', '#a8874a', k)); });
@@ -243,7 +243,7 @@ window.MECH = (function () {
     for (let i = 0; i < 9; i++) { const u = cl(a * .16 + b * (.34 + i * .055) + c * .14 - (1 - a) * i * .02, 0, 1), [x, yy] = pos(u + (i % 3) * .02 * a), k = 1 - c * .55; if (a * 9 > i) s += (i % 2 ? bag : bottle)(x + (i - 4) * 5 * a, yy - 2 + Math.sin(t * 20 + i) * 2, k, i * 47 + t * 200); }
     if (c > 0) { let q = ''; for (let i = 0; i < 130 * c; i++) { const x = 480 + rnd(i) * 470; q += R(x, y + 8 + rnd(i + 70) * (30 + 150 * c), 4.6, 4.6, ['#fff', '#f26fb6', '#ffd35c', '#55d69a'][i % 4], 1, 'stroke="#1c4256" stroke-width=".6"'); } s += q + [570, 640].map(x => L(`M${x} 92q8 12 0 24t0 24t0 24`, '#8a68f2', 4, `opacity="${n1(c)}"`)).join(''); }
     /* 魚から人へ */
-    s += fish(mix(700, 640, d), 262, .75, '#e08a2e') + fish(mix(752, 690, d), 284, .75, '#e08a2e') + fish(mix(720, 668, d), 306, .75, '#e08a2e') + fish(mix(900, 800, d), 330, 2, '#5d7482') + boat(872, y + 2, 1) + man(880, y - 10, .8);
+    s += fish(mix(700, 640, d), 262, .75, '#e08a2e') + fish(mix(752, 690, d), 284, .75, '#e08a2e') + fish(mix(720, 668, d), 306, .75, '#e08a2e') + fish(mix(900, 800, d), 330, 2, '#6e6e73') + boat(872, y + 2, 1) + man(880, y - 10, .8);
     if (d > 0) s += arrow([[664, 288], [742, 324]], '#d7402f', 6, G(d, .1, .5)) + arrow([[806, 312], [848, 270], [866, 214]], '#d7402f', 6, G(d, .5, 1));
     s += fade(IN(a), tag(110, 40, '町でごみが散らばる', { to: [150, 136] })) + fade(IN(b) * OUT(d), tag(330, 118, '雨と川が、海へ運ぶ', { to: [292, 184] })) + fade(IN(c), tag(420, 62, '紫外線と波で、細かくくだける')  + (d < .4 ? tag(650, 372, 'マイクロプラスチック（5mm以下）', { to: [650, 300] }) : '')) + fade(IN(d), tag(560, 380, '小さな魚が食べる', { to: [640, 290] }) + tag(776, 410, '大きな魚が食べる', { to: [792, 350] }) + tag(900, 118, '人の口へも入る', { to: [886, 162], c: '#a52c1f' }));
     return s;

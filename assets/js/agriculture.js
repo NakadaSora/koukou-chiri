@@ -259,7 +259,7 @@
   function landPanel(k) {
     const rows = CROPS.map(c => [c, rankOf(c, 'prod', k), rankOf(c, 'exp', k)]).filter(x => (x[1] && x[1] <= 10) || (x[2] && x[2] <= 10)).sort((a, b) => Math.min(a[1] || 99, a[2] || 99) - Math.min(b[1] || 99, b[2] || 99));
     const cell = (c, m, i) => i ? `<b class="${i === 1 ? 'no1' : ''}">${i}</b>位 <small>${pct(list(c, m)[i - 1][1])}</small>` : '<small>—</small>', pl = A.cropPlaces.filter(p => p.c.split('・').some(n => n === nm(k)));
-    return `${crop ? `<button type="button" class="back" data-back>← ${C[crop].name}の地図へ</button>` : ''}<div class="cr-head"${crop ? ' style="margin-top:12px"' : ''}><h2>${nm(k)}</h2><p>${rows.length ? '世界で10位までに入る作物と家畜' : '10位までに入る作物や家畜はない'}</p></div>
+    return `${crop ? `<button type="button" class="back" data-back>${C[crop].name}の地図へ</button>` : ''}<div class="cr-head"${crop ? ' style="margin-top:12px"' : ''}><h2>${nm(k)}</h2><p>${rows.length ? '世界で10位までに入る作物と家畜' : '10位までに入る作物や家畜はない'}</p></div>
       <div class="p-body">${rows.length ? `<table class="rk"><thead><tr><th>作物</th><th>生産</th><th>輸出</th></tr></thead><tbody>${rows.map(([c, a, b]) => `<tr><th scope="row"><button type="button" data-crop="${c}">${C[c].name}</button></th><td>${cell(c, 'prod', a)}</td><td>${cell(c, 'exp', b)}</td></tr>`).join('')}</tbody></table>
       <p style="font-size:12.5px;color:var(--ink2);margin-bottom:16px">輸出は、さとうきびは砂糖、ぶどうはワイン、牛乳はチーズ、羊は羊毛で数えている。</p>` : ''}
       ${pl.length ? `<h3 style="font-size:12.5px;color:var(--ink2);margin-bottom:4px">主な産地</h3><ul class="nb">${pl.map(p => `<li style="grid-template-columns:1fr"><span><b>${p.n}</b><br>${p.f}</span></li>`).join('')}</ul>` : ''}

@@ -3,7 +3,7 @@
  */
 (function () {
   'use strict';
-  const SKY = '#edf5f8', SEA = '#a9d6ea', DEEP = '#7dbcd8', LAND = '#d3bb90', LAND2 = '#bfa273', GREEN = '#a9c77c', WOOD = '#6f9b62', WATER = '#4295c4', ICE = '#dcebf4', LIME = '#dcd8c8', ROCK = '#a99f94', SAND = '#ecdca6', INK = '#12232c', RED = '#c93420';
+  const SKY = '#edf5f8', SEA = '#a9d6ea', DEEP = '#7dbcd8', LAND = '#d3bb90', LAND2 = '#bfa273', GREEN = '#a9c77c', WOOD = '#6f9b62', WATER = '#4295c4', ICE = '#dcebf4', LIME = '#dcd8c8', ROCK = '#a99f94', SAND = '#ecdca6', INK = '#1d1d1f', RED = '#c8281e';
   const T = (x, y, s, a, c) => `<text x="${x}" y="${y}" text-anchor="${a || 'middle'}" class="st-t"${c ? ` style="fill:${c}${c === '#fff' ? ';stroke:rgba(40,46,52,.85)' : ''}"` : ''}>${s}</text>`;
   const P = (d, f, x) => `<path d="${d}" fill="${f}"${x || ''}/>`, S = (d, c, w, x) => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"${x || ''}/>`;
   const bg = (c, w) => `<rect width="${w || 240}" height="140" fill="${c}"/>`, dash = ' stroke-dasharray="5 4"';
