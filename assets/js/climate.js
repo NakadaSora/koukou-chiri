@@ -84,10 +84,6 @@
     $$('[data-code]', legend).forEach(b => b.setAttribute('aria-pressed', sel.includes(b.dataset.code)));
     $$('[data-group]', legend).forEach(b => b.setAttribute('aria-pressed', !!group && group.id === b.dataset.group));
     $('#clear').disabled = !sel.length;
-    if (sel.length === 1 && legend.scrollWidth > legend.clientWidth) {   // 狭い画面では、選んだ記号を帯の見える所へ
-      const b = $(`[data-code="${sel[0]}"]`, legend).getBoundingClientRect(), l = legend.getBoundingClientRect(), end = $('.lg-tools', legend).getBoundingClientRect().left;
-      if (b.left < l.left + 8 || b.right > end - 8) legend.scrollBy({ left: b.left - l.left - l.width / 2 + b.width / 2, behavior: 'smooth' });
-    }
     const st = stationsFor();
     map.setActive(sel);
     if (!tour && sel.length === 1 && sel[0] === 'EF') map.view({ lon: (map.goal || map).lon, lat: -70, zoom: 1 });   // 南極が見える位置へ
@@ -95,6 +91,10 @@
     strip.innerHTML = `<h2>${!sel.length ? '5つの気候帯の雨温図<small>赤い線が気温、青い棒が降水量</small>' : sel.length === 1 ? `${sel[0]} の雨温図${st.length > 1 ? '<small>共通する形をさがす</small>' : ''}` : '雨温図をくらべる'}</h2><div class="cards">${st.map(card).join('')}</div>`;
     panel.innerHTML = tour || !sel.length ? introPanel() : group ? groupPanel(group) : sel.length === 1 ? zonePanel(sel[0]) : comparePanel();
     panelTop(!tour && sel.length && ['home', 'すべて表示']); dressKeys(panel);
+    if (sel.length === 1 && legend.scrollWidth > legend.clientWidth) {   // 狭い画面では、選んだ記号を帯の見える所へ。下を書きかえる前に動かすと、最初の1回だけ取り消される
+      const b = $(`[data-code="${sel[0]}"]`, legend).getBoundingClientRect(), l = legend.getBoundingClientRect(), end = $('.lg-tools', legend).getBoundingClientRect().left;
+      if (b.left < l.left + 8 || b.right > end - 8) legend.scrollBy({ left: b.left - l.left - l.width / 2 + b.width / 2, behavior: 'smooth' });
+    }
   }
 
   const introPanel = () => `<div class="p-intro"><h2>見たい気候を選ぶ</h2><p>上の帯か地図を押すと、その気候だけが光る。A〜E の文字を押せば、気候帯ごとまとめて選べる。</p></div>
