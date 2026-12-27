@@ -33,8 +33,12 @@
   'use strict';
   const C = window.CLIMATE, colors = {};
   Object.keys(C.zones).forEach(c => { colors[c] = C.zones[c].color; });
-  const map = new GeoMap(document.getElementById('hero'), { zones: window.CLIMATE_ZONES, colors, center: innerWidth < 760 ? [100, 30] : [193, 14], zoom: innerWidth < 760 ? 1.25 : 1.5, interactive: false });
+  /* スマホ（縦と横）では世界全体を入れる。PCでは文字の後ろに大きく敷く。条件は home.css と同じ */
+  const phone = matchMedia('(max-width: 760px), (orientation: landscape) and (max-height: 500px)');
+  const see = () => phone.matches ? { lon: 150, lat: 12, zoom: 1 } : { lon: 193, lat: 14, zoom: 1.5 }, v = see();
+  const map = new GeoMap(document.getElementById('hero'), { zones: window.CLIMATE_ZONES, colors, center: [v.lon, v.lat], zoom: v.zoom, interactive: false });
   map.show('grid', false);
+  phone.addEventListener('change', () => map.view(see()));
 
   /* 気候帯の文字を押すと地図が光る。開いた直後だけ、A から E まで1回ずつ自動で光らせる */
   const box = document.getElementById('abc');
@@ -49,6 +53,7 @@
   box.onclick = e => {
     const b = e.target.closest('button'); if (!b) return;
     timers.forEach(clearTimeout); light(b.getAttribute('aria-pressed') === 'true' ? null : b.dataset.g);
+    if (phone.matches && map.el.getBoundingClientRect().top < -20) scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });      // 光った地図が画面の外にならないように
   };
 })();
 </script>
