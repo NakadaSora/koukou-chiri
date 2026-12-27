@@ -15,11 +15,14 @@
 .hero .btn.lead { grid-column: 1 / -1; font-size: 20px; }      /* 気候区分だけ横いっぱい。高さと字の太さはほかと同じ。残りの8つが2列にそろう */
 .hero .btn:hover { background: #dfeaee; }
 
-@media (max-width: 760px) {
-  .hero-map { height: 300px; min-height: 0; }
+/* スマホ。地図には世界全体が入る。比率は unit.css の .mapbox .stage と同じ */
+@media (max-width: 760px), (orientation: landscape) and (max-height: 500px) {
+  .hero-map { height: auto; min-height: 0; aspect-ratio: 360 / 186.2; }
   .hero-text { position: static; transform: none; width: auto; padding: 22px 18px 34px; }
   .hero h1 { font-size: 40px; } .hero p { font-size: 17px; margin: 8px 0 18px; }
   .hero .btn { padding: 8px 10px; font-size: 15px; } .hero .btn.lead { font-size: 18px; }
   .hero-abc button { flex: 1; width: auto; font-size: 11.5px; }
 }
+/* スマホの横。地図のすぐ下に題名の頭が見える高さにする */
+@media (orientation: landscape) and (max-height: 500px) { .hero-map { height: calc(100vh - 84px); height: calc(100svh - 84px); min-height: 180px; aspect-ratio: auto; } .hero-text { max-width: 560px; margin: 0 auto; } }
 @media (max-width: 350px) { .hero-text { padding: 22px 13px 30px; } .hero-go { gap: 8px; } .hero .btn { padding: 8px 4px; font-size: 13px; } }
