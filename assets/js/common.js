@@ -66,6 +66,24 @@ window.CHIRI = (function () {
       if (on) { k.tabIndex = 0; k.setAttribute('role', 'button'); if (!k.classList.contains('seen')) k.setAttribute('aria-label', '隠れている語。押すと表示'); }
       else { k.removeAttribute('tabindex'); k.removeAttribute('role'); k.removeAttribute('aria-label'); k.classList.remove('seen'); }
     });
+    $$('.list table', root).forEach(fitCols);
+  }
+  /* 一覧表の、スマホでの列の幅。左の名前の列を細くし、説明の列は文の長さに合わせて、1列が画面に収まる幅にする。使うのは unit.css の760px以下の設定だけ */
+  const NAME_W = 92;
+  function fitCols(t) {
+    const cols = $$('col', t); if (cols.length < 2 || t.style.getPropertyValue('--tw')) return;
+    const len = x => [...x].reduce((a, c) => a + (c.charCodeAt(0) < 256 ? .58 : 1), 0) * 12.5, rows = $$('tbody tr:not(.g)', t), heads = $$('thead th', t); const ws = [NAME_W + 'px'];
+    cols.forEach((c, i) => {
+      if (!i) return c.style.setProperty('--pw', NAME_W + 'px');
+      const cells = rows.map(r => r.cells[i]).filter(Boolean).map(d => d.innerHTML.replace(/<br>|<\/li>|<\/p>/g, '\n').replace(/<[^>]*>/g, '').split('\n').map(len)), long = Math.max(len(heads[i].textContent), ...cells.flat());
+      const fix = rows.some(r => r.cells[i] && (r.cells[i].matches('.h') || r.cells[i].querySelector('ol')));       // 折り返さない列
+      /* 短い語だけの列は細く、文の列は150px以上。長い文は7行くらいまでに収まるように、画面の幅まで広げる */
+      let w = Math.max(58, len(heads[i].textContent) + 14, fix ? long + 22 : Math.min(96, long + 22)); while (w < 226 && cells.some(d => d.reduce((a, x) => a + Math.ceil(x / (w - 20)), 0) > (w < 150 ? 3 : 7))) w += 6;
+      if (cols.length === 3) w = i === 1 ? 108 : 120;       // 3列の表は、横に送らずに全部が入る
+      ws.push(`min(${Math.round(w)}px, 100vw - 126px)`); c.style.setProperty('--pw', i === cols.length - 1 ? 'auto' : ws[i]);
+    });
+    $$('tr.g th', t).forEach(h => { const b = document.createElement('div'); b.className = 'gs'; b.append(...h.childNodes); h.append(b); });       // 横に送っても、見出しを左に残すため
+    t.style.setProperty('--tw', cols.length === 2 ? '0px' : `calc(${ws.join(' + ')})`);
   }
   if (sheetBtn) sheetBtn.onclick = () => {
     const on = document.body.classList.toggle('sheet');
