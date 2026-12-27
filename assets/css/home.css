@@ -7,9 +7,10 @@
 /* ギャルモードのボタン。PCは右上、スマホは地図の南太平洋（国がない所）に重ねる。ほかの物の位置は動かさない */
 .hero { position: relative; } .hero-fig { display: contents; }
 .hero .gal-btn { position: absolute; right: 22px; top: 20px; z-index: 3; min-height: 38px; padding: 0 17px; gap: 7px; color: #fff; font-size: 14px; } .hero .gal-btn:focus-visible { outline: 3px solid #fff !important; outline-offset: 5px; } .hero .gal-btn svg { width: 16px; height: 16px; }
-/* ホームのボタンは、つやのあるピンクにヒョウ柄のふち */
-html:not(.gal) .hero .gal-btn { --rb: 42px; min-height: 52px; padding: 0 22px 0 27px; border: 5px solid transparent; background: linear-gradient(#ff9dd0, #ff3d9f 52%, #e6007a 53%, #ff4fa8) padding-box, url(gal-leo.svg) 0 0 / 46px border-box; box-shadow: 0 0 0 1.5px #ff3d9f; font-size: 17px; }
-html:not(.gal) .hero .gal-btn::before { inset: 0; border: 1.5px solid #fff; } html:not(.gal) .hero .gal-btn::after { inset: -17px -10px -10px -18px; }
+/* ふだんの画面では、リボンを結んだハート型。大きさは --w と --f で決める */
+html:not(.gal) .hero .gal-btn { --w: 124px; --f: 18.5px; top: 16px; width: var(--w); height: calc(var(--w) * .9); min-height: 0; padding: calc(var(--w) * .26) 0 0; align-items: flex-start; border-radius: 30%; background-position: 0 0; color: #fff; font-size: var(--f); text-shadow: 0 1px 1px #a8005c, 0 0 3px #a8005c; }
+html:not(.gal) .hero .gal-btn span { width: 3.1em; white-space: normal; word-break: break-all; text-align: center; line-height: 1.1; }
+html:not(.gal) .hero .gal-btn::after { content: ''; position: absolute; left: 50%; top: calc(var(--w) * -.06); width: calc(var(--w) * .35); aspect-ratio: 60 / 44; transform: translateX(-50%); background: url(gal-ribbon.svg) 50% / contain no-repeat; }
 .hero h1 { font-size: clamp(48px, 4vw, 66px); font-weight: 600; letter-spacing: .005em; line-height: 1.15; white-space: nowrap; }
 .hero p { margin: 14px 0 28px; font-size: 21px; line-height: 1.5; color: rgba(255, 255, 255, .78); }
 /* 気候帯。単元のページの選ぶ帯と同じ、色のついた1本の帯 */
@@ -26,13 +27,13 @@ html:not(.gal) .hero .gal-btn::before { inset: 0; border: 1.5px solid #fff; } ht
 @media (max-width: 760px), (orientation: portrait), (orientation: landscape) and (max-height: 500px) {
   .hero { display: block; min-height: 0; padding: 0; } .hero-map { justify-self: auto; width: 100%; } .hero-map::after { content: none; }
   .hero-fig { display: block; position: relative; } .hero .gal-btn { right: auto; left: 72%; top: 81%; transform: translate(-50%, -50%); min-height: 30px; padding: 0 11px; gap: 5px; font-size: 12.5px; } .hero .gal-btn svg { width: 14px; height: 14px; } .hero .gal-btn::before { content: ''; position: absolute; inset: -8px; }
-  html:not(.gal) .hero .gal-btn { --rb: 25px; left: 72%; min-height: 34px; padding: 0 8px 0 13px; border-width: 3.5px; background-size: auto, 34px; gap: 3px; font-size: 12px; } html:not(.gal) .hero .gal-btn svg { width: 13px; height: 13px; } html:not(.gal) .hero .gal-btn::after { inset: -11px -8px -9px -7px; }
+  html:not(.gal) .hero .gal-btn { --w: 90px; --f: 13.5px; left: 72%; top: 69%; }
   .hero-text { max-width: 596px; margin: 0 auto; padding: 22px 18px 34px; text-align: center; }
   .hero h1 { font-size: 40px; } .hero p { font-size: 17px; margin: 8px 0 18px; }
   .hero .btn { padding: 8px 10px; font-size: 15px; } .hero .btn.lead { font-size: 18px; }
   .hero-abc button { font-size: 11.5px; }
 }
 /* スマホの横。地図のすぐ下に題名の頭が見える高さにする */
-@media (orientation: landscape) and (max-height: 500px) { .hero-map { height: calc(100vh - 84px); height: calc(100svh - 84px); min-height: 180px; aspect-ratio: auto; } .hero .gal-btn { left: calc(50% + .495 * (100vh - 84px)); left: calc(50% + .495 * (100svh - 84px)); top: 79%; } html:not(.gal) .hero .gal-btn { left: calc(50% + .47 * (100vh - 84px)); left: calc(50% + .47 * (100svh - 84px)); } }
-@media (min-width: 600px) and (orientation: portrait) { .hero .gal-btn { min-height: 38px; padding: 0 17px; font-size: 14px; } html:not(.gal) .hero .gal-btn { --rb: 37px; min-height: 47px; padding: 0 18px 0 24px; border-width: 4.5px; background-size: auto, 42px; font-size: 16px; } html:not(.gal) .hero .gal-btn::after { inset: -15px -10px -10px -14px; } }
-@media (max-width: 350px) { .hero .gal-btn { padding: 0 8px; font-size: 11.5px; } html:not(.gal) .hero .gal-btn { --rb: 21px; min-height: 31px; padding: 0 5px 0 10px; border-width: 3px; font-size: 10.5px; } .hero-text { padding: 22px 13px 30px; } .hero-go { gap: 8px; } .hero .btn { padding: 8px 4px; font-size: 13px; } }
+@media (orientation: landscape) and (max-height: 500px) { .hero-map { height: calc(100vh - 84px); height: calc(100svh - 84px); min-height: 180px; aspect-ratio: auto; } .hero .gal-btn { left: calc(50% + .495 * (100vh - 84px)); left: calc(50% + .495 * (100svh - 84px)); top: 79%; } html:not(.gal) .hero .gal-btn { --w: 98px; --f: 14.5px; left: calc(50% + .47 * (100vh - 84px)); left: calc(50% + .47 * (100svh - 84px)); top: 64%; } }
+@media (min-width: 600px) and (orientation: portrait) { .hero .gal-btn { min-height: 38px; padding: 0 17px; font-size: 14px; } html:not(.gal) .hero .gal-btn { --w: 132px; --f: 19.5px; } }
+@media (max-width: 350px) { .hero .gal-btn { padding: 0 8px; font-size: 11.5px; } html:not(.gal) .hero .gal-btn { --w: 78px; --f: 11.5px; } .hero-text { padding: 22px 13px 30px; } .hero-go { gap: 8px; } .hero .btn { padding: 8px 4px; font-size: 13px; } }
