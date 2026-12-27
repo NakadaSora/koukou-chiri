@@ -93,7 +93,7 @@ body:has(> main > .hero) .credits { margin: 19px 0 0; padding: 14px 20px; border
 
 @media (min-width: 761px) { .stage { height: clamp(320px, calc(100vh - 76px - 104px - 290px), 54vw); } }
 @media (max-width: 760px), (orientation: portrait), (orientation: landscape) and (max-height: 500px) {
-  body:has(> main > .hero) { padding: 14px 14px 0; background-size: 120px; } .hero { min-height: 0; border-radius: 20px; } .hero-map { width: 100%; } .hero-text { padding: 16px 15px 26px; }
+  body:has(> main > .hero) { padding: 14px 14px 0; background-size: 120px; } .hero { min-height: 0; border-radius: 20px; } .hero-map { width: 100%; } .hero-text { padding: 16px 15px 82px; }
   .hero h1 { margin: 0 auto 20px; } .hero p { margin-bottom: 14px; } .g-tag { margin: 0 auto 10px !important; font-size: 13px !important; }
   .hero-abc { height: 140px; max-width: 400px; gap: 6px; margin: 0 auto 20px; } .hero-abc button { height: 124px; padding-bottom: 23px; font-size: 10.5px; } .hero-abc button:nth-child(3) { height: 138px; } .hero-abc button:nth-child(1), .hero-abc button:nth-child(5) { height: 104px; } .hero-abc button .code { font-size: 26px; }
   body:has(> main > .hero) .credits { padding: 12px 16px 14px; }
