@@ -4,6 +4,9 @@
 .hero-map::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to right, var(--sea), transparent 4%), linear-gradient(to top, var(--sea), transparent 8%); }      /* グリーンランドと南極の切り口を、海にとけこませる */
 .hero-text { order: -1; padding: 24px 0; }
 .credits { padding: 18px 20px 20px; text-align: center; text-wrap: balance; }
+/* ギャルモードのボタン。PCは右上、スマホは地図の南太平洋（国がない所）に重ねる。ほかの物の位置は動かさない */
+.hero { position: relative; } .hero-fig { display: contents; }
+.hero .gal-btn { position: absolute; right: 22px; top: 20px; z-index: 3; min-height: 38px; padding: 0 17px; gap: 7px; background: #2c4552; color: #fff; font-size: 14px; } .hero .gal-btn:hover { background: #3a5462; } .hero .gal-btn:focus-visible { outline: 3px solid #fff; outline-offset: 2px; } .hero .gal-btn svg { width: 16px; height: 16px; fill: #ff8cc6; stroke: none; }
 .hero h1 { font-size: clamp(48px, 4vw, 66px); font-weight: 600; letter-spacing: .005em; line-height: 1.15; white-space: nowrap; }
 .hero p { margin: 14px 0 28px; font-size: 21px; line-height: 1.5; color: rgba(255, 255, 255, .78); }
 /* 気候帯。単元のページの選ぶ帯と同じ、色のついた1本の帯 */
@@ -19,11 +22,13 @@
 /* スマホと、縦に持ったタブレット。地図を上、題名とボタンを下に置く */
 @media (max-width: 760px), (orientation: portrait), (orientation: landscape) and (max-height: 500px) {
   .hero { display: block; min-height: 0; padding: 0; } .hero-map { justify-self: auto; width: 100%; } .hero-map::after { content: none; }
+  .hero-fig { display: block; position: relative; } .hero .gal-btn { right: auto; left: 72%; top: 81%; transform: translate(-50%, -50%); min-height: 30px; padding: 0 11px; gap: 5px; font-size: 12.5px; } .hero .gal-btn svg { width: 14px; height: 14px; } .hero .gal-btn::before { content: ''; position: absolute; inset: -8px; }
   .hero-text { max-width: 596px; margin: 0 auto; padding: 22px 18px 34px; text-align: center; }
   .hero h1 { font-size: 40px; } .hero p { font-size: 17px; margin: 8px 0 18px; }
   .hero .btn { padding: 8px 10px; font-size: 15px; } .hero .btn.lead { font-size: 18px; }
   .hero-abc button { font-size: 11.5px; }
 }
 /* スマホの横。地図のすぐ下に題名の頭が見える高さにする */
-@media (orientation: landscape) and (max-height: 500px) { .hero-map { height: calc(100vh - 84px); height: calc(100svh - 84px); min-height: 180px; aspect-ratio: auto; } }
-@media (max-width: 350px) { .hero-text { padding: 22px 13px 30px; } .hero-go { gap: 8px; } .hero .btn { padding: 8px 4px; font-size: 13px; } }
+@media (orientation: landscape) and (max-height: 500px) { .hero-map { height: calc(100vh - 84px); height: calc(100svh - 84px); min-height: 180px; aspect-ratio: auto; } .hero .gal-btn { left: calc(50% + .495 * (100vh - 84px)); left: calc(50% + .495 * (100svh - 84px)); top: 79%; } }
+@media (min-width: 600px) and (orientation: portrait) { .hero .gal-btn { min-height: 38px; padding: 0 17px; font-size: 14px; } }
+@media (max-width: 350px) { .hero .gal-btn { padding: 0 8px; font-size: 11.5px; } .hero-text { padding: 22px 13px 30px; } .hero-go { gap: 8px; } .hero .btn { padding: 8px 4px; font-size: 13px; } }

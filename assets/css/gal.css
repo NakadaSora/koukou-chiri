@@ -1,0 +1,115 @@
+/* ギャルモード。gal.js が、ほかのスタイルのすぐ後に読む（切れているときは読まない）。
+ * かえるのは、部品の色と柄、飾り、書体だけ。区分の色（--z）と、配置と、文字の大きさは、できるだけそのまま使う */
+/* 題名と見出しだけに使う丸文字。はちまるポップ（SIL Open Font License、gal-title-OFL.txt）から、見出しに出る字だけをぬき出したもの。
+ * 見出しの言葉をふやしたら、ファイルも作りなおす（README「ギャルモード」）。ない字は、下の --maru で出る */
+@font-face { font-family: "Gal Title"; src: url(gal-title.woff2) format("woff2"); font-display: swap; }
+:root {
+  --pop: "Gal Title", var(--maru);
+  --ink: #2a0a1e; --ink2: #82416a; --ink3: #c07ba2; --bg: #ffe9f4; --fill: #ffd3e8; --fill2: #ffbfde; --line: #ffb3d6; --line2: #ffd9ea;
+  --act: #e6007a; --act2: #ff2f97; --link: #d1006f; --sel: #ffdff0; --sea: #2e0a38; --sea2: #5a1f66; --glass: rgba(46, 10, 56, .82);
+  --key: #cf0a22; --temp: #f0263f; --rain: #4467ee; --r-s: 8px; --r-m: 13px; --r-l: 20px;
+  --maru: "Hiragino Maru Gothic ProN", "HGMaruGothicMPRO", "HG丸ｺﾞｼｯｸM-PRO", "Kosugi Maru", "M PLUS Rounded 1c", var(--sans);
+  --gum: linear-gradient(#ff7dbd, #ee0f86 48%, #d60070);      /* 押せるもののつや */
+  --stone: radial-gradient(circle at 36% 32%, #fff 0 11%, transparent 24%), radial-gradient(closest-side, #ffe0ef 0, #ffa3d2 52%, #e0559f 88%, transparent 96%);      /* ラインストーン1つ。くり返して使う */
+  --heart: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 20.5C5 15.5 2.5 12 2.5 8.3 2.5 5.4 4.7 3.5 7.2 3.5c2 0 3.7 1.1 4.8 3 1.1-1.9 2.8-3 4.8-3 2.5 0 4.7 1.9 4.7 4.8 0 3.7-2.5 7.2-9.5 12.2z' fill='%23fff' stroke='%23fff' stroke-width='5' stroke-linejoin='round'/%3E%3C/svg%3E"); --heart-in: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 20.5C5 15.5 2.5 12 2.5 8.3 2.5 5.4 4.7 3.5 7.2 3.5c2 0 3.7 1.1 4.8 3 1.1-1.9 2.8-3 4.8-3 2.5 0 4.7 1.9 4.7 4.8 0 3.7-2.5 7.2-9.5 12.2z' /%3E%3C/svg%3E");
+}
+h1, h2, h3, h4, .btn, .tabs a, .units a, .brand, .lg-name, .lg-tools button, .map-ui button, .p-catch, .g-tag, .gal-btn, .sheet-btn, .p-up, .p-all, .seg :is(a, button), .tg, .cap { font-family: var(--maru); }
+h2, h3, h4, .p-catch, .tabs a[aria-current], .units a[aria-current] { -webkit-text-stroke: .3px currentColor; }      /* 丸い書体は太さが1つなので、少しふくらませる */
+
+/* 題名と見出し。線が細い書体なので、字と同じ色のふちで太らせる。解説の文、見どころの題、地図の字、覚える語には使わない */
+.hero h1, .hero p, .g-tag, .hero-abc button .code, .hero .btn, .p-intro h2, :is(.wrap, .wide, .quiz) > h2, .strip h2, .p-sec, .btn.main, .lg-tools button, .gal-btn { font-family: var(--pop) !important; font-weight: 400 !important; -webkit-text-stroke: .028em currentColor; }
+.p-intro h2, :is(.wrap, .wide, .quiz) > h2 { -webkit-text-stroke-width: .035em; } .strip h2 small { font-family: var(--maru); -webkit-text-stroke: 0; }
+@media (min-width: 961px) { .tabs a { font-family: var(--pop); font-weight: 400; -webkit-text-stroke: .02em currentColor; } .tabs a[aria-current] { font-weight: 400; } }
+
+/* ---- 上のバー ---- */
+.top { background: linear-gradient(#1d0715 var(--u-row), #fff0f7 0); -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: inset 0 -3px 0 #ff1f8f; }
+.brand { align-self: stretch; margin-left: -20px; padding: 0 14px 0 20px; background: url(gal-leo.svg) 0 0 / 120px; color: #fff; text-shadow: 0.110em 0.000em 0 #1d0715, 0.095em 0.055em 0 #1d0715, 0.055em 0.095em 0 #1d0715, 0.000em 0.110em 0 #1d0715, -0.055em 0.095em 0 #1d0715, -0.095em 0.055em 0 #1d0715, -0.110em 0.000em 0 #1d0715, -0.095em -0.055em 0 #1d0715, -0.055em -0.095em 0 #1d0715, -0.000em -0.110em 0 #1d0715, 0.055em -0.095em 0 #1d0715, 0.095em -0.055em 0 #1d0715, 0 0 .45em #1d0715; } .brand::after { content: none !important; }
+.units a { color: #ffb9da; } .units a:hover { color: #fff; } .units a[aria-current] { background: #e6007a; color: #fff; }
+.tabs a { color: #99306a; } .tabs a[aria-current] { background: var(--gum); color: #fff; box-shadow: inset 0 1.5px 1px rgba(255, 255, 255, .7); }
+.sheet-btn { background: #fff; box-shadow: inset 0 0 0 2px #ff8cc6; } .sheet-btn:hover { background: #fff; } .sheet-btn[aria-pressed=true] { box-shadow: none; }
+.gal-btn, .gal-btn:hover { background: var(--gum); color: #fff; box-shadow: inset 0 1.5px 1px rgba(255, 255, 255, .7); } .gal-btn svg { fill: #fff; stroke: none; }
+
+/* 押すもの */
+.btn.main, .play, .lg-tools button:enabled { background: var(--gum); box-shadow: inset 0 2px 1px rgba(255, 255, 255, .7), 0 3px 0 #a8005c; } :is(.btn.main, .play, .lg-tools button:enabled):hover { background: linear-gradient(#ff96ca, #ff2f97 48%, #e6007a); }
+.tg[aria-pressed=true], .cb[aria-pressed=true], .stg button[aria-pressed=true], .legend.po select.on { background: #e6007a; color: #fff; }
+
+/* ---- 選ぶ帯。色はデータなので、つやだけをのせる ---- */
+.lc { background-image: linear-gradient(rgba(255, 255, 255, .42), rgba(255, 255, 255, .06) 42%, transparent 43%); }
+.legend.has .lc:not([aria-pressed=true]) { background-image: none; } .legend.has .lc[aria-pressed=true] { box-shadow: inset 0 0 0 3px #ff1f8f, inset 0 0 0 5px #fff; }
+.legend.lf.has .lc.ln:not([aria-pressed=true]) { background: #8d6796; } .legend.lf.has .lc.ln:not([aria-pressed=true]):hover { background: #6b4573; }
+
+/* ---- 地図と図。まわりをラインストーンでかざる。枠は border なので、地図の大きさと押した位置の計算にはひびかない ---- */
+.mapbox { --in: linear-gradient(#ff8cc6, #ff8cc6); } .stage:is(.pst, .figst) { --in: linear-gradient(var(--sea), var(--sea)); } .stage:is(.tr-stage, .tst) { --in: linear-gradient(#c9dce6, #e9f1f4 70%); box-sizing: content-box; } .stage.mech { --in: linear-gradient(#cfe3ec, #cfe3ec); }
+.mapbox, .stage:is(.pst, .figst, .tr-stage, .tst, .mech) { --st: 14px; border: var(--st) solid transparent; background: var(--in), var(--stone), linear-gradient(#c22a7c, #c22a7c); background-size: auto, var(--st) var(--st), var(--st) var(--st), auto; background-repeat: no-repeat, round, round, no-repeat; background-origin: padding-box, border-box, border-box, border-box; background-clip: padding-box, border-box, border-box, border-box; }
+.map-ui button, .map-ui button:hover { background: #fff; -webkit-backdrop-filter: none; backdrop-filter: none; color: #b8005f; box-shadow: inset 0 0 0 2px #ff8cc6; } .map-ui button[aria-pressed=true] { background: #e6007a; color: #fff; } .ui-zoom button, .ui-zoom button:hover { box-shadow: none; }
+.ui-season, .fl-seg { background: #fff; } .ui-season button, .map-ui.ui-season button, .map-ui.ui-season button:hover, .fl-seg button { box-shadow: none; color: #b8005f; } .ui-season button[aria-pressed=true], .map-ui.ui-season button[aria-pressed=true], .fl-seg button[aria-pressed=true] { background: #e6007a; color: #fff; }
+.geomap-tip, .cg-tip { border-radius: 14px; } .cg-tip { background: #1d0715; }
+/* 印はハート。色に意味のない白い印だけ、ピンクにする。争いや災害の場所をしめす単元では、ハートにしない */
+body:not([data-unit=culture], [data-unit=environment]) .pin { width: 22px; height: 22px; left: -11px; top: -11px; border: 0; border-radius: 0; background: var(--heart) center / 100% no-repeat; box-shadow: none; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, .5)); }
+body:not([data-unit=culture], [data-unit=environment]) .pin::after { content: ""; position: absolute; inset: 1px; background: var(--z); -webkit-mask: var(--heart-in) center / 100% no-repeat; mask: var(--heart-in) center / 100% no-repeat; }
+body:not([data-unit=culture], [data-unit=environment]) .pin span { left: 22px; } body:not([data-unit=culture], [data-unit=environment]) .pin.left span { left: auto; right: 22px; }
+body[data-unit=climate] .pin, body:not([data-unit=culture], [data-unit=environment]) .pin[style*="#ffffff"] { --z: #ff1f8f !important; }
+.pin span { border-radius: var(--pill); background: #fff; color: #b8005f; }
+/* 凡例の、データのない陸の色。gal.js の dye とそろえる */
+[style*="--z:#2e4a59"] { --z: #4c2955 !important; } [style*="--z:#465b67"] { --z: #5f4766 !important; } [style*="--z:#456675"] { --z: #6b4573 !important; }
+.can { background: #230629; }
+
+/* ---- 下の帯 ---- */
+.strip { background: #ffd3e8 url(gal-leop.svg) 0 0 / 150px; } .strip h2 { display: table; max-width: calc(100% - 32px); margin: 0 16px 10px; padding: 4px 16px 5px; border-radius: 18px; background: #fff; box-shadow: 0 0 0 3px #ff1f8f; }
+.strip :is(.card, .fig, .bars, .spot, .th, .mx, .rt-b) { box-shadow: 0 0 0 3px #ff9fd0; } .strip :is(.card.on, .fig.on, .spot.on, .th.on, .rt-b.on) { box-shadow: 0 0 0 4px #e6007a; }
+.cards { padding-top: 4px; padding-bottom: 6px; }
+
+/* ---- 解説 ---- */
+@media (min-width: 1081px) { .panel { border-left: 3px solid #ff1f8f; } }
+.p-head { position: relative; padding-bottom: 29px; background-image: linear-gradient(rgba(255, 255, 255, .42), transparent 46%); } .p-head::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 13px; background: var(--stone), linear-gradient(#c22a7c, #c22a7c); background-size: 13px 13px, 13px 13px, auto; background-repeat: round; }
+.p-rule { box-shadow: inset 0 0 0 2px #ffb3d6; border-radius: 18px; }
+.p-body dt, .p-sec { display: table; padding: 0 11px; border-radius: 14px 14px 14px 3px; background: #d9107e; color: #fff; font-family: var(--maru); font-size: 11.5px; line-height: 1.8; margin-bottom: 4px; } .p-sec { margin: 14px 22px 8px; font-size: 13px; }
+.p-trap { padding: 12px 15px 14px; border: 0; border-radius: 18px; background: #1d0715; color: #fff; } .p-trap b:first-child { color: #ff9fd0; font-family: var(--maru); } .p-trap a { color: #ffb9da; }
+.tour h4 button > i { border-color: #e6007a; } .tour.on { box-shadow: inset 0 0 0 2px #ffb3d6; }
+.q-bar i.now { background: #e6007a; } .q-card, .box:not(.list) { box-shadow: 0 0 0 3px #ffb3d6; }
+
+/* 覚える語。赤い字に黄色いマーカーを引いて、ピンクにうもれないようにする。赤シートのときは、ふだんのまま */
+:where(body:not(.sheet)) .key { background: linear-gradient(transparent 58%, #ffec6e 58%); }
+body:not(.sheet) :is(.p-trap, .ps-say) .key { background: none; color: #ffe14d; } body:not(.sheet) .spot .key { background: none; }
+
+/* ---- ホーム ---- */
+body:has(> main > .hero) { padding: 34px 34px 0; background: url(gal-leo.svg) 0 0 / 150px; }
+.hero { position: relative; min-height: calc(100vh - 34px - 78px); border-radius: 26px; box-shadow: 0 0 0 5px #fff, 0 0 0 9px #ff1f8f; background: radial-gradient(420px 460px at 17% 46%, #711677, var(--sea)); } .hero-map { width: min(100%, calc((100vh - 112px) * 1.933)); }
+.g-tag { display: table; margin: 0 0 12px !important; padding: 3px 15px; border-radius: 18px 18px 18px 4px; background: #1d0715; font-size: 15px !important; color: #ff9fd0 !important; transform: rotate(-3deg); }
+.hero h1 { width: max-content; margin: 0 0 24px 6px; font-weight: 700; color: #ff1f8f; transform: rotate(-3deg); -webkit-text-stroke: .045em currentColor; text-shadow: 0.115em 0.000em 0 #fff, 0.109em 0.036em 0 #fff, 0.093em 0.068em 0 #fff, 0.068em 0.093em 0 #fff, 0.036em 0.109em 0 #fff, 0.000em 0.115em 0 #fff, -0.036em 0.109em 0 #fff, -0.068em 0.093em 0 #fff, -0.093em 0.068em 0 #fff, -0.109em 0.036em 0 #fff, -0.115em 0.000em 0 #fff, -0.109em -0.036em 0 #fff, -0.093em -0.068em 0 #fff, -0.068em -0.093em 0 #fff, -0.036em -0.109em 0 #fff, -0.000em -0.115em 0 #fff, 0.036em -0.109em 0 #fff, 0.068em -0.093em 0 #fff, 0.093em -0.068em 0 #fff, 0.109em -0.036em 0 #fff, 0.060em 0.000em 0 #fff, 0.042em 0.042em 0 #fff, 0.000em 0.060em 0 #fff, -0.042em 0.042em 0 #fff, -0.060em 0.000em 0 #fff, -0.042em -0.042em 0 #fff, -0.000em -0.060em 0 #fff, 0.042em -0.042em 0 #fff, 0.125em 0.065em 0 #e6007a, 0.119em 0.104em 0 #e6007a, 0.101em 0.138em 0 #e6007a, 0.073em 0.166em 0 #e6007a, 0.039em 0.184em 0 #e6007a, 0.000em 0.190em 0 #e6007a, -0.039em 0.184em 0 #e6007a, -0.073em 0.166em 0 #e6007a, -0.101em 0.138em 0 #e6007a, -0.119em 0.104em 0 #e6007a, -0.125em 0.065em 0 #e6007a, -0.119em 0.026em 0 #e6007a, -0.101em -0.008em 0 #e6007a, -0.073em -0.036em 0 #e6007a, -0.039em -0.054em 0 #e6007a, -0.000em -0.060em 0 #e6007a, 0.039em -0.054em 0 #e6007a, 0.073em -0.036em 0 #e6007a, 0.101em -0.008em 0 #e6007a, 0.119em 0.026em 0 #e6007a, 0.140em 0.000em 0 #e6007a, 0.133em 0.043em 0 #e6007a, 0.113em 0.082em 0 #e6007a, 0.082em 0.113em 0 #e6007a, 0.043em 0.133em 0 #e6007a, 0.000em 0.140em 0 #e6007a, -0.043em 0.133em 0 #e6007a, -0.082em 0.113em 0 #e6007a, -0.113em 0.082em 0 #e6007a, -0.133em 0.043em 0 #e6007a, -0.140em 0.000em 0 #e6007a, -0.133em -0.043em 0 #e6007a, -0.113em -0.082em 0 #e6007a, -0.082em -0.113em 0 #e6007a, -0.043em -0.133em 0 #e6007a, -0.000em -0.140em 0 #e6007a, 0.043em -0.133em 0 #e6007a, 0.082em -0.113em 0 #e6007a, 0.113em -0.082em 0 #e6007a, 0.133em -0.043em 0 #e6007a; }
+.hero p { margin: 0 0 20px; color: #fff; font-family: var(--maru); font-weight: 700; }
+/* A〜E は5本のネイル */
+.hero-abc { align-items: flex-end; gap: 9px; height: 162px; margin-bottom: 24px; border-radius: 0; overflow: visible; }
+.hero-abc button { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 142px; padding: 0 0 25px; border-radius: 50% 50% 34% 34% / 34% 34% 15% 15%; background: linear-gradient(100deg, transparent 14%, rgba(255, 255, 255, .75) 20%, rgba(255, 255, 255, .18) 31%, transparent 32%), var(--z); box-shadow: inset 0 -10px 16px rgba(0, 0, 0, .16), inset 0 0 0 2px rgba(255, 255, 255, .35), 0 7px 12px rgba(0, 0, 0, .4); font-family: var(--maru); font-weight: 700; }
+.hero-abc button:nth-child(3) { height: 160px; } .hero-abc button:nth-child(1), .hero-abc button:nth-child(5) { height: 116px; }
+.hero-abc button:nth-child(1) { transform: rotate(-7deg) translateY(4px); } .hero-abc button:nth-child(2) { transform: rotate(-3deg); } .hero-abc button:nth-child(4) { transform: rotate(3deg); } .hero-abc button:nth-child(5) { transform: rotate(7deg) translateY(4px); }
+.hero-abc button .code { font: 700 31px/1.1 var(--maru); }
+.hero-abc button::after { content: ""; position: absolute; left: 18%; right: 18%; bottom: 8px; height: 13px; background: var(--stone); background-size: 13px 13px; background-repeat: round; }
+.hero .btn, .hero .btn:hover { border-radius: 16px; background: linear-gradient(#fff, #ffd6ea); color: #b8005f; font-weight: 700; box-shadow: inset 0 0 0 2px #ff8cc6, 0 4px 0 #ff1f8f; } .hero .btn:hover { background: #fff; }
+.hero .btn.lead { background: var(--gum); color: #fff; box-shadow: inset 0 2px 1px rgba(255, 255, 255, .8), 0 4px 0 #a8005c; }
+body:has(> main > .hero) .credits { margin: 19px 0 0; padding: 14px 20px; border-radius: 26px 26px 0 0; background: #fff; } .hero .gal-btn, .hero .gal-btn:hover { background: var(--gum); } .hero .gal-btn svg { fill: #fff; }
+.g-sp { position: absolute; width: 30px; height: 30px; background: #fff; -webkit-clip-path: polygon(50% 0, 56% 44%, 100% 50%, 56% 56%, 50% 100%, 44% 56%, 0 50%, 44% 44%); clip-path: polygon(50% 0, 56% 44%, 100% 50%, 56% 56%, 50% 100%, 44% 56%, 0 50%, 44% 44%); pointer-events: none; }
+.g-sp.a { left: 79%; top: 49%; width: 52px; height: 52px; } .g-sp.b { left: 83%; top: 42%; width: 24px; height: 24px; background: #ff9fd0; } .g-sp.c { left: 51%; top: 64%; } .g-sp.d { left: 31.5%; top: 7%; width: 26px; height: 26px; background: #ffd23f; }
+
+@media (min-width: 761px) { .stage { height: clamp(320px, calc(100vh - 76px - 104px - 290px), 54vw); } }
+@media (max-width: 760px), (orientation: portrait), (orientation: landscape) and (max-height: 500px) {
+  body:has(> main > .hero) { padding: 14px 14px 0; background-size: 120px; } .hero { min-height: 0; border-radius: 20px; } .hero-map { width: 100%; } .hero-text { padding: 16px 15px 26px; }
+  .hero h1 { margin: 0 auto 20px; } .hero p { margin-bottom: 14px; } .g-tag { margin: 0 auto 10px !important; font-size: 13px !important; }
+  .hero-abc { height: 140px; max-width: 400px; gap: 6px; margin: 0 auto 20px; } .hero-abc button { height: 124px; padding-bottom: 23px; font-size: 10.5px; } .hero-abc button:nth-child(3) { height: 138px; } .hero-abc button:nth-child(1), .hero-abc button:nth-child(5) { height: 104px; } .hero-abc button .code { font-size: 26px; }
+  body:has(> main > .hero) .credits { padding: 12px 16px 14px; }
+  .g-sp.a { left: 66%; top: 62px; width: 28px; height: 28px; } .g-sp.b { left: 75%; top: 50px; width: 14px; height: 14px; } .g-sp:is(.c, .d) { display: none; }
+}
+@media (max-width: 760px) {
+  .top { background: linear-gradient(#fff0f7 var(--t-row), #1d0715 var(--t-row), #1d0715 calc(var(--t-row) + var(--u-row)), #fff0f7 0); } .top h1 { color: #d1006f; } .brand { margin-left: -14px; padding: 0 10px 0 14px; background-size: 90px; }
+  .mapbox, .stage:is(.pst, .figst, .tr-stage, .tst, .mech) { --st: 11px; } .p-sec { margin-left: 22px; }
+}
+@media (max-width: 599px) and (orientation: portrait) { .hero .gal-btn { left: 73.5%; padding: 0 8px; gap: 4px; font-size: 11px; } }
+@media (max-width: 760px) and (orientation: portrait) {
+  .mapbox { padding-top: 0; } .mapbox .map-ui button { background: #fff; } .mapbox .map-ui button[aria-pressed=true] { background: #e6007a; } .mapbox .ui-season { background: #fff; } .mapbox .ui-season button[aria-pressed=true], .mapbox .map-ui.ui-season button[aria-pressed=true] { background: #e6007a; } .mapbox .ui-zoom { gap: 2px; }
+  .mapbox .map-key { color: #3d0a2a; }
+  body:not([data-unit=culture], [data-unit=environment]) .pin { width: 16px; height: 16px; left: -8px; top: -8px; } body:not([data-unit=culture], [data-unit=environment]) .pin span { left: 15px; } body:not([data-unit=culture], [data-unit=environment]) .pin.left span { left: auto; right: 15px; }
+}
+@media (max-width: 350px) { .hero .btn { font-size: 13px; } .hero h1 { font-size: 36px; } }
+@media (orientation: landscape) and (max-height: 500px) {
+  body:has(#v-map.on) .top { background: #fff0f7; } .mapbox, .stage:is(.pst, .figst, .tr-stage, .tst, .mech) { --st: 7px; } .mapbox .stage, main .stage:is(.tst, .tr-stage) { height: calc(100vh - 98px); height: calc(100svh - 98px); } .mapbox .stage.mech svg { height: calc(100vh - 98px); height: calc(100svh - 98px); }
+}
