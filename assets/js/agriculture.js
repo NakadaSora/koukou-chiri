@@ -4,7 +4,7 @@
   const { $, $$, sum, fmt, inkOn, latlon, shuffle, same, store, dressKeys, tourList, panelTop, showFig, groupBtn, groupUp, groupHead, goRow, pickRow, PICK_NOTE, startSheet, covered, AT } = window.CHIRI;
   const A = window.AGRI, U = A.units, G = A.groups, C = A.crops, ST = window.CROP_STATS, W = window.COUNTRIES, N = W.names, ZN = window.AGRI_ZONES, fig = window.farmFig;
   const CODES = Object.keys(U), CROPS = Object.keys(C), PLACES = A.places.map(p => Object.assign({ color: U[p.k].color }, p));
-  const zoneColors = Object.assign({ non: '#4a6675' }, Object.fromEntries(CODES.map(c => [c, U[c].color])));
+  const zoneColors = Object.assign({ non: '#465b67' }, Object.fromEntries(CODES.map(c => [c, U[c].color])));
   const zs = h => `--z:${h};--zi:${inkOn(h)}`, groupOf = c => G.find(g => g.codes.includes(c)), nm = c => N[c] || c;
   const LINES = { q: 50, list: ZN.lines, colors: Object.fromEntries(Object.entries(A.lines).map(([k, v]) => [k, v.color])) };
   /* 割合の色。多いほど明るい。生産は黄、輸出は桃 */

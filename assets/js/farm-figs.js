@@ -6,7 +6,7 @@
   const r = (x, y, w, h, c, q) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${q == null ? 3 : q}" fill="${c}"/>`;
   const p = (d, c, o) => `<path d="${d}" fill="${c || 'none'}"${o ? ' ' + o : ''}/>`;
   const line = (d, c, w, o) => p(d, 'none', `stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"${o ? ' ' + o : ''}`);
-  const INK = '#1d1d1f', SOIL = '#d9bd8b', ROCK = '#b79b74', DARK = '#8d7758', GRASS = '#93b957', TREE = '#4d8b45', WATER = '#3e8fc4', SNOW = '#ffffff', WHEAT = '#e8b93a', RICE = '#2f90f5', RED = '#c8281e';
+  const INK = '#1d1d1f', SOIL = '#d9bd8b', ROCK = '#b79b74', DARK = '#8d7758', GRASS = '#93b957', TREE = '#4d8b45', WATER = '#3e8fc4', SNOW = '#ffffff', WHEAT = '#dfbb55', RICE = '#6792e3', RED = '#c8281e';
   const arrow = (x1, y1, x2, y2, c, w) => {
     const L = Math.hypot(x2 - x1, y2 - y1), ux = (x2 - x1) / L, uy = (y2 - y1) / L, k = 9;
     return line(`M${x1} ${y1}L${x2 - ux * k} ${y2 - uy * k}`, c, w || 2.6) + p(`M${x2} ${y2}L${x2 - ux * k * 1.3 - uy * k * .62} ${y2 - uy * k * 1.3 + ux * k * .62}L${x2 - ux * k * 1.3 + uy * k * .62} ${y2 - uy * k * 1.3 - ux * k * .62}Z`, c);
@@ -41,13 +41,13 @@
         t(180, 182, '月は例。同じ作物を2回か、ちがう作物を順にか');
     }],
     rotate: ['三圃式農業から輪作へ', () => {
-      const C = { 小麦: WHEAT, 大麦: '#d9d08a', 休閑: '#d3dbdf', かぶ: '#e9a0b4', 牧草: '#9cc66b' }, A = ['小麦', '大麦', '休閑'], B = ['小麦', 'かぶ', '大麦', '牧草'];
+      const C = { 小麦: WHEAT, 大麦: '#d9d08a', 休閑: '#d3dbdf', かぶ: '#d993ba', 牧草: '#94c794' }, A = ['小麦', '大麦', '休閑'], B = ['小麦', 'かぶ', '大麦', '牧草'];
       const grid = (L, x, w, h) => L.map((_, y) => L.map((__, k) => { const n = L[(k + y) % L.length]; return r(x + k * w, 58 + y * h, w - 3, h - 3, C[n]) + t(x + k * w + w / 2 - 1.5, 58 + y * h + h / 2 + 3, n); }).join('')).join('');
       return r(0, 0, 360, 200, '#f5f5f7', 0) + t(66, 22, '三圃式農業', { b: 1 }) + t(66, 44, '3年に1度休む') + grid(A, 6, 40, 38) + arrow(134, 114, 162, 114, RED, 3) + t(264, 22, '輪作（混合農業）', { b: 1 }) + t(264, 44, '休みなし。家畜のえさがふえる') + grid(B, 172, 46, 29) + t(66, 190, '下へ1年ずつ進む') + t(264, 190, 'かぶと牧草がえさになる');
     }],
     medyear: ['リスボンの雨と、農作業', () => {
       const R = [95.8, 76.3, 73.7, 71.7, 51.7, 16.3, 2.3, 7.6, 35.5, 100.1, 132.0, 99.6], x = 74, w = 23;      // stations.js のリスボン
-      return r(0, 0, 360, 200, '#f5f5f7', 0) + r(x + w * 5, 8, w * 4, 172, '#fdebd3', 0) + R.map((v, i) => r(x + w * i + 3, 92 - v * .56, w - 6, Math.max(1, v * .56), WATER, 2)).join('') + t(37, 62, '雨', { b: 1 }) + months(x, w, 109) + span(x, w, 118, 24, 11, 5, WHEAT) + t(37, 135, '小麦', { b: 1 }) + t(x + w * 2.5, 135, '育つ') + span(x, w, 150, 24, 5, 12, '#9cc66b') + t(37, 167, '木の実', { b: 1 }) + t(x + w * 8, 167, '育って、秋に収穫') + t(x + w * 7, 30, '夏は乾燥', { b: 1 }) + t(180, 194, '木の実はオリーブとぶどう');
+      return r(0, 0, 360, 200, '#f5f5f7', 0) + r(x + w * 5, 8, w * 4, 172, '#fdebd3', 0) + R.map((v, i) => r(x + w * i + 3, 92 - v * .56, w - 6, Math.max(1, v * .56), WATER, 2)).join('') + t(37, 62, '雨', { b: 1 }) + months(x, w, 109) + span(x, w, 118, 24, 11, 5, WHEAT) + t(37, 135, '小麦', { b: 1 }) + t(x + w * 2.5, 135, '育つ') + span(x, w, 150, 24, 5, 12, '#94c794') + t(37, 167, '木の実', { b: 1 }) + t(x + w * 8, 167, '育って、秋に収穫') + t(x + w * 7, 30, '夏は乾燥', { b: 1 }) + t(180, 194, '木の実はオリーブとぶどう');
     }],
     distance: ['市場からの距離と園芸農業', () =>
       r(0, 0, 360, 200, '#eef4ea', 0) + r(0, 116, 360, 12, '#9aa7ad', 0) + [20, 60, 100, 140, 180, 220, 260, 300, 340].map(x => r(x, 121, 16, 2, '#fff', 0)).join('') + [[10, 60], [28, 84], [46, 48], [62, 74]].map(([x, h]) => r(x, 116 - h, 15, h, '#6e6e73', 1)).join('') +
@@ -60,8 +60,8 @@
       [196, 212, 250, 268, 306, 322].map(x => line(`M${x} 68l-4 14M${x} 68l4 14`, WATER, 1.8, 'stroke-dasharray="3 4"')).join('') + [192, 208, 222, 246, 262, 276, 302, 318, 330].map(x => line(`M${x} 104v-10`, TREE, 2.4)).join('') + t(258, 28, '長い腕が回って水をまく', { b: 1 }) + t(258, 169, '地下水（帯水層）') + t(258, 128, 'くみすぎると水位が下がる')],
     yield: ['小麦1haあたりの収量（t）', () => {
       const Y = window.CROP_STATS.wheat.yield, N = window.COUNTRIES.names, L = ['GB', 'DE', 'FR', 'CN', 'IN', 'US', 'AU', 'KZ'], S = ['GB', 'DE', 'FR'], G = ['US', 'AU', 'KZ'];
-      return r(0, 0, 360, 200, '#f5f5f7', 0) + L.map((c, i) => t(104, 21 + i * 21, N[c].replace('合衆国', ''), { a: 'end' }) + r(110, 9 + i * 21, Y[c] * 26, 15, S.includes(c) ? '#5f9a2c' : G.includes(c) ? '#f0a01e' : '#8fa1aa', 3) + t(116 + Y[c] * 26, 21 + i * 21, Y[c].toFixed(1), { a: 'start', b: 1 })).join('') +
-        r(216, 186, 11, 11, '#5f9a2c', 2) + t(230, 196, '混合農業', { a: 'start' }) + r(290, 186, 11, 11, '#f0a01e', 2) + t(304, 196, '企業的', { a: 'start' }) + t(8, 196, '2022〜24年の平均', { a: 'start' });
+      return r(0, 0, 360, 200, '#f5f5f7', 0) + L.map((c, i) => t(104, 21 + i * 21, N[c].replace('合衆国', ''), { a: 'end' }) + r(110, 9 + i * 21, Y[c] * 26, 15, S.includes(c) ? '#5d7e38' : G.includes(c) ? '#db9341' : '#8fa1aa', 3) + t(116 + Y[c] * 26, 21 + i * 21, Y[c].toFixed(1), { a: 'start', b: 1 })).join('') +
+        r(216, 186, 11, 11, '#5d7e38', 2) + t(230, 196, '混合農業', { a: 'start' }) + r(290, 186, 11, 11, '#db9341', 2) + t(304, 196, '企業的', { a: 'start' }) + t(8, 196, '2022〜24年の平均', { a: 'start' });
     }],
     artesian: ['グレートアーテジアン盆地の断面', () =>
       r(0, 0, 360, 200, '#eaf4f8', 0) + p('M0 200V92H226Q262 88 286 58L306 46L330 72L360 96V200Z', SOIL) + p('M0 140Q150 142 226 118Q262 104 288 60L306 50L312 56Q286 112 240 138Q170 168 0 168Z', '#7db7d9') + p('M0 168Q170 168 240 138Q286 112 312 56L330 72L360 96V200H0Z', DARK) +
@@ -72,7 +72,7 @@
       p('M212 104h54l-8 14h-38z', RED) + r(224, 92, 12, 12, '#fff', 1) + r(240, 95, 14, 9, '#6e6e73', 1) + arrow(196, 78, 292, 60, RED, 3) + arrow(292, 140, 196, 146, WATER, 3) +
       t(114, 28, '大農園', { b: 1 }) + t(114, 46, '1つの作物だけ') + t(34, 146, '自分たちの') + t(34, 164, '食べ物の畑') + t(326, 58, '先進国', { b: 1 }) + t(244, 48, '商品作物') + t(258, 168, '食料・工業製品') + t(130, 188, '値段は国際市場で決まる')],
     thunen: ['チューネンの考え（孤立国）', () => {
-      const L = [['牧畜', '#e3cfa6'], ['三圃式', '#e8b93a'], ['穀草式', '#cfd77c'], ['輪栽式', '#8fbf5a'], ['林業', '#4d8b45'], ['園芸・酪農', '#f7b6cf']];
+      const L = [['牧畜', '#e3cfa6'], ['三圃式', '#dfbb55'], ['穀草式', '#cdd38c'], ['輪栽式', '#94c794'], ['林業', '#5d7e38'], ['園芸・酪農', '#e6b5cd']];
       return r(0, 0, 360, 200, '#f5f5f7', 0) + L.map(([, c], i) => { const R = 168 - i * 26; return p(`M${180 - R} 178A${R} ${R} 0 0 1 ${180 + R} 178Z`, c, 'stroke="#fff" stroke-width="2"'); }).join('') + `<circle cx="180" cy="178" r="9" fill="${INK}"/>` +
         L.map(([n], i) => t(180, 178 - (168 - i * 26) + (i === 5 ? 18 : 18), n, { b: i === 5, w: i === 4 })).join('') + t(180, 196, '市場（都市）から遠いほど、輸送費がかかる');
     }],
@@ -85,7 +85,7 @@
   function climate(code) {
     const C = window.CROP_CLIMATE, X = v => 34 + Math.min(3600, v) * .0885, Y = v => 172 - v * 5.1, used = [];
     used.push([34, 2, 136, 18], [262, 154, 360, 172]);
-    const all = window.AGRI.cropPlaces, on = all.filter(q => q.of.includes(code)), dot = (q, a) => `<circle cx="${X(C[q.id][1])}" cy="${Y(C[q.id][0])}" r="${a ? 5.6 : 3.4}" fill="${a ? '#e08a12' : '#c3ced3'}"${a ? ' stroke="#fff" stroke-width="1.6"' : ''}><title>${q.n}　${C[q.id][0]}℃、${C[q.id][1].toLocaleString()}mm</title></circle>`;
+    const all = window.AGRI.cropPlaces, on = all.filter(q => q.of.includes(code)), dot = (q, a) => `<circle cx="${X(C[q.id][1])}" cy="${Y(C[q.id][0])}" r="${a ? 5.6 : 3.4}" fill="${a ? '#db9341' : '#c3ced3'}"${a ? ' stroke="#fff" stroke-width="1.6"' : ''}><title>${q.n}　${C[q.id][0]}℃、${C[q.id][1].toLocaleString()}mm</title></circle>`;
     const label = q => {
       const x = X(C[q.id][1]), y = Y(C[q.id][0]), n = q.n.replace(/（.*?）|の(沿岸|高地|平野|中下流|流域)$/g, ''), w = n.length * 12.4;
       for (const [dx, dy, a] of [[9, 4, 'start'], [-9, 4, 'end'], [0, -10, 'middle'], [0, 20, 'middle']]) {
