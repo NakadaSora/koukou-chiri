@@ -51,7 +51,8 @@
     return (a + b) / 2;
   }
   const mod = (v, n) => ((v % n) + n) % n;
-  const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+  const dye = h => (window.GAL && window.GAL.dye[h]) || h;      // ギャルモードの海と陸の色（gal.js）
+  const hex = c => { const h = dye(c); return [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)); };
   const mix = (a, b, t) => 'rgb(' + a.map((v, i) => Math.round(v + (b[i] - v) * t)).join(',') + ')';
 
   function decode(d, q) {
@@ -173,7 +174,7 @@
     constructor(el, opt) {
       this.el = el;
       this.opt = Object.assign({ center: [150, 12], zoom: 1, active: null, tint: .1, interactive: true, muted: '#3a5868', sea: '#0f2d3c' }, opt);
-      this.mutedRgb = hex(this.opt.muted); this.seaRgb = hex(this.opt.sea);
+      this.opt.muted = dye(this.opt.muted); this.opt.sea = dye(this.opt.sea); this.mutedRgb = hex(this.opt.muted); this.seaRgb = hex(this.opt.sea);
       this.active = this.opt.active ? new Set(this.opt.active) : null;
       this._zones(opt.zones, opt.colors, opt.clip);
       this.lines = opt.lines ? getLines(opt.lines) : []; this.lineOn = opt.lineActive ? new Set(opt.lineActive) : null; this.lineLit = {};
@@ -211,7 +212,7 @@
     setColors(colors, seal) { this.seal = !!seal; this.codes.forEach(c => { if (colors[c]) this.rgb[c] = hex(colors[c]); }); this.dirty = true; this._kick(); }
     setFlows(list) { this.flows = list; this._kick(); }
     setLand(on) { this.land = on; this.dirty = true; this._kick(); }
-    setMuted(color) { this.opt.muted = color; this.mutedRgb = hex(color); this.dirty = true; this._kick(); }
+    setMuted(color) { this.opt.muted = dye(color); this.mutedRgb = hex(color); this.dirty = true; this._kick(); }
     setLines(types) { this.lineOn = types ? new Set(types) : null; this._kick(); }
     showLines(types) { this.lineShown = types ? new Set(types) : null; this._kick(); }
     setSymbols(list) { this.symbols = list; this._kick(); }
