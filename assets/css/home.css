@@ -7,10 +7,9 @@
 /* ギャルモードのボタン。PCは右上、スマホは地図の南太平洋（国がない所）に重ねる。ほかの物の位置は動かさない */
 .hero { position: relative; } .hero-fig { display: contents; }
 .hero .gal-btn { position: absolute; right: 22px; top: 20px; z-index: 3; min-height: 38px; padding: 0 17px; gap: 7px; color: #fff; font-size: 14px; } .hero .gal-btn:focus-visible { outline: 3px solid #fff !important; outline-offset: 5px; } .hero .gal-btn svg { width: 16px; height: 16px; }
-/* ふだんの画面では、リボンを結んだハート型。大きさは --w と --f で決める */
-html:not(.gal) .hero .gal-btn { --w: 124px; --f: 18.5px; top: 16px; width: var(--w); height: calc(var(--w) * .9); min-height: 0; padding: calc(var(--w) * .26) 0 0; align-items: flex-start; border-radius: 30%; background-position: 0 0; color: #fff; font-size: var(--f); text-shadow: 0 1px 1px #a8005c, 0 0 3px #a8005c; }
+/* ふだんの画面では、ハート型。大きさは --w と --f で決める */
+html:not(.gal) .hero .gal-btn { --w: 124px; --f: 18.5px; top: 16px; width: var(--w); height: calc(var(--w) * .9); min-height: 0; padding: calc(var(--w) * .235) 0 0; align-items: flex-start; border-radius: 30%; background-position: 0 0; color: #fff; font-size: var(--f); text-shadow: 0 1px 1px #a8005c, 0 0 3px #a8005c; }
 html:not(.gal) .hero .gal-btn span { width: 3.1em; white-space: normal; word-break: break-all; text-align: center; line-height: 1.1; }
-html:not(.gal) .hero .gal-btn::after { content: ''; position: absolute; left: 50%; top: calc(var(--w) * -.06); width: calc(var(--w) * .35); aspect-ratio: 60 / 44; transform: translateX(-50%); background: url(gal-ribbon.svg) 50% / contain no-repeat; }
 .hero h1 { font-size: clamp(48px, 4vw, 66px); font-weight: 600; letter-spacing: .005em; line-height: 1.15; white-space: nowrap; }
 .hero p { margin: 14px 0 28px; font-size: 21px; line-height: 1.5; color: rgba(255, 255, 255, .78); }
 /* 気候帯。単元のページの選ぶ帯と同じ、色のついた1本の帯 */
