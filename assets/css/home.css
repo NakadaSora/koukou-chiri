@@ -1,12 +1,13 @@
-/* ホーム。上の図と単元のボタンだけ。太平洋の広い海を、そのまま見出しの置き場所にする */
-.hero { position: relative; background: var(--sea); color: #fff; overflow: hidden; }
-.hero-map { height: calc(100vh - 62px); min-height: 640px; cursor: default; }      /* 62px は下の出典の高さ */
-.hero-text { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -52%); width: 420px; text-align: center; }
+/* ホーム。図と単元のボタンだけ。PCは左に題名とボタン、右に地図。地図にはどの画面でも世界全体が入る（比率は unit.css の .mapbox .stage と同じ） */
+.hero { display: grid; grid-template-columns: clamp(350px, 28vw, 480px) minmax(0, 1fr); align-items: center; gap: 8px; min-height: calc(100vh - 62px); padding-left: clamp(24px, 3.4vw, 64px); background: var(--sea); color: #fff; overflow: hidden; }      /* 62px は下の出典の高さ */
+.hero-map { justify-self: end; width: min(100%, calc((100vh - 62px) * 1.933)); aspect-ratio: 360 / 186.2; cursor: default; }
+.hero-map::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to right, var(--sea), transparent 4%), linear-gradient(to top, var(--sea), transparent 8%); }      /* グリーンランドと南極の切り口を、海にとけこませる */
+.hero-text { order: -1; padding: 24px 0; }
 .credits { padding: 18px 20px 20px; text-align: center; text-wrap: balance; }
-.hero h1 { font-size: 52px; font-weight: 800; letter-spacing: .01em; line-height: 1.2; white-space: nowrap; }
+.hero h1 { font-size: clamp(48px, 4vw, 66px); font-weight: 800; letter-spacing: .01em; line-height: 1.2; white-space: nowrap; }
 .hero p { margin: 14px 0 24px; font-size: 20px; font-weight: 600; line-height: 1.6; color: #d3e3ea; }
-.hero-abc { display: flex; justify-content: center; gap: 6px; margin-bottom: 26px; }
-.hero-abc button { width: 74px; padding: 8px 0 7px; border-radius: 6px; background: rgba(255, 255, 255, .1); color: #fff; font-size: 12.5px; font-weight: 600; line-height: 1.4; text-align: center; border-bottom: 4px solid var(--z); transition: background .15s, color .15s; }
+.hero-abc { display: flex; gap: 6px; margin-bottom: 26px; }
+.hero-abc button { flex: 1; padding: 8px 0 7px; border-radius: 6px; background: rgba(255, 255, 255, .1); color: #fff; font-size: 12.5px; font-weight: 600; line-height: 1.4; text-align: center; border-bottom: 4px solid var(--z); transition: background .15s, color .15s; }
 .hero-abc button .code { display: block; font-size: 24px; line-height: 1.2; }
 .hero-abc button:hover { background: rgba(255, 255, 255, .2); }
 .hero-abc button[aria-pressed=true] { background: #fff; color: var(--ink); }
@@ -15,14 +16,14 @@
 .hero .btn.lead { grid-column: 1 / -1; font-size: 20px; }      /* 気候区分だけ横いっぱい。高さと字の太さはほかと同じ。残りの8つが2列にそろう */
 .hero .btn:hover { background: #dfeaee; }
 
-/* スマホ。地図には世界全体が入る。比率は unit.css の .mapbox .stage と同じ */
-@media (max-width: 760px), (orientation: landscape) and (max-height: 500px) {
-  .hero-map { height: auto; min-height: 0; aspect-ratio: 360 / 186.2; }
-  .hero-text { position: static; transform: none; width: auto; padding: 22px 18px 34px; }
+/* スマホと、縦に持ったタブレット。地図を上、題名とボタンを下に置く */
+@media (max-width: 760px), (orientation: portrait), (orientation: landscape) and (max-height: 500px) {
+  .hero { display: block; min-height: 0; padding: 0; } .hero-map { justify-self: auto; width: 100%; } .hero-map::after { content: none; }
+  .hero-text { max-width: 596px; margin: 0 auto; padding: 22px 18px 34px; text-align: center; }
   .hero h1 { font-size: 40px; } .hero p { font-size: 17px; margin: 8px 0 18px; }
   .hero .btn { padding: 8px 10px; font-size: 15px; } .hero .btn.lead { font-size: 18px; }
-  .hero-abc button { flex: 1; width: auto; font-size: 11.5px; }
+  .hero-abc button { font-size: 11.5px; }
 }
 /* スマホの横。地図のすぐ下に題名の頭が見える高さにする */
-@media (orientation: landscape) and (max-height: 500px) { .hero-map { height: calc(100vh - 84px); height: calc(100svh - 84px); min-height: 180px; aspect-ratio: auto; } .hero-text { max-width: 560px; margin: 0 auto; } }
+@media (orientation: landscape) and (max-height: 500px) { .hero-map { height: calc(100vh - 84px); height: calc(100svh - 84px); min-height: 180px; aspect-ratio: auto; } }
 @media (max-width: 350px) { .hero-text { padding: 22px 13px 30px; } .hero-go { gap: 8px; } .hero .btn { padding: 8px 4px; font-size: 13px; } }
