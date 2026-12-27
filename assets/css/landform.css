@@ -1,7 +1,7 @@
 /* 大地形と小地形のページで使う見た目 */
 .legend.lf .lg { flex: var(--s) 1 0; min-width: min-content; }
 .legend.lf .lg-name { font-size: 12.5px; }
-.legend.lf .lc { flex: var(--s) 1 0; min-width: 0; height: 50px; padding: 5px 8px; font-size: 13px; font-weight: 700; line-height: 1.3; }
+.legend.lf .lc { flex: var(--s) 1 0; min-width: 0; height: 50px; padding: 5px 8px; font-size: 13px; font-weight: 600; line-height: 1.3; }
 .legend.lf .lc small { display: block; }
 .lc.ln { background: var(--sea); color: #fff; }
 .lc.ln svg { display: block; width: 100%; height: 16px; margin-bottom: 2px; }
@@ -9,72 +9,72 @@
 .legend.lf.has .lc.ln:not([aria-pressed=true]):hover { background: #3f5a69; color: #fff; }
 .legend.lf.has .lc.ln:not([aria-pressed=true]) svg { opacity: .55; }
 .legend.pl { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
-.legend.pl .lc { min-width: 0; height: 36px; padding: 0 10px; border-radius: 5px; font-size: 12.5px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.legend.pl .lc { min-width: 0; height: 36px; padding: 0 8px; border-radius: var(--r-m); font-size: 12px; font-weight: 600; line-height: 1.2; word-break: keep-all; overflow: hidden; }
 
-.map-key { position: absolute; left: 12px; top: 12px; z-index: 3; max-width: calc(100% - 76px); display: flex; flex-wrap: wrap; gap: 2px 14px; padding: 6px 12px; border-radius: 5px; background: rgba(9, 31, 42, .82); color: #fff; font-size: 12.5px; font-weight: 600; line-height: 1.7; pointer-events: none; }
+.map-key { position: absolute; left: 12px; top: 12px; z-index: 3; max-width: calc(100% - 76px); display: flex; flex-wrap: wrap; gap: 2px 14px; padding: 6px 12px; border-radius: var(--r-s); background: var(--glass); color: #fff; font-size: 12.5px; font-weight: 400; line-height: 1.7; pointer-events: none; }
 .map-key span { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
 .map-key svg { width: 13px; height: 13px; flex: none; }
 
 /* 断面図 */
-.sc { display: block; width: 100%; height: auto; border-radius: 6px; }
-.sc-t { font: 500 13.5px var(--sans); fill: var(--ink); paint-order: stroke; stroke: rgba(255, 255, 255, .85); stroke-width: 3px; stroke-linejoin: round; }
-.sc-b { font-weight: 700; font-size: 14.5px; }
+.sc { display: block; width: 100%; height: auto; border-radius: var(--r-m); }
+.sc-t { font: 400 13.5px var(--sans); fill: var(--ink); paint-order: stroke; stroke: rgba(255, 255, 255, .85); stroke-width: 3px; stroke-linejoin: round; }
+.sc-b { font-weight: 600; font-size: 14.5px; }
 /* 小さいカードでは、要の言葉だけを大きく出す */
 .fig .sc-t:not(.sc-k) { display: none; } .fig .sc-t { font-size: 21px; stroke-width: 5px; }
 .p-fig { margin: 0 0 16px; } .sc-w { fill: #fff; stroke: none; }
 .sc-q { stroke: #b3121d; stroke-width: 2.4; fill: none; stroke-linecap: round; } .sc-l { stroke: var(--ink); stroke-width: 1.2; }
-.sc-f { stroke: var(--ink); stroke-width: 2.2; fill: none; } .sc-s { stroke: rgba(18, 35, 44, .35); stroke-width: 1.6; fill: none; }
-.sc-r { stroke: #3e8fc4; stroke-width: 6; fill: none; } .sc-g { stroke: #7c8d96; stroke-width: 1.6; stroke-dasharray: 5 4; fill: none; }
+.sc-f { stroke: var(--ink); stroke-width: 2.2; fill: none; } .sc-s { stroke: rgba(0, 0, 0, .12); stroke-width: 1.6; fill: none; }
+.sc-r { stroke: #3e8fc4; stroke-width: 6; fill: none; } .sc-g { stroke: var(--ink3); stroke-width: 1.6; stroke-dasharray: 5 4; fill: none; }
 
-.fig { flex: 1 0 0; min-width: 236px; max-width: 336px; padding: 8px 10px 10px; border: 1px solid var(--line); border-radius: 8px; background: #fff; scroll-snap-align: start; scroll-margin: 16px; text-align: left; }
+.fig { flex: 1 0 0; min-width: 236px; max-width: 336px; padding: 8px 10px 10px; border-radius: var(--r-l); background: #fff; scroll-snap-align: start; scroll-margin: 16px; text-align: left; }
 .fig h3 { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; font-size: 13.5px; line-height: 1.5; }
 .fig h3 svg { width: 44px; height: 16px; flex: none; padding: 0 3px; border-radius: 3px; background: var(--sea); }
-button.fig:hover { border-color: var(--ink); }
+button.fig:hover { box-shadow: 0 0 0 1px var(--ink3); }
 .fig p { margin-top: 6px; font-size: 12.5px; line-height: 1.55; color: var(--ink2); }
 .figs-row { align-items: stretch; }
 
 /* 横棒のくらべ（山の高さ、プレートの速さ） */
-.bars { flex: 2.4 0 0; min-width: 590px; max-width: 760px; scroll-margin: 16px; padding: 8px 14px 10px; border: 1px solid var(--line); border-radius: 8px; background: #fff; scroll-snap-align: start; }
-.bars h3 { font-size: 13.5px; margin-bottom: 4px; } .bars h3 small { font-weight: 500; font-size: 12px; color: var(--ink2); margin-left: 8px; }
+.bars { flex: 2.4 0 0; min-width: 590px; max-width: 760px; scroll-margin: 16px; padding: 8px 14px 10px; border-radius: var(--r-l); background: #fff; scroll-snap-align: start; }
+.bars h3 { font-size: 13.5px; margin-bottom: 4px; } .bars h3 small { font-weight: 400; font-size: 12px; color: var(--ink2); margin-left: 8px; }
 .bars-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 0 22px; }
-.bar { display: grid; grid-template-columns: 9.4em 1fr; align-items: center; gap: 8px; width: 100%; min-height: 24px; font-size: 12px; line-height: 1.3; border-radius: 4px; }
+.bar { display: grid; grid-template-columns: 9.4em 1fr; align-items: center; gap: 8px; width: 100%; min-height: 24px; font-size: 12px; line-height: 1.3; border-radius: var(--r-s); }
 .bar > span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .bar .tr { display: flex; align-items: center; gap: 6px; }
-.bar i { flex: none; height: 13px; width: calc(var(--v) * (100% - 58px)); min-width: 2px; border-radius: 0 4px 4px 0; background: var(--z); }
+.bar i { flex: none; height: 13px; width: calc(var(--v) * (100% - 58px)); min-width: 2px; border-radius: 0 3px 3px 0; background: var(--z); }
 .bar b { font: 600 12px var(--code); font-variant-numeric: tabular-nums; white-space: nowrap; }
-.bar:hover { background: var(--bg); } .bar.dim { opacity: .42; } .bar.on { font-weight: 700; }
+.bar:hover { background: var(--bg); } .bar.dim { opacity: .42; } .bar.on { font-weight: 600; }
 
 /* 代表的な場所 */
-.spot { flex: 0 0 188px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; background: #fff; scroll-snap-align: start; scroll-margin: 16px; line-height: 1.5; font-size: 12.5px; color: var(--ink2); display: flex; flex-direction: column; justify-content: flex-start; }
-.spot b { display: block; font-size: 14px; color: var(--ink); line-height: 1.4; } .spot small { display: block; font-size: 12px; margin-bottom: 6px; } .spot em i { font-style: normal; white-space: nowrap; } .spot em { font-style: normal; display: block; margin-top: 6px; color: var(--ink); font-weight: 600; }
-.spot:hover, .spot.on { border-color: var(--ink); } .spot.on { box-shadow: 0 0 0 1px var(--ink); }
+.spot { flex: 0 0 188px; padding: 10px 12px; border-radius: var(--r-l); background: #fff; scroll-snap-align: start; scroll-margin: 16px; line-height: 1.5; font-size: 12.5px; color: var(--ink2); display: flex; flex-direction: column; justify-content: flex-start; }
+.spot b { display: block; font-size: 14px; color: var(--ink); line-height: 1.4; } .spot small { display: block; font-size: 12px; margin-bottom: 6px; } .spot em i { font-style: normal; white-space: nowrap; } .spot em { font-style: normal; display: block; margin-top: 6px; color: var(--ink); font-weight: 400; }
+.spot:hover { box-shadow: 0 0 0 1px var(--ink3); } .spot.on { box-shadow: 0 0 0 2px var(--ink); }
 
 /* 解説 */
 .lf-head { padding: 18px 22px 16px; background: var(--z); color: var(--zi); }
 .lf-head.ln { background: var(--sea); color: #fff; } .lf-head svg { width: 116px; height: 22px; margin-bottom: 8px; display: block; }
-.lf-head h2 { font-size: 24px; } .lf-head p { font-size: 13px; line-height: 1.5; font-weight: 500; margin-top: 2px; }
-.smp { display: inline-block; width: 52px; height: 20px; padding: 2px 4px; border-radius: 4px; background: var(--sea); vertical-align: middle; }
+.lf-head h2 { font-size: 26px; } .lf-head p { font-size: 13px; line-height: 1.5; font-weight: 400; margin-top: 2px; }
+.smp { display: inline-block; width: 52px; height: 20px; padding: 2px 4px; border-radius: var(--r-s); background: var(--sea); vertical-align: middle; }
 .smp svg { display: block; width: 100%; height: 100%; }
-.split.wide-k li { grid-template-columns: 58px 1fr; } .split .box-k { display: block; width: 52px; height: 20px; border-radius: 4px; background: var(--z); margin-top: 2px; }
+.split.wide-k li { grid-template-columns: 58px 1fr; } .split .box-k { display: block; width: 52px; height: 20px; border-radius: var(--r-s); background: var(--z); margin-top: 2px; }
 .split.wide-k li { align-items: start; } .split.wide-k .smp { margin-top: 2px; }
-.note { margin: 14px 22px 26px; padding: 12px 14px; border-radius: 6px; background: var(--bg); font-size: 13.5px; line-height: 1.75; } .note b:first-child { display: block; font-size: 12.5px; }
+.note { margin: 14px 22px 26px; padding: 12px 14px; border-radius: var(--r-m); background: var(--bg); font-size: 13.5px; line-height: 1.75; } .note b:first-child { display: block; font-size: 12.5px; }
 .nb { margin: 0 0 16px; } .nb li { display: grid; grid-template-columns: 58px 1fr; gap: 10px; padding: 7px 0; border-top: 1px solid var(--line2); font-size: 14px; line-height: 1.6; align-items: start; } .nb li .smp { margin-top: 2px; }
-.cmp .tag { min-width: 0; } .cmp.wd li { grid-template-columns: 1fr; gap: 3px; } .cmp.wd li.go button { grid-template-columns: 1fr 12px; gap: 3px 10px; } .cmp.wd li.go button > span { grid-column: 1; } .cmp.wd li.go button::after { grid-area: 1 / 2 / span 2; } .cmp.wd .tag { justify-self: start; font: 700 13px/1.6 var(--sans); padding: 1px 8px; } .cmp .tag.ln { background: var(--sea); color: #fff; }
+.cmp .tag { min-width: 0; } .cmp.wd li { grid-template-columns: 1fr; gap: 3px; } .cmp.wd li.go button { grid-template-columns: 1fr 12px; gap: 3px 10px; } .cmp.wd li.go button > span { grid-column: 1; } .cmp.wd li.go button::after { grid-area: 1 / 2 / span 2; } .cmp.wd .tag { justify-self: start; font: 600 13px/1.6 var(--sans); padding: 1px 8px; } .cmp .tag.ln { background: var(--sea); color: #fff; }
 
 /* 一覧表・クイズ */
 .wide > h3 { margin: 34px 0 10px; font-size: 18px; } .wide > h2 + .lead { margin-bottom: 8px; }
 .list tbody th .nm { font-size: 14.5px; line-height: 1.4; display: block; } .list tbody th svg { display: block; width: 92px; height: 20px; padding: 1px 4px; margin-bottom: 5px; border-radius: 3px; background: var(--sea); }
-.list.lf-t tbody th button { border-left-color: var(--z); } .list.lf-t tbody th button.ln { border-left-color: var(--sea); }
-.list.pt table { min-width: 860px; } .list.pt tbody th { padding: 11px 14px 11px 18px; border-left: 8px solid var(--z); font-size: 13.5px; }
+.list.lf-t tbody th button.ln { --bc: var(--sea); }
+.list.pt table { min-width: 860px; } .list.pt tbody th { padding: 11px 14px 11px 18px; border-left: 4px solid var(--z); font-size: 13.5px; }
 .list .h { font: 600 13px var(--code); font-variant-numeric: tabular-nums; white-space: nowrap; }
-.q-opts.txt .opt { min-height: 54px; } .q-sec { max-width: 520px; margin: 0 auto; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+.q-opts.txt .opt { min-height: 54px; } .q-sec { max-width: 520px; margin: 0 auto; border-radius: var(--r-l); overflow: hidden; }
 .q-miss.lf li { grid-template-columns: 1fr auto; }
 .q-opts svg { display: block; width: 74px; height: 16px; padding: 0 4px; margin: 0 auto 4px; border-radius: 3px; background: var(--sea); }
 
 @media (max-width: 1400px) { .legend.lf .lc { font-size: 12px; padding: 5px 6px; } .legend.lf .lc.ln { padding: 3px 5px; font-size: 11.5px; line-height: 1.15; } .legend.lf .lc.ln svg { height: 14px; } .legend.lf .lc[data-code=alp] { padding: 3px 6px; line-height: 1.2; } }
 @media (max-width: 760px) {
   .legend.lf .lg { flex: none; } .legend.lf .lc { flex: none; width: 96px; } .legend.lf .lc[data-code=alp] { width: 128px; }
-  .legend.pl { grid-template-columns: repeat(7, 118px); }
+  .legend.pl { grid-template-columns: repeat(7, 138px); }
   .fig { flex: 0 0 264px; } .bars { flex: 0 0 500px; min-width: 0; }
   .map-key { left: 8px; top: 8px; font-size: 11.5px; padding: 5px 9px; }
   .q-miss.lf li { grid-template-columns: 1fr; }

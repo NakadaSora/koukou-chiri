@@ -4,17 +4,17 @@
 .hero-map::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to right, var(--sea), transparent 4%), linear-gradient(to top, var(--sea), transparent 8%); }      /* グリーンランドと南極の切り口を、海にとけこませる */
 .hero-text { order: -1; padding: 24px 0; }
 .credits { padding: 18px 20px 20px; text-align: center; text-wrap: balance; }
-.hero h1 { font-size: clamp(48px, 4vw, 66px); font-weight: 800; letter-spacing: .01em; line-height: 1.2; white-space: nowrap; }
-.hero p { margin: 14px 0 24px; font-size: 20px; font-weight: 600; line-height: 1.6; color: #d3e3ea; }
-.hero-abc { display: flex; gap: 6px; margin-bottom: 26px; }
-.hero-abc button { flex: 1; padding: 8px 0 7px; border-radius: 6px; background: rgba(255, 255, 255, .1); color: #fff; font-size: 12.5px; font-weight: 600; line-height: 1.4; text-align: center; border-bottom: 4px solid var(--z); transition: background .15s, color .15s; }
+.hero h1 { font-size: clamp(48px, 4vw, 66px); font-weight: 600; letter-spacing: .005em; line-height: 1.15; white-space: nowrap; }
+.hero p { margin: 14px 0 28px; font-size: 21px; line-height: 1.5; color: rgba(255, 255, 255, .78); }
+/* 気候帯。単元のページの選ぶ帯と同じ、色のついた1本の帯 */
+.hero-abc { display: flex; gap: 1px; margin-bottom: 28px; border-radius: 12px; overflow: hidden; }
+.hero-abc button { flex: 1; padding: 8px 0 9px; background: var(--z); color: var(--zi); font-size: 12px; line-height: 1.4; text-align: center; transition: opacity .3s; }
 .hero-abc button .code { display: block; font-size: 24px; line-height: 1.2; }
-.hero-abc button:hover { background: rgba(255, 255, 255, .2); }
-.hero-abc button[aria-pressed=true] { background: #fff; color: var(--ink); }
+.hero-abc:has([aria-pressed=true]) button:not([aria-pressed=true]) { opacity: .32; } .hero-abc button:not([aria-pressed=true]):hover { opacity: .85 !important; } .hero-abc button:focus-visible { outline: 3px solid #fff; outline-offset: -4px; }
 .hero-go { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-.hero .btn { min-height: 50px; padding: 8px 24px; white-space: nowrap; border: 0; font-size: 16px; color: var(--ink); }
+.hero .btn { min-height: 50px; padding: 8px 24px; white-space: nowrap; border-radius: 12px; background: rgba(255, 255, 255, .13); font-size: 16px; color: #fff; }
 .hero .btn.lead { grid-column: 1 / -1; font-size: 20px; }      /* 気候区分だけ横いっぱい。高さと字の太さはほかと同じ。残りの8つが2列にそろう */
-.hero .btn:hover { background: #dfeaee; }
+.hero .btn:hover { background: rgba(255, 255, 255, .22); } .hero .btn:focus-visible { outline-color: #fff; }
 
 /* スマホと、縦に持ったタブレット。地図を上、題名とボタンを下に置く */
 @media (max-width: 760px), (orientation: portrait), (orientation: landscape) and (max-height: 500px) {

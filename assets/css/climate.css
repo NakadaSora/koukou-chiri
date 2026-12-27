@@ -5,8 +5,8 @@
 /* スマホの横では、選ぶ帯を1段にして地図を広くとる（地図の高さは unit.css） */
 @media (orientation: landscape) and (max-height: 500px) {
   .legend { gap: 5px; height: 48px; padding: 5px 10px 7px; } .lg { display: flex; gap: 2px; flex: var(--s) 1 auto; }
-  .lg-name.grp-b { width: auto; min-width: 28px; min-height: 36px; margin: 0; padding: 0 7px; border-radius: 6px 0 0 6px; font-size: 0; } .lg-name.grp-b .code { font-size: 16px; } .grp-b::after, .grp-b:not(.solo) > span::after { content: none; }
+  .lg-name.grp-b { width: auto; min-width: 28px; min-height: 36px; margin: 0; padding: 0 7px; border-radius: var(--r-m) 0 0 var(--r-m); font-size: 0; } .lg-name.grp-b .code { font-size: 16px; } .grp-b::after, .grp-b:not(.solo) > span::after { content: none; }
   .lg-cells { flex: 1; } .lc { flex: var(--s) 1 34px; min-width: 32px; height: 36px; padding: 0 3px; text-align: center; } .lc .code { font-size: 15px; line-height: 36px; } .lc small { display: none; }
-  .grp-b + .lg-cells .lc:first-child { border-radius: 0; } .grp-b + .lg-cells .lc:last-child, .grp-b + .lg-cells .lc:only-child { border-radius: 0 6px 6px 0; }
+  .grp-b + .lg-cells .lc:first-child { border-radius: 0; } .grp-b + .lg-cells .lc:last-child, .grp-b + .lg-cells .lc:only-child { border-radius: 0 var(--r-m) var(--r-m) 0; }
   .lg-tools { margin-right: -10px; padding-right: 10px; } .lg-tools:has(button:enabled) { right: -10px; } .lg-tools button { height: 36px; width: auto; padding: 0 9px; font-size: 12px; white-space: nowrap; }
 }
