@@ -224,7 +224,6 @@ details { margin-top: 10px; font-size: 13px; } summary { cursor: pointer; font-w
   .wrap, .wide { padding: 20px 14px 36px; }
   .q-opts { grid-template-columns: 1fr 1fr; } .q-card { padding: 16px 14px 18px; } .q-map { height: 280px; }
   .q-miss li { grid-template-columns: 50px 1fr; } .q-miss .btn { grid-column: 2; justify-self: start; }
-  .list tbody th { width: 118px; } .list tbody th button { padding-left: 10px; border-left-width: 6px; }
 }
 
 /* ---- スマホの地図と図 ----
@@ -264,4 +263,18 @@ details { margin-top: 10px; font-size: 13px; } summary { cursor: pointer; font-w
   #legend .cb { flex: none; height: 34px; min-height: 0; padding: 0 10px; font-size: 12.5px; white-space: nowrap; } #legend .cg > button.gn { position: static; height: 34px; } #legend select { flex: none; width: 130px; height: 34px; } #legend .seg { margin: 0; } #legend .seg a { min-height: 32px; }
   .mapbox .stage, main .stage:is(.tst, .tr-stage) { height: calc(100vh - 84px); height: calc(100svh - 84px); min-height: 180px; aspect-ratio: auto; } main .stage.mech svg { width: 100%; height: calc(100vh - 84px); height: calc(100svh - 84px); min-height: 180px; }
   main :is(.relief, .town) { overflow: hidden; } main .stage.tr-stage .relief-in { width: auto; height: 100%; aspect-ratio: 2.1; margin: 0 auto; } main .stage.tst .town-in { width: 100%; } main .figst :is(.ftree, .seasec) { width: 100%; max-height: none; }
+}
+
+/* ---- スマホの一覧表 ----
+ * 左の名前の列を細くして、説明の列を広く見せる。列の幅（--pw）と表の幅（--tw）は common.js の fitCols が文の長さから決める */
+@media (max-width: 760px) {
+  #list .list table { min-width: var(--tw); font-size: 12.5px; line-height: 1.55; } #list .list col { width: var(--pw) !important; }
+  #list .list :is(th, td) { padding: 8px 9px; } #list .list thead th { font-size: 11.5px; }
+  #list .list thead th:first-child { position: sticky; left: 0; z-index: 2; box-shadow: 1px 0 0 var(--line); }
+  #list .list tbody th[scope] { width: auto; padding: 0; font-size: 12px; line-height: 1.4; overflow-wrap: anywhere; line-break: strict; text-wrap: balance; box-shadow: 1px 0 0 var(--line); }
+  #list .list tbody th[scope] button { padding: 8px 5px 8px 7px; border-left-width: 5px; font-size: 12px; line-height: 1.4; text-wrap: balance; } #list .list tbody th .nm { font-size: 12px; } #list .list tbody th .code { font-size: 19px; }
+  #list .list tbody th.pl { padding: 8px 7px; } #list .list.pt tbody th[scope] { padding: 8px 5px 8px 7px; border-left-width: 5px; }
+  #list .list tbody th svg { max-width: 100%; }
+  /* 見出しの行は画面の幅で折り返し、表を横に送っても左に残す */
+  #list .list tr.g th { padding: 10px 9px 7px; font-size: 13px; } #list .list .gs { position: sticky; left: 9px; width: calc(100vw - 50px); } #list .list .g-rule { display: block; margin-left: 0; font-size: 12px; line-height: 1.5; }
 }
