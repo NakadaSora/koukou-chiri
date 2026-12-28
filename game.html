@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>どこの都市？ | ドパ地理</title>
+<meta name="description" content="雨温図と、少しずつ強くなるヒントのカードから、世界の都市をあてる地理のゲーム。近いほど、カードが少ないほど高得点。">
+<link rel="stylesheet" href="assets/css/site.css">
+<link rel="stylesheet" href="assets/css/unit.css">
+<link rel="stylesheet" href="assets/css/game.css">
+<script src="assets/js/gal.js"></script>
+</head>
+<body data-unit="game">
+<header class="top">
+  <a class="brand" href="index.html">ドパ地理</a>
+  <h1>どこの都市？</h1>
+  <div class="gm-stat" id="stat" aria-live="polite"></div>
+  <div class="top-b"><button class="gal-btn" type="button" aria-pressed="false" aria-label="ギャルモード" title="ギャルモード"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5C5 15.5 2.5 12 2.5 8.3 2.5 5.4 4.7 3.5 7.2 3.5c2 0 3.7 1.1 4.8 3 1.1-1.9 2.8-3 4.8-3 2.5 0 4.7 1.9 4.7 4.8 0 3.7-2.5 7.2-9.5 12.2z"/></svg><span>ギャル</span></button></div>
+</header>
+
+<main class="gm">
+  <div class="mapbox">
+    <div class="stage" id="stage" aria-label="答える場所を選ぶ世界地図"></div>
+    <div class="map-ui ui-layers" id="layers">
+      <button type="button" data-layer="grid" aria-pressed="true">緯線</button>
+      <button type="button" data-layer="border" aria-pressed="true">国境</button>
+    </div>
+    <div class="map-ui ui-zoom" id="zoom">
+      <button type="button" data-zoom="1.6" aria-label="拡大">＋</button><button type="button" data-zoom="0.625" aria-label="縮小">−</button><button type="button" data-zoom="0" aria-label="世界全体を表示">全体</button>
+    </div>
+  </div>
+  <aside class="gm-side" id="side"><div class="gm-cards" id="cards" aria-live="polite"></div><div class="gm-act" id="act"></div></aside>
+</main>
+
+<footer class="credits">
+  <h2>データと地図について</h2>
+  <ul>
+    <li>雨温図は、気象庁「<a href="https://www.data.jma.go.jp/cpd/monitor/nrmlist/">世界の地点別平年値</a>」（1991〜2020年平年値）を加工して作成しました。</li>
+    <li>雨温図のほかのカードは、「都市」と「地形」をのぞいて、その都市がある国の値や特徴です。</li>
+    <li>人口ピラミッドと人口は、国際連合の <a href="https://population.un.org/wpp/">World Population Prospects 2024</a>（United Nations, Department of Economic and Social Affairs, Population Division、<a href="https://creativecommons.org/licenses/by/3.0/igo/">CC BY 3.0 IGO</a>）を加工した2025年の値（予測、中位推計）です。</li>
+    <li>発電の内わけは、<a href="https://ember-energy.org/data/yearly-electricity-data/">Ember, Yearly Electricity Data</a>（<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>）の2024年の値です。</li>
+    <li>輸出品は、CEPII の <a href="https://www.cepii.fr/CEPII/en/bdd_modele/bdd_modele_item.asp?id=37">BACI（V202601）</a>（<a href="https://www.etalab.gouv.fr/licence-ouverte-open-licence/">Etalab Open Licence 2.0</a>。Gaulier &amp; Zignago, 2010）から集計した2024年の値です。</li>
+    <li>働く人の割合は、<a href="https://data.worldbank.org/indicator/SL.SRV.EMPL.ZS">世界銀行</a>（<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>。もとは国際労働機関 ILO の推計）の2025年の値です。</li>
+    <li>世界での順位は、作物と羊毛が FAO の <a href="https://www.fao.org/faostat/en/#data/QCL">FAOSTAT</a>（CC BY 4.0）、天然ガスがアメリカ合衆国エネルギー情報局（EIA）、銅・リチウム・銀がアメリカ地質調査所（USGS）の Mineral Commodity Summaries 2026 によります。原油と鉄鉱石の輸出は、公開されている一覧から写した値です。くわしくは、<a href="agriculture.html">農業</a>と<a href="industry.html">資源と工業</a>のページの下にあります。</li>
+    <li>海岸線と国境は Natural Earth によります。国境は実効支配にもとづく線で、日本の教科書の表記と異なる所があります。</li>
+  </ul>
+</footer>
+
+<script src="assets/data/world.js"></script>
+<script src="assets/data/stations.js"></script>
+<script src="assets/data/game-stats.js"></script>
+<script src="assets/data/game-content.js"></script>
+<script src="assets/data/units.js"></script>
+<script src="assets/js/common.js"></script>
+<script src="assets/js/geomap.js"></script>
+<script src="assets/js/climagraph.js"></script>
+<script src="assets/js/game.js"></script>
+</body>
+</html>
