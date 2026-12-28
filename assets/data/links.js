@@ -4,7 +4,7 @@
  *   pair  [番地, 番地, なぜつながるか]。1行書けば、両方のページに入口が出る。先に書いたものほど上に出る
  *   trail 単元をまたぐ話の道すじ。2026年12月にホームから外し、いまはどこにも出していない。となりどうしは pair にあること */
 window.LINKS = {
-  unit: { climate: '気候区分', landform: '大地形', terrain: '小地形', agriculture: '農業', industry: '資源と工業', population: '人口と都市', culture: '民族・宗教・国家', trade: '貿易と交通', environment: '環境問題と災害' },
+  unit: { climate: '気候区分', landform: '大地形', terrain: '小地形', environment: '環境問題と災害', agriculture: '農業', industry: '資源と工業', trade: '貿易と交通', population: '人口と都市', culture: '民族・宗教・国家' },
 
   name: {
     'climate#map/Af+Am+Aw': '熱帯の気候', 'climate#map/BS+BW+ET': 'ステップ・砂漠・ツンドラ気候', 'climate#map/BS+BW': '乾燥帯の気候', 'climate#map/Am+Aw+Cw+Cfa': '季節風で夏に雨の多い気候',
