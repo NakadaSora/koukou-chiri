@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>テスト問題 | ドパ地理</title>
+<meta name="description" content="地図、雨温図、グラフを読み取って答える、本番を想定した高校地理のテスト問題。時間を計って解き、最後にまとめて採点する。">
+<link rel="stylesheet" href="assets/css/site.css">
+<link rel="stylesheet" href="assets/css/exam.css">
+<script src="assets/js/gal.js"></script>
+</head>
+<body data-unit="exam">
+<header class="top">
+  <a class="brand" href="index.html">ドパ地理</a>
+  <h1>テスト問題</h1>
+  <div class="ex-stat" id="stat"></div>
+  <div class="top-b"><button class="gal-btn" type="button" aria-pressed="false" aria-label="ギャルモード" title="ギャルモード"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5C5 15.5 2.5 12 2.5 8.3 2.5 5.4 4.7 3.5 7.2 3.5c2 0 3.7 1.1 4.8 3 1.1-1.9 2.8-3 4.8-3 2.5 0 4.7 1.9 4.7 4.8 0 3.7-2.5 7.2-9.5 12.2z"/></svg><span>ギャル</span></button></div>
+</header>
+
+<main class="ex" id="exam"></main>
+<p class="ex-say" id="say" aria-live="polite"></p>
+
+<footer class="credits">
+  <h2>問題とデータについて</h2>
+  <ul>
+    <li>問題と図は、ドパ地理がつくったオリジナルです。大学入試センターの過去問ではなく、同センターとは関係ありません。</li>
+    <li>雨温図は、気象庁「<a href="https://www.data.jma.go.jp/cpd/monitor/nrmlist/">世界の地点別平年値</a>」（1991〜2020年平年値）を加工して作成しました。</li>
+    <li>プレートの境界は、Bird (2003) <cite>Geochemistry, Geophysics, Geosystems</cite> 4(3), 1027 の PB2002 を、Hugo Ahlenius, Nordpil が変換したデータ（<a href="https://github.com/fraxen/tectonicplates">tectonicplates</a>、<a href="https://opendatacommons.org/licenses/by/1-0/">ODC-By 1.0</a>）です。もとの52枚を、高校で習う14枚にまとめました。</li>
+    <li>鉱産資源の割合は、アメリカ地質調査所（USGS）の <a href="https://www.sciencebase.gov/catalog/item/696a75d5d4be0228872d3bf8">Mineral Commodity Summaries 2026</a>（CC0）の2024年の値です。</li>
+    <li>発電の内わけは、<a href="https://ember-energy.org/data/yearly-electricity-data/">Ember, Yearly Electricity Data</a>（<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>）の2024年の値を加工しました。</li>
+    <li>貿易の割合は、CEPII の <a href="https://www.cepii.fr/CEPII/en/bdd_modele/bdd_modele_item.asp?id=37">BACI</a>（<a href="https://www.etalab.gouv.fr/licence-ouverte-open-licence/">Etalab Open Licence 2.0</a>）の1995年と2024年の値を加工しました。</li>
+    <li>農産物の生産量と食料の自給率、供給熱量は、国際連合食糧農業機関（FAO）の <a href="https://www.fao.org/faostat/">FAOSTAT</a>（<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>）を加工しました。穀物の自給率は、国内の生産量を国内で使った量（家畜の飼料をふくむ）で割った値です。</li>
+    <li>森林の割合、1人あたりの二酸化炭素の排出量、産業別の就業者の割合は、<a href="https://data.worldbank.org/">世界銀行</a>の値です（<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>。もとは、順に FAO、欧州委員会の EDGAR、国際労働機関 ILO の推計）。</li>
+    <li>地震の震源は、アメリカ地質調査所（USGS）の <a href="https://earthquake.usgs.gov/earthquakes/search/">Earthquake Catalog</a> によります。</li>
+    <li>人口、出生率、65歳以上の人の割合と人口ピラミッド、増加率は、国際連合の <a href="https://population.un.org/wpp/">World Population Prospects 2024</a>（United Nations, Department of Economic and Social Affairs, Population Division、<a href="https://creativecommons.org/licenses/by/3.0/igo/">CC BY 3.0 IGO</a>）を加工しました。2024年より先は予測（中位推計）です。都市の人口と都市人口率は、同じく <a href="https://population.un.org/wup/">World Urbanization Prospects 2025</a> を加工しました。</li>
+    <li>海岸線は Natural Earth によります。割合は四捨五入しているので、合計が100%にならないことがあります。</li>
+  </ul>
+</footer>
+
+<script src="assets/data/world.js"></script>
+<script src="assets/data/plates.js"></script>
+<script src="assets/data/env-stats.js"></script>
+<script src="assets/data/exam-content.js"></script>
+<script src="assets/data/units.js"></script>
+<script src="assets/js/common.js"></script>
+<script src="assets/js/geomap.js"></script>
+<script src="assets/js/climagraph.js"></script>
+<script src="assets/js/exam-figs.js"></script>
+<script src="assets/js/exam.js"></script>
+</body>
+</html>
