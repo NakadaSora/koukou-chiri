@@ -67,7 +67,7 @@
 /* 一覧表・クイズ */
 .list tbody th svg.py { display: block; width: 84px; height: 75px; padding: 0; margin-bottom: 6px; background: var(--sea); border-radius: var(--r-s); }
 .q-pyr { max-width: 440px; margin: 0 auto; padding: 12px 16px 8px; border-radius: var(--r-l); background: var(--sea); } .q-pyr .py { display: block; width: 100%; height: auto; } .q-pyr.sm { max-width: 260px; }
-.q-map.tw-q { height: min(48vh, 420px); overflow-y: hidden; background: linear-gradient(#c9dce6, #e9f1f4 70%); } .q-opts.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.q-map.tw-q { height: min(48vh, 420px); overflow-y: hidden; background: linear-gradient(#c9dce6, #e9f1f4 70%); }
 
 @media (max-width: 1240px) { .popu .tabs a { padding: 0 9px; } .legend.po { gap: 6px 10px; } .legend.po .cb { padding: 0 7px; } .stage.pst { padding: 12px 14px; gap: 8px 16px; } }
 @media (max-width: 760px) {
@@ -76,6 +76,6 @@
   .stage.pst { grid-template-columns: minmax(0, 1fr); height: auto; min-height: 0; padding: 10px 12px 14px; } .ps-l .py.big { min-height: 0; max-height: none; } .ps-r { order: -1; } .ps-r .late { display: none; } .ps-r h2 { font-size: 20px; } .ps-r h2 small { font-size: 15px; } .ps-type { margin: 3px 0 6px; } .ps-n dd { font-size: 17px; } .ps-n { margin-bottom: 0; } .ps-say { font-size: 14px; margin: 4px 0; }
   .time { grid-template-columns: auto minmax(0, 1fr) auto; gap: 4px 10px; padding: 8px 12px; } #tm-now { display: none; } #tm-out { font-size: 17px; min-width: 4.4em; } .tm-cap { font-size: 13.5px; }
   .stage.tst { height: 380px; } .town { overflow-x: auto; overflow-y: hidden; -webkit-overflow-scrolling: touch; } .stage.tst .town-in, .tw-q .town-in { width: 720px; } .q-map.tw-q { height: 340px; } .tw-graph { width: 190px; left: 8px; top: 8px; padding: 6px 8px 4px; } .tw .key { font-size: 12px; }
-  .bars.cr3 { flex: 0 0 720px; } .mn { flex: 0 0 104px; } .q-opts.three { grid-template-columns: 1fr; } .ui-layers [data-layer] { min-height: 34px; }
+  .bars.cr3 { flex: 0 0 720px; } .mn { flex: 0 0 104px; } .ui-layers [data-layer] { min-height: 34px; }
 }
 @media (max-width: 374px) { .popu .tabs a { padding: 0 1px; letter-spacing: -.03em; } }

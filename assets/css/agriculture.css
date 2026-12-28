@@ -36,8 +36,7 @@
 .bars.top1 .bar { grid-template-columns: 6.4em 1fr; } .bars.top1 .bar i { width: calc(var(--v) * (100% - 142px)); } .bars.top1 .bar b { font: 600 12px var(--sans); }
 
 /* 一覧表・クイズ */
-.list.cr-t table { min-width: 1240px; } .list.tm table { min-width: 720px; } .list ol { counter-reset: n; } .list td ol li { white-space: nowrap; } .list td ol li small { color: var(--ink2); font-family: var(--code); }
-.list tbody th.pl { padding: 11px 14px; font-size: 14px; line-height: 1.45; }
+.list.cr-t table { min-width: 1240px; } .list ol { counter-reset: n; } .list td ol li { white-space: nowrap; } .list td ol li small { color: var(--ink2); font-family: var(--code); }
 .list tbody th button.cn { --bc: var(--sea); }
 .q-bars { max-width: 560px; margin: 0 auto; padding: 12px 18px; border-radius: var(--r-l); } .q-bars h4 { margin-bottom: 6px; font-size: 13.5px; } .q-bars .bar { grid-template-columns: 9em 1fr; min-height: 30px; font-size: 14px; } .q-bars .bar i { height: 17px; } .q-bars .bar:hover { background: none; }
 

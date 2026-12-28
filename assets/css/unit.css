@@ -186,6 +186,7 @@ details { margin-top: 10px; font-size: 13px; } summary { cursor: pointer; color:
 .list tbody th button:hover { background: var(--bg); }
 .list tbody th .code { display: block; font-size: 22px; line-height: 1.2; }
 .list tr.g th { position: static; padding: 24px 14px 10px; border-top: 1px solid var(--line); background: #fff; font-size: 17px; font-weight: 600; }
+.list.tm table { min-width: 720px; } .list tbody th.pl { padding: 11px 14px; font-size: 14px; line-height: 1.45; } .list tr.hit > * { background: #fff3c4; }
 .list tr.g th .code { display: inline; font-size: 18px; margin-right: 6px; } .g-rule { font-weight: 400; margin-left: 14px; font-size: 13.5px; }
 
 /* ---- クイズ ---- */
@@ -199,9 +200,21 @@ details { margin-top: 10px; font-size: 13px; } summary { cursor: pointer; color:
 .q-hint { padding: 20px 0; border: solid var(--line2); border-width: 1px 0; font-size: 18px; line-height: 1.8; }
 .q-opts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-top: 16px; }
 .q-opts .code { display: block; font-size: 22px; line-height: 1.3; }
-.q-next { display: flex; gap: 16px; align-items: center; justify-content: space-between; margin-top: 14px; }
+.q-opts.txt .opt { min-height: 54px; } .q-opts.two { grid-template-columns: repeat(2, minmax(0, 1fr)); } .q-opts.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.q-next { display: flex; gap: 16px; align-items: center; justify-content: space-between; margin-top: 14px; } .q-next .say { margin: 0; } .q-next .btn { flex: none; }
+/* 用語を書く問題の答え */
+.q-ans { margin-top: 18px; } .q-a { font-size: 26px; font-weight: 600; line-height: 1.4; } .q-a:focus-visible { outline: none; } .q-ans .say { margin-top: 4px; }
+.q-quit { margin-top: 14px; text-align: center; } .q-quit button { min-height: 36px; padding: 0 12px; font-size: 13px; color: var(--ink2); } .q-quit button:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
 .q-score { display: flex; align-items: baseline; gap: 10px; font: 600 72px/1.1 var(--code); letter-spacing: -.03em; } .q-score small { letter-spacing: 0; font: 400 16px var(--sans); color: var(--ink2); }
-.q-miss { margin: 16px 0 20px; } .q-miss li { display: grid; grid-template-columns: 50px 1fr auto; gap: 12px; padding: 10px 0; border-top: 1px solid var(--line2); font-size: 14px; line-height: 1.6; align-items: center; }
+.q-miss { margin: 16px 0 20px; } .q-miss li { display: grid; grid-template-columns: 50px 1fr auto; gap: 12px; padding: 10px 0; border-top: 1px solid var(--line2); font-size: 14px; line-height: 1.6; align-items: center; } .q-miss li.lf { grid-template-columns: 1fr auto; }
+/* はじめの画面。範囲は選ぶボタン、種類と問題数は切り替え */
+.q-set { padding: 4px 26px; } .q-set > div { padding: 20px 0; } .q-set > div + div { border-top: 1px solid var(--line2); }
+.q-set h3 { margin-bottom: 10px; font-size: 15px; } .q-set h3 small { margin-left: 10px; font-size: 12.5px; font-weight: 400; color: var(--ink2); } .q-set p { margin-top: 9px; font-size: 13px; line-height: 1.6; color: var(--ink2); }
+.q-pick { display: flex; flex-wrap: wrap; gap: 6px; } .q-pick button { min-height: 38px; padding: 4px 15px; border-radius: var(--r-m); background: var(--bg); font-size: 14px; transition: background .2s, color .2s; } .q-pick button:hover { background: var(--fill); } .q-pick button[aria-pressed=true] { background: var(--ink); color: #fff; }
+.q-seg { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); max-width: 560px; padding: 2px; border-radius: var(--r-m); background: var(--fill); } .q-seg.n3 { grid-template-columns: repeat(3, minmax(0, 1fr)); max-width: 300px; }
+.q-seg button { min-height: 34px; padding: 0 6px; border-radius: 8px; font-size: 14px; text-align: center; transition: background .2s; } .q-seg button:hover { background: rgba(255, 255, 255, .5); } .q-seg button[aria-pressed=true] { background: #fff; font-weight: 600; box-shadow: 0 1px 4px rgba(0, 0, 0, .14); }
+.q-go { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; } .q-go .btn { min-height: 44px; padding: 6px 22px; font-size: 15px; } .q-go .btn:disabled { opacity: .4; cursor: default; }
+.q-note { margin-top: 14px; font-size: 13px; line-height: 1.7; color: var(--ink2); }
 
 @media (max-width: 1080px) {
   #v-map.on { display: block; }
@@ -225,7 +238,8 @@ details { margin-top: 10px; font-size: 13px; } summary { cursor: pointer; color:
   .judge { grid-template-columns: minmax(0, 1fr); } .j-chart { position: static; padding: 12px; }
   .wrap, .wide { padding: 26px 14px 40px; } .wrap > h2, .wide > h2 { font-size: 26px; } .lead { font-size: 15px; margin-bottom: 20px; }
   .q-opts { grid-template-columns: 1fr 1fr; } .q-card { padding: 16px 14px 18px; } .q-map { height: 280px; }
-  .q-miss li { grid-template-columns: 50px 1fr; } .q-miss .btn { grid-column: 2; justify-self: start; }
+  .q-miss li { grid-template-columns: 50px 1fr; } .q-miss .btn { grid-column: 2; justify-self: start; } .q-miss li.lf { grid-template-columns: 1fr; } .q-miss li.lf .btn { grid-column: 1; }
+  .q-opts.three { grid-template-columns: 1fr; } .q-set { padding: 2px 16px; } .q-set > div { padding: 16px 0; } .q-pick button { min-height: 40px; padding: 4px 13px; } .q-seg button { min-height: 38px; padding: 0 2px; font-size: 13px; } .q-a { font-size: 23px; }
 }
 
 /* ---- スマホの地図と図 ----

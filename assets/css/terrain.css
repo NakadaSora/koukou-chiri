@@ -54,7 +54,7 @@ button.stp:hover .st { box-shadow: 0 0 0 1px var(--ink3); }
 
 /* 一覧表・クイズ */
 .list.tr-t table { min-width: 1240px; } .list.tr-t tbody th .nm { font-size: 14.5px; }
-.q-map.tr-q { height: auto; aspect-ratio: 2.1; } .q-opts.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.q-map.tr-q { height: auto; aspect-ratio: 2.1; }
 .q-tip { display: none; font-size: 12.5px; color: var(--ink2); }
 
 @media (max-width: 1400px) { .legend.tr { gap: 10px; } .legend.tr .lc { font-size: 12px; padding: 4px; } .terrain .tabs a { padding: 0 9px; } }

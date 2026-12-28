@@ -67,8 +67,7 @@ button.fig:hover { box-shadow: 0 0 0 1px var(--ink3); }
 .list.lf-t tbody th button.ln { --bc: var(--sea); }
 .list.pt table { min-width: 860px; } .list.pt tbody th { padding: 11px 14px 11px 18px; border-left: 4px solid var(--z); font-size: 13.5px; }
 .list .h { font: 600 13px var(--code); font-variant-numeric: tabular-nums; white-space: nowrap; }
-.q-opts.txt .opt { min-height: 54px; } .q-sec { max-width: 520px; margin: 0 auto; border-radius: var(--r-l); overflow: hidden; }
-.q-miss.lf li { grid-template-columns: 1fr auto; }
+.q-sec { max-width: 520px; margin: 0 auto; border-radius: var(--r-l); overflow: hidden; }
 .q-opts svg { display: block; width: 74px; height: 16px; padding: 0 4px; margin: 0 auto 4px; border-radius: 3px; background: var(--sea); }
 
 @media (max-width: 1400px) { .legend.lf .lc { font-size: 12px; padding: 5px 6px; } .legend.lf .lc.ln { padding: 3px 5px; font-size: 11.5px; line-height: 1.15; } .legend.lf .lc.ln svg { height: 14px; } .legend.lf .lc[data-code=alp] { padding: 3px 6px; line-height: 1.2; } }
@@ -77,7 +76,6 @@ button.fig:hover { box-shadow: 0 0 0 1px var(--ink3); }
   .legend.pl { grid-template-columns: repeat(7, 138px); }
   .fig { flex: 0 0 264px; } .bars { flex: 0 0 500px; min-width: 0; }
   .map-key { left: 8px; top: 8px; font-size: 11.5px; padding: 5px 9px; }
-  .q-miss.lf li { grid-template-columns: 1fr; }
 }
 /* 中くらいの幅で、名前も中の項目も1行におさめる */
 @media (min-width: 761px) and (max-width: 1240px) { .legend.lf { gap: 6px; } .legend.lf .lg-name.grp-b { padding: 0 4px; font-size: 11.5px; } .legend.lf .lc, .legend.lf .lc.ln, .legend.lf .lc[data-code=alp] { padding-left: 4px; padding-right: 2px; } }
