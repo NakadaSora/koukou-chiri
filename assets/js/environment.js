@@ -268,53 +268,36 @@
     dressKeys($('#list')); $('#list').onclick = e => { const b = e.target.closest('[data-open]'); if (b) location.hash = b.dataset.open; };
   }
 
-  /* ==== クイズ ==== */
-  let Qz = null; const Q = 10, four = (all, c, near) => { const n = shuffle((near || []).filter(x => x !== c && all.includes(x))).slice(0, 2), o = n.concat(shuffle(all.filter(x => x !== c && !n.includes(x)))).slice(0, 3).concat(c); return all.filter(x => o.includes(x)); };
-  const TERM = D.terms.map(x => x[0]), term = n => D.terms.find(x => x[0] === n), TREATY = D.treaty.map(x => x[1]), treaty = n => D.treaty.find(x => x[1] === n), WQ = { hit: '温暖化の影響', dry: '砂漠化と塩害', acid: '酸性雨', sea: '海のごみ' }, JQ = { snow: '大雪', cold: 'やませによる冷害', volc: '火山の噴火', quake: '地震' }, GQ = { ppm: '二酸化炭素の濃さ', temp: '世界の平均気温', hole: 'オゾンホールの面積', wood: '世界の熱帯林の面積' };
+  /* ==== クイズ（枠は quiz.js） ==== */
+  const four = window.quiz.four, TREATY = D.treaty.map(x => x[1]), treaty = n => D.treaty.find(x => x[1] === n), WQ = { hit: '温暖化の影響', dry: '砂漠化と塩害', acid: '酸性雨', sea: '海のごみ' }, JQ = { snow: '大雪', cold: 'やませによる冷害', volc: '火山の噴火', quake: '地震' }, GQ = { ppm: '二酸化炭素の濃さ', temp: '世界の平均気温', hole: 'オゾンホールの面積', wood: '世界の熱帯林の面積' };
   /* 土地の問題は、答えのほかに「少ない」災害だけを並べる */
-  const LQ = { valley: 'debris', fan: 'debris', cliff: 'slope', slip: 'slope', back: 'flood', oldriver: 'liquid', fill: 'liquid' };
-  function startQuiz() {
-    const e = shuffle(EC), d = shuffle(DC), tm = shuffle(TERM.filter(n => !plain(term(n)[1]).includes(n))), tn = n => D.terms.filter(x => x[2] === term(n)[2]).map(x => x[0]), l = shuffle(Object.keys(LQ))[0], w = shuffle(Object.keys(WQ))[0], j = shuffle(Object.keys(JQ))[0], tr = shuffle(TREATY.filter(n => n !== '国連人間環境会議' && n !== '国連環境開発会議（地球サミット）' ? !plain(treaty(n)[2]).includes(n.slice(0, 5)) : true))[0], g = shuffle(['ppm', 'temp', 'hole'])[0], n2 = shuffle([e[1], d[1], d[2]])[0], h = shuffle(['flood', 'liquid', 'shake'])[0];
-    const grp = c => (EC.includes(c) ? EC : DC);
-    Qz = { i: 0, res: [], ans: null, qs: shuffle([
-      { kind: 'fig', c: e[0], opts: four(EC, e[0]) }, { kind: 'fig', c: d[0], opts: four(DC, d[0], D.disGroups.find(x => x.codes.includes(d[0])).codes) }, { kind: 'next', c: n2, opts: four(grp(n2), n2) }, { kind: 'where', c: w, opts: Object.keys(WQ) }, { kind: 'jp', c: j, opts: Object.keys(JQ) },
-      { kind: 'land', land: l, c: LQ[l], opts: RC.filter(c => c === LQ[l] || D.land[l].r[D.risk[c].i] === 0) },
-      Math.random() < .5 ? { kind: 'home', risk: h, c: 'upland', opts: LC.filter(x => x === 'upland' || D.risk[h].lands.includes(x)) } : { kind: 'graph', c: g, opts: Object.keys(GQ) }, { kind: 'treaty', c: tr, opts: four(TREATY, tr) }, { kind: 'term', c: tm[0], opts: four(TERM, tm[0], tn(tm[0])) }, { kind: 'term', c: tm[1], opts: four(TERM, tm[1], tn(tm[1])) }
-    ]) };
-    Qz.qs.forEach(q => { while (q.opts.length > 4) q.opts.splice(q.opts.indexOf(shuffle(q.opts.filter(x => x !== q.c))[0]), 1); });
-    renderQuiz();
-  }
-  const best = () => +(store.get('chiri-env-best') || 0);
-  const qn = (q, c) => ({ fig: () => IT[c].name, next: () => IT[c].n[3], where: () => WQ[c], jp: () => JQ[c], land: () => D.risk[c].name, home: () => D.land[c].name, graph: () => GQ[c], treaty: () => c, term: () => c })[q.kind]();
-  const mechHref = c => (EC.includes(c) ? '#env/' : '#dis/') + c, qlink = q => ({ fig: () => mechHref(q.c), next: () => mechHref(q.c), where: () => '#where/' + q.c, jp: () => '#japan/' + q.c, land: () => '#town/' + q.land, home: () => '#town/' + q.risk, graph: () => q.c === 'hole' ? '#env/ozone' : '#env/warm', treaty: () => '#list', term: () => '#list' })[q.kind]();
-  const why = q => plain(({ fig: () => IT[q.c].catch + '。', next: () => `${IT[q.c].name}の図。` + IT[q.c].s[3], where: () => D.hot[q.c].catch + '。', jp: () => D.jp[q.c].catch + '。', land: () => `${D.land[q.land].name}。` + D.land[q.land].text, home: () => D.risk[q.risk].name + 'は、' + D.risk[q.risk].lands.map(x => D.land[x].name).join('・') + 'でおこりやすい。台地は高くて、地盤もかたい。', graph: () => ({ ppm: '1959年から毎年ふえ続け、427ppmになった。', temp: '1970年代から上がり続けている。', hole: '1980年代に急に広がり、2000年ごろからは、ふえ止まっている。' })[q.c], treaty: () => `${treaty(q.c)[0]}年。${treaty(q.c)[2]}`, term: () => term(q.c)[1] })[q.kind]());
-  const TITLE = { fig: () => 'この図は、何がおきている？', next: () => 'このあと、どうなる？', where: () => '印の所で、共通しておきていることは？', jp: () => '色や印のついた所に多い災害は？', land: () => '光っている土地で、いちばん気をつける災害は？', home: q => `${D.risk[q.risk].name}に、いちばん強い土地は？`, graph: () => '何のグラフ？', treaty: () => 'この内容の会議や条約は？', term: () => 'この説明に合う用語は？' };
-  function renderQuiz() {
-    const el = $('#quiz');
-    if (!Qz) { el.innerHTML = `<h2>環境問題と災害クイズ</h2><p class="lead">しくみの図を見て答える問題、世界と日本の地図、防災の町の土地、グラフ、条約、用語から10問。間違えた所は、最後に図や地図へ戻って見直せる。</p><button type="button" class="btn main" data-start>10問はじめる</button>${best() ? `<p class="lead" style="margin-top:14px">これまでの最高　${best()} / ${Q}</p>` : ''}`; return; }
-    if (Qz.i >= Q) {
-      const ok = Qz.res.filter(Boolean).length, miss = Qz.qs.filter((q, i) => !Qz.res[i]), up = ok > best(); if (up) store.set('chiri-env-best', ok);
-      el.innerHTML = `<h2>結果</h2><p class="q-score">${ok}<small>/ ${Q}問正解${up ? '　最高記録' : ''}</small></p>${miss.length ? `<ul class="q-miss lf">${miss.map(q => `<li><span><b>${qn(q, q.c)}</b><br>${why(q)}</span><a class="btn" href="${qlink(q)}">${{ where: '地図', jp: '地図', treaty: '一覧表', term: '一覧表' }[q.kind] || '図'}で見直す</a></li>`).join('')}</ul>` : '<p class="lead">全問正解。</p>'}<button type="button" class="btn main" data-start>もう一度</button>`; return;
-    }
-    const q = Qz.qs[Qz.i], a = Qz.ans, done = a != null, right = a === q.c;
-    const body = q.kind === 'fig' || q.kind === 'next' ? `<div class="q-mech"><svg viewBox="0 0 1000 460" role="img" aria-label="しくみの図">${M.fig(q.c, q.kind === 'next' && !done ? .5 : 1, { k: 1 })}</svg></div>` : q.kind === 'graph' ? `<div class="q-graph">${fig(q.c, !done)}</div>` : q.kind === 'land' ? '<div class="q-map tr-q" id="q-town"></div>' : q.kind === 'where' || q.kind === 'jp' ? '<div class="q-map" id="q-map"></div>' : q.kind === 'home' ? '' : `<p class="q-hint">${plain(q.kind === 'treaty' ? treaty(q.c)[2] : term(q.c)[1])}</p>`;
-    el.innerHTML = `<div class="q-bar" role="img" aria-label="${Q}問中${Qz.i + 1}問目">${Qz.qs.map((_, i) => `<i class="${i < Qz.res.length ? (Qz.res[i] ? 'o' : 'x') : i === Qz.i ? 'now' : ''}"></i>`).join('')}</div>
-      <div class="box q-card"><h3><small>${Qz.i + 1} / ${Q}</small>${TITLE[q.kind](q)}</h3>${body}
-      <div class="q-opts txt">${q.opts.map(c => `<button type="button" class="opt${done && c === q.c ? ' good' : done && c === a ? ' bad' : ''}" data-ans="${c}"${done ? ' disabled' : ''}>${qn(q, c)}</button>`).join('')}</div>
-      <div aria-live="polite">${done ? `<div class="q-next"><p class="say" style="margin:0"><b class="${right ? 'o' : 'x'}">${right ? '正解' : '不正解'}</b>　${right ? '' : `正しくは${qn(q, q.c)}。`}${why(q)}</p><button type="button" class="btn main" data-next style="flex:none">${Qz.i + 1 < Q ? '次へ' : '結果を見る'}</button></div>` : ''}</div></div>`;
-    if (q.kind === 'where' || q.kind === 'jp') {
-      const jp = q.kind === 'jp', d = jp && D.jp[q.c], Z = jp ? JP : W, c = Object.fromEntries(Object.keys(Z.rings).map(k => [k, jp ? '#5f8494' : NONE])); if (jp && d.full1) { d.full1.forEach(k => { c[k] = PICK; }); d.part.forEach(k => { c[k] = mixc(PICK, '#456675', .5); }); }
-      const m = new GeoMap($('#q-map'), { zones: Z, colors: c, active: jp ? Object.keys(Z.rings) : ['none'], muted: jp ? '#456675' : '#5d7f8e', tint: .06, clip: true, center: jp ? [138, 37] : small() ? [150, 12] : [155, 12], zoom: jp ? (small() ? 4.6 : 6) : 1 });
-      m.show('grid', false); if (!jp) m.show('border', true); const P = (jp ? D.jspots : D.spots).filter(p => p.g === q.c);
-      if (jp && q.c === 'quake') m.setSymbols(S.quakes.map(x => ({ lon: x[0], lat: x[1], color: PICK, size: x[3] >= 7 ? 1 : .6, name: '', info: '', quiet: true }))); else m.setMarkers(P.map(p => ({ id: p.id, lon: p.p[0], lat: p.p[1], label: done ? p.n.replace(/（.*/, '') : '', color: PICK })));
-    }
-    if (q.kind === 'land') setTimeout(() => { const b = $('#q-town'); if (!b) return; town = town || window.RELIEF_SCENES.bosai(); town.covers = town.water.calm; const r = new Relief(b, { scene: town, colors: Object.assign({}, LCOL, { [q.land]: PICK }), active: [q.land], interactive: false }); if (done) { r.setLabels([{ code: q.land, text: D.land[q.land].name, x: D.land[q.land].p[0], y: D.land[q.land].p[1], side: q.land === 'low' ? 'left' : '' }]); $$('.key', b).forEach(x => x.classList.replace('key', 'nm')); } if (small()) b.scrollLeft = D.land[q.land].p[0] / 210 * 630 - b.clientWidth / 2; }, 30);
-    if (done) { const n = $('[data-next]', el); n.focus({ preventScroll: true }); if (n.getBoundingClientRect().bottom > innerHeight) n.scrollIntoView({ block: 'end', behavior: 'smooth' }); }
-  }
-  $('#quiz').addEventListener('click', e => {
-    if (e.target.closest('[data-start]')) startQuiz();
-    const a = e.target.closest('[data-ans]'); if (a && !a.disabled) { Qz.ans = a.dataset.ans; Qz.res.push(Qz.ans === Qz.qs[Qz.i].c); renderQuiz(); }
-    if (e.target.closest('[data-next]')) { Qz.i++; Qz.ans = null; renderQuiz(); }
+  const LQ = { valley: 'debris', fan: 'debris', cliff: 'slope', slip: 'slope', back: 'flood', oldriver: 'liquid', fill: 'liquid' }, TREATQ = TREATY.filter(n => n === '国連人間環境会議' || n === '国連環境開発会議（地球サミット）' || !plain(treaty(n)[2]).includes(n.slice(0, 5)));
+  const mechHref = c => (EC.includes(c) ? '#env/' : '#dis/') + c;
+  const renderQuiz = window.quiz({
+    key: 'env', name: '環境問題と災害クイズ',
+    parts: [['env', '環境問題'], ['dis', '日本の災害'], ['town', '防災の町']],
+    bank: () => [].concat(['fig', 'next'].flatMap(kind => EC.concat(DC).map(c => ({ kind, c, part: EC.includes(c) ? 'env' : 'dis' }))), Object.keys(WQ).map(c => ({ kind: 'where', c, part: 'env' })), Object.keys(JQ).map(c => ({ kind: 'jp', c, part: 'dis' })), Object.keys(LQ).map(land => ({ kind: 'land', land, c: LQ[land], x: land, tok: [land], part: 'town' })),
+      ['flood', 'liquid', 'shake'].map(risk => ({ kind: 'home', risk, c: 'upland', x: risk, part: 'town' })), ['ppm', 'temp', 'hole'].map(c => ({ kind: 'graph', c, part: 'env' })), TREATQ.map(c => ({ kind: 'treaty', c, part: 'env' }))),
+    w: { fig: 2, next: 1, where: 1, jp: 1, land: 1, home: .5, graph: .5, treaty: 1, term: 3 }, text: { treaty: '会議や条約の名前' }, say: q => treaty(q.c)[2],
+    terms: D.terms, termPart: t => ({ '環境': 'env', '災害': 'dis', '防災': 'town' })[t[2]],
+    opts(q) {
+      const L = ({ fig: () => four(EC.includes(q.c) ? EC : DC, q.c, EC.includes(q.c) ? [] : D.disGroups.find(x => x.codes.includes(q.c)).codes), next: () => four(EC.includes(q.c) ? EC : DC, q.c), where: () => Object.keys(WQ), jp: () => Object.keys(JQ), land: () => RC.filter(c => c === q.c || D.land[q.land].r[D.risk[c].i] === 0), home: () => LC.filter(x => x === 'upland' || D.risk[q.risk].lands.includes(x)), graph: () => Object.keys(GQ), treaty: () => four(TREATY, q.c) })[q.kind]();
+      while (L.length > 4) L.splice(L.indexOf(shuffle(L.filter(x => x !== q.c))[0]), 1); return L;
+    },
+    title: q => ({ fig: 'この図は、何がおきている？', next: 'このあと、どうなる？', where: '印の所で、共通しておきていることは？', jp: '色や印のついた所に多い災害は？', land: '光っている土地で、いちばん気をつける災害は？', home: `${q.risk && D.risk[q.risk].name}に、いちばん強い土地は？`, graph: '何のグラフ？', treaty: 'この内容の会議や条約は？' })[q.kind],
+    body: (q, done) => q.kind === 'fig' || q.kind === 'next' ? `<div class="q-mech"><svg viewBox="0 0 1000 460" role="img" aria-label="しくみの図">${M.fig(q.c, q.kind === 'next' && !done ? .5 : 1, { k: 1 })}</svg></div>` : q.kind === 'graph' ? `<div class="q-graph">${fig(q.c, !done)}</div>` : q.kind === 'land' ? '<div class="q-map tr-q" id="q-town"></div>' : q.kind === 'home' ? '' : '<div class="q-map" id="q-map"></div>',
+    after(q, done) {
+      if (q.kind === 'where' || q.kind === 'jp') {
+        const jp = q.kind === 'jp', d = jp && D.jp[q.c], Z = jp ? JP : W, c = Object.fromEntries(Object.keys(Z.rings).map(k => [k, jp ? '#5f8494' : NONE])); if (jp && d.full1) { d.full1.forEach(k => { c[k] = PICK; }); d.part.forEach(k => { c[k] = mixc(PICK, '#456675', .5); }); }
+        const m = new GeoMap($('#q-map'), { zones: Z, colors: c, active: jp ? Object.keys(Z.rings) : ['none'], muted: jp ? '#456675' : '#5d7f8e', tint: .06, clip: true, center: jp ? [138, 37] : small() ? [150, 12] : [155, 12], zoom: jp ? (small() ? 4.6 : 6) : 1 });
+        m.show('grid', false); if (!jp) m.show('border', true); const P = (jp ? D.jspots : D.spots).filter(p => p.g === q.c);
+        if (jp && q.c === 'quake') m.setSymbols(S.quakes.map(x => ({ lon: x[0], lat: x[1], color: PICK, size: x[3] >= 7 ? 1 : .6, name: '', info: '', quiet: true }))); else m.setMarkers(P.map(p => ({ id: p.id, lon: p.p[0], lat: p.p[1], label: done ? p.n.replace(/（.*/, '') : '', color: PICK })));
+      }
+      if (q.kind === 'land') { const b = $('#q-town'); setTimeout(() => { if (!b.isConnected) return; town = town || window.RELIEF_SCENES.bosai(); town.covers = town.water.calm; const r = new Relief(b, { scene: town, colors: Object.assign({}, LCOL, { [q.land]: PICK }), active: [q.land], interactive: false }); if (done) { r.setLabels([{ code: q.land, text: D.land[q.land].name, x: D.land[q.land].p[0], y: D.land[q.land].p[1], side: q.land === 'low' ? 'left' : '' }]); $$('.key', b).forEach(x => x.classList.replace('key', 'nm')); } if (small()) b.scrollLeft = D.land[q.land].p[0] / 210 * 630 - b.clientWidth / 2; }, 30); }
+    },
+    qn: (q, c) => ({ fig: () => IT[c].name, next: () => IT[c].n[3], where: () => WQ[c], jp: () => JQ[c], land: () => D.risk[c].name, home: () => D.land[c].name, graph: () => GQ[c], treaty: () => c })[q.kind](),
+    why: q => plain(({ fig: () => IT[q.c].catch + '。', next: () => `${IT[q.c].name}の図。` + IT[q.c].s[3], where: () => D.hot[q.c].catch + '。', jp: () => D.jp[q.c].catch + '。', land: () => `${D.land[q.land].name}。` + D.land[q.land].text, home: () => D.risk[q.risk].name + 'は、' + D.risk[q.risk].lands.map(x => D.land[x].name).join('・') + 'でおこりやすい。台地は高くて、地盤もかたい。', graph: () => ({ ppm: '1959年から毎年ふえ続け、427ppmになった。', temp: '1970年代から上がり続けている。', hole: '1980年代に急に広がり、2000年ごろからは、ふえ止まっている。' })[q.c], treaty: () => `${treaty(q.c)[0]}年。${treaty(q.c)[2]}` })[q.kind]()),
+    link: q => ({ fig: () => mechHref(q.c), next: () => mechHref(q.c), where: () => '#where/' + q.c, jp: () => '#japan/' + q.c, land: () => '#town/' + q.land, home: () => '#town/' + q.risk, graph: () => q.c === 'hole' ? '#env/ozone' : '#env/warm', treaty: () => '#list' })[q.kind](), see: q => ({ where: '地図', jp: '地図', treaty: '一覧表' })[q.kind] || '図', row: q => q.kind === 'treaty' ? q.c : ''
   });
 
   /* ==== 画面の切り替え（#env/warm、#where/forest/BR、#where/dry/aral、#dis/tsunami、#japan/past/kobe、#town/flood、#list、#quiz） ==== */

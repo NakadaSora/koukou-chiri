@@ -339,52 +339,30 @@
     $('#list').onclick = e => { const b = e.target.closest('[data-open]'); if (b) location.hash = b.dataset.open; };
   }
 
-  /* ==== クイズ ==== */
-  let Qz = null; const Q = 10;
+  /* ==== クイズ（枠は quiz.js） ==== */
+  const { four, plain } = window.quiz;
   const NEAR = { cath: ['prot', 'orth'], prot: ['cath', 'orth'], orth: ['cath', 'prot'], sunni: ['shia', 'hindu'], shia: ['sunni', 'orth'], thera: ['maha', 'tibet', 'hindu'], maha: ['thera', 'tibet'], tibet: ['maha', 'thera'], hindu: ['sikh', 'thera'], jew: ['shia', 'orth'], sikh: ['hindu', 'tibet'], germ: ['latin', 'slav'], latin: ['germ', 'slav'], slav: ['germ', 'altai'], indo: ['drav', 'altai'], altai: ['ural', 'sino'], ural: ['altai', 'slav'], sino: ['tai', 'altai'], austro: ['aa', 'tai'], afro: ['niger', 'indo'], niger: ['afro', 'nilo'], drav: ['indo', 'austro'], indig: ['latin', 'austro'], iso: ['sino', 'altai'], ieo: ['germ', 'slav'], tai: ['aa', 'sino'], aa: ['tai', 'austro'], nilo: ['niger', 'afro'], khoi: ['niger', 'nilo'] };
-  const four = (all, c, near) => { const n = shuffle((near || []).filter(x => x !== c && all.includes(x))).slice(0, 2), o = n.concat(shuffle(all.filter(x => x !== c && !n.includes(x)))).slice(0, 3).concat(c); return all.filter(x => o.includes(x)); };
-  const plain = s => s.replace(/\[\[|\]\]/g, '');
   /* 「だれの問題か」の文に答えの名前が入っているものは、出さない */
-  const WHO = D.issues.filter(i => !plain(i.f).includes(i.n.replace(/人$/, '').slice(0, 3)) && !/バスク/.test(i.n)).map(i => i.id), BD = D.borders.map(b => b.id), SHIP = ['terr', 'cont', 'eez', 'high'];
+  const ISS = D.issues.map(i => i.id), WHO = D.issues.filter(i => !plain(i.f).includes(i.n.replace(/人$/, '').slice(0, 3)) && !/バスク/.test(i.n)).map(i => i.id), BD = D.borders.map(b => b.id), SHIP = ['terr', 'cont', 'eez', 'high'], MILE = { terr: [2, 11], cont: [14, 23], eez: [40, 190], high: [210, 245] };
   /* 系統図の問題では、選択肢の名札を隠す。線だけでは区別できない宗教は、同じなかまを選択肢に入れない */
   const CLOSE = ['cath', 'orth', 'sunni', 'shia', 'thera'], kin = c => D.faithGroups.find(g => g.codes.includes(c)).id;
-  function startQuiz() {
-    const big = FC.filter(c => c !== 'jew' && c !== 'sikh'), f = shuffle(big), fh = shuffle(FC.filter(c => c !== f[0])), l = shuffle(LC.filter(c => ZN.lang.share[c] >= .4)), lh = shuffle(LC.filter(c => c !== l[0])), i = shuffle(D.issues.map(x => x.id)), w = shuffle(WHO.filter(x => x !== i[0])), u = shuffle(UC), b = shuffle(BD), s = shuffle(SHIP)[0], sh = shuffle(D.seaOrder)[0];
-    const iss = D.issues.map(x => x.id), bopt = c => { const t = item(c).t; return four(BD, c, BD.filter(x => item(x).t === t)); };
-    const coin = (x, y) => Math.random() < .5 ? x : y, mile = { terr: [2, 11], cont: [14, 23], eez: [40, 190], high: [210, 245] }[s];
-    Qz = { i: 0, res: [], ans: null, qs: shuffle([
-      { kind: 'fmap', c: f[0], opts: four(FC, f[0], NEAR[f[0]]) }, coin({ kind: 'fhint', c: fh[0], opts: four(FC, fh[0], NEAR[fh[0]]) }, { kind: 'tree', c: fh[0], opts: four(FC.filter(x => x === fh[0] || !CLOSE.includes(fh[0]) || kin(x) !== kin(fh[0])), fh[0], NEAR[fh[0]]) }),
-      { kind: 'lmap', c: l[0], opts: four(LC, l[0], NEAR[l[0]]) }, coin({ kind: 'lhint', c: lh[0], opts: four(LC, lh[0], NEAR[lh[0]]) }, (c => ({ kind: 'omap', c, opts: four(D.offOrder, c, []) }))(shuffle(D.offOrder)[0])),
-      { kind: 'imap', c: i[0], opts: four(iss, i[0], iss.filter(x => item(x).g === item(i[0]).g)) }, coin({ kind: 'who', c: w[0], opts: four(WHO, w[0], WHO.filter(x => item(x).g === item(w[0]).g)) }, { kind: 'border', c: b[0], opts: bopt(b[0]) }),
-      { kind: 'umap', c: u[0], opts: four(UC, u[0], []) }, { kind: 'uhint', c: u[1], opts: four(UC, u[1], []) }, { kind: 'ship', c: s, nm: mile[0] + Math.random() * (mile[1] - mile[0]), opts: SHIP }, { kind: 'shint', c: sh, opts: four(D.seaOrder, sh, []) }
-    ]) };
-    renderQuiz();
-  }
-  const best = () => +(store.get('chiri-culture-best') || 0);
   const QD = { fmap: F, fhint: F, tree: F, lmap: L, lhint: L, omap: O, umap: U, uhint: U, ship: S, shint: S }, HREF = { fmap: '#faith/', fhint: '#faith/', tree: '#tree/', lmap: '#lang/', lhint: '#lang/', omap: '#off/', umap: '#union/', uhint: '#union/', ship: '#sea/', shint: '#sea/' };
-  const qn = (q, c) => QD[q.kind] ? QD[q.kind][c].name : item(c).n, qlink = q => HREF[q.kind] ? HREF[q.kind] + q.c : `#nation/${item(q.c).g}/${q.c}`;
-  const why = q => QD[q.kind] ? `${QD[q.kind][q.c].catch}。` : item(q.c).kind === 'issue' ? plain(item(q.c).why) : `${item(q.c).c}の国境。${item(q.c).f}。`;
-  const TITLE = { fmap: '光っている地域に多い宗教は？', fhint: 'この特徴に合う宗教は？', tree: '「？」に入る宗教は？', lmap: '光っている地域の言葉は、どの語族？', lhint: 'この特徴に合う言葉のなかまは？', omap: '光っている国ぐにの公用語は？', imap: '光っている所でおきた問題は？', who: 'この人びとが関係する問題は？', border: '線で示した国境は？', umap: '光っている国ぐにのまとまりは？', uhint: 'この説明に合う国家群は？', ship: '外国の船がいる所は？', shint: 'この説明に合う範囲は？' };
-  function renderQuiz() {
-    const el = $('#quiz');
-    if (!Qz) {
-      el.innerHTML = `<h2>民族・宗教・国家クイズ</h2><p class="lead">光っている宗教や語族、系統図の空らん、国境、国家群、船の位置などから10問。間違えた所は、最後に地図や図へ戻って見直せる。</p>
-        <button type="button" class="btn main" data-start>10問はじめる</button>${best() ? `<p class="lead" style="margin-top:14px">これまでの最高　${best()} / ${Q}</p>` : ''}`; return;
-    }
-    if (Qz.i >= Q) {
-      const ok = Qz.res.filter(Boolean).length, miss = Qz.qs.filter((q, i) => !Qz.res[i]), up = ok > best(); if (up) store.set('chiri-culture-best', ok);
-      el.innerHTML = `<h2>結果</h2><p class="q-score">${ok}<small>/ ${Q}問正解${up ? '　最高記録' : ''}</small></p>
-        ${miss.length ? `<ul class="q-miss lf">${miss.map(q => `<li><span><b>${qn(q, q.c)}</b><br>${why(q)}</span><a class="btn" href="${qlink(q)}">${['tree', 'ship', 'shint'].includes(q.kind) ? '図' : '地図'}で見直す</a></li>`).join('')}</ul>` : '<p class="lead">全問正解。</p>'}
-        <button type="button" class="btn main" data-start>もう一度</button>`; return;
-    }
-    const q = Qz.qs[Qz.i], a = Qz.ans, done = a != null, right = a === q.c, hint = { fhint: 1, lhint: 1, uhint: 1, shint: 1, who: 1 }[q.kind], figure = q.kind === 'tree' || q.kind === 'ship';
-    el.innerHTML = `<div class="q-bar" role="img" aria-label="${Q}問中${Qz.i + 1}問目">${Qz.qs.map((_, i) => `<i class="${i < Qz.res.length ? (Qz.res[i] ? 'o' : 'x') : i === Qz.i ? 'now' : ''}"></i>`).join('')}</div>
-      <div class="box q-card"><h3><small>${Qz.i + 1} / ${Q}</small>${TITLE[q.kind]}</h3>
-      ${hint ? `<p class="q-hint">${q.kind === 'who' ? plain(item(q.c).f) + '。' : QD[q.kind][q.c].hint}</p>` : figure ? `<div class="q-fig">${q.kind === 'tree' ? faithTree(TREE, { on: [q.c], ask: done ? null : q.c, hide: q.opts, small: upright.matches }) : seaSection(S, { nm: q.nm, on: done ? q.c : null, ask: !done, small: upright.matches })}</div>` : '<div class="q-map" id="q-map"></div>'}
-      <div class="q-opts txt">${q.opts.map(c => `<button type="button" class="opt${done && c === q.c ? ' good' : done && c === a ? ' bad' : ''}" data-ans="${c}"${done ? ' disabled' : ''}>${qn(q, c)}</button>`).join('')}</div>
-      <div aria-live="polite">${done ? `<div class="q-next"><p class="say" style="margin:0"><b class="${right ? 'o' : 'x'}">${right ? '正解' : '不正解'}</b>　${right ? '' : `正しくは${qn(q, q.c)}。`}${why(q)}</p><button type="button" class="btn main" data-next style="flex:none">${Qz.i + 1 < Q ? '次へ' : '結果を見る'}</button></div>` : ''}</div></div>`;
-    if (figure) { const b = $('.q-fig', el), x = q.kind === 'tree' ? 1 : SS.X(q.nm) / 1100; b.scrollLeft = x * b.scrollWidth - b.clientWidth * (q.kind === 'tree' ? 1 : .5); }
-    if (!hint && !figure) {
+  const figure = q => q.kind === 'tree' || q.kind === 'ship', group = (all, c) => all.filter(x => item(x).g === item(c).g);
+  const renderQuiz = window.quiz({
+    key: 'culture', name: '民族・宗教・国家クイズ',
+    parts: [['faith', '宗教'], ['lang', '言語'], ['nation', '民族と国境'], ['union', '国家群'], ['sea', '領土と海']],
+    bank: () => { const of = (part, o) => Object.entries(o).flatMap(([kind, cs]) => cs.map(c => ({ kind, c, part }))); return [].concat(of('faith', { fmap: FC.filter(c => c !== 'jew' && c !== 'sikh'), fhint: FC, tree: FC }), of('lang', { lmap: LC.filter(c => ZN.lang.share[c] >= .4), omap: D.offOrder }), LC.map(c => ({ kind: 'lhint', c, part: 'lang', noWrite: ['iso', 'ieo', 'indig'].includes(c) })), of('nation', { imap: ISS, who: WHO, border: BD }), of('union', { umap: UC, uhint: UC }), of('sea', { ship: SHIP, shint: D.seaOrder })); },
+    w: { fmap: 1, fhint: .5, tree: .5, lmap: 1, lhint: .5, omap: .5, imap: 1, who: .5, border: .5, umap: 1, uhint: 1, ship: 1, shint: 1, term: 3 }, text: { fhint: '宗教の名前', lhint: '語族や言葉のなかまの名前', uhint: '国家群の名前', shint: '範囲の名前', who: '' }, say: q => q.kind === 'who' ? item(q.c).f + '。' : QD[q.kind][q.c].hint,
+    terms: D.terms, termPart: (t, n) => ({ '国家と国境': 'nation', '国家群': 'union', '領土と海': 'sea' })[t[2]] || (/語/.test(n) ? 'lang' : /宗教|神教|ハラール|ラマダーン/.test(n) ? 'faith' : 'nation'), apart: D.apart,
+    opts(q) {
+      if (q.kind === 'ship') { const [a, b] = MILE[q.c]; q.nm = a + Math.random() * (b - a); return SHIP; }
+      return ({ fmap: () => four(FC, q.c, NEAR[q.c]), fhint: () => four(FC, q.c, NEAR[q.c]), tree: () => four(FC.filter(x => x === q.c || !CLOSE.includes(q.c) || kin(x) !== kin(q.c)), q.c, NEAR[q.c]), lmap: () => four(LC, q.c, NEAR[q.c]), lhint: () => four(LC, q.c, NEAR[q.c]), omap: () => four(D.offOrder, q.c),
+        imap: () => four(ISS, q.c, group(ISS, q.c)), who: () => four(WHO, q.c, group(WHO, q.c)), border: () => four(BD, q.c, BD.filter(x => item(x).t === item(q.c).t)), umap: () => four(UC, q.c), uhint: () => four(UC, q.c), shint: () => four(D.seaOrder, q.c) })[q.kind]();
+    },
+    title: q => ({ fmap: '光っている地域に多い宗教は？', fhint: 'この特徴に合う宗教は？', tree: '「？」に入る宗教は？', lmap: '光っている地域の言葉は、どの語族？', lhint: 'この特徴に合う言葉のなかまは？', omap: '光っている国ぐにの公用語は？', imap: '光っている所でおきた問題は？', who: 'この人びとが関係する問題は？', border: '線で示した国境は？', umap: '光っている国ぐにのまとまりは？', uhint: 'この説明に合う国家群は？', ship: '外国の船がいる所は？', shint: 'この説明に合う範囲は？' })[q.kind],
+    body: (q, done) => figure(q) ? `<div class="q-fig">${q.kind === 'tree' ? faithTree(TREE, { on: [q.c], ask: done ? null : q.c, hide: q.opts, small: upright.matches }) : seaSection(S, { nm: q.nm, on: done ? q.c : null, ask: !done, small: upright.matches })}</div>` : '<div class="q-map" id="q-map"></div>',
+    after(q, done) {
+      if (figure(q)) { const b = $('#quiz .q-fig'), x = q.kind === 'tree' ? 1 : SS.X(q.nm) / 1100; b.scrollLeft = x * b.scrollWidth - b.clientWidth * (q.kind === 'tree' ? 1 : .5); return; }
       const it = item(q.c), o = { center: innerWidth < 700 ? [150, 12] : [155, 12], muted: NONE, tint: .06 }; let m; const box = $('#q-map');
       if (q.kind === 'fmap') m = new GeoMap(box, Object.assign(o, { zones: ZN.faith, colors: Object.fromEntries(FC.map(c => [c, PICK])), active: [q.c], view: 0 }));
       else if (q.kind === 'lmap') m = new GeoMap(box, Object.assign(o, { zones: ZN.lang, colors: Object.fromEntries(LC.map(c => [c, PICK])), active: [q.c] }));
@@ -392,13 +370,9 @@
       else if (q.kind === 'border') { m = new GeoMap(box, Object.assign(o, { zones: ZN.issue, colors: Object.fromEntries(D.issues.map(i => [i.id, NONE])), lines: LINES, center: it.p, zoom: Math.max(1.8, it.z * .72) })); m.showLines([q.c]); }
       else { const c = {}, on = q.kind === 'omap' ? speak(q.c) : U[q.c].m.split(' ').concat(q.c === 'eu' ? second('eu') : []); Object.keys(W.rings).forEach(k => { c[k] = NONE; }); on.forEach(k => { c[k] = PICK; }); m = new GeoMap(box, Object.assign(o, { zones: W, colors: c, active: on })); }
       m.show('grid', false); if (q.kind !== 'fmap' && q.kind !== 'lmap') m.show('border', true);
-    }
-    if (done) { const n = $('[data-next]', el); n.focus({ preventScroll: true }); if (n.getBoundingClientRect().bottom > innerHeight) n.scrollIntoView({ block: 'end', behavior: 'smooth' }); }
-  }
-  $('#quiz').addEventListener('click', e => {
-    if (e.target.closest('[data-start]')) startQuiz();
-    const a = e.target.closest('[data-ans]'); if (a && !a.disabled) { Qz.ans = a.dataset.ans; Qz.res.push(Qz.ans === Qz.qs[Qz.i].c); renderQuiz(); }
-    if (e.target.closest('[data-next]')) { Qz.i++; Qz.ans = null; renderQuiz(); }
+    },
+    qn: (q, c) => QD[q.kind] ? QD[q.kind][c].name : item(c).n, why: q => QD[q.kind] ? `${QD[q.kind][q.c].catch}。` : item(q.c).kind === 'issue' ? plain(item(q.c).why) : `${item(q.c).c}の国境。${item(q.c).f}。`,
+    link: q => HREF[q.kind] ? HREF[q.kind] + q.c : `#nation/${item(q.c).g}/${q.c}`, see: q => ['tree', 'ship', 'shint'].includes(q.kind) ? '図' : '地図'
   });
 
   /* ==== 画面の切り替え（番地がなければ宗教。#start、#faith/cath、#tree/orth、#lang/germ、#off/fr、#nation/rel/pale、#union/eu、#union/JP、#sea/eez、#isles/okino、#list、#quiz） ==== */

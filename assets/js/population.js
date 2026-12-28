@@ -364,54 +364,38 @@
       <h3>村落の形</h3><div class="box list lf-t"><table>${hd(['形', '特徴', '見られる所', 'この形になる理由'], ['170px', '22%', '28%', 'auto'])}<tbody>${['集村', '散村'].map(v => `<tr class="g"><th colspan="4">${v}</th></tr>` + VILLAGE.filter(k => SC[k].village === v).map(k => `<tr>${btn('#city/' + k, `<span class="nm"><span class="key">${SC[k].name}</span></span>`)}<td>${SC[k].catch}</td><td>${f(SC[k].lead)}</td><td>${f(SC[k].rule)}</td></tr>`).join('')).join('')}</tbody></table></div>
       <h3>都市の地区と課題</h3><div class="box list lf-t"><table>${hd(['地区', '特徴', 'あるもの', 'できる理由', 'ほかに知っておくこと'], ['170px', '19%', '19%', '28%', 'auto'])}<tbody>${[['jp', ['cbd', 'fuku', 'inner', 'ind', 'rede', 'res', 'newt', 'spr']], ['eu', ['old', 'newb', 'est', 'green']], ['us', ['slumi', 'gent', 'edge']], ['dev', ['slum', 'rich']]].map(([s, L]) => `<tr class="g"><th colspan="5">${SC[s].name}</th></tr>` + L.map(c => `<tr>${btn(`#city/${s}/${c}`, `<span class="nm"><span class="key">${Z[c].name}</span></span>`, Z[c].color)}<td>${Z[c].catch}</td><td>${f(Z[c].what)}</td><td>${f(Z[c].why)}</td><td>${f(Z[c].note)}</td></tr>`).join('')).join('')}</tbody></table></div>
       <h3>世界の都市</h3><div class="box list lf-t"><table>${hd(['種類', '意味', '理由・特徴', '代表的な例', '間違えやすい点'], ['170px', '19%', '25%', '24%', 'auto'])}<tbody>${D.kindGroups.map(g => `<tr class="g"><th colspan="5">${g.name}</th></tr>` + g.codes.map(k => `<tr>${btn('#mega/' + k, `<span class="nm">${K[k].full}</span>`)}<td>${f(K[k].def)}</td><td>${f(K[k].why)}</td><td>${places(k).length ? places(k).map(p => `<span class="key">${p.n}</span>`).join('、') : k === 'size' ? ranked(NOW).slice(0, 6).map(([c]) => c.n).join('、') : '—'}</td><td>${f(K[k].trap)}</td></tr>`).join('')).join('')}</tbody></table></div>
-      <h3>用語</h3><div class="box list tm"><table>${hd(['用語', '意味'], ['250px', 'auto'])}<tbody>${[...new Set(D.terms.map(t => t[2]))].map(k => `<tr class="g"><th colspan="2">${k}</th></tr>` + D.terms.filter(t => t[2] === k).map(t => `<tr><th scope="row" class="pl">${t[0]}</th><td>${fmt(t[1])}</td></tr>`).join('')).join('')}</tbody></table></div>`;
+      ${window.quiz.table(D.terms)}`;
     dressKeys($('#list')); $('#list').onclick = e => { const b = e.target.closest('[data-open]'); if (b) location.hash = b.dataset.open; };
   }
 
-  /* ==== クイズ ==== */
-  let Qz = null; const Q = 10, best = () => +(store.get('chiri-population-best') || 0);
+  /* ==== クイズ（枠は quiz.js） ==== */
   const REAL = { F: ['NG', 'ET', 'CD'], B: ['FR', 'US'], T: ['JP', 'KR', 'IT'], S: ['AE', 'QA'] }, YEARS = [1950, 1975, 2025, 2050], ZQ = [['jp', 'fuku'], ['jp', 'rede'], ['jp', 'newt'], ['jp', 'spr'], ['eu', 'green'], ['us', 'slumi'], ['us', 'gent'], ['dev', 'slum']], KQ = D.kindGroups[1].codes;
-  const TQ = ['人口爆発', '衛星都市', 'ドーナツ化現象', 'スプロール現象', 'インナーシティ問題', 'セグリゲーション', 'インフォーマルセクター', 'モータリゼーション', 'ヒートアイランド現象', 'メトロポリス', 'コナーベーション（連接都市）', '条里集落', '環濠集落', '新田集落', '屯田兵村'];
-  const some = (L, c, n) => shuffle([c].concat(shuffle(L.filter(x => x !== c)).slice(0, (n || 4) - 1)));
-  function startQuiz() {
-    const one = L => shuffle(L)[0], real = Object.values(REAL).map(one), t = shuffle(D.typeOrder), z = one(ZQ), mi = shuffle(['b', 'o', 'n', 'u', 'd']), a = mi[0], b = mi.slice(1).find(x => !(a === 'o' && x === 'd') && !(a === 'd' && x === 'o')), iq = c => ({ kind: 'ind', c, opts: shuffle(['b', 'o', 'n', 'u', 'd'].filter(x => !(c === 'd' && x === 'o') && !(c !== 'd' && x === 'd'))) });
-    const p = shuffle(D.places.filter(x => KQ.includes(x.k) && x.quiz !== 0)), p2 = p.find(x => x.k !== p[0].k), pq = x => ({ kind: 'place', c: x.k, p: x, opts: some(KQ, x.k) }), ti = one(TQ), sc = Math.random() < .5 ? shuffle(VILLAGE).slice(0, 4) : one([['ring', 'sector', 'multi'], ['eu', 'us', 'dev']]), g = one(sc);
-    Qz = { i: 0, res: [], ans: null, qs: shuffle([
-      Math.random() < .5 ? { kind: 'shape', c: t[0], opts: some(D.typeOrder, t[0]) } : { kind: 'hint', c: t[0], opts: some(D.typeOrder, t[0]) }, { kind: 'real', c: one(real), opts: shuffle(real) }, { kind: 'year', c: one(YEARS), opts: YEARS }, iq(a), iq(b),
-      { kind: 'zone', c: z[1], s: z[0], opts: some(ZQ.map(x => x[1]).concat('cbd').filter(x => !(z[1] === 'slum' && x === 'slumi') && !(z[1] === 'slumi' && x === 'slum')), z[1]) }, { kind: 'scene', c: g, opts: sc }, pq(p[0]), pq(p2), { kind: 'term', c: ti, opts: some(TQ, ti) }
-    ]) };
-    renderQuiz();
-  }
+  const some = (L, c, n) => shuffle([c].concat(shuffle(L.filter(x => x !== c)).slice(0, (n || 4) - 1))), one = L => shuffle(L)[0], INDQ = ['b', 'o', 'n', 'u', 'd'], MODELS = ['ring', 'sector', 'multi'], TOWNS = ['eu', 'us', 'dev'];
   const iname = c => c === 'u' ? '都市人口率' : I[c].name;
-  const qn = (q, c) => ({ shape: () => T[c].name, hint: () => T[c].name, real: () => nm(c), year: () => c + '年', ind: () => iname(c), zone: () => Z[c].name, scene: () => SC[c].name, place: () => K[c].full, term: () => c })[q.kind](), qlink = q => ({ shape: '#pyr/' + q.c, hint: '#pyr/' + q.c, real: '#pyr/' + q.c, year: '#pyr/JP', ind: q.c === 'u' ? '#mega/urb' : '#pop/' + q.c, zone: `#city/${q.s}/${q.c}`, scene: '#city/' + q.c, place: '#mega/' + q.c, term: '#list' })[q.kind];
-  const why = q => ({ shape: () => T[q.c].catch + '。', hint: () => T[q.c].catch + '。', real: () => ({ F: '子どもがとても多い、富士山型。', B: '子どもと働きざかりが同じくらいの、釣鐘型。', T: '子どもが少ない、つぼ型。', S: '外国人労働者の男性が多く、左側がふくらむ。' })[PY.typeOf(q.c, NOW)], year: () => ({ 1950: '子どもの多い富士山型だった。', 1975: '子どもと親の世代がつりあう、釣鐘型に近い。2つのふくらみは20代後半と、その子どもの世代。', 2025: 'つぼ型。ふくらみは70代後半と50代前半にある。', 2050: 'もっともふくらむ世代が、70代後半になっている。' })[q.c], ind: () => q.c === 'u' ? '北アメリカ、南アメリカ、ヨーロッパが高く、アフリカと南アジアが低い。' : I[q.c].catch + '。', zone: () => Z[q.c].catch + '。', scene: () => SC[q.c].catch + '。', place: () => `${q.p.n}：${q.p.f}。`, term: () => fmt(D.terms.find(t => t[0] === q.c)[1]) })[q.kind]();
-  function renderQuiz() {
-    const el = $('#quiz');
-    if (!Qz) { el.innerHTML = `<h2>人口と都市クイズ</h2><p class="lead">人口ピラミッドの形、光っている地図、都市の模型、都市の種類、用語から10問。間違えた所は、最後に図や地図へ戻って見直せる。</p><button type="button" class="btn main" data-start>10問はじめる</button>${best() ? `<p class="lead" style="margin-top:14px">これまでの最高　${best()} / ${Q}</p>` : ''}`; return; }
-    if (Qz.i >= Q) {
-      const ok = Qz.res.filter(Boolean).length, miss = Qz.qs.filter((q, i) => !Qz.res[i]), up = ok > best(); if (up) store.set('chiri-population-best', ok);
-      const ld = q => ({ year: '日本の人口ピラミッド：', place: q.p && q.p.n + '：', real: '人口ピラミッド：' })[q.kind] || '';
-      el.innerHTML = `<h2>結果</h2><p class="q-score">${ok}<small>/ ${Q}問正解${up ? '　最高記録' : ''}</small></p>${miss.length ? `<ul class="q-miss lf">${miss.map(q => `<li><span><b>${ld(q)}${qn(q, q.c)}</b><br>${q.p ? q.p.f + '。' : why(q)}</span><a class="btn" href="${qlink(q)}">${['ind', 'place'].includes(q.kind) ? '地図' : q.kind === 'term' ? '一覧' : '図'}で見直す</a></li>`).join('')}</ul>` : '<p class="lead">全問正解。</p>'}<button type="button" class="btn main" data-start>もう一度</button>`; return;
-    }
-    const q = Qz.qs[Qz.i], a = Qz.ans, done = a != null, right = String(a) === String(q.c);
-    const title = { shape: 'この人口ピラミッドは、何型？', hint: 'この特徴に合う人口ピラミッドは？', real: `この人口ピラミッド（${NOW}年）の国は？`, year: '日本の人口ピラミッド。何年の形？', ind: '明るい国ほど、数字が大きい。何の地図？', zone: '色のついた地区は？', scene: q.kind === 'scene' && SC[q.c].village ? 'この村落の形は？' : q.kind === 'scene' && SC[q.c].group === '3つのモデル' ? 'この都市のモデルは？' : 'この都市のつくりが見られるのは？', place: `${q.p && q.p.n}は、どの種類の都市？`, term: 'この説明に合う用語は？' }[q.kind];
-    const body = q.kind === 'shape' ? `<div class="q-pyr sm">${PY.svg(PY.shape(q.c), { max: q.c === 'fuji' ? 9 : 6 })}</div>` : q.kind === 'real' ? `<div class="q-pyr">${PY.svg(PY.get(q.c, NOW), { big: true, max: scale(q.c) })}</div>` : q.kind === 'year' ? `<div class="q-pyr">${PY.svg(PY.get('JP', q.c), { big: true, max: scale('JP') })}</div>` : q.kind === 'hint' ? `<p class="q-hint">${T[q.c].hint}</p>` : q.kind === 'term' ? `<p class="q-hint">${D.terms.find(t => t[0] === q.c)[1].replace(/\[\[|\]\]/g, '')}</p>` : q.kind === 'zone' || q.kind === 'scene' ? `<div class="q-map tw-q" id="q-town"></div>${q.kind === 'zone' ? `<p class="say" style="font-weight:600">手がかり：${Z[q.c].catch}</p>` : ''}` : '<div class="q-map" id="q-map"></div>';
-    el.innerHTML = `<div class="q-bar" role="img" aria-label="${Q}問中${Qz.i + 1}問目">${Qz.qs.map((_, i) => `<i class="${i < Qz.res.length ? (Qz.res[i] ? 'o' : 'x') : i === Qz.i ? 'now' : ''}"></i>`).join('')}</div><div class="box q-card"><h3><small>${Qz.i + 1} / ${Q}</small>${title}</h3>${body}
-      <div class="q-opts txt${q.opts.length === 3 ? ' three' : ''}">${q.opts.map(c => `<button type="button" class="opt${done && String(c) === String(q.c) ? ' good' : done && String(c) === String(a) ? ' bad' : ''}" data-ans="${c}"${done ? ' disabled' : ''}>${qn(q, c)}</button>`).join('')}</div>
-      <div aria-live="polite">${done ? `<div class="q-next"><p class="say" style="margin:0"><b class="${right ? 'o' : 'x'}">${right ? '正解' : '不正解'}</b>　${right ? '' : `正しくは${qn(q, q.c)}。`}${why(q)}</p><button type="button" class="btn main" data-next style="flex:none">${Qz.i + 1 < Q ? '次へ' : '結果を見る'}</button></div>` : ''}</div></div>`;
-    if ($('#q-map')) {
-      const col = {}, on = []; Object.keys(W.rings).forEach(k => { col[k] = NONE; });
-      if (q.kind === 'ind') LANDS.forEach(k => { const i = q.c === 'u' ? 'urb' : q.c, v = val(i, k, NOW); if (v == null) return; const n = binsOf(i).filter(b => v >= b).length; col[k] = RAMP.amber[n]; on.push(k); });
-      const m = new GeoMap($('#q-map'), { zones: W, colors: col, muted: q.kind === 'place' ? '#3a5868' : NONE, active: on.length ? on : ['none'], tint: 0, center: q.p ? [q.p.lon, q.p.lat] : innerWidth < 700 ? [150, 10] : [155, 10], zoom: q.p ? 2.2 : 1, tooltip: q.p ? null : c => `<b>${nm(c)}</b>` }); m.show('grid', false); m.show('border', !!q.p);
-      if (q.p) m.setMarkers([{ id: q.p.id, lon: q.p.lon, lat: q.p.lat, label: q.p.n, color: '#ffffff' }]);
-    }
-    if ($('#q-town')) { const s = q.s || q.c, t = new Town($('#q-town'), { colors: Object.fromEntries(Object.entries(Z).map(([k, v]) => [k, v.color])) }); t.setScene(s, s === 'jp' ? 3 : 0); t.setActive(q.kind === 'zone' ? [q.c] : []); const b = $('#q-town'); b.scrollLeft = (b.scrollWidth - b.clientWidth) / 2; }
-    if (done) { const n = $('[data-next]', el); n.focus({ preventScroll: true }); if (n.getBoundingClientRect().bottom > innerHeight) n.scrollIntoView({ block: 'end', behavior: calm ? 'auto' : 'smooth' }); }
-  }
-  $('#quiz').addEventListener('click', e => {
-    if (e.target.closest('[data-start]')) startQuiz();
-    const a = e.target.closest('[data-ans]'); if (a && !a.disabled) { Qz.ans = a.dataset.ans; Qz.res.push(String(Qz.ans) === String(Qz.qs[Qz.i].c)); renderQuiz(); }
-    if (e.target.closest('[data-next]')) { Qz.i++; Qz.ans = null; renderQuiz(); }
+  const renderQuiz = window.quiz({
+    key: 'population', name: '人口と都市クイズ',
+    parts: [['pyr', '人口ピラミッド'], ['pop', '世界の人口'], ['city', '都市と村落'], ['mega', '世界の都市']],
+    bank: () => [].concat(['shape', 'hint'].flatMap(kind => D.typeOrder.map(c => ({ kind, c, part: 'pyr' }))), Object.values(REAL).flat().map(c => ({ kind: 'real', c, part: 'pyr' })), YEARS.map(c => ({ kind: 'year', c, part: 'pyr' })), INDQ.map(c => ({ kind: 'ind', c, part: c === 'u' ? 'pop mega' : 'pop' })),
+      ZQ.map(([s, c]) => ({ kind: 'zone', c, s, x: s, part: 'city' })), VILLAGE.concat(MODELS, TOWNS).map(c => ({ kind: 'scene', c, part: 'city' })), D.places.filter(x => KQ.includes(x.k) && x.quiz !== 0).map(p => ({ kind: 'place', c: p.k, x: p.id, p, part: 'mega' }))),
+    w: { shape: .5, hint: .5, real: 1, year: 1, ind: 2, zone: 1, scene: 1, place: 2, term: 3 }, text: { hint: '人口ピラミッドの型' }, say: q => T[q.c].hint,
+    terms: D.terms, termPart: (t, n) => t[2] === '村落' ? 'city' : t[2] === '都市' ? 'city mega' : /爆発|転換|ボーナス|オーナス|高齢/.test(n) ? 'pyr pop' : 'pop',
+    opts: q => ({ shape: () => some(D.typeOrder, q.c), hint: () => some(D.typeOrder, q.c), real: () => shuffle([q.c].concat(Object.values(REAL).filter(L => !L.includes(q.c)).map(one))), year: () => YEARS,
+      ind: () => shuffle(INDQ.filter(x => !(q.c === 'd' && x === 'o') && !(q.c !== 'd' && x === 'd'))), zone: () => some(ZQ.map(x => x[1]).concat('cbd').filter(x => !(q.c === 'slum' && x === 'slumi') && !(q.c === 'slumi' && x === 'slum')), q.c),
+      scene: () => VILLAGE.includes(q.c) ? some(VILLAGE, q.c) : MODELS.includes(q.c) ? MODELS : TOWNS, place: () => some(KQ, q.c) })[q.kind](),
+    title: q => ({ shape: 'この人口ピラミッドは、何型？', hint: 'この特徴に合う人口ピラミッドは？', real: `この人口ピラミッド（${NOW}年）の国は？`, year: '日本の人口ピラミッド。何年の形？', ind: '明るい国ほど、数字が大きい。何の地図？', zone: '色のついた地区は？', scene: q.kind === 'scene' && SC[q.c].village ? 'この村落の形は？' : q.kind === 'scene' && SC[q.c].group === '3つのモデル' ? 'この都市のモデルは？' : 'この都市のつくりが見られるのは？', place: `${q.p && q.p.n}は、どの種類の都市？` })[q.kind],
+    body: q => q.kind === 'shape' ? `<div class="q-pyr sm">${PY.svg(PY.shape(q.c), { max: q.c === 'fuji' ? 9 : 6 })}</div>` : q.kind === 'real' ? `<div class="q-pyr">${PY.svg(PY.get(q.c, NOW), { big: true, max: scale(q.c) })}</div>` : q.kind === 'year' ? `<div class="q-pyr">${PY.svg(PY.get('JP', q.c), { big: true, max: scale('JP') })}</div>` : q.kind === 'zone' || q.kind === 'scene' ? `<div class="q-map tw-q" id="q-town"></div>${q.kind === 'zone' ? `<p class="say" style="font-weight:600">手がかり：${Z[q.c].catch}</p>` : ''}` : '<div class="q-map" id="q-map"></div>',
+    after(q) {
+      if ($('#q-map')) {
+        const col = {}, on = []; Object.keys(W.rings).forEach(k => { col[k] = NONE; });
+        if (q.kind === 'ind') LANDS.forEach(k => { const i = q.c === 'u' ? 'urb' : q.c, v = val(i, k, NOW); if (v == null) return; const n = binsOf(i).filter(b => v >= b).length; col[k] = RAMP.amber[n]; on.push(k); });
+        const m = new GeoMap($('#q-map'), { zones: W, colors: col, muted: q.kind === 'place' ? '#3a5868' : NONE, active: on.length ? on : ['none'], tint: 0, center: q.p ? [q.p.lon, q.p.lat] : innerWidth < 700 ? [150, 10] : [155, 10], zoom: q.p ? 2.2 : 1, tooltip: q.p ? null : c => `<b>${nm(c)}</b>` }); m.show('grid', false); m.show('border', !!q.p);
+        if (q.p) m.setMarkers([{ id: q.p.id, lon: q.p.lon, lat: q.p.lat, label: q.p.n, color: '#ffffff' }]);
+      }
+      if ($('#q-town')) { const s = q.s || q.c, t = new Town($('#q-town'), { colors: Object.fromEntries(Object.entries(Z).map(([k, v]) => [k, v.color])) }); t.setScene(s, s === 'jp' ? 3 : 0); t.setActive(q.kind === 'zone' ? [q.c] : []); const b = $('#q-town'); b.scrollLeft = (b.scrollWidth - b.clientWidth) / 2; }
+    },
+    qn: (q, c) => ({ shape: () => T[c].name, hint: () => T[c].name, real: () => nm(c), year: () => c + '年', ind: () => iname(c), zone: () => Z[c].name, scene: () => SC[c].name, place: () => K[c].full })[q.kind](),
+    why: q => ({ shape: () => T[q.c].catch + '。', hint: () => T[q.c].catch + '。', real: () => ({ F: '子どもがとても多い、富士山型。', B: '子どもと働きざかりが同じくらいの、釣鐘型。', T: '子どもが少ない、つぼ型。', S: '外国人労働者の男性が多く、左側がふくらむ。' })[PY.typeOf(q.c, NOW)], year: () => ({ 1950: '子どもの多い富士山型だった。', 1975: '子どもと親の世代がつりあう、釣鐘型に近い。2つのふくらみは20代後半と、その子どもの世代。', 2025: 'つぼ型。ふくらみは70代後半と50代前半にある。', 2050: 'もっともふくらむ世代が、70代後半になっている。' })[q.c], ind: () => q.c === 'u' ? '北アメリカ、南アメリカ、ヨーロッパが高く、アフリカと南アジアが低い。' : I[q.c].catch + '。', zone: () => Z[q.c].catch + '。', scene: () => SC[q.c].catch + '。', place: () => `${q.p.n}：${q.p.f}。` })[q.kind](),
+    head: q => ({ year: '日本の人口ピラミッド：', real: '人口ピラミッド：' })[q.kind] || '', link: q => ({ shape: '#pyr/' + q.c, hint: '#pyr/' + q.c, real: '#pyr/' + q.c, year: '#pyr/JP', ind: q.c === 'u' ? '#mega/urb' : '#pop/' + q.c, zone: `#city/${q.s}/${q.c}`, scene: '#city/' + q.c, place: '#mega/' + q.c })[q.kind], see: q => ['ind', 'place'].includes(q.kind) ? '地図' : '図'
   });
 
   /* ==== 画面の切り替え（#pyr/JP、#pyr/fuji、#pop/b、#pop/JP、#city/us/slumi、#mega/polit、#list、#quiz） ==== */

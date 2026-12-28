@@ -106,11 +106,12 @@ window.foodView = function (o) {
   /* ==== クイズの部品 ==== */
   const NEAR = { hunger: ['fuel', 'self'], self: ['hunger', 'lumber'], catch: ['aqua', 'wood'], aqua: ['catch', 'wood'], wood: ['lumber', 'aqua'], fuel: ['hunger', 'wood'], lumber: ['wood', 'self'] };
   const pickOpts = c => { const n = NEAR[c], r = shuffle(MAPS.filter(x => x !== c && !n.includes(x))).slice(0, 1); return MAPS.filter(x => x === c || n.includes(x) || r.includes(x)); };
-  const quiz = () => { const c = shuffle(MAPS)[0], g = shuffle(GR)[0]; return [{ kind: 'food', c, opts: pickOpts(c) }, Math.random() < .5 ? { kind: 'sea', c: g.id, opts: shuffle([g.id].concat(shuffle(GR.filter(x => x !== g).map(x => x.id)).slice(0, 3))) } : (() => { const h = shuffle(MAPS.filter(x => x !== c))[0]; return { kind: 'fhint', c: h, opts: pickOpts(h) }; })()]; };
+  const bank = () => ['food', 'fhint'].flatMap(kind => MAPS.map(c => ({ kind, c, part: 'food' }))).concat(GR.map(g => ({ kind: 'sea', c: g.id, part: 'food' })));
+  const opts = q => q.kind === 'sea' ? shuffle([q.c].concat(shuffle(GR.filter(x => x.id !== q.c).map(x => x.id)).slice(0, 3))) : pickOpts(q.c);
   const ground = id => GR.find(g => g.id === id);
 
   return {
-    I, drawLegend, land: () => land, pickLand, focus: focusGround, marks, tooltip, list, quiz, colorsOf, ground,
+    I, drawLegend, land: () => land, pickLand, focus: focusGround, marks, tooltip, list, bank, opts, colorsOf, ground,
     leave() { const m = o.map(); $('[data-layer="rank"]').textContent = '上位の国'; m.setFlows([]); m.setMarkers([]); },
     open(arg) { if (arg !== undefined) { tour = null; focus = null; o.map().reset(); } if (I[arg]) { item = arg; land = null; } else if (N[arg]) land = arg; else if (arg === '') { item = null; land = null; } draw(); },
     qname: (q, c) => q.kind === 'sea' ? ground(c).n : I[c].name, qlink: q => q.kind === 'sea' ? '#food/ground' : '#food/' + q.c,

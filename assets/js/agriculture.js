@@ -298,56 +298,33 @@
   function renderList() {
     const head = (hs, ws) => `<colgroup>${ws.map(w => `<col style="width:${w}">`).join('')}</colgroup><thead><tr>${hs.map(h => `<th>${h}</th>`).join('')}</tr></thead>`;
     const top = (c, m) => stat(c, m) ? `<ol>${list(c, m).slice(0, 4).map(([k, v], i) => `<li>${i + 1} ${i < 3 ? `<span class="key">${nm(k)}</span>` : nm(k)} <small>${pct(v)}</small></li>`).join('')}</ol>` : '—';
-    const TERMS = A.terms.concat(FD.terms);
     $('#list').innerHTML = `<h2>農業の一覧</h2><p class="lead">赤シートで赤い語が隠れ、押すと1つずつ出る。左の名前を押すと地図で開く。</p>
       <h3>農業地域区分</h3><div class="box list lf-t"><table>${head(['区分', '決め手', 'やり方', '作物と家畜', '重なる気候', '代表的な地域'], ['170px', '18%', '24%', '18%', '12%', 'auto'])}<tbody>${G.map(g => `<tr class="g"><th colspan="6">${g.name}<span class="g-rule">${fmt(g.rule)}</span></th></tr>` + g.codes.map(c => `<tr><th scope="row"><button type="button" data-open="#map/${c}" style="${zs(U[c].color)}"><span class="nm">${U[c].name}</span></button></th><td>${fmt(U[c].rule)}</td><td>${fmt(U[c].how)}</td><td>${fmt(U[c].make)}</td><td>${U[c].clim.join('・')}<br>${U[c].climT}</td><td>${fmt(U[c].where)}</td></tr>`).join('')).join('')}</tbody></table></div>
       <h3>作物の生産国と輸出国</h3><div class="box list lf-t cr-t"><table>${head(['作物', '生産の上位', '輸出の上位', '育つ条件', '使いみちとふるさと', '間違えやすい点'], ['150px', '190px', '190px', '23%', '17%', 'auto'])}<tbody>${A.cropGroups.map(g => `<tr class="g"><th colspan="6">${g.name}</th></tr>` + g.codes.map(c => `<tr><th scope="row"><button type="button" class="cn" data-open="#crop/${c}"><span class="nm">${C[c].name}</span></button></th><td>${top(c, 'prod')}</td><td>${stat(c, 'exp') && !C[c].item.slice(0, 1).concat(C[c].name).includes(C[c].item[1]) ? `<small style="color:var(--ink2)">${C[c].item[1]}</small>` : ''}${top(c, 'exp')}</td><td>${fmt(C[c].cond)}</td><td>${fmt(C[c].use)}${C[c].origin === '—' ? '' : `<br>ふるさと：${fmt(C[c].origin)}`}</td><td>${fmt(C[c].trap)}</td></tr>`).join('')).join('')}</tbody></table></div>
       ${food.list(head)}
-      <h3>用語</h3><div class="box list tm"><table>${head(['用語', '意味'], ['250px', 'auto'])}<tbody>${[...new Set(TERMS.map(t => t[2]))].map(k => `<tr class="g"><th colspan="2">${k}</th></tr>` + TERMS.filter(t => t[2] === k).map(t => `<tr><th scope="row" class="pl">${t[0]}</th><td>${fmt(t[1])}</td></tr>`).join('')).join('')}</tbody></table></div>`;
+      ${window.quiz.table(A.terms.concat(FD.terms))}`;
     dressKeys($('#list'));
     $('#list').onclick = e => { const b = e.target.closest('[data-open]'); if (b) location.hash = b.dataset.open; };
   }
 
-  /* ==== クイズ ==== */
-  let Qz = null; const Q = 10;
+  /* ==== クイズ（枠は quiz.js） ==== */
+  const four = window.quiz.four;
   const NEAR = [['cane', 'beet'], ['coffee', 'cocoa', 'tea'], ['palm', 'rubber'], ['rice', 'jute', 'tea'], ['wheat', 'beet', 'potato'], ['maize', 'soy', 'cattle'], ['grape', 'olive', 'date'], ['sheep', 'cattle', 'milk'], ['potato', 'cassava'], ['cotton', 'wheat', 'rice']];
-  const four = (all, c, near) => { const n = shuffle(near.filter(x => x !== c)).slice(0, 2), o = n.concat(shuffle(all.filter(x => x !== c && !n.includes(x)))).slice(0, 3).concat(c); return all.filter(x => o.includes(x)); };
-  const cropNear = c => NEAR.filter(g => g.includes(c)).flat(), zoneNear = c => groupOf(c).codes;
-  function startQuiz() {
-    const z = shuffle(CODES), k = shuffle(CROPS), pool = shuffle(PLACES.filter(p => p.quiz !== 0 && !z.slice(0, 3).includes(p.k)));
-    const exp = shuffle(CROPS.filter(c => stat(c, 'exp') && !k.slice(0, 5).includes(c))), one = exp[0], lands = list(one, 'exp').slice(0, 7).map(x => x[0]);
-    Qz = { i: 0, res: [], ans: null, qs: shuffle([
-      { kind: 'zone', c: z[0] }, { kind: 'zone', c: z[1] }, { kind: 'zhint', c: z[2] }, { kind: 'place', c: pool[0].k, p: pool[0] }
-    ].map(q => Object.assign(q, { opts: four(CODES, q.c, zoneNear(q.c)) })).concat([
-      { kind: 'crop', c: k[0], m: 'prod' }, { kind: 'crop', c: exp[1], m: 'exp' }, Math.random() < .5 ? { kind: 'bars', c: k[1], m: 'prod' } : { kind: 'chint', c: k[2] }
-    ].map(q => Object.assign(q, { opts: four(CROPS, q.c, cropNear(q.c)) })), [{ kind: 'first', c: lands[0], k: one, opts: shuffle([lands[0]].concat(shuffle(lands.slice(1)).slice(0, 3))) }], food.quiz())) };
-    renderQuiz();
-  }
-  const best = () => +(store.get('chiri-agri-best') || 0);
-  const isFood = q => ['food', 'fhint', 'sea'].includes(q.kind);
-  const qn = (q, c) => isFood(q) ? food.qname(q, c) : q.kind === 'first' ? nm(c) : U[c] ? U[c].name : C[c].name, link = q => isFood(q) ? food.qlink(q) : q.kind === 'first' ? '#crop/' + q.k : (U[q.c] ? '#map/' : '#crop/') + q.c;
+  const cropNear = c => NEAR.filter(g => g.includes(c)).flat(), isFood = q => ['food', 'fhint', 'sea'].includes(q.kind), EXPS = CROPS.filter(c => stat(c, 'exp'));
   const top3 = (c, m) => list(c, m).slice(0, 3).map(([k, v]) => `${nm(k)} ${pct(v)}`).join('、');
-  const why = q => isFood(q) ? food.qwhy(q) : q.kind === 'first' ? `${item(q.k, 'exp')}の輸出は、${top3(q.k, 'exp')}の順。` : q.p ? `${q.p.n}：${q.p.f}。` : U[q.c] ? U[q.c].catch + '。' : q.kind === 'chint' ? C[q.c].catch + '。' : `${what(q.c, q.m)}は、${top3(q.c, q.m)}の順。`;
-  function renderQuiz() {
-    const el = $('#quiz');
-    if (!Qz) {
-      el.innerHTML = `<h2>農業クイズ</h2><p class="lead">光っている農業地域、作物の生産国と輸出国、食料や漁業の地図、特徴の文などから10問。間違えた所は、最後に地図へ戻って見直せる。</p>
-        <button type="button" class="btn main" data-start>10問はじめる</button>${best() ? `<p class="lead" style="margin-top:14px">これまでの最高　${best()} / ${Q}</p>` : ''}`; return;
-    }
-    if (Qz.i >= Q) {
-      const ok = Qz.res.filter(Boolean).length, miss = Qz.qs.filter((q, i) => !Qz.res[i]), up = ok > best(); if (up) store.set('chiri-agri-best', ok);
-      el.innerHTML = `<h2>結果</h2><p class="q-score">${ok}<small>/ ${Q}問正解${up ? '　最高記録' : ''}</small></p>
-        ${miss.length ? `<ul class="q-miss lf">${miss.map(q => `<li><span><b>${q.p ? q.p.n + '：' : q.kind === 'first' ? item(q.k, 'exp') + 'の輸出1位：' : ''}${qn(q, q.c)}</b><br>${q.p ? q.p.f + '。' : why(q)}</span><a class="btn" href="${link(q)}">地図で見直す</a></li>`).join('')}</ul>` : '<p class="lead">全問正解。</p>'}
-        <button type="button" class="btn main" data-start>もう一度</button>`; return;
-    }
-    const q = Qz.qs[Qz.i], a = Qz.ans, done = a != null, right = a === q.c, isMap = !['zhint', 'chint', 'bars', 'fhint', 'sea'].includes(q.kind);
-    const title = { zone: '光っている農業地域はどれ？', zhint: 'この特徴に合う農業はどれ？', place: `${q.p && q.p.n}の農業はどれ？`, crop: q.m === 'exp' ? '明るい国ほど輸出が多い。どの作物・家畜の産物？' : '明るい国ほど多い。どの作物・家畜？', bars: 'この割合になる作物・家畜はどれ？', chint: 'この特徴に合うのはどれ？', food: '国の色は、何の数字を表している？', fhint: 'この特徴に合う地図は、何の数字？', sea: 'この特徴に合う漁場は？', first: `${q.k && item(q.k, 'exp')}の輸出が1位の国は？` }[q.kind];
-    el.innerHTML = `<div class="q-bar" role="img" aria-label="${Q}問中${Qz.i + 1}問目">${Qz.qs.map((_, i) => `<i class="${i < Qz.res.length ? (Qz.res[i] ? 'o' : 'x') : i === Qz.i ? 'now' : ''}"></i>`).join('')}</div>
-      <div class="box q-card"><h3><small>${Qz.i + 1} / ${Q}</small>${title}</h3>
-      ${q.kind === 'zhint' ? `<p class="q-hint">${U[q.c].hint}</p>` : q.kind === 'chint' ? `<p class="q-hint">${C[q.c].hint}</p>` : q.kind === 'fhint' ? `<p class="q-hint">${FD.items[q.c].hint}</p>` : q.kind === 'sea' ? `<p class="q-hint">${food.ground(q.c).hint}</p>` : q.kind === 'bars' ? `<div class="q-bars"><h4>世界の${met(q.c, 'prod')}にしめる割合（${stat(q.c, 'prod').y}年）</h4>${list(q.c, 'prod').slice(0, 5).map(([k, v], i, s) => bar('disabled', nm(k), v, Math.max(s[0][1], 12), BAR.prod, pct(v))).join('')}</div>` : '<div class="q-map" id="q-map"></div>'}
-      <div class="q-opts txt">${q.opts.map(c => `<button type="button" class="opt${done && c === q.c ? ' good' : done && c === a ? ' bad' : ''}" data-ans="${c}"${done ? ' disabled' : ''}>${qn(q, c)}</button>`).join('')}</div>
-      <div aria-live="polite">${done ? `<div class="q-next"><p class="say" style="margin:0"><b class="${right ? 'o' : 'x'}">${right ? '正解' : '不正解'}</b>　${right ? '' : `正しくは${qn(q, q.c)}。`}${why(q)}</p><button type="button" class="btn main" data-next style="flex:none">${Qz.i + 1 < Q ? '次へ' : '結果を見る'}</button></div>` : ''}</div></div>`;
-    if (isMap) {
+  const renderQuiz = window.quiz({
+    key: 'agri', name: '農業クイズ',
+    parts: [['zone', '農業地域'], ['crop', '作物の産地'], ['food', '食料・水産・林業']],
+    bank: () => [].concat(['zone', 'zhint'].flatMap(kind => CODES.map(c => ({ kind, c, part: 'zone' }))), PLACES.filter(p => p.quiz !== 0).map(p => ({ kind: 'place', c: p.k, x: p.id, p, part: 'zone' })),
+      CROPS.map(c => ({ kind: 'crop', c, m: 'prod', x: 'prod', part: 'crop' })), EXPS.map(c => ({ kind: 'crop', c, m: 'exp', x: 'exp', part: 'crop' })), ['bars', 'chint'].flatMap(kind => CROPS.map(c => ({ kind, c, m: 'prod', part: 'crop' }))), EXPS.map(k => ({ kind: 'first', c: list(k, 'exp')[0][0], k, x: k, tok: [k], part: 'crop' })), food.bank()),
+    w: { zone: 2, zhint: 1, place: 1, crop: 2, bars: .5, chint: .5, first: 1, food: 1, sea: .5, fhint: .5, term: 3 }, text: { zhint: '農業の名前', chint: '作物や家畜の名前', fhint: '', sea: '漁場の名前' },
+    say: q => q.kind === 'zhint' ? U[q.c].hint : q.kind === 'chint' ? C[q.c].hint : q.kind === 'fhint' ? FD.items[q.c].hint : food.ground(q.c).hint,
+    terms: A.terms.concat(FD.terms), termPart: t => ({ '考え方': 'zone', 'しくみ': 'zone', '社会': 'zone crop' })[t[2]] || 'food',
+    opts: q => isFood(q) ? food.opts(q) : q.kind === 'first' ? shuffle([q.c].concat(shuffle(list(q.k, 'exp').slice(1, 7).map(x => x[0])).slice(0, 3))) : U[q.c] ? four(CODES, q.c, groupOf(q.c).codes) : four(CROPS, q.c, cropNear(q.c)),
+    title: q => ({ zone: '光っている農業地域はどれ？', zhint: 'この特徴に合う農業はどれ？', place: `${q.p && q.p.n}の農業はどれ？`, crop: q.m === 'exp' ? '明るい国ほど輸出が多い。どの作物・家畜の産物？' : '明るい国ほど多い。どの作物・家畜？', bars: 'この割合になる作物・家畜はどれ？', chint: 'この特徴に合うのはどれ？', food: '国の色は、何の数字を表している？', fhint: 'この特徴に合う地図は、何の数字？', sea: 'この特徴に合う漁場は？', first: `${q.k && item(q.k, 'exp')}の輸出が1位の国は？` })[q.kind],
+    body: q => q.kind === 'bars' ? `<div class="q-bars"><h4>世界の${met(q.c, 'prod')}にしめる割合（${stat(q.c, 'prod').y}年）</h4>${list(q.c, 'prod').slice(0, 5).map(([k, v], i, s) => bar('disabled', nm(k), v, Math.max(s[0][1], 12), BAR.prod, pct(v))).join('')}</div>` : '<div class="q-map" id="q-map"></div>',
+    after(q, done) {
+      if (q.kind === 'bars') return;
       const home = innerWidth < 700 ? [150, 10] : [155, 10], base = { center: home, tint: 0, interactive: true };
       let m;
       if (q.kind === 'zone' || q.kind === 'place') {
@@ -361,14 +338,10 @@
         m = new GeoMap($('#q-map'), Object.assign(base, { muted: NONE, zones: W, colors: col, active: on, tooltip: c => `<b>${nm(c)}</b>` }));
       }
       m.show('grid', false);
-    }
-    if (done) { const n = $('[data-next]', el); n.focus({ preventScroll: true }); if (n.getBoundingClientRect().bottom > innerHeight) n.scrollIntoView({ block: 'end', behavior: 'smooth' }); }
-  }
-  function answer(c) { Qz.ans = c; Qz.res.push(c === Qz.qs[Qz.i].c); renderQuiz(); }
-  $('#quiz').addEventListener('click', e => {
-    if (e.target.closest('[data-start]')) startQuiz();
-    const a = e.target.closest('[data-ans]'); if (a && !a.disabled) answer(a.dataset.ans);
-    if (e.target.closest('[data-next]')) { Qz.i++; Qz.ans = null; renderQuiz(); }
+    },
+    qn: (q, c) => isFood(q) ? food.qname(q, c) : q.kind === 'first' ? nm(c) : U[c] ? U[c].name : C[c].name,
+    why: q => isFood(q) ? food.qwhy(q) : q.kind === 'first' ? `${item(q.k, 'exp')}の輸出は、${top3(q.k, 'exp')}の順。` : q.p ? `${q.p.n}：${q.p.f}。` : U[q.c] ? U[q.c].catch + '。' : q.kind === 'chint' ? C[q.c].catch + '。' : `${what(q.c, q.m)}は、${top3(q.c, q.m)}の順。`,
+    head: q => q.kind === 'first' ? item(q.k, 'exp') + 'の輸出1位：' : '', link: q => isFood(q) ? food.qlink(q) : q.kind === 'first' ? '#crop/' + q.k : (U[q.c] ? '#map/' : '#crop/') + q.c, see: () => '地図'
   });
 
   /* ==== 画面の切り替え（番地がなければ農業地域。#map/rice+field、#start、#crop/coffee、#crop/JP、#food/catch、#list、#quiz） ==== */

@@ -377,62 +377,33 @@
     $('#list').onclick = e => { const b = e.target.closest('[data-open]'); if (b) location.hash = b.dataset.open; };
   }
 
-  /* ==== クイズ ==== */
-  let Qz = null; const Q = 10;
-  const four = (all, c, near) => { const n = shuffle((near || []).filter(x => x !== c && all.includes(x))).slice(0, 2), o = n.concat(shuffle(all.filter(x => x !== c && !n.includes(x)))).slice(0, 3).concat(c); return all.filter(x => o.includes(x)); };
-  const HINTED = D.places.filter(p => p.hint).map(p => p.id), SPOT = placesOf('strait').map(p => p.id), TERM = D.terms.map(t => t[0]), term = n => D.terms.find(t => t[0] === n), RANK = D.ranks.map(r => r.id), rankOf = i => D.ranks.find(r => r.id === i);
-  /* 用語の説明に答えが入っているものと、頭文字だけのものは出さない */
-  const TQ = TERM.filter(n => !plain(term(n)[1]).includes(n) && !/^[A-Z]+$/.test(n) && n !== 'デジタルデバイド');
-  function startQuiz() {
-    const type = c => D.types.find(t => t.codes.includes(c)).codes, grp = c => D.goodsGroups.find(g => g.codes.includes(c)).codes, l = shuffle(LC), g = shuffle(GC), s = shuffle(SPOT)[0], h = shuffle(HINTED.filter(x => x !== s))[0], t = shuffle(TQ), f = shuffle(D.famOrder)[0], r = shuffle(RANK)[0];
-    const tn = n => D.terms.filter(x => x[2] === term(n)[2]).map(x => x[0]);
-    Qz = { i: 0, res: [], ans: null, qs: shuffle([
-      { kind: 'land', c: l[0], opts: four(LC, l[0], type(l[0])) }, shop.quiz.q1(), { kind: 'good', c: g[0], opts: four(GC, g[0], grp(g[0])) }, { kind: 'ghint', c: g[1], opts: four(GC, g[1], grp(g[1])) },
-      { kind: 'fam', c: f, opts: four(D.famOrder, f, []) }, { kind: 'spot', c: s, opts: four(SPOT, s, []) }, { kind: 'phint', c: h, opts: four(D.places.filter((p, i, a) => p.id === h || (p.n !== place(h).n && a.findIndex(q => q.n === p.n) === i)).map(p => p.id), h, placesOf(place(h).g).map(p => p.id)) }, Math.random() < .5 ? shop.quiz.q2() : { kind: 'rank', c: r, opts: four(/国$/.test(rankOf(r).n) ? RANK.filter(x => /国$/.test(rankOf(x).n)) : RANK, r, ['port', 'air']) },
-      { kind: 'term', c: t[0], opts: four(TERM, t[0], tn(t[0])) }, { kind: 'term', c: t[1], opts: four(TERM, t[1], tn(t[1])) }
-    ]) };
-    renderQuiz();
-  }
-  const best = () => +(store.get('chiri-trade-best') || 0);
-  const shopQ = q => ['shop', 'shint', 'tri'].includes(q.kind);
-  const qn = (q, c) => shopQ(q) ? shop.quiz.name(q)(c) : ({ land: () => nm(c), good: () => D.goods[c].name, ghint: () => D.goods[c].name, fam: () => D.fam[c].name, spot: () => place(c).n, phint: () => place(c).n, rank: () => rankOf(c).n, term: () => c })[q.kind]();
-  const qlink = q => shopQ(q) ? shop.quiz.link(q) : ({ land: '#trade/' + q.c, good: '#goods/' + q.c, ghint: '#goods/' + q.c, fam: '#top/' + q.c, spot: `#move/strait/${q.c}`, phint: q.kind === 'phint' ? `#move/${place(q.c).g}/${q.c}` : '', rank: q.kind === 'rank' ? rankOf(q.c).href : '', term: '#list' })[q.kind];
-  const why = q => shopQ(q) ? shop.quiz.why(q) : plain(({ land: () => D.land[q.c].catch + '。', good: () => D.goods[q.c].catch + '。', ghint: () => D.goods[q.c].catch + '。', fam: () => D.fam[q.c].catch + '。', spot: () => place(q.c).f, phint: () => place(q.c).f, rank: () => rankOf(q.c).why, term: () => term(q.c)[1] })[q.kind]());
-  const TITLE = { land: 'この貿易をしている国は？', good: 'この流れは、何の貿易？', ghint: 'この説明に合う品目は？', fam: '光っている国ぐにで、輸出の1位は？', spot: '地図の「ここ」は？', phint: 'この説明に合う場所は？', rank: '何の順位？', term: 'この説明に合う用語は？' };
-  function renderQuiz() {
-    const el = $('#quiz');
-    if (!Qz) {
-      el.innerHTML = `<h2>貿易と交通クイズ</h2><p class="lead">流れの図から国や品目を当てる問題、海峡と運河の場所、順位のグラフ、街の模型の店、三角グラフ、用語などから10問。間違えた所は、最後に図や地図へ戻って見直せる。</p>
-        <button type="button" class="btn main" data-start>10問はじめる</button>${best() ? `<p class="lead" style="margin-top:14px">これまでの最高　${best()} / ${Q}</p>` : ''}`; return;
-    }
-    if (Qz.i >= Q) {
-      const ok = Qz.res.filter(Boolean).length, miss = Qz.qs.filter((q, i) => !Qz.res[i]), up = ok > best(); if (up) store.set('chiri-trade-best', ok);
-      el.innerHTML = `<h2>結果</h2><p class="q-score">${ok}<small>/ ${Q}問正解${up ? '　最高記録' : ''}</small></p>
-        ${miss.length ? `<ul class="q-miss lf">${miss.map(q => `<li><span><b>${qn(q, q.c)}</b><br>${why(q)}</span><a class="btn" href="${qlink(q)}">${['land', 'good', 'ghint', 'shop', 'shint'].includes(q.kind) ? '図' : q.kind === 'term' ? '一覧表' : '地図'}で見直す</a></li>`).join('')}</ul>` : '<p class="lead">全問正解。</p>'}
-        <button type="button" class="btn main" data-start>もう一度</button>`; return;
-    }
-    const q = Qz.qs[Qz.i], a = Qz.ans, done = a != null, right = a === q.c, hint = { ghint: 1, phint: 1, term: 1 }[q.kind], flowq = q.kind === 'land' || q.kind === 'good';
-    const body = shopQ(q) ? shop.quiz.body(q) : hint ? `<p class="q-hint">${q.kind === 'term' ? plain(term(q.c)[1]) : (q.kind === 'ghint' ? D.goods[q.c] : place(q.c)).hint}</p>`
+  /* ==== クイズ（枠は quiz.js） ==== */
+  const four = window.quiz.four, HINTED = D.places.filter(p => p.hint).map(p => p.id), SPOT = placesOf('strait').map(p => p.id), RANK = D.ranks.map(r => r.id), rankOf = i => D.ranks.find(r => r.id === i);
+  const inGroup = (L, c) => L.find(g => g.codes.includes(c)).codes, shopQ = q => ['shop', 'shint', 'tri'].includes(q.kind);
+  const renderQuiz = window.quiz({
+    key: 'trade', name: '貿易と交通クイズ',
+    parts: [['trade', '国の貿易'], ['goods', '品目の流れ'], ['move', '交通'], ['net', '通信と観光'], ['shop', '商業']],
+    bank: () => [].concat(LC.map(c => ({ kind: 'land', c, part: 'trade' })), ['good', 'ghint'].flatMap(kind => GC.map(c => ({ kind, c, part: 'goods' }))), D.famOrder.map(c => ({ kind: 'fam', c, part: 'trade goods' })), SPOT.map(c => ({ kind: 'spot', c, part: 'move' })), HINTED.map(c => ({ kind: 'phint', c, part: 'move', noWrite: !['strait', 'port', 'river'].includes(place(c).g) })), RANK.map(c => ({ kind: 'rank', c, part: rankOf(c).href.startsWith('#net') ? 'net' : 'move' })), shop.quiz.bank()),
+    w: { land: 1, shop: .5, shint: .5, good: 1, ghint: 1, fam: 1, spot: 1, phint: 1, tri: .5, rank: .5, term: 3 }, text: { ghint: '', phint: '場所の名前', shint: '店の種類' }, say: q => q.kind === 'shint' ? shop.quiz.say(q) : (q.kind === 'ghint' ? D.goods[q.c] : place(q.c)).hint,
+    terms: D.terms, termPart: t => ({ '交通': 'move', '通信と観光': 'net', '商業・サービス業': 'shop' })[t[2]] || 'trade goods', apart: D.apart,
+    writeOnly: n => /^[A-Z]+$/.test(n) || n === 'デジタルデバイド',      // 頭文字だけの用語と、説明から選ぶのがやさしすぎる用語
+    opts: q => shopQ(q) ? shop.quiz.opts(q) : ({ land: () => four(LC, q.c, inGroup(D.types, q.c)), good: () => four(GC, q.c, inGroup(D.goodsGroups, q.c)), ghint: () => four(GC, q.c, inGroup(D.goodsGroups, q.c)), fam: () => four(D.famOrder, q.c), spot: () => four(SPOT, q.c),
+      phint: () => four(D.places.filter((p, i, a) => p.id === q.c || (p.n !== place(q.c).n && a.findIndex(x => x.n === p.n) === i)).map(p => p.id), q.c, placesOf(place(q.c).g).map(p => p.id)), rank: () => four(/国$/.test(rankOf(q.c).n) ? RANK.filter(x => /国$/.test(rankOf(x).n)) : RANK, q.c, ['port', 'air']) })[q.kind](),
+    title: q => shopQ(q) ? shop.quiz.title(q) : ({ land: 'この貿易をしている国は？', good: 'この流れは、何の貿易？', ghint: 'この説明に合う品目は？', fam: '光っている国ぐにで、輸出の1位は？', spot: '地図の「ここ」は？', phint: 'この説明に合う場所は？', rank: '何の順位？' })[q.kind],
+    body: (q, done) => shopQ(q) ? shop.quiz.body(q)
       : q.kind === 'land' ? `<div class="q-fig q-flow">${FF.country(T.y[2024][q.c], { by: 'g', name: nm(q.c), look: looker(T.y[2024][q.c]), small: small(), ask: !done })}</div>`
       : q.kind === 'good' ? `<div class="q-fig q-flow">${FF.goods(GF[2024][q.c], { name: D.goods[q.c].name, look: k => ({ n: nm(k), c: done ? famCol(q.c) : PICK }), small: small(), ask: !done })}</div>`
-      : q.kind === 'rank' ? (R => `<div class="q-bars bars">${R.L.map(([n, v]) => `<div class="bar"><span>${n}</span><span class="tr"><i style="--v:${v / R.L[0][1]};--z:#3b9ff2"></i><b>${v.toLocaleString()}${R.u}</b></span></div>`).join('')}</div>`)(rankOf(q.c)) : '<div class="q-map" id="q-map"></div>';
-    el.innerHTML = `<div class="q-bar" role="img" aria-label="${Q}問中${Qz.i + 1}問目">${Qz.qs.map((_, i) => `<i class="${i < Qz.res.length ? (Qz.res[i] ? 'o' : 'x') : i === Qz.i ? 'now' : ''}"></i>`).join('')}</div>
-      <div class="box q-card"><h3><small>${Qz.i + 1} / ${Q}</small>${shopQ(q) ? shop.quiz.title(q) : TITLE[q.kind]}</h3>${body}
-      <div class="q-opts txt">${q.opts.map(c => `<button type="button" class="opt${done && c === q.c ? ' good' : done && c === a ? ' bad' : ''}" data-ans="${c}"${done ? ' disabled' : ''}>${qn(q, c)}</button>`).join('')}</div>
-      <div aria-live="polite">${done ? `<div class="q-next"><p class="say" style="margin:0"><b class="${right ? 'o' : 'x'}">${right ? '正解' : '不正解'}</b>　${right ? '' : `正しくは${qn(q, q.c)}。`}${why(q)}</p><button type="button" class="btn main" data-next style="flex:none">${Qz.i + 1 < Q ? '次へ' : '結果を見る'}</button></div>` : ''}</div></div>`;
-    if (flowq) $$('.fl-n', el).forEach(n => { n.removeAttribute('tabindex'); n.removeAttribute('role'); n.removeAttribute('aria-pressed'); });
-    if (shopQ(q)) shop.quiz.after(q);
-    if (q.kind === 'fam' || q.kind === 'spot') {
+      : q.kind === 'rank' ? (R => `<div class="q-bars bars">${R.L.map(([n, v]) => `<div class="bar"><span>${n}</span><span class="tr"><i style="--v:${v / R.L[0][1]};--z:#3b9ff2"></i><b>${v.toLocaleString()}${R.u}</b></span></div>`).join('')}</div>`)(rankOf(q.c)) : '<div class="q-map" id="q-map"></div>',
+    after(q, done) {
+      if (q.kind === 'land' || q.kind === 'good') $$('#quiz .fl-n').forEach(n => { n.removeAttribute('tabindex'); n.removeAttribute('role'); n.removeAttribute('aria-pressed'); });
+      if (shopQ(q)) shop.quiz.after(q); if (q.kind !== 'fam' && q.kind !== 'spot') return;
       const c = Object.fromEntries(Object.keys(W.rings).map(k => [k, NONE])), L = Object.keys(TOP).filter(k => c[k] && q.kind === 'fam' && topOf(k)[0] === q.c), p = q.kind === 'spot' && place(q.c); L.forEach(k => { c[k] = PICK; });
       const m = new GeoMap($('#q-map'), { zones: W, colors: c, active: L.length ? L : ['none'], muted: p ? '#5d7f8e' : NONE, tint: .06, center: p ? p.p : small() ? [150, 12] : [155, 12], zoom: p ? 2.2 : 1 });
       m.show('grid', false); m.show('border', true); if (p) m.setMarkers([{ id: q.c, lon: p.p[0], lat: p.p[1], label: done ? p.n : 'ここ', color: PICK }]);
-    }
-    if (done) { const n = $('[data-next]', el); n.focus({ preventScroll: true }); if (n.getBoundingClientRect().bottom > innerHeight) n.scrollIntoView({ block: 'end', behavior: 'smooth' }); }
-  }
-  $('#quiz').addEventListener('click', e => {
-    if (e.target.closest('[data-start]')) startQuiz();
-    const a = e.target.closest('[data-ans]'); if (a && !a.disabled) { Qz.ans = a.dataset.ans; Qz.res.push(Qz.ans === Qz.qs[Qz.i].c); renderQuiz(); }
-    if (e.target.closest('[data-next]')) { Qz.i++; Qz.ans = null; renderQuiz(); }
+    },
+    qn: (q, c) => shopQ(q) ? shop.quiz.name(q)(c) : ({ land: () => nm(c), good: () => D.goods[c].name, ghint: () => D.goods[c].name, fam: () => D.fam[c].name, spot: () => place(c).n, phint: () => place(c).n, rank: () => rankOf(c).n })[q.kind](),
+    why: q => shopQ(q) ? shop.quiz.why(q) : plain(({ land: () => D.land[q.c].catch + '。', good: () => D.goods[q.c].catch + '。', ghint: () => D.goods[q.c].catch + '。', fam: () => D.fam[q.c].catch + '。', spot: () => place(q.c).f, phint: () => place(q.c).f, rank: () => rankOf(q.c).why })[q.kind]()),
+    link: q => shopQ(q) ? shop.quiz.link(q) : ({ land: () => '#trade/' + q.c, good: () => '#goods/' + q.c, ghint: () => '#goods/' + q.c, fam: () => '#top/' + q.c, spot: () => `#move/strait/${q.c}`, phint: () => `#move/${place(q.c).g}/${q.c}`, rank: () => rankOf(q.c).href })[q.kind](), see: q => ['land', 'good', 'ghint', 'shop', 'shint'].includes(q.kind) ? '図' : '地図'
   });
 
   /* ==== 画面の切り替え（#trade/JP、#trade/JP/oil、#goods/oil/CN、#top/fuel、#top/SA、#move/strait/suez、#route/cape、#net/cel/KE、#shop/conv、#serv/j3/IN、#list、#quiz） ==== */

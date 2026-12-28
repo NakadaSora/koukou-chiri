@@ -65,15 +65,15 @@
 
     /* ---- クイズ。shop 模型の光る店、shint 説明から店、tri 三角グラフの点 ---- */
     const YEARS = J.JP.filter(v => [1950, 1970, 1991, 2025].includes(v[0])).map(v => 'y' + v[0]), LANDS = ['JP', 'CN', 'IN', 'ET'];
-    const q1 = () => { const c = shuffle(KIND)[0], o = shuffle(KIND.filter(k => k !== c)).slice(0, 3).concat(c); return { kind: Math.random() < .5 ? 'shop' : 'shint', c, opts: KIND.filter(k => o.includes(k)) }; };
-    const q2 = () => { const L = Math.random() < .5 ? YEARS : LANDS; return { kind: 'tri', c: shuffle(L)[0], opts: L }; };
     const triOf = c => c[0] === 'y' ? J.JP.find(v => v[0] === +c.slice(1)) : last(c);
     const quiz = {
-      q1, q2, name: q => c => q.kind === 'tri' ? (c[0] === 'y' ? c.slice(1) + '年' : h.nm(c)) : I[c].name,
+      bank: () => ['shop', 'shint'].flatMap(kind => KIND.map(c => ({ kind, c, part: 'shop' }))).concat(YEARS.concat(LANDS).map(c => ({ kind: 'tri', c, part: 'shop' }))),
+      opts: q => q.kind === 'tri' ? (YEARS.includes(q.c) ? YEARS : LANDS) : window.quiz.four(KIND, q.c), say: q => I[q.c].hint,
+      name: q => c => q.kind === 'tri' ? (c[0] === 'y' ? c.slice(1) + '年' : h.nm(c)) : I[c].name,
       title: q => ({ shop: '色のついた店は？', shint: 'この説明に合う店は？' })[q.kind] || (q.c[0] === 'y' ? '日本の、何年の点？' : '2025年の、どの国の点？'),
       link: q => q.kind === 'tri' ? '#serv/j3/' + (q.c[0] === 'y' ? 'JP' : q.c) : '#shop/' + q.c,
       why: q => { if (q.kind !== 'tri') return I[q.c].hint; const v = triOf(q.c); return `第1次産業 ${pc(v[1])}、第2次産業 ${pc(v[2])}、第3次産業 ${pc(v[3])}。`; },
-      body: q => q.kind === 'shint' ? `<p class="q-hint">${I[q.c].hint}</p>` : q.kind === 'tri' ? `<div class="q-tri">${fig.point(triOf(q.c))}</div>` : '<div class="q-map tw-q" id="q-shop"></div>',
+      body: q => q.kind === 'tri' ? `<div class="q-tri">${fig.point(triOf(q.c))}</div>` : '<div class="q-map tw-q" id="q-shop"></div>',
       after: q => { const el = $('#q-shop'); if (!el || q.kind !== 'shop') return; const t = new Town(el, { colors: COLORS, interactive: false }); t.setScene('shop', Math.max(I[q.c].t, 2)); t.setActive([q.c]); el.scrollLeft = (el.scrollWidth - el.clientWidth) / 2; }
     };
     return { D, I, isEra, draw, reset, strip, jobStrip, eraPanel, kindPanel, intro, jobIntro, jobPanel, jobLand, tour, list, quiz, val, pc, has: k => !!J[k] && k !== '1W', keys: () => Object.keys(J).filter(k => k !== '1W') };

@@ -262,63 +262,37 @@
     $('#list').innerHTML = `<h2>大地形の一覧</h2><p class="lead">赤シートで赤い語が隠れ、押すと1つずつ出る。左の名前を押すと地図で開く。</p>
       <h3>大地の古さ</h3><div class="box list lf-t"><table>${head(['区分', 'いつできたか', '地形', '地震と火山', '資源', '代表的な場所'], ['170px', '18%', '22%', '16%', '16%', 'auto'])}<tbody>${ZONES.map(c => row(c, ['rule', 'land', 'quake', 'res', 'where'])).join('')}</tbody></table></div>
       <h3>プレートの境界</h3><div class="box list lf-t"><table>${head(['境界', '動き', 'できる地形', '地震と火山', 'なぜそうなるか', '代表的な場所'], ['170px', '15%', '20%', '21%', '20%', 'auto'])}<tbody>${EDGES.map(c => row(c, ['rule', 'land', 'quake', 'why', 'where'])).join('')}</tbody></table></div>
-      <h3>山脈・高原・平野</h3><div class="box list pt"><table>${head(['名前', '区分', '場所', '特徴', '最高峰（約）'], ['210px', '170px', '210px', 'auto', '190px'])}<tbody>${ZONES.map(c => `<tr class="g"><th colspan="5">${U[c].full}</th></tr>` + PLACES.filter(p => p.k === c).map(p => `<tr><th scope="row" style="${zs(p.color)}">${p.n}</th><td><span class="key">${U[c].name}</span></td><td>${p.c}</td><td>${p.f}</td><td class="h">${p.h ? `${p.peak}<br>${p.h.toLocaleString()}m` : ''}</td></tr>`).join('')).join('')}</tbody></table></div>`;
+      <h3>山脈・高原・平野</h3><div class="box list pt"><table>${head(['名前', '区分', '場所', '特徴', '最高峰（約）'], ['210px', '170px', '210px', 'auto', '190px'])}<tbody>${ZONES.map(c => `<tr class="g"><th colspan="5">${U[c].full}</th></tr>` + PLACES.filter(p => p.k === c).map(p => `<tr><th scope="row" style="${zs(p.color)}">${p.n}</th><td><span class="key">${U[c].name}</span></td><td>${p.c}</td><td>${p.f}</td><td class="h">${p.h ? `${p.peak}<br>${p.h.toLocaleString()}m` : ''}</td></tr>`).join('')).join('')}</tbody></table></div>
+      ${window.quiz.table(L.terms)}`;
     dressKeys($('#list'));
     $('#list').onclick = e => { const b = e.target.closest('[data-open]'); if (b) location.hash = '#map/' + b.dataset.open; };
   }
 
-  /* ==== クイズ ==== */
-  let Qz = null; const N = 10, RANGE = { stable: ['shield', 'plat'], old: ['old'], pac: ['pac'], alp: ['alp'] };
+  /* ==== クイズ（枠は quiz.js） ==== */
+  const RANGE = { stable: ['shield', 'plat'], old: ['old'], pac: ['pac'], alp: ['alp'] }, BIG = PCODES.filter(c => !['SC', 'JF'].includes(c));
   const RNAME = { stable: '安定陸塊', old: '古期造山帯', pac: '環太平洋造山帯', alp: 'アルプス＝ヒマラヤ造山帯' }, rangeOf = k => Object.keys(RANGE).find(r => RANGE[r].includes(k));
   const some = (list, c, n) => { const o = shuffle(list.filter(x => x !== c)).slice(0, n - 1).concat(c); return list.filter(x => o.includes(x)); };
-  function startQuiz() {
-    const zone = shuffle(ZONES).slice(0, 2), edge = shuffle(EDGES), big = PCODES.filter(c => !['SC', 'JF'].includes(c)), pl = shuffle(big), hint = shuffle(CODES)[0];
-    const pool = shuffle(PLACES.filter(p => !U[p.k].line && p.quiz !== 0)), rs = []; shuffle(Object.keys(RANGE)).slice(0, 3).forEach(r => rs.push(pool.find(p => rangeOf(p.k) === r)));
-    const spot = shuffle(PLACES.filter(p => U[p.k].line && p.quiz !== 0))[0];
-    Qz = { i: 0, res: [], ans: null, qs: shuffle([
-      { kind: 'zone', c: zone[0], opts: some(ZONES, zone[0], 4) }, { kind: 'edge', c: edge[0], opts: EDGES },
-      { kind: 'sec', c: edge[1], opts: EDGES }, { kind: 'where', c: spot.k, p: spot, opts: EDGES }, { kind: 'hint', c: hint, opts: some(U[hint].line ? EDGES : ZONES, hint, 4) },
-      { kind: 'plate', c: pl[0], opts: some(big, pl[0], 4) }, { kind: 'tap', c: pl[1] }
-    ].concat(rs.map(p => ({ kind: 'range', c: rangeOf(p.k), p, opts: Object.keys(RANGE) })))) };
-    renderQuiz();
-  }
-  const best = () => +(store.get('chiri-landform-best') || 0);
-  const nm = c => RNAME[c] || (U[c] ? U[c].name : P[c].name), link = q => q.kind === 'range' ? '#map/' + q.p.k : U[q.c] ? '#map/' + q.c : '#plate/' + q.c;
-  const why = q => q.p ? `${q.p.n}：${q.p.f}。` : U[q.c] ? U[q.c].catch + '。' : P[q.c].about.replace(/\[\[|\]\]/g, '');
-  function renderQuiz() {
-    const el = $('#quiz');
-    if (!Qz) {
-      el.innerHTML = `<h2>大地形クイズ</h2><p class="lead">光っている地図、断面図、山脈の区分、プレートさがしなどから10問。間違えた所は、最後に地図へ戻って見直せる。</p>
-        <button type="button" class="btn main" data-start>10問はじめる</button>${best() ? `<p class="lead" style="margin-top:14px">これまでの最高　${best()} / ${N}</p>` : ''}`; return;
-    }
-    if (Qz.i >= N) {
-      const ok = Qz.res.filter(Boolean).length, miss = Qz.qs.filter((q, i) => !Qz.res[i]), up = ok > best(); if (up) store.set('chiri-landform-best', ok);
-      el.innerHTML = `<h2>結果</h2><p class="q-score">${ok}<small>/ ${N}問正解${up ? '　最高記録' : ''}</small></p>
-        ${miss.length ? `<ul class="q-miss lf">${miss.map(q => `<li><span><b>${q.p ? q.p.n + '：' : ''}${nm(q.c)}</b><br>${q.p ? q.p.f + '。' : why(q)}</span><a class="btn" href="${link(q)}">地図で見直す</a></li>`).join('')}</ul>` : '<p class="lead">全問正解。</p>'}
-        <button type="button" class="btn main" data-start>もう一度</button>`; return;
-    }
-    const q = Qz.qs[Qz.i], a = Qz.ans, done = a != null, right = a === q.c, isMap = !['sec', 'hint'].includes(q.kind);
-    const title = { zone: '光っている大地はどれ？', edge: '光っている境界はどれ？', sec: 'この断面図の境界はどれ？', where: `${q.p && q.p.n}の境界はどれ？`, hint: 'この特徴に合うのはどれ？', plate: '光っているプレートはどれ？', tap: `${P[q.c] && P[q.c].name}を地図で押す`, range: `${q.p && q.p.n}はどれに入る？` }[q.kind];
-    el.innerHTML = `<div class="q-bar" role="img" aria-label="${N}問中${Qz.i + 1}問目">${Qz.qs.map((_, i) => `<i class="${i < Qz.res.length ? (Qz.res[i] ? 'o' : 'x') : i === Qz.i ? 'now' : ''}"></i>`).join('')}</div>
-      <div class="box q-card"><h3><small>${Qz.i + 1} / ${N}</small>${title}</h3>
-      ${q.kind === 'sec' ? `<div class="q-sec">${section(q.c, { secret: !done })}</div>` : q.kind === 'hint' ? `<p class="q-hint">${U[q.c].hint}</p>` : '<div class="q-map" id="q-map"></div>'}
-      ${q.kind === 'tap' ? '' : `<div class="q-opts txt">${q.opts.map(c => `<button type="button" class="opt${done && c === q.c ? ' good' : done && c === a ? ' bad' : ''}" data-ans="${c}"${done ? ' disabled' : ''}>${nm(c)}</button>`).join('')}</div>`}
-      <div aria-live="polite">${done ? `<div class="q-next"><p class="say" style="margin:0"><b class="${right ? 'o' : 'x'}">${right ? '正解' : '不正解'}</b>　${right ? '' : (q.kind === 'tap' ? `押した所は${nm(a)}。` : `正しくは${nm(q.c)}。`)}${why(q)}</p><button type="button" class="btn main" data-next style="flex:none">${Qz.i + 1 < N ? '次へ' : '結果を見る'}</button></div>` : ''}</div></div>`;
-    if (isMap) {
+  const renderQuiz = window.quiz({
+    key: 'landform', name: '大地形クイズ',
+    parts: [['zone', '造山帯と安定陸塊'], ['edge', 'プレートの境界'], ['plate', 'プレートの名前']],
+    bank: () => [].concat(ZONES.map(c => ({ kind: 'zone', c, part: 'zone' })), ['edge', 'sec'].flatMap(kind => EDGES.map(c => ({ kind, c, part: 'edge' }))), CODES.map(c => ({ kind: 'hint', c, part: U[c].line ? 'edge' : 'zone' })), ['plate', 'tap'].flatMap(kind => BIG.map(c => ({ kind, c, part: 'plate' }))),
+      PLACES.filter(p => p.quiz !== 0).map(p => U[p.k].line ? { kind: 'where', c: p.k, x: p.id, p, part: 'edge' } : { kind: 'range', c: rangeOf(p.k), x: p.id, p, part: 'zone' })),
+    w: { zone: 1, edge: 1, sec: 1, where: 1, hint: 1, plate: 1, tap: 1, range: 3, term: 3 }, text: { hint: '大地や境界の名前' }, say: q => U[q.c].hint,
+    terms: L.terms, termPart: t => ({ '大地の古さと形': 'zone', 'プレート': 'edge plate', '火山と日本列島': 'edge' })[t[2]],
+    opts: q => { const f = { zone: () => some(ZONES, q.c, 4), hint: () => some(U[q.c].line ? EDGES : ZONES, q.c, 4), plate: () => some(BIG, q.c, 4), range: () => Object.keys(RANGE) }[q.kind]; return f ? f() : EDGES; },
+    title: q => ({ zone: '光っている大地はどれ？', edge: '光っている境界はどれ？', sec: 'この断面図の境界はどれ？', where: `${q.p && q.p.n}の境界はどれ？`, hint: 'この特徴に合うのはどれ？', plate: '光っているプレートはどれ？', tap: `${P[q.c] && P[q.c].name}を地図で押す`, range: `${q.p && q.p.n}はどれに入る？` })[q.kind],
+    body: (q, done) => q.kind === 'sec' ? `<div class="q-sec">${section(q.c, { secret: !done })}</div>` : '<div class="q-map" id="q-map"></div>',
+    after(q, done, a, answer) {
+      if (q.kind === 'sec') return;
       const plates = ['plate', 'tap'].includes(q.kind), home = innerWidth < 700 ? [150, 8] : [155, 8];
       const active = q.kind === 'tap' && !done ? null : ['zone', 'plate', 'tap'].includes(q.kind) ? [q.c] : q.kind === 'range' && done ? RANGE[q.c] : ['none'];
       const m = new GeoMap($('#q-map'), { zones: plates ? PL.zones : window.LANDFORM_ZONES, colors: plates ? plateColors : zoneColors, clip: !plates, tint: 0, active, center: q.kind === 'zone' || q.kind === 'edge' ? home : q.p ? [q.p.lon, q.p.lat] : q.kind === 'plate' && innerWidth < 700 ? [P[q.c].look.lon, P[q.c].look.lat] : home, zoom: q.p ? 1.6 : 1,
         lines: plates || q.kind === 'edge' || (q.kind === 'where' && done) ? LINES : null, lineActive: q.kind === 'edge' || q.kind === 'where' ? [q.c] : null,
-        tooltip: done && !q.p ? (c, p, l) => l && !plates ? edgeTip(l) : plates ? `<b>${P[c].name}</b>` : c === 'isl' ? '' : `<b>${U[c].full}</b>` : null, onPick: c => { if (q.kind === 'tap' && Qz.ans == null && c) answer(c); } });
+        tooltip: done && !q.p ? (c, p, l) => l && !plates ? edgeTip(l) : plates ? `<b>${P[c].name}</b>` : c === 'isl' ? '' : `<b>${U[c].full}</b>` : null, onPick: c => { if (q.kind === 'tap' && !done && c) answer(c); } });
       m.show('grid', false); if (q.p) m.setMarkers([{ id: q.p.id, lon: q.p.lon, lat: q.p.lat, label: q.p.n, color: done ? q.p.color : '#ffffff' }]);
-    }
-    if (done) { const n = $('[data-next]', el); n.focus({ preventScroll: true }); if (n.getBoundingClientRect().bottom > innerHeight) n.scrollIntoView({ block: 'end', behavior: 'smooth' }); }
-  }
-  function answer(c) { Qz.ans = c; Qz.res.push(c === Qz.qs[Qz.i].c); renderQuiz(); }
-  $('#quiz').addEventListener('click', e => {
-    if (e.target.closest('[data-start]')) startQuiz();
-    const a = e.target.closest('[data-ans]'); if (a && !a.disabled) answer(a.dataset.ans);
-    if (e.target.closest('[data-next]')) { Qz.i++; Qz.ans = null; renderQuiz(); }
+    },
+    qn: (q, c) => RNAME[c] && q.kind === 'range' ? RNAME[c] : U[c] ? U[c].name : P[c].name, why: q => q.p ? `${q.p.n}：${q.p.f}。` : U[q.c] ? U[q.c].catch + '。' : P[q.c].about.replace(/\[\[|\]\]/g, ''),
+    link: q => q.kind === 'range' ? '#map/' + q.p.k : U[q.c] ? '#map/' + q.c : '#plate/' + q.c, see: () => '地図'
   });
 
   /* ==== 画面の切り替え（番地がなければ造山帯と境界。#map/pac+sub、#start、#plate/NZ、#list、#quiz） ==== */

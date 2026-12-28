@@ -207,70 +207,48 @@
     const cols = [['rule', '決め手'], ['how', 'でき方'], ['look', '形と地形図での見え方'], ['use', '人のくらし'], ['where', '代表例']], ws = ['172px', '17%', '21%', '20%', '17%', 'auto'];
     $('#list').innerHTML = `<h2>小地形の一覧</h2><p class="lead">赤シートで赤い語が隠れ、押すと1つずつ出る。左の名前を押すと図で開く。</p>` + KEYS.map(k => `<h3>${S[k].title}</h3><div class="box list lf-t tr-t"><table>
       <colgroup>${ws.map(w => `<col style="width:${w}">`).join('')}</colgroup><thead><tr><th>地形</th>${cols.map(c => `<th>${c[1]}</th>`).join('')}</tr></thead>
-      <tbody>${G.filter(g => g.scene === k).map(g => `<tr class="g"><th colspan="6">${g.name}<span class="g-rule">${fmt(g.rule)}</span></th></tr>` + g.codes.map(c => `<tr><th scope="row"><button type="button" data-open="${c}" style="${zs(U[c].color)}"><span class="nm">${full(c)}</span></button></th>${cols.map(([f]) => `<td>${fmt(U[c][f])}</td>`).join('')}</tr>`).join('')).join('')}</tbody></table></div>`).join('');
+      <tbody>${G.filter(g => g.scene === k).map(g => `<tr class="g"><th colspan="6">${g.name}<span class="g-rule">${fmt(g.rule)}</span></th></tr>` + g.codes.map(c => `<tr><th scope="row"><button type="button" data-open="${c}" style="${zs(U[c].color)}"><span class="nm">${full(c)}</span></button></th>${cols.map(([f]) => `<td>${fmt(U[c][f])}</td>`).join('')}</tr>`).join('')).join('')}</tbody></table></div>`).join('') + window.quiz.table(T.terms);
     dressKeys($('#list'));
     $('#list').onclick = e => { const b = e.target.closest('[data-open]'); if (b) location.hash = '#' + U[b.dataset.open].scene + '/' + b.dataset.open; };
   }
 
-  /* ==== クイズ ==== */
-  let Qz = null, QR = null; const N = 10, LIT = '#e8620e', litColors = Object.fromEntries(CODES.map(c => [c, LIT]));
+  /* ==== クイズ（枠は quiz.js） ==== */
+  const LIT = '#e8620e', litColors = Object.fromEntries(CODES.map(c => [c, LIT]));
   /* 文字を消しても見分けられる「でき方」の図だけを使う */
   const PICS = [['vu', 0, 'vvalley'], ['fan', 0, 'fanmid', ['swamp', 'delta', 'terrace']], ['flood', 0, 'levee', ['fanend', 'delta', 'upland']], ['meander', 2, 'oxbow'], ['delta', 0, 'delta'], ['delta', 1, 'delta'], ['terrace', 2, 'terrace'], ['drown', 0, 'ria'], ['drown', 2, 'estuary'], ['drift', 0, 'spit'], ['drift', 1, 'bar', ['spit', 'tombolo', 'dune']], ['drift', 2, 'tombolo'], ['dune', 0, 'dune'], ['atoll', 0, 'fringing'], ['atoll', 1, 'barrier'], ['atoll', 2, 'atoll'], ['fjord', 2, 'fjord'], ['doline', 0, 'doline'], ['doline', 2, 'polje'], ['tower', 1, 'karren'], ['tower', 2, 'tower'], ['cave', 2, 'cave']];
+  const FLAT_OK = ['fanmid', 'delta', 'terrace', 'uvalley', 'ria', 'mterrace', 'tombolo', 'bar', 'spit', 'fjord', 'doline', 'uvala', 'polje', 'drumlin', 'oxbow', 'vvalley', 'horn', 'cirque', 'moraine'];
   const nm = c => T.answers[c] || U[c].name, ansOf = p => p.q || p.k, codesOf = c => c === 'fan' ? ['fantop', 'fanmid', 'fanend'] : c === 'flood' ? ['levee', 'swamp', 'oxbow'] : [c];
   const four = (c, ban) => { const s = U[codesOf(c)[0]].scene, o = shuffle(inScene(s).filter(x => !codesOf(c).concat(ban || []).includes(x))).slice(0, 3); return shuffle(o.concat(c)); };
-  function startQuiz() {
-    const used = new Set(), take = (list, n) => { const out = []; for (const c of shuffle(list)) { if (out.length === n) break; if (!used.has(c)) { used.add(c); out.push(c); } } return out; };
-    const pic = shuffle(PICS)[0]; used.add(pic[2]);
-    const pl = []; for (const p of shuffle(T.places.filter(p => p.quiz !== 0))) { const cs = codesOf(ansOf(p)); if (pl.length < 2 && !cs.some(c => used.has(c))) { pl.push(p); cs.forEach(c => used.add(c)); } }
-    const flatOk = ['fanmid', 'delta', 'terrace', 'uvalley', 'ria', 'mterrace', 'tombolo', 'bar', 'spit', 'fjord', 'doline', 'uvala', 'polje', 'drumlin', 'oxbow', 'vvalley', 'horn', 'cirque', 'moraine'];
-    Qz = { i: 0, res: [], ans: null, qs: shuffle([].concat(
-      take(flatOk, 1).map(c => ({ kind: 'flat', c, opts: four(c) })), take(CODES, 2).map(c => ({ kind: 'tap', c })), take(CODES, 2).map(c => ({ kind: 'lit', c, opts: four(c) })), take(CODES, 2).map(c => ({ kind: 'hint', c, opts: four(c) })),
-      { kind: 'pic', c: pic[2], f: pic, opts: pic[3] ? shuffle(pic[3].concat(pic[2])) : four(pic[2]) }, pl.map(p => ({ kind: 'place', c: ansOf(p), p, opts: four(ansOf(p), ks(p)) })))) };
-    renderQuiz();
-  }
-  const best = () => +(store.get('chiri-terrain-best') || 0), why = q => q.p ? `${q.p.n}（${q.p.c}）：${q.p.f}。` : U[q.c].catch + '。';
-  const link = q => { const cs = codesOf(q.c); return '#' + U[cs[0]].scene + '/' + cs.join('+'); };
-  function renderQuiz() {
-    const el = $('#quiz'); QR = null;
-    if (!Qz) {
-      el.innerHTML = `<h2>小地形クイズ</h2><p class="lead">図を押す、光っている地形を当てる、地形図を読む、特徴の文、代表的な場所などから10問。間違えた所は、最後に図へ戻って見直せる。</p>
-        <button type="button" class="btn main" data-start>10問はじめる</button>${best() ? `<p class="lead" style="margin-top:14px">これまでの最高　${best()} / ${N}</p>` : ''}`; return;
-    }
-    if (Qz.i >= N) {
-      const ok = Qz.res.filter(Boolean).length, miss = Qz.qs.filter((q, i) => !Qz.res[i]), up = ok > best(); if (up) store.set('chiri-terrain-best', ok);
-      el.innerHTML = `<h2>結果</h2><p class="q-score">${ok}<small>/ ${N}問正解${up ? '　最高記録' : ''}</small></p>
-        ${miss.length ? `<ul class="q-miss lf">${miss.map(q => `<li><span><b>${q.p ? q.p.n + '：' : ''}${nm(q.c)}</b><br>${q.p ? q.p.f + '。' : why(q)}</span><a class="btn" href="${link(q)}">図で見直す</a></li>`).join('')}</ul>` : '<p class="lead">全問正解。</p>'}
-        <button type="button" class="btn main" data-start>もう一度</button>`; return;
-    }
-    const q = Qz.qs[Qz.i], a = Qz.ans, done = a != null, right = a === q.c, isMap = ['tap', 'lit', 'flat'].includes(q.kind);
-    const title = { tap: `${nm(q.c)}を図の中で押す`, lit: '光っている地形はどれ？', flat: '地形図で光っている地形はどれ？', hint: 'この特徴に合うのはどれ？', pic: 'この図が表す地形はどれ？', place: `${q.p && q.p.n}（${q.p && q.p.c}）の地形はどれ？` }[q.kind];
-    const pic = q.kind === 'pic' ? stepSvg(q.f[0], q.f[1]) : '';
-    el.innerHTML = `<div class="q-bar" role="img" aria-label="${N}問中${Qz.i + 1}問目">${Qz.qs.map((_, i) => `<i class="${i < Qz.res.length ? (Qz.res[i] ? 'o' : 'x') : i === Qz.i ? 'now' : ''}"></i>`).join('')}</div>
-      <div class="box q-card"><h3><small>${Qz.i + 1} / ${N}</small>${title}</h3>
-      ${isMap ? '<div class="q-map tr-q" id="q-map"><p class="tr-wait">図をつくっています</p></div><p class="q-tip">図は横に動かせる</p>' : q.kind === 'hint' ? `<p class="q-hint">${U[q.c].hint}</p>` : q.kind === 'pic' ? `<div class="q-sec${done ? '' : ' secret'}">${done ? pic : pic.replace(/aria-label="[^"]*"/, 'aria-label="地形の断面図か平面図"')}</div>` : '<div class="q-map" id="q-map"></div>'}
-      ${q.kind === 'tap' ? '' : `<div class="q-opts txt">${q.opts.map(c => `<button type="button" class="opt${done && c === q.c ? ' good' : done && c === a ? ' bad' : ''}" data-ans="${c}"${done ? ' disabled' : ''}>${nm(c)}</button>`).join('')}</div>`}
-      <div aria-live="polite">${done ? `<div class="q-next"><p class="say" style="margin:0"><b class="${right ? 'o' : 'x'}">${right ? '正解' : '不正解'}</b>　${right ? '' : (q.kind === 'tap' ? `押した所は${nm(a)}。` : `正しくは${nm(q.c)}。`)}${why(q)}</p><button type="button" class="btn main" data-next style="flex:none">${Qz.i + 1 < N ? '次へ' : '結果を見る'}</button></div>` : ''}</div></div>`;
-    if (isMap) {
-      const box = $('#q-map'), k = U[q.c].scene, at = Qz.i;
-      const make = () => {
-        if (!box.isConnected || !Qz || Qz.i !== at) return;
-        const s = window.RELIEF_SCENES[k](); ready.add(k); box.textContent = '';
-        QR = new Relief(box, { scene: s, colors: litColors, level: S[k].level || 0, map: q.kind === 'flat', active: q.kind === 'tap' && !done ? null : [q.c], want: q.kind === 'tap' ? q.c : null, interactive: q.kind === 'tap' && !done, onPick: c => { if (Qz && Qz.i === at && Qz.ans == null && c) answer(c); } });
-        const tags = labelsOf(k).filter(m => done && (m.code === q.c || (q.kind === 'tap' && m.code === a))); QR.setLabels(tags); $$('.key', box).forEach(x => x.classList.replace('key', 'nm'));
-        if (box.scrollWidth > box.clientWidth + 4 && (q.kind !== 'tap' || done)) box.scrollLeft = U[q.c].at[0] / 210 * box.scrollWidth - box.clientWidth / 2;
-      };
-      if (ready.has(k)) make(); else setTimeout(make, 40);
-    } else if (q.kind === 'place') {
-      const m = new GeoMap($('#q-map'), { colors: {}, muted: '#7d939d', center: [q.p.lon, q.p.lat], zoom: jp(q.p) ? 4 : 1.6 });
-      m.show('grid', false); m.show('border', true); m.setMarkers([{ id: q.p.id, lon: q.p.lon, lat: q.p.lat, label: q.p.n, color: LIT }]);
-    }
-    if (done) { const n = $('[data-next]', el); n.focus({ preventScroll: true }); if (n.getBoundingClientRect().bottom > innerHeight) n.scrollIntoView({ block: 'end', behavior: smooth() }); }
-  }
-  function answer(c) { Qz.ans = c; Qz.res.push(c === Qz.qs[Qz.i].c); renderQuiz(); }
-  $('#quiz').addEventListener('click', e => {
-    if (e.target.closest('[data-start]')) startQuiz();
-    const a = e.target.closest('[data-ans]'); if (a && !a.disabled) answer(a.dataset.ans);
-    if (e.target.closest('[data-next]')) { Qz.i++; Qz.ans = null; renderQuiz(); }
+  const why = q => q.p ? `${q.p.n}（${q.p.c}）：${q.p.f}。` : U[q.c].catch + '。', onFig = q => ['tap', 'lit', 'flat'].includes(q.kind);
+  const renderQuiz = window.quiz({
+    key: 'terrain', name: '小地形クイズ',
+    parts: [['river', '河川'], ['coast', '海岸'], ['reef', 'サンゴ礁'], ['glacier', '氷河'], ['karst', 'カルスト']],
+    bank: () => [].concat(FLAT_OK.map(c => ({ kind: 'flat', c })), ['tap', 'lit', 'hint'].flatMap(kind => CODES.map(c => ({ kind, c }))), PICS.map(f => ({ kind: 'pic', c: f[2], x: f[0] + f[1], f })), T.places.filter(p => p.quiz !== 0).map(p => ({ kind: 'place', c: ansOf(p), x: p.id, p }))).map(q => Object.assign(q, { part: U[codesOf(q.c)[0]].scene, tok: codesOf(q.c) })),
+    w: { flat: 1, tap: 2, lit: 2, hint: 2, pic: 1, place: 2, term: 3 }, text: { hint: '地形の名前' }, say: q => U[q.c].hint,
+    terms: T.terms, termPart: t => ({ '河川': 'river', '海岸': 'coast', '氷河': 'glacier', 'カルスト': 'karst' })[t[2]],
+    opts: q => q.kind === 'pic' && q.f[3] ? shuffle(q.f[3].concat(q.c)) : q.kind === 'place' ? four(q.c, ks(q.p)) : four(q.c),
+    title: q => ({ tap: `${nm(q.c)}を図の中で押す`, lit: '光っている地形はどれ？', flat: '地形図で光っている地形はどれ？', hint: 'この特徴に合うのはどれ？', pic: 'この図が表す地形はどれ？', place: `${q.p && q.p.n}（${q.p && q.p.c}）の地形はどれ？` })[q.kind],
+    body(q, done) {
+      if (onFig(q)) return '<div class="q-map tr-q" id="q-map"><p class="tr-wait">図をつくっています</p></div><p class="q-tip">図は横に動かせる</p>'; if (q.kind !== 'pic') return '<div class="q-map" id="q-map"></div>';
+      const pic = stepSvg(q.f[0], q.f[1]); return `<div class="q-sec${done ? '' : ' secret'}">${done ? pic : pic.replace(/aria-label="[^"]*"/, 'aria-label="地形の断面図か平面図"')}</div>`;
+    },
+    after(q, done, a, answer) {
+      if (onFig(q)) {
+        const box = $('#q-map'), k = U[q.c].scene;
+        const make = () => {
+          if (!box.isConnected) return;
+          const s = window.RELIEF_SCENES[k](); ready.add(k); box.textContent = '';
+          const r = new Relief(box, { scene: s, colors: litColors, level: S[k].level || 0, map: q.kind === 'flat', active: q.kind === 'tap' && !done ? null : [q.c], want: q.kind === 'tap' ? q.c : null, interactive: q.kind === 'tap' && !done, onPick: c => { if (box.isConnected && !done && c) answer(c); } });
+          const tags = labelsOf(k).filter(m => done && (m.code === q.c || (q.kind === 'tap' && m.code === a))); r.setLabels(tags); $$('.key', box).forEach(x => x.classList.replace('key', 'nm'));
+          if (box.scrollWidth > box.clientWidth + 4 && (q.kind !== 'tap' || done)) box.scrollLeft = U[q.c].at[0] / 210 * box.scrollWidth - box.clientWidth / 2;
+        };
+        if (ready.has(k)) make(); else setTimeout(make, 40);
+      } else if (q.kind === 'place') {
+        const m = new GeoMap($('#q-map'), { colors: {}, muted: '#7d939d', center: [q.p.lon, q.p.lat], zoom: jp(q.p) ? 4 : 1.6 });
+        m.show('grid', false); m.show('border', true); m.setMarkers([{ id: q.p.id, lon: q.p.lon, lat: q.p.lat, label: q.p.n, color: LIT }]);
+      }
+    },
+    qn: (q, c) => nm(c), why, link: q => { const cs = codesOf(q.c); return '#' + U[cs[0]].scene + '/' + cs.join('+'); }, see: () => '図'
   });
 
   /* ==== 画面の切り替え（番地がなければ河川。#start、#river/levee+swamp、#list、#quiz） ==== */

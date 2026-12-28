@@ -288,57 +288,33 @@
       ${G.map(g => `<tr class="g"><th colspan="6"><b class="code">${g.id}</b>${g.name}<span class="g-rule">${fmt(g.rule)}</span></th></tr>` + g.codes.map(c => {
         const z = Z[c];
         return `<tr><th scope="row"><button type="button" data-open="${c}" style="${zs(c)}"><span class="code">${c}</span>${z.name}</button></th><td>${fmt(z.rule)}</td><td>${fmt(z.climate)}</td><td>${fmt(z.veg)}<br>${fmt(z.soil)}</td><td>${fmt(z.life)}</td><td>${fmt(z.where)}</td></tr>`;
-      }).join('')).join('')}</tbody></table></div>`;
+      }).join('')).join('')}</tbody></table></div>
+      ${window.quiz.table(window.CLIMATE.terms)}`;
     dressKeys($('#list'));
     $('#list').onclick = e => { const b = e.target.closest('[data-open]'); if (b) location.hash = '#map/' + b.dataset.open; };
   }
 
-  /* ==== クイズ ==== */
-  let Qz = null, qMap = null; const N = 10;
+  /* ==== クイズ（枠は quiz.js） ==== */
   /* 似た気候を優先して、紛らわしい選択肢を作る */
   function choices(c) {
     const near = shuffle(groupOf(c).codes.filter(x => x !== c)), far = shuffle(CODES.filter(x => x !== c && !near.includes(x)));
     return CODES.filter(x => [c].concat(near.slice(0, 2), far).slice(0, 4).includes(x));
   }
-  function startQuiz() {
-    const kinds = shuffle(['map', 'map', 'map', 'graph', 'graph', 'graph', 'hint', 'hint', 'tap', 'tap']); let pool = shuffle(CODES);
-    Qz = { i: 0, res: [], qs: kinds.map(kind => {
-      let c = pool.find(x => kind !== 'graph' || JS.some(s => s.k === x)); pool = pool.filter(x => x !== c);
-      return { kind, c, opts: choices(c), s: kind === 'graph' ? shuffle(JS.filter(s => s.k === c))[0] : null };
-    }) };
-    renderQuiz();
-  }
-  const best = () => +(store.get('chiri-climate-best') || 0);
-  function renderQuiz() {
-    const el = $('#quiz'); qMap = null;
-    if (!Qz) {
-      el.innerHTML = `<h2>気候区分クイズ</h2><p class="lead">光っている地図、雨温図、特徴の文、地図さがしの4種類から10問。間違えた気候は、最後に地図へ戻って見直せる。</p>
-        <button type="button" class="btn main" data-start>10問はじめる</button>${best() ? `<p class="lead" style="margin-top:14px">これまでの最高　${best()} / ${N}</p>` : ''}`; return;
-    }
-    if (Qz.i >= N) {
-      const ok = Qz.res.filter(Boolean).length, miss = [...new Set(Qz.qs.filter((q, i) => !Qz.res[i]).map(q => q.c))], up = ok > best(); if (up) store.set('chiri-climate-best', ok);
-      el.innerHTML = `<h2>結果</h2><p class="q-score">${ok}<small>/ ${N}問正解${up ? '　最高記録' : ''}</small></p>
-        ${miss.length ? `<ul class="q-miss">${miss.map(c => `<li>${tag(c)}<span><b>${Z[c].name}</b><br>${Z[c].catch}</span><a class="btn" href="#map/${c}">地図で見直す</a></li>`).join('')}</ul>` : '<p class="lead">全問正解。</p>'}
-        <button type="button" class="btn main" data-start>もう一度</button>`; return;
-    }
-    const q = Qz.qs[Qz.i], a = Qz.ans, done = a != null, right = a === q.c;
-    const title = { map: '光っている気候はどれ？', graph: 'この雨温図の気候はどれ？', hint: 'この特徴をもつ気候はどれ？', tap: `${q.c}（${Z[q.c].name}）の地域を地図で押す` }[q.kind];
-    el.innerHTML = `<div class="q-bar" role="img" aria-label="${N}問中${Qz.i + 1}問目">${Qz.qs.map((_, i) => `<i class="${i < Qz.res.length ? (Qz.res[i] ? 'o' : 'x') : i === Qz.i ? 'now' : ''}"></i>`).join('')}</div>
-      <div class="box q-card"><h3><small>${Qz.i + 1} / ${N}</small>${title}</h3>
-      ${q.kind === 'graph' ? `<div class="q-chart">${climagraph(q.s, { w: 560, h: 380, secret: !done })}</div>` : q.kind === 'hint' ? `<p class="q-hint">${Z[q.c].hint}</p>` : '<div class="q-map" id="q-map"></div>'}
-      ${q.kind === 'tap' ? '' : `<div class="q-opts">${q.opts.map(c => `<button type="button" class="opt${done && c === q.c ? ' good' : done && c === a ? ' bad' : ''}" data-ans="${c}"${done ? ' disabled' : ''}><span class="code">${c}</span>${Z[c].name}</button>`).join('')}</div>`}
-      <div aria-live="polite">${done ? `<div class="q-next"><p class="say" style="margin:0"><b class="${right ? 'o' : 'x'}">${right ? '正解' : '不正解'}</b>　${right ? '' : (q.kind === 'tap' ? `押した所は ${a}。` : `正しくは ${q.c}（${Z[q.c].name}）。`)}${q.kind === 'graph' ? q.s.name + `（${q.s.country}）。` : ''}${Z[q.c].catch}。</p><button type="button" class="btn main" data-next style="flex:none">${Qz.i + 1 < N ? '次へ' : '結果を見る'}</button></div>` : ''}</div></div>`;
-    if ($('#q-map')) {
-      qMap = new GeoMap($('#q-map'), { zones: window.CLIMATE_ZONES, colors, tint: 0, active: q.kind === 'tap' && !done ? null : [q.c],      // 地図を押す問題は、どこを押せるかわかるように、答えるまで全部の色を出す
-        center: innerWidth < 700 ? [150, 12] : [155, 12], onPick: c => { if (q.kind === 'tap' && Qz.ans == null && c) answer(c); }, tooltip: done ? tooltip : null });
-    }
-    if (done) { const n = $('[data-next]', el); n.focus({ preventScroll: true }); if (n.getBoundingClientRect().bottom > innerHeight) n.scrollIntoView({ block: 'end', behavior: 'smooth' }); }
-  }
-  function answer(c) { Qz.ans = c; Qz.res.push(c === Qz.qs[Qz.i].c); renderQuiz(); }
-  $('#quiz').addEventListener('click', e => {
-    if (e.target.closest('[data-start]')) startQuiz();
-    const a = e.target.closest('[data-ans]'); if (a && !a.disabled) answer(a.dataset.ans);
-    if (e.target.closest('[data-next]')) { Qz.i++; Qz.ans = null; renderQuiz(); }
+  const renderQuiz = window.quiz({
+    key: 'climate', name: '気候区分クイズ',
+    parts: [['sys', '気候のしくみ']].concat(G.map(g => [g.id, short(g)])),
+    bank: () => ['map', 'hint', 'tap'].flatMap(kind => CODES.map(c => ({ kind, c, part: groupOf(c).id }))).concat(JS.map(s => ({ kind: 'graph', c: s.k, x: s.id, s, part: groupOf(s.k).id }))),
+    w: { map: 3, graph: 3, hint: 2, tap: 2, term: 3 }, text: { hint: '気候の名前' }, say: q => Z[q.c].hint,
+    terms: window.CLIMATE.terms, termPart: t => t[4] || 'sys', apart: window.CLIMATE.apart,
+    opts: q => choices(q.c), opt: (q, c) => `<span class="code">${c}</span>${Z[c].name}`,
+    title: q => ({ map: '光っている気候はどれ？', graph: 'この雨温図の気候はどれ？', hint: 'この特徴をもつ気候はどれ？', tap: `${q.c}（${Z[q.c].name}）の地域を地図で押す` })[q.kind],
+    body: (q, done) => q.kind === 'graph' ? `<div class="q-chart">${climagraph(q.s, { w: 560, h: 380, secret: !done })}</div>` : '<div class="q-map" id="q-map"></div>',
+    after(q, done, a, answer) {
+      if (q.kind === 'graph') return;
+      new GeoMap($('#q-map'), { zones: window.CLIMATE_ZONES, colors, tint: 0, active: q.kind === 'tap' && !done ? null : [q.c],      // 地図を押す問題は、どこを押せるかわかるように、答えるまで全部の色を出す
+        center: innerWidth < 700 ? [150, 12] : [155, 12], onPick: c => { if (q.kind === 'tap' && !done && c) answer(c); }, tooltip: done ? tooltip : null });
+    },
+    qn: (q, c) => `${c}（${Z[c].name}）`, why: q => `${q.kind === 'graph' ? `${q.s.name}（${q.s.country}）。` : ''}${Z[q.c].catch}。`, link: q => '#map/' + q.c, see: () => '地図', tag: q => tag(q.c)
   });
 
   /* ==== 画面の切り替え（番地がなければ地図。#map/Cs+Cfb、#start、#judge/地点番号、#list、#quiz） ==== */
