@@ -7,6 +7,8 @@
  *     active: ['Cs'],                       // 最初から光らせる区分（省略すると全部）
  *     onPick(code, lonlat) {},              // 陸地を押したとき（海なら code は null）
  *     tooltip(code, lonlat) { return html } // 指したときの説明
+ *     four: true                            // 印（setMarkers）の名前を、右と左に置けないときは上と下にも置く
+ *     around: true                          // 全体の表示で、世界1周分を横にちょうど入れる。縦長の枠では上下に海の色があまる（都市あてゲーム）
  *   });
  *   map.setActive(['Cs'])   選んだ区分だけ光らせる。null で全部
  *   map.setMarkers([{ id, lon, lat, label, color }])
@@ -292,7 +294,7 @@
       const whole = this.zoom <= (this.z0 || 1) + .001, top = yOf(LAT_TOP);
       this.k0 = Math.max(w / 360, h / (yOf(LAT_BOTTOM) - top));
       /* 横長の枠では、横を世界1周分に合わせると北と南が切れる。全体の表示（倍率 z0）では、縦が入るまで縮める */
-      this.z0 = Math.min(1, Math.max(w / LON_MOST, h / (yOf(LAT_WHOLE) - top)) / this.k0);
+      this.z0 = Math.min(1, (this.opt.around ? w / 360 : Math.max(w / LON_MOST, h / (yOf(LAT_WHOLE) - top))) / this.k0);
       if (whole) { this.zoom = this.z0; if (!this.low) this.y = this._north(); }
       if (this.goal && this.goal.whole) { this.goal.zoom = this.z0; if (!this.low) this.goal.y = this._north(); }
       this.dirty = true; this._clamp(); this._frame(); this._drawLines();
@@ -602,13 +604,19 @@
         m.el.style.transform = 'translate(' + m.x + 'px,' + m.y + 'px)';
         return !m.el.hidden;
       });
-      const used = seen.map(m => ({ m, b: [m.x - 8, m.y - 8, m.x + 8, m.y + 8] }));
-      seen.forEach(m => {
-        const free = b => b[0] > 2 && b[2] < this.w - 2 && !used.some(u => u.m !== m && b[0] < u.b[2] && b[2] > u.b[0] && b[1] < u.b[3] && b[3] > u.b[1]);
-        const right = [m.x, m.y - 10, m.x + m.w + 10, m.y + 10], left = [m.x - m.w - 10, m.y - 10, m.x, m.y + 10];
-        const box = free(right) ? right : free(left) ? left : null;
-        m.el.classList.toggle('left', box === left); m.el.classList.toggle('quiet', !box); m.box = box || [m.x - 8, m.y - 8, m.x + 8, m.y + 8];
-        if (box) used.push({ m, b: box });
+      GeoMap.tags(seen, this.w, this.h, this.opt.four).forEach((t, i) => {
+        const m = seen[i]; ['left', 'up', 'down'].forEach(s => m.el.classList.toggle(s, !!t && t.side === s)); m.el.classList.toggle('quiet', !t); m.box = t ? t.box : [m.x - 8, m.y - 8, m.x + 8, m.y + 8];
+      });
+    }
+    /* 点（x, y）と名前の幅（w）から、名前を置く向きを決める。右、左の順にためし、four なら上と下にも置く。どこにも置けなければ null */
+    static tags(pts, W, H, four) {
+      const used = pts.map(m => ({ m, b: [m.x - 8, m.y - 8, m.x + 8, m.y + 8] }));
+      return pts.map(m => {
+        const free = b => b[0] > 2 && b[2] < W - 2 && !used.some(u => u.m !== m && b[0] < u.b[2] && b[2] > u.b[0] && b[1] < u.b[3] && b[3] > u.b[1]);
+        const at = [['right', [m.x, m.y - 10, m.x + m.w + 10, m.y + 10]], ['left', [m.x - m.w - 10, m.y - 10, m.x, m.y + 10]]];
+        if (four) at.push(['up', [m.x - m.w / 2 - 2, m.y - 28, m.x + m.w / 2 + 2, m.y - 8]], ['down', [m.x - m.w / 2 - 2, m.y + 8, m.x + m.w / 2 + 2, m.y + 28]]);
+        const hit = at.find(([s, b]) => free(b) && (s !== 'up' || b[1] > 2) && (s !== 'down' || b[3] < H - 2)); if (!hit) return null;
+        used.push({ m, b: hit[1] }); return { side: hit[0], box: hit[1] };
       });
     }
     _bind() {
@@ -684,5 +692,6 @@
       this.tip.style.transform = 'translate(' + x + 'px,' + Math.max(4, Math.min(this.h - this.tip.offsetHeight - 4, p[1] + 14)) + 'px)';
     }
   }
+  GeoMap.yOf = yOf;
   window.GeoMap = GeoMap;
 })();
