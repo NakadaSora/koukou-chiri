@@ -198,19 +198,21 @@
     const step = t => { if (!el.isConnected) return; const f = Math.min(1, (t - t0) / 700); el.textContent = num(to * (1 - (1 - f) ** 3)); if (f < 1) requestAnimationFrame(step); }; requestAnimationFrame(step);
   }
   function next() { if (G.i + 1 < D.per) { G.i++; open(); } else finish(); }
+  /* ひとことと演出は cheer.js。練習の結果では、ギャルモード（party）だけ、順位と同じ大きな面に出す */
+  const C = window.CHEER, party = C && C.GAL;
   function finish() {
     const sum = total(), was = best(), up = !G.day && sum > was; if (up && !seed) store.set('chiri-game-best5', sum); G.over = true;
     pins(G.res.map(r => [at(r.c), GOAL])); map.setFlows([]); map.view(null);
-    cards.className = 'gm-cards end'; cards.innerHTML = `<section class="gm-res">${G.day && window.RANK ? '<div class="gm-place" id="place" role="status"></div>' : ''}<h2>${G.day ? `今日の5都市<small>${dateOf(G.day.day)}</small>` : '結果'}</h2><p class="gm-pt"><b id="pt">${num(sum)}</b>点<small>${num(D.max[0] * D.per)}点満点</small></p><p class="gm-km"><b>${G.res.filter(r => r.hit).length} / ${D.per}都市 正解</b>${G.day ? '次は午前0時から' : up ? was ? `最高記録。前の記録は${num(was)}点` : '最初の記録' : was ? `これまでの最高は${num(was)}点` : ''}</p>
+    cards.className = 'gm-cards end'; cards.innerHTML = `<section class="gm-res">${G.day && window.RANK ? '<div class="gm-place" id="place" role="status"></div>' : party && !G.day ? '<div class="gm-place g-only" id="cheer" role="status"><h3>結果</h3></div>' : ''}${party && !G.day ? '' : `<h2>${G.day ? `今日の5都市<small>${dateOf(G.day.day)}</small>` : '結果'}</h2>${C && !G.day ? '<p class="gm-cheer" id="cheer" role="status"></p>' : ''}`}<p class="gm-pt"><b id="pt">${num(sum)}</b>点<small>${num(D.max[0] * D.per)}点満点</small></p><p class="gm-km"><b>${G.res.filter(r => r.hit).length} / ${D.per}都市 正解</b>${G.day ? '次は午前0時から' : up ? was ? `最高記録。前の記録は${num(was)}点` : '最初の記録' : was ? `これまでの最高は${num(was)}点` : ''}</p>
       <ul class="gm-list">${G.res.map(r => `<li><span><b>${r.c.id}</b><small>${!r.hit ? '不正解' : r.miss ? '2回目で正解' : `<span>正解</span><span>カード${r.n}枚</span>`}</small></span><i style="--v:${r.pt / D.max[0]}"></i><b>${num(r.pt)}</b><p>${point(r.c).text}</p></li>`).join('')}</ul></section>`;
-    rewind(); drawStat(); drawAct(); toTop(); count($('#pt'), sum); if (G.day) place();
+    rewind(); drawStat(); drawAct(); toTop(); count($('#pt'), sum); if (G.day) place(); else if (C) { const el = $('#cheer'); if (party) C.dress(el); C.done(el, G.res, up && was > 0, calm.matches || document.hidden); }
   }
   /* 人数と順位。点数を1回だけ送ってから数える。開き直すたびに、今の順位に変わる。
    * 数えている間は数字が回り、だんだんおそくなって、自分の順位で止まる。動きをへらす設定のときは、回さずに出す */
-  const GAL = window.GAL && window.GAL.on, wait = ms => new Promise(r => setTimeout(r, ms));
+  const wait = ms => new Promise(r => setTimeout(r, ms));
   async function place() {
     const g = G, d = g.day, el = $('#place'), pt = total(); if (!el) return;
-    el.className = 'gm-place'; el.innerHTML = '<h3>今日の順位</h3><p aria-hidden="true"><b>–</b><small>位</small><span>/</span><i>–</i><small>人</small></p>';
+    el.className = 'gm-place'; if (C) C.dress(el); el.innerHTML = '<h3>今日の順位</h3><p aria-hidden="true"><b>–</b><small>位</small><span>/</span><i>–</i><small>人</small></p>';
     const me = el.querySelector('b'), all = el.querySelector('i'), still = calm.matches || document.hidden, t0 = performance.now(), any = (max, not) => { let v; do v = 1 + Math.random() * max | 0; while (v === not); return num(v); };
     const roll = still ? 0 : setInterval(() => { me.textContent = any(99); all.textContent = any(99); }, 55);
     try {
@@ -220,23 +222,8 @@
       if (!still) for (const ms of [60, 70, 85, 105, 135, 180, 250, 340]) { me.textContent = any(Math.max(9, r.all), r.n); await wait(ms); }
       if (!el.isConnected) return; me.textContent = num(r.n); el.classList.add('on', 'n' + Math.min(4, r.n));
       el.querySelector('p').removeAttribute('aria-hidden');
-      if (GAL) el.insertAdjacentHTML('beforeend', `<p class="g-say">${r.n === 1 ? 'さいきょー♡ 天才すぎ' : r.n < 4 ? 'やば♡ つよすぎん？' : r.n * 2 <= r.all ? 'まぢいけてる♡ 推せる' : 'どんまい♡ 明日もあそぼ'}</p>${r.n === 1 ? '<svg class="g-crown" viewBox="0 0 64 44" aria-hidden="true"><path d="M8 38 4 12l15 11L32 5l13 18 15-11-4 26z"/><path d="M32 34c-5-3.5-6.5-5.5-6.5-8 0-3.5 4.5-4.5 6.5-1.3 2-3.2 6.5-2.2 6.5 1.3 0 2.5-1.5 4.5-6.5 8z"/></svg>' : ''}${'abcdef'.replace(/./g, '<i class="g-tw $&"></i>')}`);
-      if (!still) pop(me, r.n === 1 ? 150 : r.n < 4 ? 100 : 60);
+      if (C) C.rank(el, me, r, G.res, still);
     } catch (e) { clearInterval(roll); if (el.isConnected) el.innerHTML = '<h3>順位を読みこめなかった</h3><button type="button" class="btn" data-do="place">もう一度</button>'; }
-  }
-  /* 紙ふぶき。数字の所から n 枚はじけて、画面の下へ落ちる。画面を押すじゃまはしない。ギャルモードでは、ハートと星になり、左右の下からも出る */
-  const HEART = new Path2D('M0 8.5C-7 3.5-9.5 0-9.5-3.7-9.5-6.6-7.3-8.5-4.8-8.5c2 0 3.7 1.1 4.8 3 1.1-1.9 2.8-3 4.8-3 2.5 0 4.7 1.9 4.7 4.8 0 3.7-2.5 7.2-9.5 12.2z'), STAR = new Path2D('M0-11 1.8-1.8 11 0 1.8 1.8 0 11-1.8 1.8-11 0-1.8-1.8z');
-  function pop(from, n) {
-    const c = document.createElement('canvas'), k = Math.min(2, devicePixelRatio || 1), W = innerWidth, H = innerHeight, q = c.getContext('2d'), b = from.getBoundingClientRect(), C = GAL ? ['#ff1f8f', '#ff9fd0', '#ffffff', '#ffd23f', '#d58bff'] : ['#ffd35c', '#ff5fa2', '#4fd8ff', '#c6ff4a', '#ffffff'];
-    c.className = 'gm-pop'; c.width = W * k; c.height = H * k; q.scale(k, k); document.body.append(c);
-    const P = Array.from({ length: GAL ? n * 1.5 | 0 : n }, (_, i) => { const side = GAL && i >= n ? i % 2 ? 1 : -1 : 0, a = -Math.PI / 2 + (Math.random() - .5) * 2.6, v = 260 + Math.random() * 520; return { ...(side ? { x: side > 0 ? 0 : W, y: H * .9, u: side * (120 + Math.random() * W * .7), v: -500 - Math.random() * H * .8 } : { x: b.left + b.width / 2, y: b.top + b.height / 2, u: Math.cos(a) * v, v: Math.sin(a) * v }), g: GAL && (i % 3 ? HEART : STAR), r: Math.random() * 6, s: (Math.random() - .5) * 16, w: 5 + Math.random() * 6, c: C[i % C.length] }; });
-    let last = performance.now(); const t0 = last;
-    const step = t => {
-      const dt = Math.min(.04, Math.max(0, (t - last) / 1000)), age = (t - t0) / 1000; last = t; if (age > 2.4 || !from.isConnected) { c.remove(); return; }
-      q.clearRect(0, 0, W, H); q.globalAlpha = Math.min(1, (2.4 - age) * 2);
-      P.forEach(p => { p.v += 900 * dt; p.u *= 1 - 1.1 * dt; p.x += p.u * dt; p.y += p.v * dt; p.r += p.s * dt; q.save(); q.translate(p.x, p.y); q.rotate(p.r); q.fillStyle = p.c; if (p.g) { q.scale(p.w / 9, p.w / 9); q.fill(p.g); } else { q.scale(1, Math.cos(p.r * 1.7)); q.fillRect(-p.w / 2, -p.w / 3, p.w, p.w * .66); } q.restore(); });
-      requestAnimationFrame(step);
-    }; requestAnimationFrame(step); setTimeout(() => c.remove(), 4000);
   }
   cards.addEventListener('click', e => { if (e.target.closest('[data-do=place]')) place(); });
   const dateOf = day => { const d = new Date(day * 864e5); return `${d.getUTCMonth() + 1}月${d.getUTCDate()}日`; };
