@@ -4,13 +4,21 @@
 .gm .mapbox { height: 100%; } .gm .stage { height: 100%; }
 .gm .ui-zoom { top: auto; bottom: 12px; flex-direction: row; }
 .gm-side { display: flex; flex-direction: column; min-height: 0; padding-inline: max(0px, calc(50% - 280px)); background: var(--bg); }
-.gm-stat { grid-area: tabs; display: flex; align-items: center; gap: 14px; font-size: 13.5px; color: var(--ink2); white-space: nowrap; } .gm-stat b { color: var(--ink); font-size: 15px; font-variant-numeric: tabular-nums; }
+.gm-stat { grid-area: tabs; position: relative; } .gm-stat, .gm-stat > div { display: flex; align-items: center; gap: 14px; font-size: 13.5px; color: var(--ink2); white-space: nowrap; } .gm-stat b { color: var(--ink); font-size: 15px; font-variant-numeric: tabular-nums; }
 .gm-dots { display: flex; gap: 4px; } .gm-dots i { width: 22px; height: 4px; border-radius: 2px; background: var(--line); } .gm-dots i.on { background: var(--ink2); } .gm-dots i.now { background: var(--ink); }
+
+/* 最初の画面へ戻るボタン。見た目は小さく、押せる広さは上の段いっぱい */
+.gm-home { position: relative; flex: none; display: flex; align-items: center; height: 28px; padding: 0 12px 0 7px; border-radius: var(--pill); background: var(--fill); font-size: 13px; color: var(--ink); cursor: pointer; } .gm-home:hover { background: var(--fill2); } .gm-home::before { content: ""; position: absolute; inset: -8px; }
+.gm-home svg { width: 15px; height: 15px; margin-right: 1px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.gm-sure { position: absolute; z-index: 1; left: 0; top: calc(100% + 8px); width: 272px; padding: 14px; border-radius: var(--r-l); background: var(--paper); box-shadow: 0 8px 28px rgba(0, 0, 0, .3); white-space: normal; animation: gm-drop .16s ease-out; } @keyframes gm-drop { from { opacity: 0; transform: translateY(-6px); } }
+.gm-sure p { margin-bottom: 10px; font-size: 14px; line-height: 1.5; color: var(--ink); } .gm-sure div { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } .gm-sure .btn { min-height: 44px; padding: 6px 8px; } @media (prefers-reduced-motion: reduce) { .gm-sure { animation: none; } }
 
 /* 候補の都市の印。選ぶと、名前が白い札になる */
 .pin.up span { left: 50%; top: auto; bottom: 14px; transform: translateX(-50%); } .pin.down span { left: 50%; top: 14px; transform: translateX(-50%); } .pin.up.quiet span, .pin.down.quiet span { opacity: 0; }
-.gm button.pin { cursor: pointer; } .gm button.pin::before { inset: -8px; } .gm button.pin:hover span { background: rgba(60, 88, 102, .95); }
-.gm .pin.sel { z-index: 4; box-shadow: 0 0 0 4px rgba(255, 255, 255, .45), 0 1px 4px rgba(0, 0, 0, .5); } .gm .pin.sel span, .gm button.pin.sel:hover span { opacity: 1; background: #fff; color: var(--ink); } .gm .pin.goal { z-index: 5; } .gm .pin.goal span { opacity: 1; background: #ffd35c; color: #1d1d1f; }
+/* 印と名前は押す操作を受けず、下の地図がいちばん近い都市を選ぶ。マウスを近づけると .hot が付いて光る */
+.gm button.pin, .gm button.pin::before { pointer-events: none; } .gm .pin.hot { z-index: 3; box-shadow: 0 0 0 5px rgba(255, 255, 255, .35), 0 1px 4px rgba(0, 0, 0, .5); } .gm .pin.hot span { opacity: 1; background: rgba(78, 112, 128, .97); }
+.gm-spot { position: absolute; z-index: 6; left: 0; top: 0; min-height: 36px; padding: 4px 16px; box-shadow: 0 2px 12px rgba(0, 0, 0, .4); white-space: nowrap; transition: none; } .gm-spot:active { filter: brightness(.9); }
+.gm .pin.sel { z-index: 4; box-shadow: 0 0 0 4px rgba(255, 255, 255, .45), 0 1px 4px rgba(0, 0, 0, .5); } .gm .pin.sel span, .gm .pin.sel.hot span { opacity: 1; background: #fff; color: var(--ink); } .gm .pin.goal { z-index: 5; } .gm .pin.goal span { opacity: 1; background: #ffd35c; color: #1d1d1f; }
 .gm .pin.out { z-index: 1; opacity: .5; cursor: default; } .gm .pin.out span { text-decoration: line-through; }
 @media (max-width: 760px) { .gm .pin span { padding: 1px 5px; font-size: 10.5px; } }
 
@@ -55,12 +63,14 @@
 @media (max-width: 1000px) and (min-width: 761px) { .gm { grid-template-columns: minmax(0, 1fr) 340px; } }
 /* スマホの縦。カードは横に送り、ボタンは画面の下に残す */
 @media (max-width: 760px) and (orientation: portrait) {
+  .gm-stat, .gm-stat > div { gap: 10px; } .gm-home span { display: none; } .gm-dots { gap: 3px; } .gm-dots i { width: 11px; }
   .gm { display: block; height: auto; min-height: 0; } .gm .mapbox, .gm .stage { height: auto; } .gm-side { display: block; padding-inline: 0; }
   .gm-cards { flex-direction: row; align-items: stretch; gap: 8px; padding: 10px 14px; overflow: auto hidden; overscroll-behavior: contain auto; scrollbar-width: none; } .gm-cards::-webkit-scrollbar { display: none; }
   .gm-card { width: 190px; padding: 10px 14px 12px; } .gm-card:is([data-k=rain], [data-k=pyr], [data-k=power], [data-k=jobs], [data-k=top], [data-k=rank]) { width: min(272px, 76vw); } .gm-card p { font-size: 16px; } .gm-res { width: min(330px, 88vw); } .gm-pt b { font-size: 46px; }
   .gm-rest { width: 1.6em; padding: 0; writing-mode: vertical-rl; text-align: center; } .gm-cards.end { display: block; } .gm-cards.end .gm-res { width: auto; }
   .gm-act { position: sticky; bottom: 0; z-index: 5; padding: 8px 14px calc(10px + env(safe-area-inset-bottom)); box-shadow: 0 -1px 0 var(--line2); } .gm-act p { margin-bottom: 6px; line-height: 1.5; } .gm-act .btn { min-height: 48px; }
 }
+@media (max-width: 350px) { .gm-dots { display: none; } }      /* 「1 / 5都市目」と同じことなので、せまいときは文だけにする */
 /* 背の低いスマホ。決め手が、下のボタンに隠れないようにつめる */
 @media (max-width: 760px) and (orientation: portrait) and (max-height: 720px) { .gm-res { padding: 12px 16px 14px; } .gm-place { margin: -12px -16px 10px; padding: 8px 12px 12px; } .gm-place b { font-size: 68px; } .gm-res h2 { font-size: 22px; } .gm-res h2 small { font-size: 13px; } .gm-pt b { font-size: 36px; } .gm-tip { font-size: 16px; line-height: 1.55; } }
 /* スマホの横 */

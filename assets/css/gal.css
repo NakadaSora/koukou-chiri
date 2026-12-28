@@ -25,7 +25,7 @@ h2, h3, h4, .p-catch, .tabs a[aria-current], .units a[aria-current] { -webkit-te
 .top { background: linear-gradient(#1d0715 var(--u-row), #fff0f7 0); -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: inset 0 -3px 0 #ff1f8f; }
 .brand { align-self: stretch; margin-left: -20px; padding: 0 14px 0 20px; background: url(gal-leo.svg) 0 0 / 120px; color: #fff; text-shadow: 0.110em 0.000em 0 #1d0715, 0.095em 0.055em 0 #1d0715, 0.055em 0.095em 0 #1d0715, 0.000em 0.110em 0 #1d0715, -0.055em 0.095em 0 #1d0715, -0.095em 0.055em 0 #1d0715, -0.110em 0.000em 0 #1d0715, -0.095em -0.055em 0 #1d0715, -0.055em -0.095em 0 #1d0715, -0.000em -0.110em 0 #1d0715, 0.055em -0.095em 0 #1d0715, 0.095em -0.055em 0 #1d0715, 0 0 .45em #1d0715; } .brand::after { content: none !important; }
 .units a { color: #ffb9da; } .units a:hover { color: #fff; } .units a[aria-current] { background: #e6007a; color: #fff; }
-.tabs a { color: #99306a; } .tabs a[aria-current] { background: var(--gum); color: #fff; box-shadow: inset 0 1.5px 1px rgba(255, 255, 255, .7); }
+.gm-sure { box-shadow: 0 0 0 3px #ff9fd0, 0 8px 28px rgba(60, 0, 40, .4); } .gm-home, .gm-home:hover { background: #fff; color: #d1006f; box-shadow: inset 0 0 0 2px #ff9fd0; font-family: var(--maru); } .tabs a { color: #99306a; } .tabs a[aria-current] { background: var(--gum); color: #fff; box-shadow: inset 0 1.5px 1px rgba(255, 255, 255, .7); }
 .sheet-btn { background: #fff; box-shadow: inset 0 0 0 2px #ff8cc6; } .sheet-btn:hover { background: #fff; } .sheet-btn[aria-pressed=true] { box-shadow: none; }
 .game-btn, .game-btn:hover { background: #fff; color: #e6007a; box-shadow: inset 0 0 0 2px #ff8cc6; font-family: var(--maru); }
 .gal-btn, .gal-btn:hover { background: var(--gum); color: #fff; box-shadow: inset 0 1.5px 1px rgba(255, 255, 255, .7); } .gal-btn svg { fill: #fff; stroke: none; }
@@ -52,7 +52,7 @@ body:not([data-unit=culture], [data-unit=environment]) .pin span { left: 22px; }
 body[data-unit=climate] .pin, body:not([data-unit=culture], [data-unit=environment]) .pin[style*="#ffffff"] { --z: #ff1f8f !important; }
 .pin span { border-radius: var(--pill); background: #fff; color: #b8005f; }
 body[data-unit=game] .gm .pin.up span { left: 50%; bottom: 20px; } body[data-unit=game] .gm .pin.down span { left: 50%; top: 20px; }
-body[data-unit=game] .gm button.pin:hover span { background: #ffd3ea; } body[data-unit=game] .gm .pin.sel { box-shadow: none; filter: drop-shadow(0 0 4px #fff) drop-shadow(0 0 4px #fff); } body[data-unit=game] .gm button.pin.sel span { background: #e6007a; color: #fff; }
+body[data-unit=game] .gm .pin.hot { box-shadow: none; filter: drop-shadow(0 0 3px #fff) drop-shadow(0 0 3px #fff); } body[data-unit=game] .gm .pin.hot span { background: #ffd3ea; } body[data-unit=game] .gm .pin.sel { box-shadow: none; filter: drop-shadow(0 0 4px #fff) drop-shadow(0 0 4px #fff); } body[data-unit=game] .gm button.pin.sel span { background: #e6007a; color: #fff; }
 /* 凡例の、データのない陸の色。gal.js の dye とそろえる */
 [style*="--z:#2e4a59"] { --z: #4c2955 !important; } [style*="--z:#465b67"] { --z: #5f4766 !important; } [style*="--z:#456675"] { --z: #6b4573 !important; }
 .can { background: #230629; }
