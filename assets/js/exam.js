@@ -8,9 +8,10 @@
   const keyOf = e => 'chiri-exam-' + e.id, full = e => e.qs.reduce((a, q) => a + q.pt, 0), count = o => Array.isArray(o) ? o.length : o.num || (o.rows || o.figs || o.bars).length, units = e => [...new Set(e.qs.map(q => q.unit))];
   /* 覚えた解答。{ ans [番号か null], end 採点した時刻（まだなら null） } */
   const load = e => { let s = null; try { s = JSON.parse(store.get(keyOf(e)) || 'null'); } catch (x) { /* こわれていたら、はじめから */ } return s && Array.isArray(s.ans) && s.ans.length === e.qs.length ? s : null; };
+  const topOf = e => { const b = store.get(keyOf(e) + '-best'); return b == null ? null : Math.min(+b, full(e)); };      // 最高点。前の配点で取った点は、いまの満点までにする
   const fresh = e => ({ ans: e.qs.map(() => null), end: null });
   let E = null, Q = [], KEY = '', FULL = 0, S = null, sure = false, all = false;      // all は、解答と解説の一覧を出しているか
-  const save = () => store.set(KEY, JSON.stringify(S)), best = () => store.get(KEY + '-best');
+  const save = () => store.set(KEY, JSON.stringify(S)), best = () => topOf(E);
   const right = i => S.ans[i] === Q[i].ans, score = () => Q.reduce((a, q, i) => a + (right(i) ? q.pt : 0), 0), blanks = () => S.ans.filter(a => a == null).length;
 
   /* ==== 問題の部品 ==== */
@@ -47,10 +48,10 @@
   /* ==== 画面 ==== */
   /* 一覧の1枚。途中なら残りの問題の数、採点したことがあれば最高点を出す */
   function card(e, i) {
-    const s = load(e), b = store.get(keyOf(e) + '-best'), did = s && !s.end ? s.ans.filter(a => a != null).length : 0;
+    const s = load(e), b = topOf(e), did = s && !s.end ? s.ans.filter(a => a != null).length : 0;
     return `<a class="ex-card box" href="#${e.id}"><small>第${i + 1}問</small><h3>${e.title}</h3><p>${units(e).join('、')}</p><p class="st">${did ? `<b>途中</b>あと${e.qs.length - did}問` : b != null ? `<b>最高${b}点</b>${full(e)}点満点` : `${e.qs.length}問　${full(e)}点`}</p></a>`;
   }
-  const list = () => `<section class="ex-list"><h2>テスト問題</h2><p class="lead">地図とグラフを読み取って答える、本番を想定した大問。時間の制限はない。</p><div class="ex-cards">${ALL.map(card).join('')}</div>
+  const list = () => `<section class="ex-list"><h2>テスト問題</h2><p class="lead">地図とグラフを読み取って答える、本番を想定した大問。6つで100点満点、時間の制限はない。</p><div class="ex-cards">${ALL.map(card).join('')}</div>
       <div class="ex-go"><a class="btn" href="#answers">解答と解説の一覧</a></div><p class="ex-org">どれもドパ地理のオリジナル問題。大学入試センターの過去問ではない。</p></section>`;
   const back = '<a class="btn" href="#">大問の一覧へ</a>';
   /* 解答と解説の一覧。上の表で正解を見わたし、押すとその問題へ行く */
