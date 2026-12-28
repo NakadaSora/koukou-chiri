@@ -124,15 +124,19 @@
   }
   ['pointerdown', 'wheel', 'touchstart'].forEach(e => cards.addEventListener(e, halt, { passive: true }));      // 自分で動かしはじめたら止める
   const toTop = () => { if (scrollY > 0) scrollTo({ top: 0, behavior: 'instant' }); };
+  /* その都市の決め手（5枚目の「都市」のカード）。正解した人は、引かなかったカードを読まずに進みがちなので、答え合わせと結果に必ず1行で出す */
+  const point = c => c.cards.find(x => x.lv === 5);
   function answer() {
     if (!G.guess || G.done) return;
     const { c, deck } = cur(), s = at(c), g = G.guess, hit = g === s;
     if (!hit && !G.miss) { G.miss = g; G.guess = null; mark(null, 'sel'); mark(g.name, 'out'); map.markers.forEach(m => { m.el.setAttribute('aria-pressed', false); if (m.id === g.name) m.el.setAttribute('aria-disabled', true); }); openRest(); drawAct(); return; }      // 1回目のまちがい。残りのカードを開いて、もう1回だけ選べる
     const bad = [G.miss, hit ? null : g].filter(Boolean), pt = !hit ? 0 : G.miss ? D.again : full(G.n), who = q => `${q.name}（${q.country}）`; G.done = true; G.res.push({ c, pt, hit, n: G.n, miss: bad.length });
+    const all = deck.slice(0, LAST - 1).map((x, i) => card(c, x, i)), rest = all.slice(G.n), old = all.slice(0, G.n);      // まだ見ていないカードを先に。5枚目は決め手として上に出すので、並べない
     pins([[s, GOAL], ...bad.map((q, i) => [q, ME, `${i + 1}回目：${q.name}`])]); mark(s.name, 'goal'); map.setFlows(bad.map(q => line([q.lon, q.lat], [s.lon, s.lat]))); frame([s, ...bad]);
-    cards.innerHTML = `<section class="gm-res"><h2>${c.id}<small>${c.land}</small></h2><p class="gm-pt"><b id="pt">${num(pt)}</b>点${!hit ? '' : `<small>${G.miss ? '2回目で正解' : `カード${G.n}枚`}</small>`}</p>
-        <p class="gm-km">${hit ? `<b class="o">正解</b>${G.miss ? `1回目の答えは${who(G.miss)}` : ''}` : `<b class="x">不正解</b>あなたの答えは${bad.map(who).join('と')}`}</p><p>${fmt(c.why).replace(/class="key"/g, 'class="gm-key"')}</p></section>`
-      + deck.slice(0, G.n).map((x, i) => card(c, x, i)).join('') + (G.n < LAST ? `<p class="gm-rest">引かなかったカード</p>${deck.slice(G.n).map((x, i) => card(c, x, i + G.n, 'rest')).join('')}` : '');
+    const tip = point(c), sure = G.miss ? '2回目で正解' : `カード${G.n}枚`;
+    cards.innerHTML = `<section class="gm-res"><h2>${c.id}<small>${c.land}</small></h2><p class="gm-pt"><strong class="${hit ? 'o' : 'x'}">${hit ? '正解' : '不正解'}</strong><b id="pt">${num(pt)}</b>点${hit ? `<small>${sure}</small>` : ''}</p>
+        <p class="gm-tip"><b>決め手</b>${tip.text}</p>${bad.length ? `<p class="gm-km">${hit ? '1回目' : 'あなた'}の答えは${bad.map(who).join('と')}</p>` : ''}<p>${fmt(c.why).replace(/class="key"/g, 'class="gm-key"')}</p>${tip.link ? `<a class="gm-more" href="${tip.link}" target="_blank" rel="noopener">決め手を単元でくわしく見る</a>` : ''}</section>`
+      + (rest.length ? `<p class="gm-rest">引かなかったカード</p>${rest.join('')}<p class="gm-rest">引いたカード</p>` : '') + old.join('');
     cards.className = 'gm-cards done'; rewind(); drawStat(); drawAct(); toTop(); count($('#pt'), pt);
   }
   function count(el, to) {
@@ -144,7 +148,7 @@
     const sum = total(), was = best(), up = sum > was; if (up && !seed) store.set('chiri-game-best5', sum); G.over = true;
     pins(G.res.map(r => [at(r.c), GOAL])); map.setFlows([]); map.view(null);
     cards.className = 'gm-cards end'; cards.innerHTML = `<section class="gm-res"><h2>結果</h2><p class="gm-pt"><b id="pt">${num(sum)}</b>点<small>${num(D.max[0] * D.per)}点満点</small></p><p class="gm-km"><b>${G.res.filter(r => r.hit).length} / ${D.per}都市 正解</b>${up ? was ? `最高記録。前の記録は${num(was)}点` : '最初の記録' : was ? `これまでの最高は${num(was)}点` : ''}</p>
-      <ul class="gm-list">${G.res.map(r => `<li><span><b>${r.c.id}</b><small>${!r.hit ? '不正解' : r.miss ? '2回目で正解' : `<span>正解</span><span>カード${r.n}枚</span>`}</small></span><i style="--v:${r.pt / D.max[0]}"></i><b>${num(r.pt)}</b></li>`).join('')}</ul></section>`;
+      <ul class="gm-list">${G.res.map(r => `<li><span><b>${r.c.id}</b><small>${!r.hit ? '不正解' : r.miss ? '2回目で正解' : `<span>正解</span><span>カード${r.n}枚</span>`}</small></span><i style="--v:${r.pt / D.max[0]}"></i><b>${num(r.pt)}</b><p>${point(r.c).text}</p></li>`).join('')}</ul></section>`;
     rewind(); drawStat(); drawAct(); toTop(); count($('#pt'), sum);
   }
 
