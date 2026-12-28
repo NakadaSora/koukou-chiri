@@ -20,12 +20,18 @@
     [2, 3, 4, 5].forEach(lv => { const L = mix(c.cards.filter(x => x.lv === lv)); out.push(L.find(x => !out.some(o => o.k === x.k)) || L[0]); });
     return out;
   }
-  /* 「今日の5都市」。日付は日本時間の通し番号。全部の都市を一回りしてから次の回りに入り、回りの変わり目でも、前の2日に出た都市は2日間出さない。手元では ?day=番号 で別の日を試せる */
-  const DAY0 = 20815, pinned = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) && +ask.get('day'), today = () => pinned || Math.floor((Date.now() + 324e5) / 864e5);
+  /* 「今日の5都市」。日付は日本時間の通し番号。全部の都市を1回ずつ並べた列をつないでいき、1日に5つずつ使う。つなぎ目でも、一度出た都市は、そのあと2日は出さない。
+   * 都市を足しても前の日までの問題が変わらないように、使う都市の数を日ごとに決める（D.days）。手元では ?day=番号 で別の日を試せる */
+  const pinned = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) && +ask.get('day'), today = () => pinned || Math.floor((Date.now() + 324e5) / 864e5);
   function dayCities(day) {
-    const per = D.cities.length / D.per | 0, k = day - DAY0; let L = [];
-    for (let r = 0; r <= k / per; r++) { rand = seeded(r * 7919 + 11); const M = mix(D.cities), tail = L.slice(0, per * D.per).slice(-2 * D.per), head = M.filter(c => !tail.includes(c)).slice(0, 2 * D.per); L = head.concat(M.filter(c => !head.includes(c))); }
-    return L.slice(k % per * D.per, (k % per + 1) * D.per);
+    let L = [], r = 0; const near = 3 * D.per, days = D.days || [[20815, D.cities.length]];      // 公開の途中で、前の都市のデータと組み合わさっても動くように
+    days.forEach(([from, n], i) => {
+      if (day < from) return;
+      const next = days[i + 1], end = L.length + (Math.min(day, next ? next[0] - 1 : day) - from + 1) * D.per;
+      while (L.length < end) { rand = seeded(r++ * 7919 + 11); const M = mix(D.cities.slice(0, n)), tail = L.slice(-near), head = M.filter(c => !tail.includes(c)).slice(0, near); L = L.concat(head, M.filter(c => !head.includes(c))); }
+      L.length = end;
+    });
+    return L.slice(-D.per);
   }
   function pickCities() {
     if (seed) return mix(D.cities).slice(0, D.per);
