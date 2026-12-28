@@ -52,7 +52,7 @@
   const keyList = (keys, unit) => `<ul class="ex-keys">${keys.map(([n, c]) => `<li><i class="sw" style="--z:${c}"></i>${n}</li>`).join('')}${unit ? `<li>（${unit}）</li>` : ''}</ul>`;
   const bars = f => `<div class="ex-bars">${f.rows.map(([k, L, sum]) => `<div class="r"><b>${k}</b>${strip(L, f.keys, f.low)}${sum ? `<small>${sum}</small>` : ''}</div>`).join('')}${keyList(f.keys, '%')}</div>`;
 
-  /* 2つの年をくらべる図。○が古い年、●が新しい年 */
+  /* 2つの年を比べる図。○が古い年、●が新しい年 */
   function gap(f) {
     const W = phone.matches ? 320 : 560, rh = 38, l = phone.matches ? 70 : 90, r = 22, t = 10, H = t + rh * f.rows.length + 26, X = v => l + v / 100 * (W - l - r);
     return svg(W, H, f.rows.map(([k, a, b]) => `${k}は${f.years[0]}年に${a}%、${f.years[1]}年に${b}%`).join('、'), [0, 20, 40, 60, 80, 100].map(v => `<path d="M${X(v)} ${t}V${H - 24}" class="${v ? 'g' : 'z'}"/>${txt(X(v), H - 7, v + (v === 100 ? '%' : ''), 'text-anchor="middle"')}`).join('') +
@@ -63,7 +63,7 @@
 
   /* 地点の印。スマホでは図が小さくなるので、印を大きく描く */
   const spot = ([k, x, y]) => { const q = phone.matches ? 24 : 14; return `<circle cx="${x}" cy="${y}" r="${q}" class="spot"/><text x="${x}" y="${y + q * .38}" text-anchor="middle" class="spot-t" style="font-size:${q * 1.15}px">${k}</text>`; };
-  const RIVER = [['山地', '#b59b78'], ['谷の口から広がる斜面', '#ecc98d'], ['川ぞいの、まわりより少し高い土地', '#f6e7a8'], ['そのほかの低い土地', '#c5dfc9'], ['川と海', '#6fb3dc']];
+  const RIVER = [['山地', '#b59b78'], ['谷の口から広がる斜面', '#ecc98d'], ['川沿いの、まわりより少し高い土地', '#f6e7a8'], ['そのほかの低い土地', '#c5dfc9'], ['川と海', '#6fb3dc']];
   /* 川が山から海へ出るまでの模式図（上から見た形） */
   function river(f) {
     const [M, F, L, B, S] = RIVER.map(r => r[1]), way = 'M268 168C300 120 332 104 366 132S404 214 446 210S488 142 522 150';
@@ -81,7 +81,7 @@
   function qanat() {
     const big = phone.matches, fs = big ? 25 : 15, G = x => 34 + 164 * (1 - (1 - x / 720) ** 2), T = x => 172 + (x - 96) * (G(600) - 172) / 504, pts = Array.from({ length: 37 }, (_, i) => `${i * 20} ${G(i * 20).toFixed(1)}`).join('L');
     const shaft = x => `<path d="M${x} ${G(x) - 1}V${T(x)}" style="stroke:#fff;stroke-width:7"/><path d="M${x - 14} ${G(x) - 1}Q${x - 9} ${G(x) - 11} ${x - 4} ${G(x) - 1}M${x + 4} ${G(x) - 1}Q${x + 9} ${G(x) - 11} ${x + 14} ${G(x) - 1}" style="stroke:#8d7350;stroke-width:3"/>`, say = (x, y, s, a = 'middle') => txt(x, y, s, `class="n halo" text-anchor="${a}" style="font-size:${fs}px"`);
-    return svg(720, 290, '山のふもとの地下水から、地下の水路が集落までのび、地表に縦穴がならぶ断面図', `<rect width="720" height="290" rx="12" style="fill:#eaf4fb"/><path d="M0 290L${pts}V290Z" style="fill:#dfc08f"/><path d="M0 290V118C110 132 200 158 330 192C420 212 560 236 720 246V290Z" style="fill:#7dbbe0;opacity:.75"/>
+    return svg(720, 290, '山のふもとの地下水から、地下の水路が集落まで延び、地表に縦穴が並ぶ断面図', `<rect width="720" height="290" rx="12" style="fill:#eaf4fb"/><path d="M0 290L${pts}V290Z" style="fill:#dfc08f"/><path d="M0 290V118C110 132 200 158 330 192C420 212 560 236 720 246V290Z" style="fill:#7dbbe0;opacity:.75"/>
       ${[170, 236, 302, 368, 434, 500, 554].map(shaft).join('')}<path d="M96 172L600 ${G(600).toFixed(1)}" style="stroke:#fff;stroke-width:11;stroke-linecap:round"/><path d="M96 174L604 ${(G(600) + 2).toFixed(1)}" style="stroke:#2f86c4;stroke-width:5;stroke-linecap:round"/>
       ${[628, 650, 672, 694].map(x => `<path d="M${x} ${G(x)}V${G(x) - 20}" style="stroke:#7a5a34;stroke-width:3"/><circle cx="${x}" cy="${G(x) - 24}" r="10" style="fill:#4f9a4a"/>`).join('')}
       ${say(16, big ? 32 : 24, '山のふもと', 'start')}<path d="M${big ? 330 : 336} ${big ? 74 : 92}L${big ? 306 : 308} ${(G(302) - 8).toFixed(0)}" style="stroke:var(--ink);stroke-width:1.5"/>${say(352, big ? 66 : 84, '縦穴')}<path d="M352 ${big ? 224 : 214}V${(T(352) + 7).toFixed(0)}" style="stroke:var(--ink);stroke-width:1.5"/>${say(352, big ? 250 : 232, '地下の水路')}${say(24, 262, '地下水', 'start')}${say(704, big ? 146 : 152, '集落と畑', 'end')}`, 'pic');

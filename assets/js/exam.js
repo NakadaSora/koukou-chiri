@@ -1,5 +1,5 @@
 /* テスト問題モード（exam.html）。問題は exam-content.js、図は exam-figs.js
- * #なしで大問の一覧、#pacific などで1つの大問。本番と同じく、解いているあいだは正解を出さず、最後にまとめて採点する
+ * #なしで大問の一覧、#pacific などで1つの大問。本番と同じく、解いている間は正解を出さず、最後にまとめて採点する
  * 途中の解答と始めた時刻は大問ごとにブラウザに覚えておくので、読み直しても続きから解ける（時計は止まらない） */
 (function () {
   'use strict';
@@ -46,13 +46,13 @@
   /* 一覧の1枚。途中なら残り時間、終わっていれば点数を出す */
   function card(e, i) {
     const s = load(e), b = store.get(keyOf(e) + '-best'), left = s && !s.end ? e.min * 60 - spent(e, s) : 0;
-    return `<a class="ex-card box" href="#${e.id}"><small>第${i + 1}問</small><h3>${e.title}</h3><p>${units(e).join('、')}</p><p class="st">${left > 0 ? `<b>とちゅう</b>残り${mmss(left)}` : b != null ? `<b>最高${b}点</b>${full(e)}点満点` : `${e.qs.length}問　${e.min}分　${full(e)}点`}</p></a>`;
+    return `<a class="ex-card box" href="#${e.id}"><small>第${i + 1}問</small><h3>${e.title}</h3><p>${units(e).join('、')}</p><p class="st">${left > 0 ? `<b>途中</b>残り${mmss(left)}` : b != null ? `<b>最高${b}点</b>${full(e)}点満点` : `${e.qs.length}問　${e.min}分　${full(e)}点`}</p></a>`;
   }
   const list = () => `<section class="ex-list"><h2>テスト問題</h2><p class="lead">地図とグラフを読み取って答える、本番を想定した大問。1つずつ、時間を計って解く。</p><div class="ex-cards">${ALL.map(card).join('')}</div><p class="ex-org">どれもドパ地理のオリジナル問題。大学入試センターの過去問ではない。</p></section>`;
   const back = '<a class="btn" href="#">大問の一覧へ</a>';
   const start = () => `<section class="ex-start box"><h2>${E.title}</h2><p class="lead">${units(E).join('、')}から出る。</p>
       <ul class="ex-meta"><li><b>${Q.length}</b>問</li><li><b>${E.min}</b>分</li><li><b>${FULL}</b>点満点</li></ul>
-      <ul class="ex-rule"><li>はじめると時計が動く。とちゅうで止められない。</li><li>正解と解説は、採点したあとに出る。</li><li>時間がくると、そこまでの解答で採点する。</li></ul>
+      <ul class="ex-rule"><li>はじめると時計が動く。途中で止められない。</li><li>正解と解説は、採点したあとに出る。</li><li>時間が来ると、そこまでの解答で採点する。</li></ul>
       <div class="ex-go"><button type="button" class="btn main" data-start>はじめる</button>${back}</div>${best() == null ? '' : `<p class="ex-best">これまでの最高　${best()} / ${FULL}点</p>`}
       <p class="ex-org">ドパ地理のオリジナル問題。大学入試センターの過去問ではない。</p></section>`;
   const result = () => { const s = used(), n = Q.filter((q, i) => right(i)).length; return `<section class="ex-res box" id="res" tabindex="-1"><h2>結果</h2><p class="ex-score"><b>${score()}</b>/ ${FULL}点${S.up ? '<em>最高記録</em>' : ''}</p>
@@ -77,7 +77,7 @@
       $$('.m', li).forEach(b => { const n = +b.dataset.n; b.classList.toggle('on', a === n); b.setAttribute('aria-pressed', a === n); b.classList.toggle('good', !!S.end && n === Q[i].ans); b.classList.toggle('bad', !!S.end && a === n && !right(i)); });
     });
     if (S.end) return;
-    const left = blanks(), end = $('[data-end]', root); sure = false; end.textContent = '採点する'; $('#left').textContent = left ? `あと${left}問` : '全部うまった';
+    const left = blanks(), end = $('[data-end]', root); sure = false; end.textContent = '採点する'; $('#left').textContent = left ? `あと${left}問` : '全部埋まった';
     const c = $('.cnt', stat); if (c) c.innerHTML = `解答<b>${Q.length - left}</b>/ ${Q.length}`;
   }
   function tick() {
@@ -107,7 +107,7 @@
     else if (d.q) answer(+d.q, +d.n);
     else if ('end' in d) {
       const n = blanks(); if (!n || sure) return finish(false);
-      sure = true; b.textContent = 'このまま採点する'; $('#left').textContent = say.textContent = `${n}問があいている`;       // 1回目は知らせるだけ
+      sure = true; b.textContent = 'このまま採点する'; $('#left').textContent = say.textContent = `${n}問が空いている`;       // 1回目は知らせるだけ
     }
   });
   phone.addEventListener('change', () => { if (S) { const y = scrollY; render(); scrollTo(0, y); } });
