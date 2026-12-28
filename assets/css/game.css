@@ -1,0 +1,56 @@
+/* 都市あてゲーム（game.html）。PCは左に地図、右にカード。スマホの縦は、地図、横に送るカード、下に残るボタンの順 */
+/* 横に長い画面では、地図の幅を高さの1.8倍までにする。それより広いと、北と南の都市が地図からはみ出す */
+.gm { display: grid; grid-template-columns: minmax(0, 1fr) max(400px, calc(100vw - 1.8 * (100vh - var(--bar)))); height: calc(100vh - var(--bar)); height: calc(100dvh - var(--bar)); min-height: 520px; }
+.gm .mapbox { height: 100%; } .gm .stage { height: 100%; }
+.gm .ui-zoom { top: auto; bottom: 12px; flex-direction: row; }
+.gm-side { display: flex; flex-direction: column; min-height: 0; padding-inline: max(0px, calc(50% - 280px)); background: var(--bg); }
+.gm-stat { grid-area: tabs; display: flex; align-items: center; gap: 14px; font-size: 13.5px; color: var(--ink2); white-space: nowrap; } .gm-stat b { color: var(--ink); font-size: 15px; font-variant-numeric: tabular-nums; }
+.gm-dots { display: flex; gap: 4px; } .gm-dots i { width: 22px; height: 4px; border-radius: 2px; background: var(--line); } .gm-dots i.on { background: var(--ink2); } .gm-dots i.now { background: var(--ink); }
+
+/* 候補の都市の印。選ぶと、名前が白い札になる */
+.pin.up span { left: 50%; top: auto; bottom: 14px; transform: translateX(-50%); } .pin.down span { left: 50%; top: 14px; transform: translateX(-50%); } .pin.up.quiet span, .pin.down.quiet span { opacity: 0; }
+.gm button.pin { cursor: pointer; } .gm button.pin::before { inset: -8px; } .gm button.pin:hover span { background: rgba(60, 88, 102, .95); }
+.gm .pin.sel { z-index: 4; box-shadow: 0 0 0 4px rgba(255, 255, 255, .45), 0 1px 4px rgba(0, 0, 0, .5); } .gm .pin.sel span, .gm button.pin.sel:hover span { opacity: 1; background: #fff; color: var(--ink); } .gm .pin.goal { z-index: 5; } .gm .pin.goal span { opacity: 1; background: #ffd35c; color: #1d1d1f; }
+.gm .pin.out { z-index: 1; opacity: .5; cursor: default; } .gm .pin.out span { text-decoration: line-through; }
+@media (max-width: 760px) { .gm .pin span { padding: 1px 5px; font-size: 10.5px; } }
+
+/* カード */
+.gm-cards { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 10px; padding: 14px; overflow-y: auto; overscroll-behavior: contain; }
+.gm-card { flex: none; padding: 12px 16px 14px; border-radius: var(--r-l); background: var(--paper); }
+.gm-card h3 { display: flex; align-items: baseline; gap: 8px; margin-bottom: 6px; font-size: 13px; color: var(--ink2); } .gm-card h3 b { font-variant-numeric: tabular-nums; color: var(--ink); }
+.gm-card p { font-size: 17px; line-height: 1.6; }
+.gm-card.new { animation: gm-in .32s cubic-bezier(.2, .8, .3, 1); } @keyframes gm-in { from { opacity: 0; transform: translateY(14px); } }
+.gm-more { display: inline-block; margin-top: 8px; font-size: 13px; color: var(--link); text-decoration: none; } .gm-more:hover { text-decoration: underline; }
+.gm-year { display: flex; flex-wrap: wrap; gap: 0 14px; margin-bottom: 2px; font-size: 12px; } .gm-year div { display: flex; align-items: baseline; gap: 5px; white-space: nowrap; } .gm-year dt { color: var(--ink2); } .gm-year dd { font-size: 16px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.gm-rest { flex: none; padding: 8px 4px 0; font-size: 13px; color: var(--ink2); }
+.gm-bars { display: grid; gap: 7px; } .gm-bars li { display: grid; grid-template-columns: 7.2em 1fr 3.4em; align-items: center; gap: 8px; font-size: 14px; line-height: 1.4; } .gm-bars i { height: 14px; width: calc(var(--v) * 100%); min-width: 3px; border-radius: 3px; background: var(--z); } .gm-bars b { text-align: right; font-variant-numeric: tabular-nums; }
+.gm-pyr { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 14px; align-items: center; } .gm-pyr svg { display: block; width: 100%; height: auto; }
+.gm-pyr dl { display: grid; gap: 0; font-size: 12.5px; line-height: 1.5; } .gm-pyr dt { color: var(--ink2); } .gm-pyr dt::before { content: ""; display: inline-block; width: 9px; height: 9px; margin-right: 5px; border-radius: 3px; background: var(--z); } .gm-pyr dd { margin-bottom: 6px; font-size: 18px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.gm-rank { display: grid; gap: 6px; } .gm-rank li { display: grid; grid-template-columns: 1fr auto 2.8em; align-items: baseline; gap: 8px; font-size: 15px; } .gm-rank b { font-size: 17px; } .gm-rank small { text-align: right; font-size: 13px; color: var(--ink2); }
+
+/* 得点と結果 */
+.gm-res { flex: none; padding: 16px 18px 18px; border-radius: var(--r-l); background: var(--paper); font-size: 15px; } .gm-res h2 { font-size: 26px; } .gm-res h2 small { margin-left: 10px; font-size: 14px; font-weight: 400; color: var(--ink2); }
+.gm-pt { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 6px; font-size: 16px; } .gm-pt b { font-size: 52px; line-height: 1.2; letter-spacing: -.02em; font-variant-numeric: tabular-nums; } .gm-pt small { font-size: 13px; color: var(--ink2); }
+.gm-km { margin-bottom: 10px; font-size: 14px; color: var(--ink2); } .gm-km b { margin-right: 8px; font-size: 17px; } .gm-km .o { color: var(--ok); } .gm-km .x { color: var(--ng); } .gm-key { font-weight: 600; }
+.gm-list { margin-top: 4px; } .gm-list li { display: grid; grid-template-columns: 10.5em 1fr 3.2em; align-items: center; gap: 10px; padding: 9px 0; border-top: 1px solid var(--line2); line-height: 1.4; } .gm-list small { display: block; font-size: 12px; color: var(--ink2); } .gm-list small span { display: inline-block; margin-right: 8px; } .gm-list i { height: 8px; width: calc(var(--v) * 100%); border-radius: 4px; background: var(--ink); } .gm-list li > b { text-align: right; font-variant-numeric: tabular-nums; }
+.gm-first p:first-of-type { margin-top: 6px; } .gm-first dl { margin: 14px 0 4px; } .gm-first dt { font-weight: 600; } .gm-first dd { margin-bottom: 10px; color: var(--ink2); font-size: 14px; }
+
+/* ボタン */
+.gm-act { flex: none; padding: 12px 14px 16px; background: var(--paper); } .gm-act p { margin-bottom: 8px; font-size: 13.5px; color: var(--ink2); } .gm-act p b { margin: 0 3px; font-size: 19px; color: var(--ink); font-variant-numeric: tabular-nums; }
+.gm-act p b.x { margin: 0 8px 0 0; font-size: 16px; color: var(--ng); } .gm-act > div { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } .gm-act > .one { grid-template-columns: 1fr; } .gm-act .btn { min-height: 52px; padding: 6px 10px; font-size: 15px; } .gm-act > .btn { width: 100%; } .gm-act .btn small { display: block; font-size: 11.5px; color: var(--ink2); } .gm-act .btn.main small { color: rgba(255, 255, 255, .85); } .gm-act > div .btn { flex-direction: column; }
+.gm-act .btn:disabled { background: var(--bg); color: var(--ink2); cursor: default; transform: none; }
+
+@media (max-width: 1000px) and (min-width: 761px) { .gm { grid-template-columns: minmax(0, 1fr) 340px; } }
+/* スマホの縦。カードは横に送り、ボタンは画面の下に残す */
+@media (max-width: 760px) and (orientation: portrait) {
+  .gm { display: block; height: auto; min-height: 0; } .gm .mapbox, .gm .stage { height: auto; } .gm-side { display: block; padding-inline: 0; }
+  .gm-cards { flex-direction: row; align-items: stretch; gap: 8px; padding: 10px 14px; overflow: auto hidden; scrollbar-width: none; } .gm-cards::-webkit-scrollbar { display: none; }
+  .gm-card { width: 190px; padding: 10px 14px 12px; } .gm-card:is([data-k=rain], [data-k=pyr], [data-k=power], [data-k=jobs], [data-k=top], [data-k=rank]) { width: min(272px, 76vw); } .gm-card p { font-size: 16px; } .gm-res { width: min(330px, 88vw); } .gm-pt b { font-size: 46px; }
+  .gm-rest { width: 1.6em; padding: 0; writing-mode: vertical-rl; text-align: center; } .gm-cards.end { display: block; } .gm-cards.end .gm-res { width: auto; }
+  .gm-act { position: sticky; bottom: 0; z-index: 5; padding: 8px 14px calc(10px + env(safe-area-inset-bottom)); box-shadow: 0 -1px 0 var(--line2); } .gm-act p { margin-bottom: 6px; line-height: 1.5; } .gm-act .btn { min-height: 48px; }
+}
+/* スマホの横 */
+@media (orientation: landscape) and (max-height: 500px) {
+  body[data-unit=game] { --bar: 36px; } body[data-unit=game] .top { grid-template: "brand tabs sheet" 1fr / auto 1fr auto; column-gap: 18px; background: rgba(255, 255, 255, .86); } body[data-unit=game] :is(.units, .top h1) { display: none; }
+  .gm { grid-template-columns: minmax(0, 1fr) max(320px, calc(100vw - 1.8 * (100vh - var(--bar)))); min-height: 0; } .gm .mapbox .stage { height: 100%; min-height: 0; } .gm-cards { padding: 8px; gap: 8px; } .gm-act { padding: 6px 8px 8px; } .gm-act p { margin-bottom: 3px; line-height: 1.4; } .gm-act .btn { min-height: 40px; font-size: 14px; } .gm-act .btn small { display: none; }
+}
