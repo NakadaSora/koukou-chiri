@@ -4,24 +4,27 @@
 .ex-say { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .lead { color: var(--ink2); }
 
-/* 上のバーの、残り時間と解答した数 */
+/* 上のバーの、解答した数と点 */
 .ex-stat { grid-area: tabs; display: flex; align-items: baseline; gap: 20px; font-size: 13px; color: var(--ink2); white-space: nowrap; }
-.ex-stat b { margin: 0 4px; font-size: 17px; color: var(--ink); font-variant-numeric: tabular-nums; } .ex-stat .low b { color: var(--ng); }
+.ex-stat b { margin: 0 4px; font-size: 17px; color: var(--ink); font-variant-numeric: tabular-nums; }
 
 /* 大問の一覧 */
 .ex-list { grid-column: 1 / -1; justify-self: center; width: min(100%, 1044px); } .ex-list h2 { font-size: 32px; } .ex-list .lead { margin: 6px 0 22px; }
 .ex-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; } .ex-card { display: flex; flex-direction: column; min-height: 188px; padding: 22px 22px 20px; color: var(--ink); text-decoration: none; transition: background .2s; } .ex-card:hover { background: #fafafc; }
 .ex-card small { font-size: 13px; color: var(--ink2); } .ex-card h3 { margin: 2px 0 8px; font-size: 22px; line-height: 1.35; } .ex-card p { font-size: 13px; line-height: 1.6; color: var(--ink2); } .ex-card .st { margin-top: auto; padding-top: 14px; font-variant-numeric: tabular-nums; } .ex-card .st b { margin-right: 8px; font-size: 15px; color: var(--ink); }
 
-/* はじめの画面 */
-.ex-start { grid-column: 1 / -1; justify-self: center; width: min(100%, 560px); padding: 36px 36px 32px; } .ex-start h2 { font-size: 32px; line-height: 1.3; } .ex-start .lead { margin-top: 6px; }
-.ex-meta { display: flex; gap: 28px; margin: 22px 0 18px; font-size: 14px; color: var(--ink2); } .ex-meta b { margin-right: 4px; font-size: 32px; line-height: 1.2; color: var(--ink); font-variant-numeric: tabular-nums; }
-.ex-rule { margin-bottom: 24px; } .ex-rule li { padding-left: 1em; text-indent: -1em; } .ex-rule li::before { content: "・"; }
-.ex-go { display: flex; flex-wrap: wrap; gap: 10px; } .ex-go .btn { min-height: 48px; font-size: 16px; } .ex-go .main { min-width: 180px; } .ex-best { margin-top: 12px; font-size: 13px; color: var(--ink2); } .ex-org { margin-top: 20px; font-size: 12.5px; color: var(--ink2); }
+.ex-go { display: flex; flex-wrap: wrap; gap: 10px; } .ex-go .btn { min-height: 48px; font-size: 16px; } .ex-go .main { min-width: 180px; } .ex-list .ex-go { margin-top: 22px; } .ex-org { margin-top: 20px; font-size: 12.5px; color: var(--ink2); }
+
+/* 解答と解説の一覧。上は正解の表、下は左に問題、右に解説 */
+.ex-all { grid-column: 1 / -1; justify-self: center; width: min(100%, 1160px); } .ex-all > h2 { font-size: 32px; } .ex-all > .lead { margin: 6px 0 22px; } .ex-all > .ex-go { margin-top: 18px; }
+.ex-idx { padding: 4px 24px; } .ex-idx .r { display: grid; grid-template-columns: minmax(0, 1.7fr) repeat(5, minmax(0, 1fr)); gap: 0 12px; align-items: center; padding: 12px 0; } .ex-idx .r + .r { border-top: 1px solid var(--line2); } .ex-idx h3 { font-size: 16px; line-height: 1.4; } .ex-idx h3 small { display: block; font-size: 12px; font-weight: 400; color: var(--ink2); }
+.ex-idx a { display: grid; grid-template-columns: auto 1fr; gap: 0 8px; align-items: baseline; padding: 6px 8px; border-radius: var(--r-m); color: var(--ink); text-decoration: none; } .ex-idx a:hover { background: var(--bg); } .ex-idx a small, .ex-idx a span { font-size: 12px; color: var(--ink2); } .ex-idx a b { font-size: 18px; line-height: 1.3; } .ex-idx a span { grid-column: 1 / -1; line-height: 1.4; }
+.ex-all .ex-h { margin: 44px 0 14px; } .ex-all .ex-h h2 { font-size: 26px; } .ex-all .ex-h h2 small { margin: 0 10px 0 0; display: inline; font-size: 15px; font-weight: 400; } .ex-all .ex-h p { color: var(--ink2); }
+.ex-all .ex-q { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 400px); gap: 0 36px; align-items: start; } .ex-all .ex-q + .ex-q { margin-top: 16px; } .ex-all .ex-q > h3 { grid-column: 1 / -1; } .ex-all .ex-q > div { min-width: 0; } .ex-all .ex-why { margin-top: 0; } .ex-all .ex-why dd b { display: block; } .ex-o.still { cursor: default; } .ex-o.still:not(.good, .head):hover { background: var(--bg); } .pics .ex-o.still:not(.good):hover { background: #fff; }
 
 /* 問題 */
 .ex-paper { display: grid; gap: 16px; min-width: 0; }
-.ex-h { padding: 0 4px 4px; } .ex-h h2 { margin-bottom: 6px; font-size: 32px; } .ex-h small { display: block; font-size: 13px; color: var(--ink2); }
+.ex-h { padding: 0 4px 4px; } .ex-h .ex-go { margin-top: 12px; } .ex-h h2 { margin-bottom: 6px; font-size: 32px; } .ex-h small { display: block; font-size: 13px; color: var(--ink2); }
 .ex-q { padding: 26px 28px 28px; min-width: 0; } .ex-q > h3 { display: flex; align-items: baseline; gap: 10px; margin-bottom: 8px; font-size: 22px; } .ex-q > h3 small { font-size: 13px; font-weight: 400; color: var(--ink2); }
 .ex-text { margin-bottom: 18px; } .ex-text b { padding-bottom: 1px; border-bottom: 1.5px solid currentColor; }
 .ex-fig { margin: 0 0 20px; } .ex-fig > figcaption { margin-bottom: 8px; font-size: 14px; font-weight: 600; } .ex-fig .src { margin-top: 8px; font-size: 12px; line-height: 1.6; color: var(--ink2); }
@@ -68,9 +71,9 @@
 .ex-why { margin-top: 24px; } .ex-why h4 { margin-bottom: 8px; font-size: 17px; } .ex-why h4 b { margin-right: 12px; } .ex-why h4 .o { color: var(--ok); } .ex-why h4 .x { color: var(--ng); }
 .ex-why dl { margin: 14px 0 18px; } .ex-why dl div { display: grid; grid-template-columns: 2em 1fr; gap: 10px; padding: 9px 0; border-top: 1px solid var(--line2); font-size: 14px; line-height: 1.65; } .ex-why dt { font-weight: 600; text-align: center; } .ex-why dd b { margin-right: 10px; }
 
-@media (max-width: 960px) { .ex-cards { grid-template-columns: 1fr 1fr; } .ex { grid-template-columns: minmax(0, 1fr) 232px; gap: 14px; padding-inline: 14px; } .ex-sheet { padding: 16px 14px; } .ex-sheet .ms { gap: 2px; } }
+@media (max-width: 960px) { .ex-all .ex-q { grid-template-columns: minmax(0, 1fr); } .ex-all .ex-why { margin-top: 24px; } .ex-cards { grid-template-columns: 1fr 1fr; } .ex { grid-template-columns: minmax(0, 1fr) 232px; gap: 14px; padding-inline: 14px; } .ex-sheet { padding: 16px 14px; } .ex-sheet .ms { gap: 2px; } }
 @media (max-width: 760px) {
-  .ex { display: block; padding: 16px 14px 24px; } .ex-paper { gap: 12px; } .ex-h h2, .ex-start h2, .ex-list h2 { font-size: 26px; } .ex-cards { grid-template-columns: 1fr; gap: 10px; } .ex-card { min-height: 0; padding: 18px 18px 16px; } .ex-card h3 { font-size: 20px; } .ex-tab { font-size: 13px; } .ex-tab th, .ex-tab td { padding: 8px 5px; } .ex-tab thead th { font-size: 12px; } .strips .s { grid-template-columns: 1fr; gap: 2px; } .strips small { text-align: left; } .ex-opts.nums { gap: 6px; } .ex-start { padding: 26px 20px 24px; margin: 0 auto; } .ex-q, .ex-res { padding: 20px 16px 22px; }
+  .ex { display: block; padding: 16px 14px 24px; } .ex-paper { gap: 12px; } .ex-h h2, .ex-list h2, .ex-all > h2 { font-size: 26px; } .ex-all .ex-h h2 { font-size: 22px; } .ex-all .ex-h { margin-top: 36px; } .ex-all .ex-q + .ex-q { margin-top: 12px; } .ex-idx { padding: 2px 16px; } .ex-idx .r { grid-template-columns: repeat(5, 1fr); gap: 2px 4px; } .ex-idx h3 { grid-column: 1 / -1; } .ex-idx h3 small { display: inline; margin-right: 8px; } .ex-idx a { grid-template-columns: 1fr; padding: 6px 0; justify-items: center; } .ex-idx a span { display: none; } .ex-cards { grid-template-columns: 1fr; gap: 10px; } .ex-card { min-height: 0; padding: 18px 18px 16px; } .ex-card h3 { font-size: 20px; } .ex-tab { font-size: 13px; } .ex-tab th, .ex-tab td { padding: 8px 5px; } .ex-tab thead th { font-size: 12px; } .strips .s { grid-template-columns: 1fr; gap: 2px; } .strips small { text-align: left; } .ex-opts.nums { gap: 6px; } .ex-q, .ex-res { padding: 20px 16px 22px; }
   .ex-map { aspect-ratio: 1.35; } .ex-opts.pics { gap: 8px; } .pics .ex-o { padding: 8px 6px; } .ex-pyrs { gap: 6px; } .comb .ex-o { padding-inline: 10px; gap: 8px; font-size: 14px; } .ex-bars .r { gap: 8px; } .ex-bars .r > small { grid-column: 2 / -1; margin-top: -8px; } .ex-bars .r > .b { grid-column: 2 / -1; }
   /* 下に残る帯。番号を押すとその問いへ、選んだ番号は下に出る */
   .ex-sheet { position: sticky; top: auto; bottom: 0; z-index: 5; display: flex; align-items: center; gap: 10px; margin: 12px -14px 0; padding: 8px 14px calc(8px + env(safe-area-inset-bottom)); border-radius: 0; box-shadow: 0 -1px 0 var(--line2); } .ex-sheet h3, .ex-sheet .ms, .ex-end p { display: none; }
