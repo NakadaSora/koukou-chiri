@@ -1,5 +1,7 @@
 /* 気候区分のページだけの見た目（「まずこの5つ」のタブは start.css） */
 .lg { min-width: min-content; }      /* せまい画面で、記号が枠からはみ出して「すべて表示」にかくれないように */
+/* 乾燥限界の3つの式（B 乾燥帯の解説） */
+.r-calc { width: 100%; margin: 8px 0 9px; border-collapse: collapse; } .r-calc :is(th, td) { padding: 7px 0; border-top: 1px solid var(--line2); text-align: left; font-weight: 400; } .r-calc tr:last-child > * { border-bottom: 1px solid var(--line2); } .r-calc td { font-size: 16px; white-space: nowrap; }
 /* 中くらいの幅で、「すべて表示」まで1画面におさめる */
 @media (min-width: 761px) and (max-width: 1240px) { .legend { gap: 6px; } .lc { min-width: 40px; padding: 5px 4px; } .lc .code { font-size: 16px; } .lg-name.grp-b { padding: 0 6px; } }
 /* スマホの横では、選ぶ帯を1段にして地図を広くとる（地図の高さは unit.css） */
