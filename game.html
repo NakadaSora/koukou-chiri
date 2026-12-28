@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title>どこの都市？ | ドパ地理</title>
-<meta name="description" content="雨温図と、少しずつ強くなるヒントのカードから、世界の都市をあてる地理のゲーム。近いほど、カードが少ないほど高得点。">
+<meta name="description" content="雨温図と、少しずつ強くなるヒントのカードから、世界の都市をあてる地理のゲーム。毎日、全員が同じ5都市にいどむ。">
 <link rel="stylesheet" href="assets/css/site.css">
 <link rel="stylesheet" href="assets/css/unit.css">
 <link rel="stylesheet" href="assets/css/game.css">
@@ -43,6 +43,7 @@
     <li>輸出品は、CEPII の <a href="https://www.cepii.fr/CEPII/en/bdd_modele/bdd_modele_item.asp?id=37">BACI（V202601）</a>（<a href="https://www.etalab.gouv.fr/licence-ouverte-open-licence/">Etalab Open Licence 2.0</a>。Gaulier &amp; Zignago, 2010）から集計した2024年の値です。</li>
     <li>働く人の割合は、<a href="https://data.worldbank.org/indicator/SL.SRV.EMPL.ZS">世界銀行</a>（<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>。もとは国際労働機関 ILO の推計）の2025年の値です。</li>
     <li>世界での順位は、作物と羊毛が FAO の <a href="https://www.fao.org/faostat/en/#data/QCL">FAOSTAT</a>（CC BY 4.0）、天然ガスがアメリカ合衆国エネルギー情報局（EIA）、銅・リチウム・銀がアメリカ地質調査所（USGS）の Mineral Commodity Summaries 2026 によります。原油と鉄鉱石の輸出は、公開されている一覧から写した値です。くわしくは、<a href="agriculture.html">農業</a>と<a href="industry.html">資源と工業</a>のページの下にあります。</li>
+    <li>「今日の5都市」の人数と順位のために、点数を Google の Firestore に保存します。名前や連絡先は集めません。</li>
     <li>海岸線と国境は Natural Earth によります。国境は実効支配にもとづく線で、日本の教科書の表記と異なる所があります。</li>
   </ul>
 </footer>
@@ -55,6 +56,7 @@
 <script src="assets/js/common.js"></script>
 <script src="assets/js/geomap.js"></script>
 <script src="assets/js/climagraph.js"></script>
+<script src="assets/js/rank.js"></script>
 <script src="assets/js/game.js"></script>
 </body>
 </html>
