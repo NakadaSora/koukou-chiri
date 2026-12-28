@@ -17,19 +17,40 @@ window.CHIRI = (function () {
 
   /* ==== 入口のタブ「まずこの◯つ」 ====
    * どの単元も同じ形にする。地図は、できあがった .st-map に呼ぶ側が描く。
-   * o.items = [{ title, text, world（世界全体の地図か）, over（地図に重ねる HTML）, one（名前と説明を続けて書くか）,
+   * o.items = [{ title, text, world（世界全体の地図か）, over（地図に重ねる HTML）, lit（下の帯で光らせるもの。litUp を見る）, one（名前と説明を続けて書くか）,
    *              rows: [{ href, cls, mark, name, text }], go: { href, attr, text }, why: { fig, title, lead, rows: [[見出し, 文, 色か型]] } }] */
   const startSheet = (root, o) => {
     const row = r => `<li><a href="${r.href}"${r.cls ? ` class="${r.cls}"` : ''}>${r.mark || ''}<span><b>${r.name}</b>${r.text}</span></a></li>`;
     const why = w => `${w.fig}<div class="st-text st-why"><h4>${w.title}</h4><p>${fmt(w.lead)}</p><dl>${w.rows.map(([k, v, z]) => `<dt${z[0] === '#' ? ` style="--z:${z}"` : ` class="${z}"`}>${k}</dt><dd>${fmt(v)}</dd>`).join('')}</dl></div>`;
     root.innerHTML = `<h2>まずこの${o.items.length}つ</h2><p class="lead">${o.lead}</p>
-      <ol class="st">${o.items.map((t, i) => `<li class="box"><div class="st-fig"><div class="st-map${t.world ? ' world' : ''}" role="group" aria-label="${t.title}の${o.pic || '地図'}">${t.over || ''}</div></div>
+      <ol class="st">${o.items.map((t, i) => `<li class="box"><div class="st-fig"><div class="st-map${t.world ? ' world' : ''}" role="group" aria-label="${t.title}の${o.pic || '地図'}">${t.over || ''}</div>${t.lit ? `<div class="st-abc${t.lit[0].code ? '' : ' names'}" role="group" aria-label="光らせるものを選ぶ">${litBar(t.lit)}</div>` : ''}</div>
         <div class="st-text"><h3><i>${i + 1}</i>${t.title}</h3><p>${fmt(t.text)}</p>
         <ul${t.one ? ' class="one"' : ''}>${t.rows.map(row).join('')}</ul>
         ${t.go ? `<a class="st-go" href="${t.go.href}"${t.go.attr || ''}>${t.go.text || 'まとめて地図で見る'}</a>` : ''}</div>
         ${t.why ? why(t.why) : ''}</li>`).join('')}</ol>
       <div class="st-end"><p>${o.end}</p><a class="btn main" href="${o.next[0]}">${o.next[1]}</a></div>`;
     dressKeys(root);
+  };
+
+  /* 押すと光る図。下の帯か、図の中を押すと、その1つだけが光る。もう一度押すか、ほかの所を押すと全部にもどる。
+   * 帯は startSheet の lit = [{ id, name, color, code（大きく出す字。なくてよい）}]。色が3つ以上あって、どれがどこか見分けにくい図に付ける。
+   * o.light(id) 図を光らせる（null で全部）/ o.hit(e) 押した所の id / o.play 自動で光らせる順（true で帯の順）。
+   * 開いて最初に見える1つだけは、押せるとわかるように、見えたときに1回ずつ自動で光る */
+  const litName = s => s.replace(/（.*?）/g, '').replace(/[・の](?=.)/g, '$&<wbr>').replace('|', '<wbr>');
+  const litBar = L => L.map(x => `<button type="button" data-lit="${x.id}" aria-pressed="false" style="--z:${x.color};--zi:${inkOn(x.color)}">${x.code ? `<b class="code">${x.code}</b>` : ''}<span>${litName(x.name)}</span></button>`).join('');
+  let played = false;
+  const litUp = (el, o) => {
+    const box = el.nextElementSibling, all = () => $$('button', box); let now = null, timers = [], used = false;
+    const light = id => { now = id; o.light(id); all().forEach(b => b.setAttribute('aria-pressed', b.dataset.lit === id)); };
+    const press = id => { used = true; timers.forEach(clearTimeout); light(id === now ? null : id); };
+    box.onclick = e => { const b = e.target.closest('button'); if (b) press(b.dataset.lit); };
+    el.classList.add('tap'); el.addEventListener('click', e => { if (!e.target.closest('.map-ui, .map-key')) press(o.hit(e) || null); });
+    const play = o.play || !played; played = true;
+    if (play && !matchMedia('(prefers-reduced-motion: reduce)').matches) new IntersectionObserver((E, ob) => {
+      if (!E.some(x => x.isIntersecting)) return; ob.disconnect(); if (used) return;
+      timers = (Array.isArray(play) ? play : all().map(b => b.dataset.lit)).concat(null).map((id, i) => setTimeout(light, 900 + i * 950, id));
+    }, { threshold: .6 }).observe(el);
+    return { set(L) { timers.forEach(clearTimeout); used = true; now = null; box.innerHTML = litBar(L); } };      // 図の中身を切り替えたとき、帯も入れかえる
   };
 
   /* ==== グループ（熱帯、自給的農業など）の全体の説明へ行く入口 ====
@@ -189,5 +210,5 @@ window.CHIRI = (function () {
   /* 国名の札を置く位置と、地図を寄せる位置（農業、資源と工業で使う） */
   const AT = { CN: [103, 35], IN: [79, 22], US: [-99, 40], BR: [-53, -9], RU: [95, 62], CA: [-105, 57], AU: [134, -25], AR: [-65, -36], UA: [31.5, 49], FR: [2.5, 46.8], DE: [10.4, 51], ID: [114, -2.5], VN: [107.5, 15], TH: [101, 15.5], BD: [90, 24], PK: [69, 30], MM: [96, 21], CI: [-5.6, 7.4], GH: [-1, 8], NG: [8, 9.6], CM: [12.6, 5.6], CD: [23, -3], ET: [39.5, 8.6], KE: [38, .6], UG: [32.4, 1.4], CO: [-73, 4], EC: [-78.4, -1.4], GT: [-90.3, 15.6], CR: [-84, 10], PH: [122.5, 12], MY: [102.2, 4], LK: [80.7, 7.6], TR: [35, 39], ES: [-3.6, 40], IT: [12.6, 42.8], PT: [-8.2, 39.6], GR: [22, 39.4], TN: [9.4, 34.4], MA: [-6.4, 32], EG: [29.6, 26.6], SA: [45, 24], IR: [54, 32.6], DZ: [3, 28], IQ: [43.4, 33], UZ: [63.6, 41.6], KZ: [67, 48], PL: [19.4, 52], NL: [5.4, 52.3], NZ: [171.6, -43.4], ZA: [24, -30], MX: [-102, 24], PY: [-58.4, -23.4], CL: [-71, -33], UY: [-56, -33], KH: [105, 12.6], DK: [9.4, 56], TZ: [35, -6.4], AE: [54.4, 24], JP: [138, 36.5], BE: [4.6, 50.6], RO: [25, 46], BJ: [2.3, 9.6], NP: [84, 28.3], PG: [143.8, -6.4], GN: [-11, 10.6], JM: [-77.3, 18.1], BO: [-64.8, -17], ZM: [27.6, -14], ZW: [29.8, -19], BW: [24, -22], AO: [17.6, -12.4], KW: [47.6, 29.3], QA: [51.2, 25.3], OM: [57, 21], NO: [9, 61.4], SE: [15.4, 62.4], FI: [26, 63.4], VE: [-66, 7], RW: [29.9, -2], MN: [103.6, 46.8], CZ: [15.4, 49.8], SK: [19.4, 48.7], HU: [19.3, 47.1], BG: [25.2, 42.7], KR: [127.8, 36.3], KP: [126.8, 40], TW: [121, 23.7], IS: [-18.6, 65], GB: [-1.8, 53], IE: [-8, 53.2], CH: [8.2, 46.8], AT: [14.2, 47.6], TM: [59.4, 39], LY: [17.4, 27], MR: [-10.4, 20.2], NC: [165.5, -21.4], MG: [46.6, -19.4], BH: [50.5, 26], CU: [-79, 21.8], LA: [103, 18.8], SI: [14.8, 46.1], SG: [103.8, 1.3], HK: [114.2, 22.3], LS: [28.3, -29.6], NA: [17, -22], NE: [9, 17], ML: [-3, 17], CG: [15, -1], GA: [11.6, -.6], AZ: [47.6, 40.4], SY: [38.4, 35], JO: [36.4, 31.2], BY: [28, 53.6], RS: [20.8, 44.2], GE: [43.4, 42.2], KG: [74.6, 41.4], TJ: [71, 38.6], BT: [90.4, 27.4], MZ: [36, -16], SD: [30, 15.6] };
 
-  return { $, $$, sum, sign, fmt, inkOn, latlon, shuffle, same, store, dressKeys, startSheet, groupBtn, groupUp, groupHead, goRow, pickRow, PICK_NOTE, tourList, panelTop, showFig, covered, tidyTags, AT };
+  return { $, $$, sum, sign, fmt, inkOn, latlon, shuffle, same, store, dressKeys, startSheet, litUp, groupBtn, groupUp, groupHead, goRow, pickRow, PICK_NOTE, tourList, panelTop, showFig, covered, tidyTags, AT };
 })();

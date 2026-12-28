@@ -1,7 +1,7 @@
 /* 気候区分のページ */
 (function () {
   'use strict';
-  const { $, $$, sum, sign, fmt, inkOn, latlon, shuffle, same, store, dressKeys, tourList, panelTop, showFig, groupBtn, groupUp, groupHead, goRow, pickRow, PICK_NOTE, startSheet } = window.CHIRI;
+  const { $, $$, sum, sign, fmt, inkOn, latlon, shuffle, same, store, dressKeys, tourList, panelTop, showFig, groupBtn, groupUp, groupHead, goRow, pickRow, PICK_NOTE, startSheet, litUp } = window.CHIRI;
   const { zones: Z, groups: G, tours } = window.CLIMATE, S = window.STATIONS, share = window.CLIMATE_ZONES.share;
   const CODES = Object.keys(Z), groupOf = c => G.find(g => g.codes.includes(c));
   const colors = {}; CODES.forEach(c => { colors[c] = Z[c].color; });
@@ -175,7 +175,7 @@
 
   const FIGS = { cell: cellFig, turn: turnFig };
 
-  /* 選ぶ操作はなく、上から読むだけの1枚。図は地図の部品をそのまま使う（動かせない小さな地図） */
+  /* 上から読むだけの1枚。図は地図の部品をそのまま使う（動かせない小さな地図）。1つ目の図だけ、A〜E を押すと気候帯が光る */
   function renderStart() {
     const F = window.CLIMATE.first, byGroup = Object.fromEntries(CODES.map(c => [c, groupOf(c).color]));
     const row = (href, id, name, text) => ({ href, mark: `<span class="tag" style="${zs(id)}">${id}</span>`, name, text });
@@ -184,6 +184,7 @@
       items: F.map(t => ({
         title: t.title, text: t.text, world: !t.zoom, one: !t.codes.length,
         over: t.season ? '<div class="map-ui ui-season"><button type="button" data-st="-1" aria-pressed="false">1月</button><button type="button" data-st="1" aria-pressed="true">7月</button></div>' : '',
+        lit: t.codes.length ? null : G.map(g => ({ id: g.id, code: g.id, name: g.name, color: g.color })),
         rows: t.codes.length ? t.codes.map(c => row('#map/' + c, c, Z[c].name, t.say ? t.say[c] : Z[c].catch)) : G.map(g => row('#map/' + g.codes.join('+'), g.id, g.name, fmt(g.rule))),
         go: t.codes.length > 1 && !t.say ? { href: '#map/' + CODES.filter(c => t.codes.includes(c)).join('+') } : null,
         why: t.why ? { fig: `<div class="st-fig">${FIGS[t.why.fig]()}</div>`, title: t.why.title, lead: t.why.lead, rows: t.why.rows.map(([k, v], j) => [k, v, t.winds ? WIND[j ? 'west' : 'trade'] : j ? 'hi' : 'lo']) } : null
@@ -192,7 +193,9 @@
     });
     $$('.st-map').forEach((el, i) => {
       const t = F[i], m = new GeoMap(el, { zones: window.CLIMATE_ZONES, colors, interactive: false, active: t.codes.length ? t.codes : null, center: t.center, zoom: t.zoom || 1 });
-      if (!t.codes.length) m.setColors(byGroup, true);
+      if (!t.codes.length) {      // 自動で光るのは、緯度にそって並ぶ A・C・D・E だけ。赤道から極への順
+        m.setColors(byGroup, true); litUp(el, { light: id => m.setActive(id && G.find(g => g.id === id).codes), hit: e => { const c = m.hitAt(e).code; return c && groupOf(c).id; }, play: ['A', 'C', 'D', 'E'] });
+      }
       m.season = m.seasonNow = t.season || 0;      // 0 は1年の平均の位置。1月と7月を見くらべるのは4つ目だけ
       if (t.layers) Object.keys(t.layers).forEach(n => m.show(n, true));
       if (t.winds) { m.setFlows(WINDS); m.setMotion([], WIND_NAMES); m.show('motion', true); }

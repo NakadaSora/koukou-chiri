@@ -1,7 +1,7 @@
 /* 小地形のページ */
 (function () {
   'use strict';
-  const { $, $$, fmt, inkOn, shuffle, same, store, dressKeys, tourList, panelTop, showFig, startSheet, groupBtn, groupUp, groupHead, goRow, pickRow, PICK_NOTE } = window.CHIRI;
+  const { $, $$, fmt, inkOn, shuffle, same, store, dressKeys, tourList, panelTop, showFig, startSheet, litUp, groupBtn, groupUp, groupHead, goRow, pickRow, PICK_NOTE } = window.CHIRI;
   const T = window.TERRAIN, U = T.units, S = T.scenes, G = T.groups, K = T.kinds, STEPS = window.STEPS, stepSvg = window.stepSvg;
   const CODES = Object.keys(U), KEYS = Object.keys(S), inScene = s => CODES.filter(c => U[c].scene === s), groupOf = c => G.find(g => g.codes.includes(c));
   const colors = Object.fromEntries(CODES.map(c => [c, U[c].color])), zs = h => `--z:${h};--zi:${inkOn(h)}`, full = c => U[c].full || U[c].name;
@@ -21,10 +21,12 @@
   let goTour = null, clean = false;      // 入口から開くとき。見どころの番号と、前に選んだものを消すかどうか
   function renderStart() {
     const F = T.first, row = ([k, text]) => { const g = G.find(x => x.id === k), codes = g ? g.codes : [k], c = codes[0]; return { href: `#${U[c].scene}/${codes.join('+')}`, cls: 'st-c', mark: `<i style="--z:${U[c].color}"></i>`, name: g ? g.name : U[c].name, text }; };
+    /* 押すと光る地形。横の一覧と同じまとまりにする。図にない地形が一覧にあるときは、光っている地形を1つずつ */
+    const lit = t => { const L = t.rows.map(([k]) => { const g = G.find(x => x.id === k), codes = (g ? g.codes : [k]).filter(c => t.on.includes(c)); return { id: k, name: g ? g.name : U[k].name, color: codes[0] && U[codes[0]].color, codes }; }); return L.every(x => x.codes.length) ? L : t.on.map(c => ({ id: c, name: U[c].name, color: U[c].color, codes: [c] })); };
     startSheet($('#start'), {
       pic: '図', lead: `小地形は全部で${CODES.length}。1つずつ覚える前に、水・海・氷がどうやって地形をつくるかを、${F.length}つだけ見ておく。`,
       items: F.map(t => ({
-        title: t.title, text: t.text, rows: t.rows.map(row), go: { href: t.go[0], text: t.go[1], attr: t.go[2] == null ? '' : ` data-go="${t.go[2]}"` },
+        title: t.title, text: t.text, lit: lit(t), rows: t.rows.map(row), go: { href: t.go[0], text: t.go[1], attr: t.go[2] == null ? '' : ` data-go="${t.go[2]}"` },
         why: t.why && Object.assign({}, t.why, { fig: `<div class="st-figs">${t.why.figs.map(([k, i, cap]) => `<figure${STEPS[k].frames[i][2] ? ' class="wide"' : ''}><figcaption>${cap}</figcaption>${stepSvg(k, i)}</figure>`).join('')}</div>` })
       })),
       end: `ここまでは入口。${CODES.length}の地形のでき方、地形図での見え方、日本と世界の例は、「河川」から「カルスト」までのタブにある。`, next: ['#river', '河川をひらく']
@@ -34,7 +36,10 @@
     const maps = $$('.st-map'), draw = i => {
       if (i === maps.length) return;
       const t = F[i], r = new Relief(maps[i], { scene: window.RELIEF_SCENES[t.scene](), colors, interactive: false, active: t.on, level: t.level || 0 });
-      ready.add(t.scene); r.setLabels((t.names || t.on.map(c => [c])).map(([c, text, side]) => { const l = labelsOf(t.scene).find(x => x.code === c); return Object.assign(l, text ? { text } : {}, side ? { side } : {}); })); $$('.rl', maps[i]).forEach(b => { b.tabIndex = -1; }); setTimeout(draw, 20, i + 1);
+      ready.add(t.scene); const X = lit(t), tags = (t.names || t.on.map(c => [c])).map(([c, text, side]) => { const l = labelsOf(t.scene).find(x => x.code === c); return Object.assign(l, text ? { text } : {}, side ? { side } : {}); });
+      const label = L => { r.setLabels(L); $$('.rl', maps[i]).forEach(b => { b.tabIndex = -1; }); }; label(tags);
+      litUp(maps[i], { light: id => { const x = X.find(q => q.id === id); r.setActive(x ? x.codes : t.on); label(x ? tags.filter(l => x.codes.includes(l.code)) : tags); }, hit: e => { const c = r.hitAt(e), x = X.find(q => q.codes.includes(c)); return x && x.id; } });
+      setTimeout(draw, 20, i + 1);
     };
     setTimeout(draw, 40, 0);
   }

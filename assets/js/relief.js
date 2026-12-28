@@ -111,6 +111,8 @@
       return hit;
     }
 
+    hitAt(e) { const r = this.box.getBoundingClientRect(); return this.pickAt(e.clientX - r.left, e.clientY - r.top); }
+
     /* ---- 内部 ---- */
     _scene(s) { this.sc = s; this.C = new Uint8ClampedArray(s.NX * s.NY * 3); this.H = null; }
     _view(W, H) {

@@ -1,7 +1,7 @@
 /* 民族・宗教・国家のページ */
 (function () {
   'use strict';
-  const { $, $$, fmt, inkOn, shuffle, same, store, dressKeys, tourList, panelTop, showFig, startSheet, groupBtn, groupUp, groupHead, goRow, covered, AT } = window.CHIRI;
+  const { $, $$, fmt, inkOn, shuffle, same, store, dressKeys, tourList, panelTop, showFig, startSheet, litUp, groupBtn, groupUp, groupHead, goRow, covered, AT } = window.CHIRI;
   const D = window.CULT, W = window.COUNTRIES, N = W.names, ZN = window.CULTURE_ZONES, fig = window.cultFig, SS = window.seaSection;
   const F = D.faith, L = D.lang, O = D.off, NA = D.nation, U = D.union, S = D.sea, J = D.isles;
   const FC = D.faithGroups.flatMap(g => g.codes), LC = D.langGroups.flatMap(g => g.codes), NC = D.nationGroups.flatMap(g => g.codes), UC = D.unionGroups.flatMap(g => g.codes);
@@ -28,12 +28,20 @@
   function renderStart() {
     const T = D.first, figs = (L, cls) => `<div class="st-figs${cls || ''}">${L.map(k => `<figure><figcaption>${fig.title(k)}</figcaption>${fig(k)}</figure>`).join('')}</div>`;
     const row = ([href, text]) => { const [m, a] = href.slice(1).split('/'), g = D.faithGroups.find(x => x.codes.length > 1 && x.codes.join('+') === a), c = a.split('+')[0], x = DICT[m][c]; return { href, cls: 'st-c', mark: `<i style="--z:${x.color}"></i>`, name: g ? g.name : x.name, text: fmt(text) }; };
+    /* 押すと光るもの。codes は、宗教・語族・民族問題なら地図の区分、公用語と国家群なら国。says は一緒に残す地図の文字 */
+    const issueOf = s => D.issues.find(q => q.n.includes(s) || s.includes(q.n)), lit = (t, k) => {
+      if (k === 'faith') return t.rows.map(([href]) => { const codes = href.split('/')[1].split('+'), g = D.faithGroups.find(x => same(x.codes, codes)); return { id: codes[0], name: g ? g.name : F[codes[0]].name, color: F[codes[0]].color, codes }; });
+      if (k === 'lang') return t.names.map(([, , s]) => { const g = D.langGroups.find(x => x.name === s), codes = g ? g.codes : [Object.keys(L).find(x => L[x].name === s)]; return { id: codes[0], name: s, color: L[codes[0]].color, codes }; });
+      if (k === 'off') return D.offOrder.map(x => ({ id: x, name: O[x].name, color: O[x].color, codes: speak(x).filter(q => langsOf(q)[0] === x) }));
+      if (k === 'nation') return Object.keys(NA).map(x => ({ id: x, name: NA[x].name.replace('ない', 'ない|').replace('支配', '支配|'), color: NA[x].color, codes: D.issues.filter(q => q.g === x).map(q => q.id), says: t.names.filter(n => issueOf(n[2]).g === x) })).filter(x => x.codes.length);
+      return k === 'union' ? D.unionGroups[0].codes.map(u => ({ id: u, name: U[u].name, color: U[u].color, codes: members(u) })) : null;
+    };
     startSheet($('#start'), {
       pic: '図', lead: `宗教、言語、民族問題、国家群は、どれも覚える名前が多い。先に、なぜそうなったのかを${T.length}つだけ見ておく。`,
       items: T.map(t => ({
         title: t.title, text: t.text, world: t.map !== 'figs', rows: t.rows.map(row), go: { href: t.go[0], text: t.go[1], attr: ` data-go="${t.go[2]}"` },
         over: t.map === 'lang' ? '<div class="map-ui ui-season"><button type="button" data-sm="lang" aria-pressed="true">語族</button><button type="button" data-sm="off" aria-pressed="false">公用語</button></div>' : '',
-        why: t.why && Object.assign({}, t.why, { fig: figs(t.why.figs) })
+        lit: lit(t, t.map), why: t.why && Object.assign({}, t.why, { fig: figs(t.why.figs) })
       })),
       end: 'ここまでは入口。宗派や語族、24の民族問題、国家群の加盟国、日本のまわりの海は、それぞれのタブにある。', next: ['#faith', '宗教の地図をひらく']
     });
@@ -48,8 +56,11 @@
         return [W, c, on];
       };
       const [z, c, on] = show(t.map), m = new GeoMap(el, Object.assign(o, { zones: z, colors: c, active: on || undefined, muted: on ? NONE : '#3a5868' })), says = L => m.setMotion([], L.map(([lon, lat, text]) => ({ lon, lat, text, dodge: true })));
-      m.show('grid', false); m.show('motion', true); m.show('border', !!on); if (t.flows) m.setFlows(t.flows.map(n => D.spread[n]).map(x => ({ from: x.from, to: x.to, color: '#ffffff', w: 2.6 }))); says(t.names);
-      if (t.map === 'lang') el.addEventListener('click', e => { const b = e.target.closest('[data-sm]'); if (!b) return; const k = b.dataset.sm, [a, q, n] = show(k); m.setMuted(n ? NONE : '#3a5868'); m.setZones(a, q, true); m.setActive(n); says(k === 'off' ? t.off : t.names); $$('[data-sm]', el).forEach(x => x.setAttribute('aria-pressed', x === b)); });
+      m.show('grid', false); m.show('motion', true); m.show('border', !!on); says(t.names);
+      const ways = codes => { if (t.flows) m.setFlows(t.flows.map(n => D.spread[n]).filter(x => !codes || x.of.some(c => codes.includes(c))).map(x => ({ from: x.from, to: x.to, color: '#ffffff', w: 2.6 }))); }; ways();
+      let kind = t.map, X = lit(t, kind), every = on;      // 言葉の地図は、語族と公用語で光らせるものが入れかわる
+      const bar = litUp(el, { light: id => { const x = X.find(q => q.id === id), T = kind === 'off' ? t.off : t.names; m.setActive(x ? x.codes : every); says(!x ? T : x.says || T.filter(n => n[2] === x.name)); ways(x && x.codes); }, hit: e => { const c = m.hitAt(e).code, x = X.find(q => q.codes.includes(c)); return x && x.id; } });
+      if (t.map === 'lang') el.addEventListener('click', e => { const b = e.target.closest('[data-sm]'); if (!b) return; const k = b.dataset.sm, [a, q, n] = show(k); m.setMuted(n ? NONE : '#3a5868'); m.setZones(a, q, true); m.setActive(n); says(k === 'off' ? t.off : t.names); kind = k; every = n; X = lit(t, k); bar.set(X); $$('[data-sm]', el).forEach(x => x.setAttribute('aria-pressed', x === b)); });
     });
   }
 

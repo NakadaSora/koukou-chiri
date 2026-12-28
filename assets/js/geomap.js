@@ -244,6 +244,11 @@
       this.goal = { lon: g.lon, y: g.y, zoom: Math.max(this.z0, Math.min(14, g.zoom * f)) };
       this._kick();
     }
+    /* 動かせない小さな地図で、押した所の区分・境界線・記号 */
+    hitAt(e) {
+      const r = this.el.getBoundingClientRect(), p = [e.clientX - r.left, e.clientY - r.top];
+      return { code: this.codeAt(this.lon + (p[0] - this.w / 2) / this.k, this.y + (p[1] - this.h / 2) / this.k), line: (this.lineAt(p, 15) || {}).t, sym: this.symbolAt(p, 15) };
+    }
     codeAt(lon, y) {
       const x = mod(lon + 180, 360) - 180, c = this.b;
       c.save(); c.setTransform(1, 0, 0, 1, 0, 0);

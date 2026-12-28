@@ -1,7 +1,7 @@
 /* 大地形のページ */
 (function () {
   'use strict';
-  const { $, $$, sum, fmt, inkOn, latlon, shuffle, same, store, dressKeys, tourList, panelTop, showFig, startSheet, groupBtn, groupUp, groupHead, goRow, pickRow, PICK_NOTE } = window.CHIRI;
+  const { $, $$, sum, fmt, inkOn, latlon, shuffle, same, store, dressKeys, tourList, panelTop, showFig, startSheet, litUp, groupBtn, groupUp, groupHead, goRow, pickRow, PICK_NOTE } = window.CHIRI;
   const L = window.LANDFORM, U = L.units, G = L.groups, P = L.plates, PL = window.PLATES, share = window.LANDFORM_ZONES.share, section = window.section;
   const CODES = Object.keys(U), ZONES = CODES.filter(c => !U[c].line), EDGES = CODES.filter(c => U[c].line), PCODES = Object.keys(P);
   const groupOf = c => G.find(g => g.codes.includes(c)), pick1 = (o, f) => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, f(v)]));
@@ -28,12 +28,13 @@
   function renderStart() {
     const F = L.first, group = id => G.find(g => g.id === id);
     const row = t => ([k, name, text, href]) => Object.assign({ href, name, text }, t.map === 'res' ? { cls: 'st-s', mark: mk(L.resources[k].shape, L.resources[k].color) } : U[k] ? { cls: 'st-l', mark: `<span class="smp">${sample(k)}</span>` } : { cls: 'st-c', mark: `<i style="--z:${group(k) ? group(k).color : k}"></i>` });
+    const lit = t => t.three || ['quake', 'age', 'res'].includes(t.map) ? t.rows.map(([k, name, , href]) => ({ id: k, name, color: (U[k] || group(k) || L.resources[k]).color, codes: href.split('/')[1].split('+') })) : null;
     startSheet($('#start'), {
       lead: `大地の区分は${ZONES.length}つ、プレートの境界は${EDGES.length}つ。1つずつ覚える前に、地形・地震・資源がどうつながるかを、${F.length}つだけ見ておく。`,
       items: F.map(t => ({
         title: t.title, text: t.text, world: !t.view, rows: t.rows.map(row(t)), go: t.go && { href: t.go[0], text: t.go[1], attr: t.tour == null ? '' : ` data-go="${t.tour}"` },
         over: t.map === 'quake' ? `<div class="map-key low"><span>${mk('tri', '#ff5a3c')}火山</span><span>${mk('dot', '#e0147a')}大地震</span></div>` : '',
-        why: t.why && { title: t.why.title, lead: t.why.lead, rows: t.why.rows, fig: `<div class="st-figs">${t.why.figs.map(k => `<figure><figcaption>${FIG[k]}</figcaption>${section(k)}</figure>`).join('')}</div>` }
+        lit: lit(t), why: t.why && { title: t.why.title, lead: t.why.lead, rows: t.why.rows, fig: `<div class="st-figs">${t.why.figs.map(k => `<figure><figcaption>${FIG[k]}</figcaption>${section(k)}</figure>`).join('')}</div>` }
       })),
       end: `ここまでは入口。造山帯や境界の地形・資源・代表的な場所は「造山帯と境界」に、${PCODES.length}枚のプレートは「プレート」にある。`, next: ['#map', '造山帯と境界をひらく']
     });
@@ -45,8 +46,13 @@
       if (t.map === 'plate') { const main = ['PA', 'EU', 'AF', 'AU', 'NA'].concat(el.clientWidth < 480 ? [] : ['SA', 'NZ', 'AN']);      // 小さな地図では、大きなプレートだけ名前と矢印を1つずつ
         m.setMotion(main.map(c => MOTION[0].filter(a => a.code === c && !a.zoom)[c === 'AF' ? 1 : 0]), main.map(c => MOTION[1].find(n => n.code === c))); m.show('motion', true); }
       if (t.map === 'age' || t.map === 'res') { m.showLines([]); m.setColors(Object.fromEntries(ZONES.map(c => [c, groupOf(c).color])), true); }
-      if (t.map === 'res') m.setSymbols(Object.values(L.resources).flatMap(r => r.list.map(([name, lon, lat]) => ({ name, lon, lat, shape: r.shape, color: r.color, quiet: true }))));
+      const ores = t.map === 'res' ? Object.entries(L.resources).flatMap(([id, r]) => r.list.map(([name, lon, lat]) => ({ id, name, lon, lat, shape: r.shape, color: r.color, quiet: true }))) : null; if (ores) m.setSymbols(ores);
       if (t.map === 'quake') m.setSymbols(L.volcanoes.map(([name, lon, lat]) => ({ name, lon, lat, shape: 'tri', color: '#ff5a3c', quiet: true })).concat(L.quakes.map(([name, lon, lat, q]) => ({ name, lon, lat, shape: 'dot', size: .75 + (parseFloat(q.slice(1)) - 7) * .34, color: '#e0147a', quiet: true }))));
+      const X = lit(t); if (!X) return;      // 境界は線、大地の古さは面、資源は記号とその大地を光らせる
+      litUp(el, {
+        light: id => { const x = X.find(q => q.id === id), c = x ? x.codes : null; if (t.map === 'edge' || t.map === 'quake') return m.setLines(c); m.setActive(c); if (ores) m.setSymbols(ores.filter(q => !x || q.id === id)); },
+        hit: e => { const h = m.hitAt(e); if (ores && h.sym) return h.sym.id; const c = t.map === 'edge' || t.map === 'quake' ? h.line : h.code, x = X.find(q => q.codes.includes(c)); return x && x.id; }
+      });
     });
   }
 

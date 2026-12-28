@@ -1,7 +1,7 @@
 /* 人口と都市のページ */
 (function () {
   'use strict';
-  const { $, $$, fmt, inkOn, latlon, sign, shuffle, store, dressKeys, tourList, panelTop, showFig, covered, startSheet, AT } = window.CHIRI;
+  const { $, $$, fmt, inkOn, latlon, sign, shuffle, store, dressKeys, tourList, panelTop, showFig, covered, startSheet, litUp, AT } = window.CHIRI;
   const D = window.POPU, S = window.POPS.s, W = window.COUNTRIES, N = W.names, C = window.CITIES, PY = window.PYRAMID, fig = window.popFig, Town = window.Town;
   const T = D.types, I = D.ind, Z = D.zones, SC = D.scenes, K = D.kinds, NOW = 2025, calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const INDS = D.indGroups.flatMap(g => g.codes), KINDS = D.kindGroups.flatMap(g => g.codes), zs = h => `--z:${h};--zi:${inkOn(h)}`, SHORT = { HK: 'ホンコン', MO: 'マカオ' }, nm = c => SHORT[c] || N[c] || c;
@@ -28,7 +28,7 @@
     startSheet($('#start'), {
       pic: '図', lead: `人口の指標、都市の種類と用語は、どれも「増える、移る、集まる」のどれかの話。1つずつ覚える前に、そのしくみを${F.length}つだけ見ておく。`,
       items: F.map(t => ({
-        title: t.title, text: t.text, world: t.map === 'ind', over: t.map === 'ind' ? key(t.ind) : '',
+        title: t.title, text: t.text, world: t.map === 'ind', over: t.map === 'ind' ? key(t.ind) : '', lit: t.map === 'town' ? t.labels.map(c => ({ id: c, name: zname(t.scene, c), color: Z[c].color })) : null,
         rows: t.rows.map(([href, name, text], _, all) => { const col = h => { const [, a, b] = h.split('/'); return b ? Z[b].color : T[a] ? T[a].color : ''; }, c = all.every(r => col(r[0])) && col(href); return c ? { href, cls: 'st-c', mark: `<i style="--z:${c}"></i>`, name, text } : { href, cls: 'st-only', name, text }; }),
         go: { href: t.go[0], text: t.go[1], attr: ` data-go="${t.go[2]}"` },
         why: t.why && Object.assign({}, t.why, { fig: `<div class="st-figs">${t.why.figs.map(k => `<figure><figcaption>${fig.title(k)}</figcaption>${fig(k)}</figure>`).join('')}</div>` })
@@ -41,7 +41,7 @@
       if (t.map === 'pyr') { el.classList.add('st-pyr'); el.innerHTML = t.lands.map(([k, s]) => `<figure><b class="key">${T[s].name}</b>${PY.svg(PY.get(k, NOW), { max: 9, label: `${nm(k)}の${NOW}年の人口ピラミッド` })}<figcaption>${nm(k)}<small>${NOW}年</small></figcaption></figure>`).join(''); dressKeys(el); return; }
       if (t.map === 'town') {
         const w = new Town(el, { colors: Object.fromEntries(Object.entries(Z).map(([k, v]) => [k, v.color])), interactive: false }), sc = SC[t.scene];
-        w.setScene(t.scene, t.t); w.setLabels(t.labels.map(c => ({ code: c, text: zname(t.scene, c), i: sc.at[c][0], j: sc.at[c][1], left: (sc.left || []).includes(c) }))); $$('.tw', el).forEach(b => { b.tabIndex = -1; }); dressKeys(el); return;
+        w.setScene(t.scene, t.t); w.setLabels(t.labels.map(c => ({ code: c, text: zname(t.scene, c), i: sc.at[c][0], j: sc.at[c][1], left: (sc.left || []).includes(c) }))); $$('.tw', el).forEach(b => { b.tabIndex = -1; }); dressKeys(el); litUp(el, { light: id => w.setActive(id ? [id] : []), hit: e => { const c = w.hitAt(e); return t.labels.includes(c) ? c : null; } }); return;
       }
       const c = base(), on = LANDS.filter(k => { const v = val(t.ind, k, NOW); if (v != null) c[k] = colorOf(t.ind, v); return v != null; }), m = new GeoMap(el, { interactive: false, tint: 0, zones: W, colors: c, active: on, muted: NONE, center: [155, 10], zoom: 1, avoid: () => covered(el) });
       m.show('grid', false); m.show('border', true); m.show('motion', true); if (t.flows) m.setFlows(D.flows.map(f => Object.assign({ color: '#ffffff' }, f)));

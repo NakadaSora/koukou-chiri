@@ -1,7 +1,7 @@
 /* 貿易と交通のページ */
 (function () {
   'use strict';
-  const { $, $$, fmt, inkOn, shuffle, store, dressKeys, tourList, panelTop, showFig, covered, startSheet, AT } = window.CHIRI;
+  const { $, $$, fmt, inkOn, shuffle, store, dressKeys, tourList, panelTop, showFig, covered, startSheet, litUp, AT } = window.CHIRI;
   const D = window.TRD, W = window.COUNTRIES, N = W.names, T = window.TRADE, GF = window.GOODS_FLOW, TOP = window.TRADE_TOP, NS = window.NET_STATS, SH = window.SHOP, fig = window.tradeFig, FF = window.flowFig;
   const LC = D.types.flatMap(t => t.codes), GC = D.goodsGroups.flatMap(g => g.codes), MC = D.moveGroups.flatMap(g => g.codes), XC = D.netGroups.flatMap(g => g.codes), RC = D.trips.flatMap(t => t.codes);
   const SHORT = { US: 'アメリカ', HK: 'ホンコン', CF: '中央アフリカ共和国' }, nm = c => c === '--' ? 'その他' : SHORT[c] || N[c] || c, zs = h => `--z:${h};--zi:${inkOn(h)}`, NONE = '#2e4a59', PICK = '#ffd35c', PALE = '#8fb6c6';
@@ -44,10 +44,11 @@
       return { href, cls: 'st-c', mark: `<i style="--z:${c}"></i>`, name: m === 'trade' ? D.item[b] : p ? p.n : DICT[m][a].name, text: fmt(text) };
     };
     const key = x => { const d = D.net[x], u = d.unit; return `<div class="map-key low"><span class="cap">${d.full}（${u}）</span>${d.cut.concat(0).map((c, i) => `<span><i class="sq" style="--z:${mixc(d.color, NONE, FADE[i])}"></i>${i < d.cut.length ? c + '〜' : d.cut[i - 1] + '未満'}</span>`).join('')}</div>`; };
+    const lit = t => t.map === 'top' ? D.famOrder.map(k => ({ id: k, name: D.fam[k].name, color: D.fam[k].color, on: Object.keys(TOP).filter(x => topOf(x)[0] === k) })) : null;
     startSheet($('#start'), {
       pic: '図', lead: `国、品目、港、海峡と、貿易と交通は覚える名前が多い。先に、物と人と情報がどう動くのかを${F.length}つだけ見ておく。`,
       items: F.map(t => ({
-        title: t.title, text: t.text, world: t.map !== 'flow', rows: t.rows.map(row), over: t.code === 'net' ? key('net') : '', go: { href: t.go[0], text: t.go[1], attr: ` data-go="${t.go[2]}"` },
+        title: t.title, text: t.text, world: t.map !== 'flow', rows: t.rows.map(row), over: t.code === 'net' ? key('net') : '', lit: lit(t), go: { href: t.go[0], text: t.go[1], attr: ` data-go="${t.go[2]}"` },
         why: t.why && Object.assign({}, t.why, { fig: `<div class="st-figs">${t.why.figs.map(k => `<figure><figcaption>${fig.title(k)}</figcaption>${fig(k)}</figure>`).join('')}</div>` })
       })),
       end: `ここまでは入口。国ごとの相手国と品目、${GC.length}品目の流れ、海峡と港と空港、観光の順位、商業は、それぞれのタブにある。`, next: ['#trade', '国の貿易をひらく']
@@ -73,6 +74,7 @@
       }
       const m = new GeoMap(el, { interactive: false, tint: 0, zones: W, colors: c, active: on, muted, lines: LINES, center: [155, 12], zoom: 1, avoid: () => covered(el) });
       m.show('grid', false); m.show('motion', true); m.show('border', true); m.showLines(t.map === 'move' ? ['lane'] : ['none']); m.setLines(null); m.setSymbols(syms); m.setMotion([], names);
+      const X = lit(t); if (X) litUp(el, { light: id => { const x = X.find(q => q.id === id); m.setActive(x ? x.on : on); m.setMotion([], names.filter((_, i) => !x || x.on.includes(t.names[i]))); }, hit: e => { const c = m.hitAt(e).code, x = X.find(q => q.on.includes(c)); return x && x.id; } });
     });
   }
 

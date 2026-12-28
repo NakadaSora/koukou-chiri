@@ -1,7 +1,7 @@
 /* 環境問題と災害のページ */
 (function () {
   'use strict';
-  const { $, $$, fmt, inkOn, shuffle, store, dressKeys, tourList, panelTop, showFig, covered, startSheet, AT } = window.CHIRI;
+  const { $, $$, fmt, inkOn, shuffle, store, dressKeys, tourList, panelTop, showFig, covered, startSheet, litUp, AT } = window.CHIRI;
   const D = window.ENVC, W = window.COUNTRIES, JP = window.JAPAN, PL = window.PLATES, S = window.ENV_STATS, N = W.names, M = window.MECH, fig = window.envFig;
   const EC = D.envGroups.flatMap(g => g.codes), DC = D.disGroups.flatMap(g => g.codes), HC = D.hotGroups.flatMap(g => g.codes), JC = D.jpGroups.flatMap(g => g.codes), RC = Object.keys(D.risk), LC = Object.keys(D.land), IT = D.item;
   const TAB = { env: 'env', where: 'env', dis: 'dis', japan: 'dis', town: 'town' }, SEG = [['env', 'しくみの図', 'where', '世界の地図'], ['dis', 'しくみの図', 'japan', '日本の地図']];
@@ -29,7 +29,7 @@
     const pic = k => Array.isArray(k) ? `<figure><figcaption>${k[3]}</figcaption><svg class="ev-crop" viewBox="${k[2]}" role="img" aria-label="${k[3]}">${M.fig(k[0], k[1], { k: 1.1 })}</svg></figure>` : `<figure><figcaption>${fig.title(k)}</figcaption>${fig(k)}</figure>`;
     startSheet($('#start'), {
       pic: '図', lead: `環境問題は${EC.length}つ、日本の災害は${DC.length}ある。1つずつ見る前に、どこで、なぜおこるのかを${F.length}つだけ見ておく。`,
-      items: F.map(x => ({ title: x.title, text: x.text, world: x.map === 'where', rows: x.rows.map(row), over: x.code ? KEY[x.code]() : '', go: { href: x.go[0], text: x.go[1], attr: ` data-go="${x.go[2]}"` }, why: x.why && Object.assign({}, x.why, { fig: `<div class="st-figs">${x.why.figs.map(pic).join('')}</div>` }) })),
+      items: F.map(x => ({ title: x.title, text: x.text, world: x.map === 'where', rows: x.rows.map(row), over: x.code ? KEY[x.code]() : '', lit: x.map === 'town' ? x.names.map(([k]) => ({ id: k, name: D.land[k].name, color: D.land[k].color })) : null, go: { href: x.go[0], text: x.go[1], attr: ` data-go="${x.go[2]}"` }, why: x.why && Object.assign({}, x.why, { fig: `<div class="st-figs">${x.why.figs.map(pic).join('')}</div>` }) })),
       end: `ここまでは入口。${EC.length + DC.length}の図は、原因から被害までを4つの段階に分けて動かせる。条約と警戒レベルは、一覧表にある。`, next: ['#env', '環境問題をひらく']
     });
     $('#start').addEventListener('click', e => { const l = e.target.closest('a'); if (l) goTour = l.dataset.go || null; });
@@ -38,7 +38,8 @@
       if (x.map === 'town') {
         setTimeout(() => {
           town = town || window.RELIEF_SCENES.bosai(); town.covers = town.water.calm; const r = new Relief(el, { scene: town, colors: LCOL, interactive: false, active: null, level: 0, map: false });
-          r.setLabels(x.names.map(([k, side]) => Object.assign({ code: k, text: D.land[k].name.replace('（扇状地）', ''), x: D.land[k].p[0], y: D.land[k].p[1] }, side ? { side } : {}))); $$('.rl', el).forEach(b => { b.tabIndex = -1; });
+          const label = id => { r.setLabels(x.names.filter(q => !id || q[0] === id).map(([k, side]) => Object.assign({ code: k, text: D.land[k].name.replace('（扇状地）', ''), x: D.land[k].p[0], y: D.land[k].p[1] }, side ? { side } : {}))); $$('.rl', el).forEach(b => { b.tabIndex = -1; }); }; label();
+          litUp(el, { light: id => { r.setActive(id && [id]); label(id); }, hit: e => { const c = r.hitAt(e); return x.names.some(q => q[0] === c) ? c : null; } });
         }, 60); return;
       }
       const jp = x.map === 'japan', Z = jp ? JP : c === 'dry' ? window.CLIMATE_ZONES : W, base = Object.fromEntries(Object.keys(Z.rings).map(k => [k, jp ? '#5f8494' : NONE])); let on = jp ? Object.keys(base) : ['BW', 'BS'], names = [], syms = [], flows = [];

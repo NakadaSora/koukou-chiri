@@ -1,7 +1,7 @@
 /* 資源と工業のページ */
 (function () {
   'use strict';
-  const { $, $$, fmt, inkOn, latlon, shuffle, same, store, dressKeys, tourList, panelTop, showFig, startSheet, groupBtn, groupUp, groupHead, goRow, pickRow, PICK_NOTE, covered, AT } = window.CHIRI;
+  const { $, $$, fmt, inkOn, latlon, shuffle, same, store, dressKeys, tourList, panelTop, showFig, startSheet, litUp, groupBtn, groupUp, groupHead, goRow, pickRow, PICK_NOTE, covered, AT } = window.CHIRI;
   const I = window.IND, R = I.res, P = I.power, U = I.units, G = I.groups, ST = window.RES_STATS, PW = window.POWER, W = window.COUNTRIES, N = W.names, ZN = window.IND_ZONES, fig = window.indFig;
   const RES = I.resGroups.flatMap(g => g.codes), SRC = Object.keys(P), CODES = G.flatMap(g => g.codes), PLACES = I.places.map(p => Object.assign({ color: U[p.k].color }, p));
   const zoneColors = Object.fromEntries(CODES.map(c => [c, U[c].color])), zs = h => `--z:${h};--zi:${inkOn(h)}`, nm = c => N[c] || c, us = s => s.replace('アメリカ合衆国', 'アメリカ');
@@ -46,10 +46,13 @@
       : t.src ? t.src.map(([s, w]) => sw('#power/' + s, P[s].color, P[s].name, w))
       : t.plain ? t.plain.map(c => ({ href: '#ind/' + c, cls: 'st-only', name: U[c].name, text: U[c].catch }))
       : t.units ? t.units.map(c => sw('#ind/' + c, U[c].color, U[c].name, U[c].catch)) : G.map(g => sw('#ind/' + g.codes.join('+'), g.color, g.name, `${g.codes.map(c => U[c].name.replace(/型$/, '')).join('・')}`));
+    /* 押すと光るもの。発電は最も多い発電ごとの国、組み立て工場は移った順 */
+    const lit = t => t.map === 'power' ? t.src.map(([s]) => ({ id: s, name: P[s].name, color: P[s].color, on: LANDS.filter(k => topSrc(k) === s) }))
+      : t.map === 'order' ? ORDER.slice(1).map((color, i) => ({ id: String(i + 1), code: i + 1, name: '番目', color, on: t.names.filter(x => x[1] === i + 1).map(x => x[0]) })) : null;
     startSheet($('#start'), {
       lead: `資源と製品は${RES.length}、工業地域は${PLACES.length}。1つずつ覚える前に、とれる国・電気・工場の場所が決まるしくみを、${F.length}つだけ見ておく。`,
       items: F.map(t => ({
-        title: t.title, text: t.text, world: !t.view, one: !!t.src, over: over[t.map], rows: rows(t), go: { href: t.go[0], text: t.go[1], attr: t.go[2] ? ` data-go="${t.go[2]}"` : '' },
+        title: t.title, text: t.text, world: !t.view, one: !!t.src, over: over[t.map], lit: lit(t), rows: rows(t), go: { href: t.go[0], text: t.go[1], attr: t.go[2] ? ` data-go="${t.go[2]}"` : '' },
         why: t.why && Object.assign({}, t.why, { fig: `<figure class="st-paper"><figcaption>${fig.title(t.why.fig)}</figcaption>${fig(t.why.fig)}</figure>` })
       })),
       end: `ここまでは入口。資源ごとの産地や使いみちは「資源と製品」に、国ごとの電気は「発電」に、${PLACES.length}の地域は「工業地域」にある。`, next: ['#res', '資源と製品をひらく']
@@ -57,14 +60,14 @@
     $('#start').addEventListener('click', e => { const l = e.target.closest('a'); if (!l) return; goTour = l.dataset.go || null; fresh = l.hash.includes('/') ? 1 : 2; });
     $$('.st-map').forEach((el, i) => {
       const t = F[i], v = t.view || { lon: 155, lat: 10, zoom: 1 }, o = { interactive: false, tint: .14, center: [v.lon, v.lat], zoom: v.zoom, avoid: () => covered(el) };
-      let m, names = [];
+      let m, names = [], on;
       if (t.map === 'group' || t.map === 'spots') {
         m = new GeoMap(el, Object.assign(o, { tint: 0, edges: false, zones: ZN.zones, colors: zoneColors, lines: LINES, active: t.units || ['none'], muted: '#3a5868' }));
         m.showLines([]);
         if (t.map === 'group') m.setSymbols(PLACES.map(p => ({ lon: p.lon, lat: p.lat, name: p.n, color: G.find(g => g.codes.includes(p.k)).color, quiet: true })));
         else names = t.names.map(id => { const p = PLACES.find(x => x.id === id); return { lon: p.lon, lat: p.lat, text: p.n.replace(/（.*/, ''), dodge: true }; });
       } else {
-        let colors = blank(), on;
+        let colors = blank();
         if (t.map === 'trade') [colors, on] = resColors(t.key, 'prod');
         else if (t.map === 'power') { colors = powerColors(); on = LANDS; names = t.names.map(k => at(k, `${us(nm(k))} ${P[topSrc(k)].name}`, true)); }
         else if (t.map === 'order') { on = t.names.map(x => x[0]); t.names.forEach(([k, n]) => { colors[k] = ORDER[n]; }); names = t.names.map(([k, n]) => at(k, `${n} ${nm(k)}`, true)); }
@@ -73,6 +76,8 @@
         m.show('border', true);
       }
       m.show('grid', false); m.show('motion', true); m.setMotion([], names);
+      const X = lit(t), nameOf = i => t.map === 'order' ? t.names[i][0] : t.names[i];
+      if (X) litUp(el, { play: t.map === 'order', light: id => { const x = X.find(q => q.id === id); m.setActive(x ? x.on : on); m.setMotion([], names.filter((_, i) => !x || x.on.includes(nameOf(i)))); }, hit: e => { const c = m.hitAt(e).code, x = X.find(q => q.on.includes(c)); return x && x.id; } });
       if (t.map !== 'trade') return;
       const swap = k => { const [c, a] = resColors(t.key, k); m.setColors(c); m.setActive(a); m.setMotion([], topNames(t.key, k)); $$('[data-sm]', el).forEach(b => b.setAttribute('aria-pressed', b.dataset.sm === k)); };
       swap('prod'); el.addEventListener('click', e => { const b = e.target.closest('[data-sm]'); if (b) swap(b.dataset.sm); });

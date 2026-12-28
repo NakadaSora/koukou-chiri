@@ -319,6 +319,7 @@
       }
       return null;
     }
+    hitAt(e) { const r = this.box.getBoundingClientRect(), c = this.cellAt(e.clientX - r.left, e.clientY - r.top); return c && c.z; }
     _bind() {
       const pos = e => { const r = this.box.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
       this.cv.addEventListener('pointermove', e => {

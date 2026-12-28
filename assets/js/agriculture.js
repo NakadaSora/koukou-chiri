@@ -1,7 +1,7 @@
 /* 農業のページ */
 (function () {
   'use strict';
-  const { $, $$, sum, fmt, inkOn, latlon, shuffle, same, store, dressKeys, tourList, panelTop, showFig, groupBtn, groupUp, groupHead, goRow, pickRow, PICK_NOTE, startSheet, covered, AT } = window.CHIRI;
+  const { $, $$, sum, fmt, inkOn, latlon, shuffle, same, store, dressKeys, tourList, panelTop, showFig, groupBtn, groupUp, groupHead, goRow, pickRow, PICK_NOTE, startSheet, litUp, covered, AT } = window.CHIRI;
   const A = window.AGRI, U = A.units, G = A.groups, C = A.crops, ST = window.CROP_STATS, W = window.COUNTRIES, N = W.names, ZN = window.AGRI_ZONES, fig = window.farmFig;
   const CODES = Object.keys(U), CROPS = Object.keys(C), PLACES = A.places.map(p => Object.assign({ color: U[p.k].color }, p));
   const zoneColors = Object.assign({ non: '#465b67' }, Object.fromEntries(CODES.map(c => [c, U[c].color])));
@@ -27,10 +27,11 @@
     const ranks = (c, m, n) => list(c, m).slice(0, n).map(x => usa(x[0])).join('、');
     const lineKey = n => `<span><i class="ln" style="--z:${A.lines[n].color}"></i>${A.lines[n].name}</span>`;
     const why = w => ({ title: w.title, lead: w.lead, rows: w.rows, fig: w.fig === 'rain' ? `<div class="st-fig">${fig.rain()}</div>` : `<figure class="st-paper"><figcaption>${fig.title(w.fig)}</figcaption>${fig(w.fig)}</figure>` });
+    const lit = t => t.groups ? G : t.codes && t.codes.length > 2 ? t.codes.map(c => ({ id: c, name: U[c].name, color: U[c].color, codes: [c] })) : null;
     startSheet($('#start'), {
       lead: `農業地域は全部で${CODES.length}。1つずつ覚える前に、どこで何をつくるかが決まるしくみを、${F.length}つだけ見ておく。`,
       items: F.map(t => ({
-        title: t.title, text: t.text, world: !t.view, why: t.why && why(t.why),
+        title: t.title, text: t.text, world: !t.view, lit: lit(t), why: t.why && why(t.why),
         over: t.crop ? `<div class="map-ui ui-season"><button type="button" data-sm="prod" aria-pressed="true">生産</button><button type="button" data-sm="exp" aria-pressed="false">輸出</button></div>` : t.lines ? `<div class="map-key">${t.lines.map(lineKey).join('')}</div>` : '',
         rows: t.groups ? G.map(g => sw('#map/' + g.codes.join('+'), g.color, g.name, fmt(g.rule))) : t.crop ? t.more.map(c => ({ href: '#crop/' + c, cls: 'st-only', name: C[c].name, text: `生産の上位は、${ranks(c, 'prod', 2)}<br>輸出の上位は、${ranks(c, 'exp', 3)}` })) : t.codes.map(c => sw('#map/' + c, U[c].color, U[c].name, U[c].catch)),
         go: t.codes ? { href: '#map/' + CODES.filter(c => t.codes.includes(c)).join('+'), attr: t.tour == null ? '' : ` data-go="${t.tour}"` } : null
@@ -43,7 +44,9 @@
       if (!t.crop) {
         const m = new GeoMap(el, Object.assign(o, { zones: ZN.zones, colors: zoneColors, lines: LINES, active: t.codes || CODES }));
         if (t.groups) m.setColors(byGroup, true);
-        m.showLines(t.lines || []); m.show('grid', false); return;
+        m.showLines(t.lines || []); m.show('grid', false);
+        const X = lit(t); if (X) litUp(el, { light: id => m.setActive(id ? X.find(x => x.id === id).codes : t.codes || CODES), hit: e => { const c = m.hitAt(e).code, x = X.find(q => q.codes.includes(c)); return x && x.id; } });
+        return;
       }
       const [colors, on] = cropColors(t.crop, 'prod'), m = new GeoMap(el, Object.assign(o, { zones: W, colors, active: on, muted: NONE, avoid: () => covered(el) }));
       const paintCrop = k => { const [c, a] = cropColors(t.crop, k); m.setColors(c); m.setActive(a); m.setMotion([], topNames(t.crop, k)); $$('[data-sm]', el).forEach(b => b.setAttribute('aria-pressed', b.dataset.sm === k)); };
