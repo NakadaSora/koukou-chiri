@@ -329,7 +329,7 @@
       ${q.kind === 'tap' ? '' : `<div class="q-opts">${q.opts.map(c => `<button type="button" class="opt${done && c === q.c ? ' good' : done && c === a ? ' bad' : ''}" data-ans="${c}"${done ? ' disabled' : ''}><span class="code">${c}</span>${Z[c].name}</button>`).join('')}</div>`}
       <div aria-live="polite">${done ? `<div class="q-next"><p class="say" style="margin:0"><b class="${right ? 'o' : 'x'}">${right ? '正解' : '不正解'}</b>　${right ? '' : (q.kind === 'tap' ? `押した所は ${a}。` : `正しくは ${q.c}（${Z[q.c].name}）。`)}${q.kind === 'graph' ? q.s.name + `（${q.s.country}）。` : ''}${Z[q.c].catch}。</p><button type="button" class="btn main" data-next style="flex:none">${Qz.i + 1 < N ? '次へ' : '結果を見る'}</button></div>` : ''}</div></div>`;
     if ($('#q-map')) {
-      qMap = new GeoMap($('#q-map'), { zones: window.CLIMATE_ZONES, colors, tint: 0, active: q.kind === 'tap' && !done ? ['none'] : [q.c],
+      qMap = new GeoMap($('#q-map'), { zones: window.CLIMATE_ZONES, colors, tint: 0, active: q.kind === 'tap' && !done ? null : [q.c],      // 地図を押す問題は、どこを押せるかわかるように、答えるまで全部の色を出す
         center: innerWidth < 700 ? [150, 12] : [155, 12], onPick: c => { if (q.kind === 'tap' && Qz.ans == null && c) answer(c); }, tooltip: done ? tooltip : null });
     }
     if (done) { const n = $('[data-next]', el); n.focus({ preventScroll: true }); if (n.getBoundingClientRect().bottom > innerHeight) n.scrollIntoView({ block: 'end', behavior: 'smooth' }); }

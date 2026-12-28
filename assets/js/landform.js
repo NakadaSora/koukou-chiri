@@ -306,7 +306,7 @@
       <div aria-live="polite">${done ? `<div class="q-next"><p class="say" style="margin:0"><b class="${right ? 'o' : 'x'}">${right ? '正解' : '不正解'}</b>　${right ? '' : (q.kind === 'tap' ? `押した所は${nm(a)}。` : `正しくは${nm(q.c)}。`)}${why(q)}</p><button type="button" class="btn main" data-next style="flex:none">${Qz.i + 1 < N ? '次へ' : '結果を見る'}</button></div>` : ''}</div></div>`;
     if (isMap) {
       const plates = ['plate', 'tap'].includes(q.kind), home = innerWidth < 700 ? [150, 8] : [155, 8];
-      const active = q.kind === 'zone' ? [q.c] : q.kind === 'plate' || (q.kind === 'tap' && done) ? [q.c] : q.kind === 'range' && done ? RANGE[q.c] : ['none'];
+      const active = q.kind === 'tap' && !done ? null : ['zone', 'plate', 'tap'].includes(q.kind) ? [q.c] : q.kind === 'range' && done ? RANGE[q.c] : ['none'];
       const m = new GeoMap($('#q-map'), { zones: plates ? PL.zones : window.LANDFORM_ZONES, colors: plates ? plateColors : zoneColors, clip: !plates, tint: 0, active, center: q.kind === 'zone' || q.kind === 'edge' ? home : q.p ? [q.p.lon, q.p.lat] : q.kind === 'plate' && innerWidth < 700 ? [P[q.c].look.lon, P[q.c].look.lat] : home, zoom: q.p ? 1.6 : 1,
         lines: plates || q.kind === 'edge' || (q.kind === 'where' && done) ? LINES : null, lineActive: q.kind === 'edge' || q.kind === 'where' ? [q.c] : null,
         tooltip: done && !q.p ? (c, p, l) => l && !plates ? edgeTip(l) : plates ? `<b>${P[c].name}</b>` : c === 'isl' ? '' : `<b>${U[c].full}</b>` : null, onPick: c => { if (q.kind === 'tap' && Qz.ans == null && c) answer(c); } });
