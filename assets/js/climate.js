@@ -112,9 +112,10 @@
       <div class="p-btns"><button type="button" class="btn" data-look="${c}">地図を寄せる</button>${has ? `<a class="btn" href="#judge/${S.find(s => s.k === c && s.p).id}">判定を練習する</a>` : ''}</div></div>`;
   }
   const memberRules = codes => `<ul>${codes.map(c => pickRow(c, tag(c), `<b>${Z[c].name}</b><br>${fmt(Z[c].rule)}`, true)).join('')}</ul>`;
+  const limitRows = l => `<dt>乾燥限界 r（mm）の求め方</dt><dd>${fmt(l.text)}<table class="r-calc">${l.rows.map(([a, b]) => `<tr><th scope="row">${a}</th><td>${fmt(b)}</td></tr>`).join('')}</table>${fmt(l.eg)}</dd><dt>なぜ季節で式が変わるか</dt><dd>${fmt(l.why)}</dd>`;
   function groupPanel(g) {
     return `<div class="p-head" style="${zs(g.id)}"><div class="code">${g.id}</div><h2>${g.name}</h2><p>陸地の${sum(g.codes.map(c => share[c])).toFixed(1)}%</p></div>
-      <div class="p-body"><p class="p-rule">${fmt(g.rule)}</p><dl><dt>なかの分け方</dt><dd>${fmt(g.split)}</dd><dt>並び方</dt><dd>${fmt(g.order)}</dd></dl></div><div class="cmp" style="padding-top:0"><h3>${g.codes.length}つの気候${PICK_NOTE}</h3>${memberRules(g.codes)}</div>`;
+      <div class="p-body"><p class="p-rule">${fmt(g.rule)}</p><dl>${g.limit ? limitRows(g.limit) : ''}<dt>なかの分け方</dt><dd>${fmt(g.split)}</dd><dt>並び方</dt><dd>${fmt(g.order)}</dd></dl></div><div class="cmp" style="padding-top:0"><h3>${g.codes.length}つの気候${PICK_NOTE}</h3>${memberRules(g.codes)}</div>`;
   }
   function comparePanel() {
     return `<div class="p-intro"><h2>${sel.join(' と ')}</h2></div><div class="cmp">
