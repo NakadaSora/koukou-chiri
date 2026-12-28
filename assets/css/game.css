@@ -30,9 +30,10 @@
 
 /* 得点と結果 */
 .gm-res { flex: none; padding: 16px 18px 18px; border-radius: var(--r-l); background: var(--paper); font-size: 15px; } .gm-res h2 { font-size: 26px; } .gm-res h2 small { margin-left: 10px; font-size: 14px; font-weight: 400; color: var(--ink2); }
-.gm-pt { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 6px; font-size: 16px; } .gm-pt b { font-size: 52px; line-height: 1.2; letter-spacing: -.02em; font-variant-numeric: tabular-nums; } .gm-pt small { font-size: 13px; color: var(--ink2); }
-.gm-km { margin-bottom: 10px; font-size: 14px; color: var(--ink2); } .gm-km b { margin-right: 8px; font-size: 17px; } .gm-km .o { color: var(--ok); } .gm-km .x { color: var(--ng); } .gm-key { font-weight: 600; }
-.gm-list { margin-top: 4px; } .gm-list li { display: grid; grid-template-columns: 10.5em 1fr 3.2em; align-items: center; gap: 10px; padding: 9px 0; border-top: 1px solid var(--line2); line-height: 1.4; } .gm-list small { display: block; font-size: 12px; color: var(--ink2); } .gm-list small span { display: inline-block; margin-right: 8px; } .gm-list i { height: 8px; width: calc(var(--v) * 100%); border-radius: 4px; background: var(--ink); } .gm-list li > b { text-align: right; font-variant-numeric: tabular-nums; }
+.gm-pt { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 6px; font-size: 16px; } .gm-pt b { font-size: 52px; line-height: 1.2; letter-spacing: -.02em; font-variant-numeric: tabular-nums; } .gm-pt small { font-size: 13px; color: var(--ink2); } .gm-pt strong { font-size: 17px; font-weight: 600; margin-right: 4px; } .gm-pt .o { color: var(--ok); } .gm-pt .x { color: var(--ng); }
+.gm-km { margin-bottom: 10px; font-size: 14px; color: var(--ink2); } .gm-km b { margin-right: 8px; font-size: 17px; } .gm-key { font-weight: 600; }
+.gm-tip { margin-bottom: 10px; font-size: 17px; line-height: 1.6; } .gm-tip b { margin-right: 8px; font-size: 13px; color: var(--ink2); }
+.gm-list { margin-top: 4px; } .gm-list li { display: grid; grid-template-columns: 10.5em 1fr 3.2em; align-items: center; gap: 10px; padding: 9px 0; border-top: 1px solid var(--line2); line-height: 1.4; } .gm-list small { display: block; font-size: 12px; color: var(--ink2); } .gm-list small span { display: inline-block; margin-right: 8px; } .gm-list i { height: 8px; width: calc(var(--v) * 100%); border-radius: 4px; background: var(--ink); } .gm-list li > b { text-align: right; font-variant-numeric: tabular-nums; } .gm-list p { grid-column: 1 / -1; margin-top: -4px; font-size: 14px; line-height: 1.6; }
 .gm-first p:first-of-type { margin-top: 6px; } .gm-first dl { margin: 14px 0 4px; } .gm-first dt { font-weight: 600; } .gm-first dd { margin-bottom: 10px; color: var(--ink2); font-size: 14px; }
 
 /* ボタン */
@@ -44,13 +45,15 @@
 /* スマホの縦。カードは横に送り、ボタンは画面の下に残す */
 @media (max-width: 760px) and (orientation: portrait) {
   .gm { display: block; height: auto; min-height: 0; } .gm .mapbox, .gm .stage { height: auto; } .gm-side { display: block; padding-inline: 0; }
-  .gm-cards { flex-direction: row; align-items: stretch; gap: 8px; padding: 10px 14px; overflow: auto hidden; scrollbar-width: none; } .gm-cards::-webkit-scrollbar { display: none; }
+  .gm-cards { flex-direction: row; align-items: stretch; gap: 8px; padding: 10px 14px; overflow: auto hidden; overscroll-behavior: contain auto; scrollbar-width: none; } .gm-cards::-webkit-scrollbar { display: none; }
   .gm-card { width: 190px; padding: 10px 14px 12px; } .gm-card:is([data-k=rain], [data-k=pyr], [data-k=power], [data-k=jobs], [data-k=top], [data-k=rank]) { width: min(272px, 76vw); } .gm-card p { font-size: 16px; } .gm-res { width: min(330px, 88vw); } .gm-pt b { font-size: 46px; }
   .gm-rest { width: 1.6em; padding: 0; writing-mode: vertical-rl; text-align: center; } .gm-cards.end { display: block; } .gm-cards.end .gm-res { width: auto; }
   .gm-act { position: sticky; bottom: 0; z-index: 5; padding: 8px 14px calc(10px + env(safe-area-inset-bottom)); box-shadow: 0 -1px 0 var(--line2); } .gm-act p { margin-bottom: 6px; line-height: 1.5; } .gm-act .btn { min-height: 48px; }
 }
+/* 背の低いスマホ。決め手が、下のボタンに隠れないようにつめる */
+@media (max-width: 760px) and (orientation: portrait) and (max-height: 720px) { .gm-res { padding: 12px 16px 14px; } .gm-res h2 { font-size: 22px; } .gm-res h2 small { font-size: 13px; } .gm-pt b { font-size: 36px; } .gm-tip { font-size: 16px; line-height: 1.55; } }
 /* スマホの横 */
 @media (orientation: landscape) and (max-height: 500px) {
   body[data-unit=game] { --bar: 36px; } body[data-unit=game] .top { grid-template: "brand tabs sheet" 1fr / auto 1fr auto; column-gap: 18px; background: rgba(255, 255, 255, .86); } body[data-unit=game] :is(.units, .top h1) { display: none; }
-  .gm { grid-template-columns: minmax(0, 1fr) max(320px, calc(100vw - 1.8 * (100vh - var(--bar)))); min-height: 0; } .gm .mapbox .stage { height: 100%; min-height: 0; } .gm-cards { padding: 8px; gap: 8px; } .gm-act { padding: 6px 8px 8px; } .gm-act p { margin-bottom: 3px; line-height: 1.4; } .gm-act .btn { min-height: 40px; font-size: 14px; } .gm-act .btn small { display: none; }
+  .gm { grid-template-columns: minmax(0, 1fr) max(320px, calc(100vw - 1.8 * (100vh - var(--bar)))); min-height: 0; } .gm .mapbox .stage { height: 100%; min-height: 0; } .gm-cards { padding: 8px; gap: 8px; } .gm-pt b { font-size: 36px; } .gm-act { padding: 6px 8px 8px; } .gm-act p { margin-bottom: 3px; line-height: 1.4; } .gm-act .btn { min-height: 40px; font-size: 14px; } .gm-act .btn small { display: none; }
 }
