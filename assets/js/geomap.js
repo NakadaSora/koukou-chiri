@@ -8,6 +8,8 @@
  *     onPick(code, lonlat) {},              // 陸地を押したとき（海なら code は null）
  *     tooltip(code, lonlat) { return html } // 指したときの説明
  *     four: true                            // 印（setMarkers）の名前を、右と左に置けないときは上と下にも置く
+ *     slop: 4                               // 押している間にこのpxまで動いても、地図を動かさずに「押した」とみなす
+ *     onPlace() {}                          // 印の位置が変わったとき（印にそえた部品を動かす）
  *     around: true                          // 全体の表示で、世界1周分を横にちょうど入れる。縦長の枠では上下に海の色があまる（都市あてゲーム）
  *   });
  *   map.setActive(['Cs'])   選んだ区分だけ光らせる。null で全部
@@ -175,7 +177,7 @@
   class GeoMap {
     constructor(el, opt) {
       this.el = el;
-      this.opt = Object.assign({ center: [150, 12], zoom: 1, active: null, tint: .1, interactive: true, muted: '#3a5868', sea: '#0f2d3c' }, opt);
+      this.opt = Object.assign({ center: [150, 12], zoom: 1, active: null, tint: .1, interactive: true, slop: 4, muted: '#3a5868', sea: '#0f2d3c' }, opt);
       this.opt.muted = dye(this.opt.muted); this.opt.sea = dye(this.opt.sea); this.mutedRgb = hex(this.opt.muted); this.seaRgb = hex(this.opt.sea);
       this.active = this.opt.active ? new Set(this.opt.active) : null;
       this._zones(opt.zones, opt.colors, opt.clip);
@@ -607,6 +609,7 @@
       GeoMap.tags(seen, this.w, this.h, this.opt.four).forEach((t, i) => {
         const m = seen[i]; ['left', 'up', 'down'].forEach(s => m.el.classList.toggle(s, !!t && t.side === s)); m.el.classList.toggle('quiet', !t); m.box = t ? t.box : [m.x - 8, m.y - 8, m.x + 8, m.y + 8];
       });
+      if (this.opt.onPlace) this.opt.onPlace();
     }
     /* 点（x, y）と名前の幅（w）から、名前を置く向きを決める。右、左の順にためし、four なら上と下にも置く。どこにも置けなければ null */
     static tags(pts, W, H, four) {
@@ -644,7 +647,7 @@
             pinch = d; return;
           }
           moved += Math.abs(p[0] - old[0]) + Math.abs(p[1] - old[1]);
-          if (moved > 4) {
+          if (moved > this.opt.slop) {
             el.classList.add('dragging'); this.tip.hidden = true;
             this.lon -= (p[0] - old[0]) / this.k; this.y -= (p[1] - old[1]) / this.k;
             this._clamp(); this._moved(); this._kick();
@@ -658,7 +661,7 @@
       const up = e => {
         if (!pts.has(e.pointerId)) return;
         const p = pts.get(e.pointerId); pts.delete(e.pointerId); pinch = 0; el.classList.remove('dragging');
-        if (e.type === 'pointerup' && moved <= 4 && this.opt.onPick) {
+        if (e.type === 'pointerup' && moved <= this.opt.slop && this.opt.onPick) {
           const touch = e.pointerType === 'touch', g = geo(p);
           const sym = this.symbolAt(p, touch ? 18 : 11);
           if (sym) { if (this.opt.onSymbol) { this.tip.hidden = true; this._tap(() => this.opt.onSymbol(sym)); } else this._hover(p, g, touch); return; }

@@ -5,7 +5,7 @@
 (function () {
   'use strict';
   const { $, fmt, store } = window.CHIRI, D = window.GAME, ST = window.GAME_STATS;
-  const stat = $('#stat'), cards = $('#cards'), act = $('#act');
+  const stat = $('#stat'), back = $('#home'), cards = $('#cards'), act = $('#act');
   const calm = matchMedia('(prefers-reduced-motion: reduce)');
   const at = c => window.STATIONS.find(s => s.name === c.id), zero = v => String(v).replace(/\.0$/, ''), num = n => Math.round(n).toLocaleString();
 
@@ -84,23 +84,46 @@
   const card = (c, x, i, cls) => `<article class="gm-card ${cls || ''}" data-k="${x.k}"><h3><b>${i + 1}</b>${D.kinds[x.k].name}</h3>${body(c, x)}${G.done && link(c, x) ? `<a class="gm-more" href="${link(c, x)}" target="_blank" rel="noopener">単元でくわしく見る</a>` : ''}</article>`;
 
   /* ==== 地図 ==== */
-  const map = new window.GeoMap($('#stage'), { center: [150, 12], around: true, four: true, muted: '#5d7f8e', onMarker: id => aim(id), onPick: (code, p) => near(p) });
+  const stage = $('#stage'); let goBtn = null;
+  const map = new window.GeoMap(stage, { center: [150, 12], around: true, four: true, slop: 10, muted: '#5d7f8e', onMarker: id => aim(id), onPick: () => { const id = hit(...at0); if (id) aim(id); }, onPlace: () => { if (goBtn) beside(); } });
   map.show('border', true);
   $('#zoom').addEventListener('click', e => { const b = e.target.closest('[data-zoom]'); if (b) +b.dataset.zoom ? map.zoomBy(+b.dataset.zoom) : map.view(null); });
   $('#layers').addEventListener('click', e => { const b = e.target.closest('[data-layer]'); if (!b) return; const on = b.getAttribute('aria-pressed') !== 'true'; b.setAttribute('aria-pressed', on); map.show(b.dataset.layer, on); });
   const ME = '#ffffff', GOAL = '#ffd35c';
-  const pins = L => map.setMarkers(L.map(([s, color, label]) => ({ id: s.name, lon: s.lon, lat: s.lat, label: label || s.name, color })));
+  const pins = L => { hot(null); map.setMarkers(L.map(([s, color, label]) => ({ id: s.name, lon: s.lon, lat: s.lat, label: label || s.name, color }))); };
   const mark = (id, cls) => map.markers.forEach(m => m.el.classList.toggle(cls, m.id === id));
   function aim(id) {
     if (!G || G.done || G.over) return;
     if (G.miss && G.miss.name === id) return;
     G.guess = cur().opts.find(s => s.name === id); mark(id, 'sel'); map.markers.forEach(m => m.el.setAttribute('aria-pressed', m.id === id)); drawAct();
   }
-  /* 印のすぐ近くを押したときも、その都市を選ぶ */
-  function near(p) {
-    if (!G || G.done || G.over) return; const [x, y] = map.toScreen(p[0], p[1]);
-    const L = cur().opts.filter(s => s !== G.miss).map(s => { const q = map.toScreen(s.lon, s.lat); return [s, Math.hypot(q[0] - x, q[1] - y)]; }).sort((a, b) => a[1] - b[1]); if (L[0][1] < 30) aim(L[0][0].name);
+  /* 押した所（画面での位置）の都市。印も名前も、そのまわり36pxも、いちばん近い都市になる。1回目にまちがえた都市がいちばん近ければ、選ばない */
+  function hit(x, y) {
+    if (!G || G.done || G.over) return null; let best = 36, id = null;
+    const far = b => Math.hypot(Math.max(b.left - x, 0, x - b.right), Math.max(b.top - y, 0, y - b.bottom));
+    map.markers.forEach(m => { if (m.el.hidden) return; const d = Math.min(far(m.el.getBoundingClientRect()), m.el.classList.contains('quiet') ? 99 : far(m.el.firstChild.getBoundingClientRect())); if (d < best) { best = d; id = m.id; } });
+    return G.miss && G.miss.name === id ? null : id;
   }
+  /* マウスを近づけると、押したときに選ばれる都市が光る。印は押す操作を受けず、下の地図でまとめて受ける（game.css） */
+  let at0 = [0, 0], hotId = null;
+  function hot(id) { if (id === hotId) return; hotId = id; if (map.markers) mark(id, 'hot'); stage.classList.toggle('on-land', !!id); }
+  stage.addEventListener('pointerup', e => { at0 = [e.clientX, e.clientY]; }, true);
+  stage.addEventListener('pointermove', e => { at0 = [e.clientX, e.clientY]; if (e.pointerType !== 'touch') hot(stage.classList.contains('dragging') ? null : hit(...at0)); });
+  stage.addEventListener('pointerleave', () => hot(null));
+  stage.parentNode.addEventListener('dblclick', e => { if (hit(e.clientX, e.clientY)) e.stopPropagation(); }, true);      // 都市を続けて押しても、地図を拡大しない
+  /* 選んだ都市のすぐ横に出す「この都市で答える」。マウスで使う広い画面だけ。スマホでは地図が小さく、ほかの都市をかくすので出さない
+   * 名前の右、左、下、上と、その少しずらした所のうち、ほかの都市や地図のボタンにいちばん重ならない所に置く */
+  const wide = matchMedia('(hover: hover) and (pointer: fine) and (min-width: 761px)');
+  goBtn = document.createElement('button'); goBtn.type = 'button'; goBtn.className = 'btn main gm-spot'; goBtn.textContent = 'この都市で答える'; goBtn.hidden = true; stage.after(goBtn); goBtn.addEventListener('click', () => answer());
+  function beside() {
+    const m = G && G.guess && !G.done && !G.over && wide.matches && map.markers.find(q => q.id === G.guess.name); goBtn.hidden = !m || !m.el || m.el.hidden; if (goBtn.hidden) return;
+    const o = stage.getBoundingClientRect(), box = e => { const b = e.getBoundingClientRect(); return [b.left - o.left, b.top - o.top, b.right - o.left, b.bottom - o.top]; }, both = q => { const a = box(q.el), b = q !== m && q.el.classList.contains('quiet') ? a : box(q.el.firstChild); return [Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.max(a[2], b[2]), Math.max(a[3], b[3])]; };
+    const u = both(m), w = goBtn.offsetWidth, h = goBtn.offsetHeight, cx = (u[0] + u[2]) / 2, cy = (u[1] + u[3]) / 2, gap = 8, px = at0[0] - o.left, py = at0[1] - o.top;
+    const no = [...map.markers.filter(q => q !== m && q.el && !q.el.hidden).map(both), ...['#layers', '#zoom'].map(q => box($(q)))];
+    const cost = ([l, t], i) => l < 4 || t < 4 || l + w > map.w - 4 || t + h > map.h - 4 ? 1e6 + i : no.reduce((a, b) => a + Math.max(0, Math.min(l + w, b[2]) - Math.max(l, b[0])) * Math.max(0, Math.min(t + h, b[3]) - Math.max(t, b[1])), i) + (px > l - 4 && px < l + w + 4 && py > t - 4 && py < t + h + 4 ? 1e5 : 0);
+    const P = [[u[2] + gap, cy - h / 2], [u[0] - gap - w, cy - h / 2], ...[u[3] + gap, u[1] - gap - h].flatMap(t => [cx - w / 2, u[0], u[2] - w, u[2], u[0] - w].map(l => [Math.max(6, Math.min(map.w - w - 6, l)), t])), ...[-1, 1].flatMap(k => [[u[2] + gap, cy - h / 2 + k * 14], [u[0] - gap - w, cy - h / 2 + k * 14]])], C = P.map(cost), [l, t] = P[C.indexOf(Math.min(...C))]; goBtn.style.transform = `translate(${Math.round(l)}px, ${Math.round(t)}px)`;
+  }
+  wide.addEventListener('change', () => beside());
   /* 正解（L の先頭）と、まちがえた都市が全部入るように寄せる */
   function frame(L) {
     const dx = L.map(s => ((s.lon - L[0].lon + 540) % 360) - 180), la = L.map(s => s.lat), x0 = Math.min(...dx), x1 = Math.max(...dx), y0 = Math.min(...la), y1 = Math.max(...la);
@@ -110,7 +133,7 @@
   const line = (a, b) => ({ from: a, to: b, color: GOAL, w: 2.4, bend: .12 });
 
   /* ==== 進行 ==== */
-  let G = null;
+  let G = null, box = null;
   const cur = () => G.list[G.i], total = () => G.res.reduce((a, r) => a + r.pt, 0), best = () => +(store.get('chiri-game-best5') || 0);
   function start() {
     rand = seed ? seeded(+seed || 1) : Math.random;
@@ -227,9 +250,11 @@
 
   /* ==== 上の段と、下のボタン ==== */
   function drawStat() {
+    if (back) back.hidden = !G; askQuit(false);
     stat.innerHTML = !G ? '<span>雨温図から、世界の都市をあてるゲーム</span>' : `<span class="gm-dots" role="img" aria-label="${D.per}都市中${Math.min(D.per, G.i + 1)}都市目">${G.list.map((_, i) => `<i class="${G.res[i] ? 'on' : i === G.i ? 'now' : ''}"></i>`).join('')}</span><span>${G.over ? 'おわり' : `${G.i + 1} / ${D.per}都市目`}</span><span>合計 <b>${num(total())}</b>点</span>`;
   }
   function drawAct() {
+    beside();
     if (!G || G.over) {
       const d = kept(), ready = d.res.length < D.per, on = d.res.length || d.n > D.deal || d.miss, again = `<button type="button" class="btn" data-do="start">${G && !G.day ? 'もう一度練習' : '練習する'}</button>`;
       act.innerHTML = `<div>${again}${G && G.day ? '<button type="button" class="btn main" data-do="share">結果を送る</button>' : `<button type="button" class="btn main" data-do="daily">今日の5都市${ready ? on ? '<small>つづきから</small>' : '<small>1日1回</small>' : '<small>結果を見る</small>'}</button>`}</div>`; return;
@@ -242,11 +267,26 @@
   act.addEventListener('click', e => { const b = e.target.closest('[data-do]'); if (b) ({ start, daily, share, draw, answer, next })[b.dataset.do](); });
 
   /* ==== 最初の画面 ==== */
-  cards.className = 'gm-cards end';
-  cards.innerHTML = `<section class="gm-res gm-first"><h2>どこの都市？</h2><p>雨温図と2枚のカードを手がかりに、地図に出ている${D.choices}つの都市から、正解を1つ選ぶ。</p>
+  function home() {
+    G = null; pins([]); map.setFlows([]); map.view(null);
+    cards.className = 'gm-cards end'; cards.innerHTML = `<section class="gm-res gm-first"><h2>どこの都市？</h2><p>雨温図と2枚のカードを手がかりに、地図に出ている${D.choices}つの都市から、正解を1つ選ぶ。</p>
     <dl><dt>わからなければ</dt><dd>カードをあと${LAST - D.deal}枚まで引ける。引くほど、強いヒントになる。</dd>
     <dt>わかったら</dt><dd>地図の都市を押して選び、「この都市で答える」を押す。まちがえると、残りのカードが全部開いて、もう1回だけ選べる。</dd>
     <dt>得点</dt><dd>1回目で正解なら${num(D.max[0])}点。カードを引くと、${D.max.slice(1).map(num).join('点、')}点に下がる。2回目で正解なら${num(D.again)}点。</dd>
     <dt>今日の5都市</dt><dd>全員が同じ問題を、1日1回だけ解く。${window.RANK ? '遊んだ人数と順位が出る。送るのは点数だけで、名前は送らない。' : ''}</dd></dl>${best() ? `<p class="gm-km">これまでの最高は${num(best())}点</p>` : ''}</section>`;
-  if (!seed && kept().res.length >= D.per) daily(); else { drawStat(); drawAct(); }
+    rewind(); drawStat(); drawAct(); toTop();
+  }
+  /* 上の段の「トップ」。今日の5都市は続きから始められるが、練習は途中の点が消えるので、進んでいたら、ボタンのすぐ下で先にたしかめる。
+   * もう一度押す、「つづける」、ほかの所を押す、Esc のどれでも閉じる */
+  function askQuit(on) { if (!back || !box) return; box.hidden = !on; back.setAttribute('aria-expanded', !!on); }
+  if (back) {
+    box = document.createElement('section'); box.className = 'gm-sure'; box.hidden = true; box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', 'トップへ戻るかの確認');
+    box.innerHTML = '<p>この練習はここで終わり、点は残らない</p><div><button type="button" class="btn main">トップへ戻る</button><button type="button" class="btn">つづける</button></div>'; back.after(box);
+    const [yes, no] = box.querySelectorAll('button'), close = () => { askQuit(false); back.focus(); };
+    back.addEventListener('click', () => { if (!box.hidden) askQuit(false); else if (G.day || G.over || !(G.res.length || G.n > D.deal || G.miss)) home(); else { askQuit(true); yes.focus({ focusVisible: false }); } });
+    yes.addEventListener('click', home); no.addEventListener('click', close);
+    addEventListener('pointerdown', e => { if (!box.hidden && !box.contains(e.target) && !back.contains(e.target)) askQuit(false); }, true);
+    addEventListener('keydown', e => { if (e.key === 'Escape' && !box.hidden) close(); });
+  }
+  if (!seed && kept().res.length >= D.per) daily(); else home();
 })();
