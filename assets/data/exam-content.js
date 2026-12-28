@@ -8,7 +8,7 @@
  *   why      解説。key 見る所 / rows [記号, 名前, 理由] / go [行き先, 名前]
  * 解説の [[ ]] は、ほかの単元と同じ赤い字 */
 window.EXAMS = [{
-  id: 'pacific', title: '太平洋をとりまく国々', min: 10,
+  id: 'pacific', title: '太平洋をとりまく国々',
   lead: 'ハルさんたちは、太平洋をとりまく国々の自然と産業、人口を調べることにした。次の問い（問1〜5）に答えよ。',
   qs: [
     { pt: 3, ans: 3, unit: '気候区分',
@@ -66,7 +66,7 @@ window.EXAMS = [{
         go: ['population.html#pop/m', '人の移動を地図で見る'] } }
   ]
 }, {
-  id: 'equator', title: '赤道が通る国々', min: 10,
+  id: 'equator', title: '赤道が通る国々',
   lead: 'ナオさんたちは、赤道が通る国々の文化と環境、産業、人口を調べることにした。次の問い（問1〜5）に答えよ。',
   qs: [
     { pt: 3, ans: 4, unit: '民族・宗教・国家',
@@ -118,7 +118,7 @@ window.EXAMS = [{
         go: ['population.html#pop/f', '出生率の違いを地図で見る'] } }
   ]
 }, {
-  id: 'river', title: '川が海へ出るまで', min: 10,
+  id: 'river', title: '川が海へ出るまで',
   lead: 'ハルさんたちは、川が山から海へ出るまでの地形と、そこでの暮らしや災害を調べることにした。次の問い（問1〜5）に答えよ。',
   qs: [
     { pt: 3, ans: 3, unit: '小地形',
@@ -173,7 +173,7 @@ window.EXAMS = [{
         go: ['population.html#mega/redev', '再開発の町を地図で見る'] } }
   ]
 }, {
-  id: 'dry', title: '乾いた土地の暮らし', min: 10,
+  id: 'dry', title: '乾いた土地の暮らし',
   lead: 'ナオさんたちは、世界の乾燥した地域の自然と暮らし、産業を調べることにした。次の問い（問1〜5）に答えよ。',
   qs: [
     { pt: 3, ans: 4, unit: '気候区分',
@@ -223,7 +223,7 @@ window.EXAMS = [{
         go: ['environment.html#where/dry', '砂漠化と塩害の場所を地図で見る'] } }
   ]
 }, {
-  id: 'north', title: '北の国々', min: 10,
+  id: 'north', title: '北の国々',
   lead: 'ハルさんたちは、北緯50度より北に広がる国々の、自然と産業、文化を調べることにした。次の問い（問1〜5）に答えよ。',
   qs: [
     { pt: 3, ans: 3, unit: '気候区分',
@@ -275,7 +275,7 @@ window.EXAMS = [{
         go: ['culture.html#union/eu', 'EUの加盟国を地図で見る'] } }
   ]
 }, {
-  id: 'japan', title: '日本と世界のつながり', min: 10,
+  id: 'japan', title: '日本と世界のつながり',
   lead: 'ナオさんたちは、日本の自然と産業、人口を、世界と比べながら調べることにした。次の問い（問1〜5）に答えよ。',
   qs: [
     { pt: 3, ans: 2, unit: '大地形',
