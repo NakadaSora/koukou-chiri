@@ -1,6 +1,7 @@
 /* 雨温図。入試と同じ形式（左の軸が気温の折れ線、右の軸が降水量の棒）で SVG を返す。
  * 目盛りはどの地点も -40〜40℃ にそろえ、形で見分けられるようにしている。
  *   climagraph(地点, { w, h, lines: [{ v: 18, label: '18℃' }], marks: [月0-11], title: false })
+ *   pmax を渡すと、降水量の目盛りの上のはしをその値にする（いくつかの図で目盛りをそろえるとき。テスト問題モード）
  */
 (function () {
   'use strict';
@@ -9,7 +10,7 @@
     o = Object.assign({ w: 260, h: 220, lines: [], marks: [] }, o);
     const big = o.w > 400, f = big ? 13 : 10.5;
     const L = big ? 44 : 30, R = big ? 50 : 34, T = big ? 28 : 22, B = big ? 28 : 20;
-    const W = o.w - L - R, H = o.h - T - B, pmax = s.p && Math.max(...s.p) > 400 ? 800 : 400;
+    const W = o.w - L - R, H = o.h - T - B, pmax = o.pmax || (s.p && Math.max(...s.p) > 400 ? 800 : 400);
     const x = i => L + W * (i + .5) / M, y = t => T + H * (T1 - t) / (T1 - T0), yp = p => T + H * (1 - p / pmax);
     const bw = Math.min(24, W / M * .62), g = [];
     o.marks.forEach(m => g.push(`<rect class="cg-mark" x="${x(m) - W / M / 2}" y="${T}" width="${W / M}" height="${H}"/>`));
