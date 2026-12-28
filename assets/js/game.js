@@ -124,7 +124,7 @@
   }
   ['pointerdown', 'wheel', 'touchstart'].forEach(e => cards.addEventListener(e, halt, { passive: true }));      // 自分で動かしはじめたら止める
   const toTop = () => { if (scrollY > 0) scrollTo({ top: 0, behavior: 'instant' }); };
-  /* その都市の決め手（5枚目の「都市」のカード）。正解した人は、引かなかったカードを読まずに進みがちなので、答え合わせと結果に必ず1行で出す */
+  /* その都市の決め手（5枚目のカード）。正解した人は、引かなかったカードを読まずに進みがちなので、答え合わせと結果に必ず1行で出す */
   const point = c => c.cards.find(x => x.lv === 5);
   function answer() {
     if (!G.guess || G.done) return;
@@ -135,7 +135,7 @@
     pins([[s, GOAL], ...bad.map((q, i) => [q, ME, `${i + 1}回目：${q.name}`])]); mark(s.name, 'goal'); map.setFlows(bad.map(q => line([q.lon, q.lat], [s.lon, s.lat]))); frame([s, ...bad]);
     const tip = point(c), sure = G.miss ? '2回目で正解' : `カード${G.n}枚`;
     cards.innerHTML = `<section class="gm-res"><h2>${c.id}<small>${c.land}</small></h2><p class="gm-pt"><strong class="${hit ? 'o' : 'x'}">${hit ? '正解' : '不正解'}</strong><b id="pt">${num(pt)}</b>点${hit ? `<small>${sure}</small>` : ''}</p>
-        <p class="gm-tip"><b>決め手</b>${tip.text}</p>${bad.length ? `<p class="gm-km">${hit ? '1回目' : 'あなた'}の答えは${bad.map(who).join('と')}</p>` : ''}<p>${fmt(c.why).replace(/class="key"/g, 'class="gm-key"')}</p>${tip.link ? `<a class="gm-more" href="${tip.link}" target="_blank" rel="noopener">決め手を単元でくわしく見る</a>` : ''}</section>`
+        <p class="gm-tip"><b>決め手</b>${tip.text}</p>${bad.length ? `<p class="gm-km">${hit ? '1回目' : 'あなた'}の答えは${bad.map(who).join('と')}</p>` : ''}<p>${fmt(c.why.replace(/気候\]\]/, `$&（${s.k}）`)).replace(/class="key"/g, 'class="gm-key"')}</p>${tip.link ? `<a class="gm-more" href="${tip.link}" target="_blank" rel="noopener">決め手を単元でくわしく見る</a>` : ''}</section>`
       + (rest.length ? `<p class="gm-rest">引かなかったカード</p>${rest.join('')}<p class="gm-rest">引いたカード</p>` : '') + old.join('');
     cards.className = 'gm-cards done'; rewind(); drawStat(); drawAct(); toTop(); count($('#pt'), pt);
   }
