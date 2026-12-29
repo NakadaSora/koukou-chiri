@@ -1,4 +1,4 @@
-/* 入口のタブ「まずこの◯つ」。9単元すべてで使う。形は common.js の startSheet が作る */
+/* 入口のタブ「まずこの◯つ」。10単元すべてで使う。形は common.js の startSheet が作る */
 ol.st { display: grid; gap: 20px; }
 ol.st > li { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); overflow: hidden; }
 .st-fig { display: grid; align-items: center; background: var(--sea); }
@@ -60,3 +60,9 @@ ol.st > li { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1f
   .st-abc { margin: 8px 12px 14px; } .st-abc.names button { padding: 5px 4px; font-size: 11.5px; } .st-abc.names:has(button:nth-child(6)) button { flex-basis: 30%; }
   .st-map.st-paperbox, .st-map.st-flow { aspect-ratio: auto; } .st-flow figure { padding: 10px 4px; } .st-flow figcaption { font-size: 13px; }
 }
+/* 入口のタブ「まずこの◯つ」の若葉マーク。10単元ともここだけで付く。ギャルモードでも同じ */
+.tabs a[href="#start"]::before { content: ''; flex: none; width: 13px; height: 16px; margin-right: 4px; background: url(wakaba.svg) 50% / contain no-repeat; }
+@media (max-width: 760px) { .tabs a[href="#start"]::before { width: 12px; height: 14px; margin-right: 2px; } }
+/* 幅の狭いスマホ。マークの分だけタブのすき間を詰めて、幅360pxまで全部のタブが1段に入るようにする（320px は横に送る） */
+@media (max-width: 400px) { .tabs:has(a[href="#start"]) { gap: 0; padding: 0 3px; } .tabs a[href="#start"]::before { width: 10px; height: 12px; margin-right: 1px; } }
+@media (max-width: 374px) { .terrain .tabs a { letter-spacing: -.02em; } .gal .tabs:has(a[href="#start"]) a { letter-spacing: -.04em; } }

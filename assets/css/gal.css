@@ -100,9 +100,10 @@ body:has(> main > .hero) .credits { margin: 19px 0 0; padding: 14px 20px; border
 /* PCで縦が短いとき。題名からボタンまでが1画面に入るように、爪とあきを詰める */
 @media (min-width: 761px) and (orientation: landscape) and (min-height: 501px) and (max-height: 945px) {
   .hero-text { padding: 8px 0; } .g-tag { margin-bottom: 8px !important; } .hero h1 { margin-bottom: 14px; } .hero p { margin-bottom: 4px; } .hero .why { margin-bottom: 14px; line-height: 1.65; }
-  .hero-abc { --h: clamp(132px, 100vh - 698px, 152px); margin-bottom: 8px; }
+  .hero-abc { --h: clamp(132px, 100vh - 752px, 152px); margin-bottom: 8px; }
   .hero .btn { min-height: 44px; }
 }
+@media (min-width: 761px) and (orientation: landscape) and (min-height: 501px) and (max-height: 785px) { .hero .btn { min-height: 38px; } .hero-play { margin-bottom: 9px; } .hero-go, .hero-play { gap: 7px; } }
 .g-sp { position: absolute; width: 30px; height: 30px; background: #fff; -webkit-clip-path: polygon(50% 0, 56% 44%, 100% 50%, 56% 56%, 50% 100%, 44% 56%, 0 50%, 44% 44%); clip-path: polygon(50% 0, 56% 44%, 100% 50%, 56% 56%, 50% 100%, 44% 56%, 0 50%, 44% 44%); pointer-events: none; }
 .g-sp.a { left: 79%; top: 49%; width: 52px; height: 52px; } .g-sp.b { left: 83%; top: 42%; width: 24px; height: 24px; background: #ff9fd0; } .g-sp.c { left: 51%; top: 64%; } .g-sp.d { left: 31.5%; top: 7%; width: 26px; height: 26px; background: #ffd23f; }
 

@@ -1,0 +1,45 @@
+/* 地図と時差のページの見た目。時刻のつまみは population.css、色の見方は landform.css と同じものを使う */
+.stage[hidden] { display: none; }
+/* 上の帯。都市を西から東へならべ、いまの明るさで色が変わる */
+.legend.lf.tz { gap: 10px; } .legend.tz > .lg-cells { flex: 1 0 auto; width: 0; min-width: 800px; }   /* 16都市が入る幅。これより縮めると、「すべて表示」が都市の上にかぶさる */
+.legend.lf.tz .lc { flex: 1 0 49px; height: 58px; padding: 5px 1px 4px; display: flex; flex-direction: column; justify-content: space-between; align-items: center; text-align: center; font-size: 11.5px; font-weight: 600; line-height: 1.2; word-break: keep-all; transition: none; }
+.legend.lf.tz .lc span { padding: 0 3px; display: grid; place-items: center; flex: 1; } .legend.lf.tz .lc .code { font-size: 14px; font-variant-numeric: tabular-nums; white-space: nowrap; } .legend.lf.tz .lc small { display: inline; font: 600 10px var(--sans); }
+.legend.tz.has .lc:not([aria-pressed=true]), .legend.tz.has .lc:not([aria-pressed=true]):hover { background-color: var(--z); color: var(--zi); } .legend.tz .lg-tools button { height: 58px; }
+.legend.lf.pj .lg { flex: var(--s) 1 150px; } .legend.lf.pj .lc { display: grid; place-items: center; height: 42px; }
+#v-map .pin.on { z-index: 2; } #v-map .pin.on span { background: #fff; color: var(--ink); opacity: 1; }
+#v-map .stage { height: clamp(320px, calc(100vh - 76px - 82px - 250px), 54vw); } #v-map #pstage { height: clamp(380px, calc(100vh - 76px - 98px - 60px), 62vw); }
+#v-map .pin.up span { left: 50%; top: auto; bottom: 11px; transform: translateX(-50%); } #v-map .pin.down span { left: 50%; top: 11px; transform: translateX(-50%); }
+#layers .ui-season { pointer-events: auto; } #tm-out { min-width: 5em; }
+.projmap { position: relative; background: var(--sea); overflow: hidden; } .projmap > canvas { position: absolute; inset: 0; width: 100%; height: 100%; } #pstage { cursor: grab; } #pstage.dragging { cursor: grabbing; }
+.pjbox .map-key { flex-wrap: wrap; } .map-key b { font-weight: 600; margin: 0 .15em; } .map-key .ks { width: 26px; height: 10px; } .map-key .kc { width: 14px; height: 14px; border-radius: 50%; background: rgba(255, 214, 82, .5); border: 1.5px solid #ffe28a; }
+
+/* 数直線 */
+.nl-box { margin: 0 16px; padding: 10px 14px 4px; border-radius: var(--r-l); background: #fff; } .nl { display: block; width: 100%; max-width: 1040px; margin: 0 auto; height: auto; font: 13.5px var(--sans); }
+.q-nl p { margin: 2px 0 4px; text-align: center; font-size: 13px; color: var(--ink2); } .q-nl { margin: 0; padding: 14px 10px 8px; background: var(--bg); } .st-map.st-axis { display: grid; align-content: center; gap: 26px; padding: 22px 20px; } .st-axis .nl { font-size: 14.5px; }
+.st-num { display: grid !important; place-items: center; width: 22px; height: 22px; border-radius: var(--r-s); background: var(--fill); font-size: 13px !important; } .st-text li .st-c:has(.st-num) { grid-template-columns: 22px 1fr; }
+
+/* 解説 */
+.p-head.tz-h { background: var(--sea); color: #fff; background-image: none; } .p-head.tz-h h2 { margin-top: 0; }
+.tz-two { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 10px; margin-bottom: 14px; } .tz-two div { padding: 9px 13px 10px; border-radius: var(--r-m); background: var(--bg); } .tz-two small { display: flex; justify-content: space-between; gap: 6px; font-size: 12.5px; color: var(--ink2); } .tz-two i { font-style: normal; white-space: nowrap; } .tz-two b { display: block; font-size: 23px; line-height: 1.35; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.tz-steps { counter-reset: n; margin: 0 0 16px; } .tz-steps li { counter-increment: n; display: block; position: relative; padding: 8px 0 8px 26px; border-top: 1px solid var(--line2); font-size: 14.5px; line-height: 1.65; } .tz-steps li::before { content: counter(n); position: absolute; left: 4px; font-weight: 600; color: var(--ink3); } .panel > .tz-steps { margin: 4px 22px 12px; }
+.tz-d { font: 600 17px/1.6 var(--code); font-variant-numeric: tabular-nums; text-align: center; }
+.mt { width: 100%; margin: 0 0 14px; border-collapse: collapse; font-size: 13.5px; line-height: 1.5; } .mt th, .mt td { padding: 7px 6px 7px 0; border-top: 1px solid var(--line2); text-align: left; font-weight: 400; vertical-align: top; } .mt thead th { border: 0; font-size: 12px; color: var(--ink2); } .mt tbody th { font-weight: 600; } .tour-b .mt :is(th, td) { border-color: var(--line); }
+.mf { display: block; width: 100%; max-width: 300px; margin: 0 auto; font: 600 13px var(--sans); } .mf-c { margin-top: 8px; font-size: 13px; line-height: 1.6; color: var(--ink2); }
+.ln2 { display: grid; grid-template-columns: 1fr 1fr; } .ln2 div { padding: 4px 12px; } .ln2 div + div { border-left: 2px solid #ff9fb6; } .ln2 b, .ln2 small { display: block; } .ln2 b { font-size: 15px; } .ln2 span { font-size: 13.5px; } .ln2 small { font-size: 12px; color: var(--ink2); }
+.ln3 { margin-top: 12px; } .ln3 li { display: flex; justify-content: space-between; gap: 8px; padding: 7px 0; border-top: 1px solid var(--line); font-size: 14px; }
+.wk { display: grid; grid-template-columns: 62px 1fr; gap: 8px; align-items: center; margin-bottom: 7px; font-size: 13px; } .wk i { position: relative; height: 20px; border-radius: var(--r-s); background: var(--fill2); overflow: hidden; } .wk u { position: absolute; top: 0; bottom: 0; background: #e0913a; } .wks p { display: flex; justify-content: space-between; margin-left: 70px; font-size: 12px; color: var(--ink2); }
+
+/* 図法の小さな図、一覧表、クイズ */
+.fig.pm { min-width: 168px; max-width: 250px; } .fig.pm.on { box-shadow: 0 0 0 2px var(--ink); } .pm h3 .box-k { width: 13px; height: 13px; border-radius: 3px; background: var(--z); } .pm-m { height: 112px; border-radius: var(--r-m); }
+main .q-map.pj-q { height: min(52vh, 440px); } main .q-pic .q-map.pj-q { height: auto; aspect-ratio: 1.45; }
+
+@media (max-width: 760px) {
+  .legend.lf.tz .lc { flex: 0 0 62px; height: 54px; } .legend.tz > .lg-cells { flex: none; width: auto; min-width: 0; } .legend.tz .lg-tools button { height: 54px; } .legend.lf.pj .lg { flex: 0 0 auto; } .legend.lf.pj .lc { flex: 1 0 92px; width: auto; } #v-map .strip h2 small { display: block; margin: 0; }
+  #v-map .stage { height: 330px; } .nl-box { margin: 0 12px; padding: 8px 6px 2px; } .st-map.st-axis { aspect-ratio: auto; min-height: 0; gap: 14px; padding: 16px 8px; } .fig.pm { flex: 0 0 158px; }
+  .tz-two b { font-size: 20px; }
+}
+@media (max-width: 760px) and (orientation: portrait) {
+  main #v-map #stage { height: auto; } main .pjbox #pstage.stage { height: min(96vw, 56vh); aspect-ratio: auto; } main .q-map.pj-q { height: auto; aspect-ratio: 1.12; }
+  .mapbox .ui-layers .ui-season { order: 0; }
+}
+@media (orientation: landscape) and (max-height: 500px) { #legend.tz .lc { flex: none; width: auto; min-width: 60px; padding: 2px 4px; font-size: 10.5px; white-space: nowrap; } #legend.tz .lc wbr { display: none; } #legend.tz .lc .code { font-size: 12px; } #v-map :is(#stage, #pstage) { height: calc(100vh - 84px); height: calc(100svh - 84px); min-height: 180px; } }

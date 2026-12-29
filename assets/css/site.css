@@ -96,6 +96,21 @@ button.pin::before { content: ""; position: absolute; inset: -10px; }
 .credits h2 { font-size: 12.5px; font-weight: 600; margin-bottom: 4px; }
 .credits li { padding-left: 1em; text-indent: -1em; } .credits li::before { content: "・"; }
 
+/* 要望とまちがいの報告（feedback.js）。入り口は出典の上、ホームは出典の文の下 */
+.fb-way { margin-bottom: 20px; } span.fb-way { display: block; margin: 0; } span.fb-way button { padding: 7px 12px; margin: -7px 0; text-decoration: underline; }      /* ホームは1行だけ。高さをふやさずに、押せる範囲を広くとる */
+.fb { width: min(520px, calc(100vw - 28px)); max-height: calc(100dvh - 28px); padding: 24px; border: 0; border-radius: var(--r-l); background: var(--paper); color: var(--ink); box-shadow: 0 12px 48px rgba(0, 0, 0, .3); overscroll-behavior: contain; }
+.fb::backdrop { background: rgba(0, 0, 0, .45); }
+.fb h2 { font-size: 20px; } .fb fieldset { margin: 18px 0 0; padding: 0; border: 0; min-width: 0; } .fb-ok:focus { outline: 0; } .fb-ok p { margin-top: 10px; }
+.fb legend, .fb-l { display: flex; justify-content: space-between; align-items: baseline; padding: 0 0 6px; margin: 0; font-size: 13px; font-weight: 600; } .fb-l { margin-top: 18px; } .fb-l small { font-size: 12px; font-weight: 400; color: var(--ink2); font-variant-numeric: tabular-nums; }
+.fb-kind { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-radius: var(--r-m); } .fb-kind legend { grid-column: 1 / -1; }
+.fb-kind label { position: relative; padding: 2px; background: var(--fill); cursor: pointer; } .fb-kind label:first-of-type { border-radius: var(--r-m) 0 0 var(--r-m); } .fb-kind label:last-of-type { border-radius: 0 var(--r-m) var(--r-m) 0; }
+.fb-kind input { position: absolute; opacity: 0; } .fb-kind span { display: flex; align-items: center; justify-content: center; min-height: 38px; border-radius: 8px; font-size: 14px; white-space: nowrap; transition: background .2s; }
+.fb-kind label:hover span { background: rgba(255, 255, 255, .5); } .fb-kind input:checked + span { background: #fff; font-weight: 600; box-shadow: 0 1px 4px rgba(0, 0, 0, .14); } .fb-kind input:focus-visible + span { outline: 3px solid var(--act); outline-offset: -1px; }
+.fb textarea { display: block; width: 100%; padding: 10px 12px; border: 0; border-radius: var(--r-m); background: var(--bg); color: var(--ink); font: 16px/1.6 var(--sans); resize: vertical; } .fb textarea::placeholder { color: var(--ink2); opacity: 1; font-size: 14px; }      /* 16pxより小さいと、iPhone が画面を拡大する */
+.fb-w { margin-top: 10px; font-size: 12px; line-height: 1.7; color: var(--ink2); } .fb-e { margin-top: 10px; font-size: 13px; line-height: 1.6; color: var(--ng); } .fb-e:empty { display: none; }
+.fb-go { display: flex; justify-content: flex-end; gap: 10px; margin-top: 18px; } .fb-go .btn { min-width: 96px; } .fb-go .btn:disabled { opacity: .4; cursor: default; }
+@media (max-width: 480px) { .fb { padding: 20px 16px; } .fb-kind span { font-size: 13px; } .fb-go .btn { flex: 1; min-height: 44px; } }
+
 @media (min-width: 761px) { .brand::after { content: ""; width: 1px; height: 12px; margin-left: 16px; background: var(--line); } }
 /* 単元名は、広い画面では1段目の濃い字でわかるので、h1 は読み上げだけに使う */
 @media (min-width: 761px) { .top h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } }
