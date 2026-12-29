@@ -4,7 +4,7 @@
  *   pair  [番地, 番地, なぜつながるか]。1行書けば、両方のページに入口が出る。先に書いたものほど上に出る
  *   trail 単元をまたぐ話の道すじ。2026年12月にホームから外し、いまはどこにも出していない。となりどうしは pair にあること */
 window.LINKS = {
-  unit: { climate: '気候区分', landform: '大地形', terrain: '小地形', environment: '環境問題と災害', agriculture: '農業', industry: '資源と工業', trade: '貿易と交通', population: '人口と都市', culture: '民族・宗教・国家' },
+  unit: { climate: '気候区分', landform: '大地形', terrain: '小地形', environment: '環境問題と災害', agriculture: '農業', industry: '資源と工業', trade: '貿易と交通', population: '人口と都市', culture: '民族・宗教・国家', maps: '地図と時差' },
 
   name: {
     'climate#map/Af+Am+Aw': '熱帯の気候', 'climate#map/BS+BW+ET': 'ステップ・砂漠・ツンドラ気候', 'climate#map/BS+BW': '乾燥帯の気候', 'climate#map/Am+Aw+Cw+Cfa': '季節風で夏に雨の多い気候',
@@ -38,6 +38,8 @@ window.LINKS = {
     'trade#goods/oil': '原油の流れ', 'trade#goods/gas': '天然ガスの流れ', 'trade#goods/coal': '石炭の流れ', 'trade#goods/iron': '鉄鉱石の流れ', 'trade#goods/cuore': '銅鉱の流れ', 'trade#goods/diamond': 'ダイヤモンドの流れ', 'trade#goods/wheat': '小麦の流れ', 'trade#goods/corn': 'とうもろこしの流れ', 'trade#goods/soy': '大豆の流れ', 'trade#goods/coffee': 'コーヒー豆の流れ', 'trade#goods/cacao': 'カカオ豆の流れ', 'trade#goods/flower': '切り花の流れ', 'trade#goods/cotton': '綿花の流れ', 'trade#goods/meat': '肉類の流れ', 'trade#goods/fish': '魚介類の流れ', 'trade#goods/chip': '集積回路の流れ', 'trade#goods/car': '自動車の流れ', 'trade#goods/clothes': '衣類の流れ',
     'trade#trade/CI': 'コートジボワールの貿易', 'trade#trade/DE': 'ドイツの貿易', 'trade#trade/MX': 'メキシコの貿易', 'trade#trade/VN': 'ベトナムの貿易', 'trade#trade/JP': '日本の貿易',
     'trade#move/port': 'コンテナ港', 'trade#move/air': 'ハブ空港', 'trade#move/pipe': 'パイプライン', 'trade#move/strait': '海峡と運河', 'trade#move/strait/hormuz': 'ホルムズ海峡', 'trade#move/river/rhine': 'ライン川の水運', 'trade#route/arctic': '北極海航路', 'trade#net/visit': '訪れる人が多い国', 'trade#shop/e00': '郊外の大型店の時代', 'trade#shop/dept': '百貨店', 'trade#shop/mall': '郊外の大型店', 'trade#shop/net': 'ネット通販', 'trade#shop/now': '今の買い物の場所', 'trade#serv/j1': '第1次産業で働く人', 'trade#serv/j2': '第2次産業で働く人', 'trade#serv/j3': '第3次産業で働く人',
+
+    'maps#map/delhi': 'インドの時刻', 'maps#proj/merc': 'メルカトル図法', 'maps#proj/moll': 'モルワイデ図法', 'maps#proj/azim': '正距方位図法', 'maps#proj/globe': '地球儀',
 
     'environment#env/warm': '地球温暖化', 'environment#env/acid': '酸性雨', 'environment#env/desert': '砂漠化', 'environment#env/aral': '塩害とアラル海', 'environment#env/forest': '熱帯林の減少', 'environment#env/plastic': '海のプラスチック',
     'environment#where/co2': '二酸化炭素の排出量', 'environment#where/cap': '1人あたりの排出量', 'environment#where/forest/BR': 'ブラジルの森林', 'environment#where/hit/tuvalu': 'ツバル', 'environment#where/hit/bangla': 'バングラデシュの低地', 'environment#where/hit/arctic': '北極海の氷', 'environment#where/hit/perma': 'シベリアの永久凍土', 'environment#where/hit/himal': 'ヒマラヤの氷河', 'environment#where/hit/reef': 'グレートバリアリーフ', 'environment#where/dry/plains': 'グレートプレーンズの地下水', 'environment#where/acid/scan': '北ヨーロッパの湖', 'environment#where/sea': '海のごみの集まる所',
@@ -220,7 +222,14 @@ window.LINKS = {
     ['culture#nation/native/inui', 'environment#where/hit/arctic', '海の氷がへり、氷の上での狩りがむずかしくなっている。'],
     ['culture#sea/high', 'environment#where/sea', '公海はどこの国のものでもないので、ごみを片づける国が決まらない。'],
     ['trade#route/arctic', 'environment#where/hit/arctic', '夏に海の氷がへり、船の通れる期間が長くなった。'],
-    ['trade#move/port', 'environment#japan/past/kobe', '埋立地の神戸港が液状化でこわれ、荷物が外国の港へ移った。']
+    ['trade#move/port', 'environment#japan/past/kobe', '埋立地の神戸港が液状化でこわれ、荷物が外国の港へ移った。'],
+
+    /* ---- 地図と時差 ---- */
+    ['maps#map/delhi', 'industry#ind/tech', 'アメリカと昼夜がほぼ逆なので、夜にたのまれた仕事を昼のうちに進められる。インドでソフトウェアの仕事がのびた理由の1つ。'],
+    ['maps#proj/merc', 'terrain#river/fantop+fanmid+fanend', '国土地理院の地形図は、円筒を横にしたメルカトル図法（UTM図法）でかいてある。'],
+    ['maps#proj/moll', 'population#pop/n', '人口のような分布図には、面積の正しい図法を使う。'],
+    ['maps#proj/azim', 'trade#move/air', '飛行機は、最短の道に近い所を飛ぶ。中心の都市からの直線が、その道になる。'],
+    ['maps#proj/globe', 'trade#route/arctic', '日本とヨーロッパは、北極海を通ると近い。平らな地図ではわかりにくく、地球儀で見るとわかる。']
   ],
 
   /* 単元をまたぐ話の道すじ。いまはどこにも出していない */
