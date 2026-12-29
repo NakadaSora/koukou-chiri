@@ -248,6 +248,8 @@
         m.show('grid', false); m.show('border', true); m.setMarkers([{ id: q.p.id, lon: q.p.lon, lat: q.p.lat, label: q.p.n, color: LIT }]);
       }
     },
+    rep: 'lit',
+    notes: q => { const c = codesOf(q.c); if (c.length > 1) { const g = T.groups.find(x => c.every(y => x.codes.includes(y))); return g ? [['見分け方', g.rule + '。']] : []; } const x = U[c[0]]; return [['見分け方', x.rule + '。'], ['でき方', x.how], ['地形図', x.look], ['注意', x.trap]]; },
     qn: (q, c) => nm(c), why, link: q => { const cs = codesOf(q.c); return '#' + U[cs[0]].scene + '/' + cs.join('+'); }, see: () => '図'
   });
 

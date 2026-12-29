@@ -389,7 +389,7 @@
     writeOnly: n => /^[A-Z]+$/.test(n) || n === 'デジタルデバイド',      // 頭文字だけの用語と、説明から選ぶのがやさしすぎる用語
     opts: q => shopQ(q) ? shop.quiz.opts(q) : ({ land: () => four(LC, q.c, inGroup(D.types, q.c)), good: () => four(GC, q.c, inGroup(D.goodsGroups, q.c)), ghint: () => four(GC, q.c, inGroup(D.goodsGroups, q.c)), fam: () => four(D.famOrder, q.c), spot: () => four(SPOT, q.c),
       phint: () => four(D.places.filter((p, i, a) => p.id === q.c || (p.n !== place(q.c).n && a.findIndex(x => x.n === p.n) === i)).map(p => p.id), q.c, placesOf(place(q.c).g).map(p => p.id)), rank: () => four(/国$/.test(rankOf(q.c).n) ? RANK.filter(x => /国$/.test(rankOf(x).n)) : RANK, q.c, ['port', 'air']) })[q.kind](),
-    title: q => shopQ(q) ? shop.quiz.title(q) : ({ land: 'この貿易をしている国は？', good: 'この流れは、何の貿易？', ghint: 'この説明に合う品目は？', fam: '光っている国ぐにで、輸出の1位は？', spot: '地図の「ここ」は？', phint: 'この説明に合う場所は？', rank: '何の順位？' })[q.kind],
+    title: q => shopQ(q) ? shop.quiz.title(q) : ({ land: 'この貿易をしている国は？', good: 'この流れは、何の貿易？', ghint: 'この説明に合う品目は？', fam: '光っている国ぐにが、いちばん多く輸出しているのは？', spot: '地図の「ここ」は？', phint: 'この説明に合う場所は？', rank: '何の順位？' })[q.kind],
     body: (q, done) => shopQ(q) ? shop.quiz.body(q)
       : q.kind === 'land' ? `<div class="q-fig q-flow">${FF.country(T.y[2024][q.c], { by: 'g', name: nm(q.c), look: looker(T.y[2024][q.c]), small: small(), ask: !done })}</div>`
       : q.kind === 'good' ? `<div class="q-fig q-flow">${FF.goods(GF[2024][q.c], { name: D.goods[q.c].name, look: k => ({ n: nm(k), c: done ? famCol(q.c) : PICK }), small: small(), ask: !done })}</div>`
@@ -401,6 +401,8 @@
       const m = new GeoMap($('#q-map'), { zones: W, colors: c, active: L.length ? L : ['none'], muted: p ? '#5d7f8e' : NONE, tint: .06, center: p ? p.p : small() ? [150, 12] : [155, 12], zoom: p ? 2.2 : 1 });
       m.show('grid', false); m.show('border', true); if (p) m.setMarkers([{ id: q.c, lon: p.p[0], lat: p.p[1], label: done ? p.n : 'ここ', color: PICK }]);
     },
+    of: q => q.kind === 'tri' ? '産業別人口の割合' : null,
+    notes: q => { if (shopQ(q)) return shop.quiz.notes(q); if (q.kind === 'rank') return []; if (q.kind === 'land') { const x = D.land[q.c]; return [['売る物', x.x], ['買う物', x.m], ['理由', x.why], ['注意', x.trap]]; } if (q.kind === 'good' || q.kind === 'ghint') { const x = D.goods[q.c]; return [['理由', x.why], ['輸入と輸出', x.note], ['注意', x.trap]]; } if (q.kind === 'fam') return [['主な国', D.fam[q.c].text], ['注意', D.fam[q.c].trap]]; const x = place(q.c); return [['大切な点', x.why], ['いま', x.now]]; },
     qn: (q, c) => shopQ(q) ? shop.quiz.name(q)(c) : ({ land: () => nm(c), good: () => D.goods[c].name, ghint: () => D.goods[c].name, fam: () => D.fam[c].name, spot: () => place(c).n, phint: () => place(c).n, rank: () => rankOf(c).n })[q.kind](),
     why: q => shopQ(q) ? shop.quiz.why(q) : plain(({ land: () => D.land[q.c].catch + '。', good: () => D.goods[q.c].catch + '。', ghint: () => D.goods[q.c].catch + '。', fam: () => D.fam[q.c].catch + '。', spot: () => place(q.c).f, phint: () => place(q.c).f, rank: () => rankOf(q.c).why })[q.kind]()),
     link: q => shopQ(q) ? shop.quiz.link(q) : ({ land: () => '#trade/' + q.c, good: () => '#goods/' + q.c, ghint: () => '#goods/' + q.c, fam: () => '#top/' + q.c, spot: () => `#move/strait/${q.c}`, phint: () => `#move/${place(q.c).g}/${q.c}`, rank: () => rankOf(q.c).href })[q.kind](), see: q => ['land', 'good', 'ghint', 'shop', 'shint'].includes(q.kind) ? '図' : '地図'

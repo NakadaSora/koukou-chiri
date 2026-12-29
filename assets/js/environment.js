@@ -272,6 +272,7 @@
   const four = window.quiz.four, TREATY = D.treaty.map(x => x[1]), treaty = n => D.treaty.find(x => x[1] === n), WQ = { hit: '温暖化の影響', dry: '砂漠化と塩害', acid: '酸性雨', sea: '海のごみ' }, JQ = { snow: '大雪', cold: 'やませによる冷害', volc: '火山の噴火', quake: '地震' }, GQ = { ppm: '二酸化炭素の濃さ', temp: '世界の平均気温', hole: 'オゾンホールの面積', wood: '世界の熱帯林の面積' };
   /* 土地の問題は、答えのほかに「少ない」災害だけを並べる */
   const LQ = { valley: 'debris', fan: 'debris', cliff: 'slope', slip: 'slope', back: 'flood', oldriver: 'liquid', fill: 'liquid' }, TREATQ = TREATY.filter(n => n === '国連人間環境会議' || n === '国連環境開発会議（地球サミット）' || !plain(treaty(n)[2]).includes(n.slice(0, 5)));
+  const rname = c => c === 'shake' ? '地震の強いゆれ' : D.risk[c].name;      // 「ゆれやすさ」は災害の名前ではないので、クイズでは言いかえる
   const mechHref = c => (EC.includes(c) ? '#env/' : '#dis/') + c;
   const renderQuiz = window.quiz({
     key: 'env', name: '環境問題と災害クイズ',
@@ -284,7 +285,7 @@
       const L = ({ fig: () => four(EC.includes(q.c) ? EC : DC, q.c, EC.includes(q.c) ? [] : D.disGroups.find(x => x.codes.includes(q.c)).codes), next: () => four(EC.includes(q.c) ? EC : DC, q.c), where: () => Object.keys(WQ), jp: () => Object.keys(JQ), land: () => RC.filter(c => c === q.c || D.land[q.land].r[D.risk[c].i] === 0), home: () => LC.filter(x => x === 'upland' || D.risk[q.risk].lands.includes(x)), graph: () => Object.keys(GQ), treaty: () => four(TREATY, q.c) })[q.kind]();
       while (L.length > 4) L.splice(L.indexOf(shuffle(L.filter(x => x !== q.c))[0]), 1); return L;
     },
-    title: q => ({ fig: 'この図は、何がおきている？', next: 'このあと、どうなる？', where: '印の所で、共通しておきていることは？', jp: '色や印のついた所に多い災害は？', land: '光っている土地で、いちばん気をつける災害は？', home: `${q.risk && D.risk[q.risk].name}に、いちばん強い土地は？`, graph: '何のグラフ？', treaty: 'この内容の会議や条約は？' })[q.kind],
+    title: q => ({ fig: 'この図は、何がおきている？', next: 'このあと、どうなる？', where: '印の所で、共通しておきていることは？', jp: '色や印のついた所に多い災害は？', land: '光っている土地で、いちばん気をつける災害は？', home: q.risk === 'shake' ? '地震のとき、いちばんゆれにくい土地は？' : `${q.risk && D.risk[q.risk].name}の心配が、いちばん少ない土地は？`, graph: '何のグラフ？', treaty: 'この内容の会議や条約は？' })[q.kind],
     body: (q, done) => q.kind === 'fig' || q.kind === 'next' ? `<div class="q-mech"><svg viewBox="0 0 1000 460" role="img" aria-label="しくみの図">${M.fig(q.c, q.kind === 'next' && !done ? .5 : 1, { k: 1 })}</svg></div>` : q.kind === 'graph' ? `<div class="q-graph">${fig(q.c, !done)}</div>` : q.kind === 'land' ? '<div class="q-map tr-q" id="q-town"></div>' : q.kind === 'home' ? '' : '<div class="q-map" id="q-map"></div>',
     after(q, done) {
       if (q.kind === 'where' || q.kind === 'jp') {
@@ -295,8 +296,10 @@
       }
       if (q.kind === 'land') { const b = $('#q-town'); setTimeout(() => { if (!b.isConnected) return; town = town || window.RELIEF_SCENES.bosai(); town.covers = town.water.calm; const r = new Relief(b, { scene: town, colors: Object.assign({}, LCOL, { [q.land]: PICK }), active: [q.land], interactive: false }); if (done) { r.setLabels([{ code: q.land, text: D.land[q.land].name, x: D.land[q.land].p[0], y: D.land[q.land].p[1], side: q.land === 'low' ? 'left' : '' }]); $$('.key', b).forEach(x => x.classList.replace('key', 'nm')); } if (small()) b.scrollLeft = D.land[q.land].p[0] / 210 * 630 - b.clientWidth / 2; }, 30); }
     },
-    qn: (q, c) => ({ fig: () => IT[c].name, next: () => IT[c].n[3], where: () => WQ[c], jp: () => JQ[c], land: () => D.risk[c].name, home: () => D.land[c].name, graph: () => GQ[c], treaty: () => c })[q.kind](),
-    why: q => plain(({ fig: () => IT[q.c].catch + '。', next: () => `${IT[q.c].name}の図。` + IT[q.c].s[3], where: () => D.hot[q.c].catch + '。', jp: () => D.jp[q.c].catch + '。', land: () => `${D.land[q.land].name}。` + D.land[q.land].text, home: () => D.risk[q.risk].name + 'は、' + D.risk[q.risk].lands.map(x => D.land[x].name).join('・') + 'でおこりやすい。台地は高くて、地盤もかたい。', graph: () => ({ ppm: '1959年から毎年ふえ続け、427ppmになった。', temp: '1970年代から上がり続けている。', hole: '1980年代に急に広がり、2000年ごろからは、ふえ止まっている。' })[q.c], treaty: () => `${treaty(q.c)[0]}年。${treaty(q.c)[2]}` })[q.kind]()),
+    of: q => q.kind === 'next' ? IT[q.c].name : null, nofig: q => q.kind === 'home',
+    notes: q => q.kind === 'fig' || q.kind === 'next' ? [['しくみ', IT[q.c].s.join('')], ['注意', IT[q.c].trap]] : q.kind === 'where' ? [['ようす', D.hot[q.c].text], ['理由', D.hot[q.c].point], ['注意', D.hot[q.c].trap]] : q.kind === 'jp' ? [['ようす', D.jp[q.c].text], ['理由', D.jp[q.c].point.replace(/白い線は、[^。]*。/, '')], ['注意', D.jp[q.c].trap]] : q.kind === 'land' ? [['危ない所', D.risk[q.c].catch + '。'], ['行動', D.risk[q.c].act]] : [],
+    qn: (q, c) => ({ fig: () => IT[c].name, next: () => IT[c].n[3], where: () => WQ[c], jp: () => JQ[c], land: () => rname(c), home: () => D.land[c].name, graph: () => GQ[c], treaty: () => c })[q.kind](),
+    why: q => plain(({ fig: () => IT[q.c].catch + '。', next: () => `${IT[q.c].name}の図。` + IT[q.c].s[3], where: () => D.hot[q.c].catch + '。', jp: () => D.jp[q.c].catch + '。', land: () => `${D.land[q.land].name}。` + D.land[q.land].text, home: () => rname(q.risk) + 'は、' + D.risk[q.risk].lands.map(x => D.land[x].name).join('・') + 'でおこりやすい。台地は高くて、地盤もかたい。', graph: () => ({ ppm: '1959年から毎年ふえ続け、427ppmになった。', temp: '1970年代から上がり続けている。', hole: '1980年代に急に広がり、2000年ごろからは、ふえ止まっている。' })[q.c], treaty: () => `${treaty(q.c)[0]}年。${treaty(q.c)[2]}` })[q.kind]()),
     link: q => ({ fig: () => mechHref(q.c), next: () => mechHref(q.c), where: () => '#where/' + q.c, jp: () => '#japan/' + q.c, land: () => '#town/' + q.land, home: () => '#town/' + q.risk, graph: () => q.c === 'hole' ? '#env/ozone' : '#env/warm', treaty: () => '#list' })[q.kind](), see: q => ({ where: '地図', jp: '地図', treaty: '一覧表' })[q.kind] || '図', row: q => q.kind === 'treaty' ? q.c : ''
   });
 

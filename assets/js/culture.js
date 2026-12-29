@@ -359,10 +359,10 @@
       return ({ fmap: () => four(FC, q.c, NEAR[q.c]), fhint: () => four(FC, q.c, NEAR[q.c]), tree: () => four(FC.filter(x => x === q.c || !CLOSE.includes(q.c) || kin(x) !== kin(q.c)), q.c, NEAR[q.c]), lmap: () => four(LC, q.c, NEAR[q.c]), lhint: () => four(LC, q.c, NEAR[q.c]), omap: () => four(D.offOrder, q.c),
         imap: () => four(ISS, q.c, group(ISS, q.c)), who: () => four(WHO, q.c, group(WHO, q.c)), border: () => four(BD, q.c, BD.filter(x => item(x).t === item(q.c).t)), umap: () => four(UC, q.c), uhint: () => four(UC, q.c), shint: () => four(D.seaOrder, q.c) })[q.kind]();
     },
-    title: q => ({ fmap: '光っている地域に多い宗教は？', fhint: 'この特徴に合う宗教は？', tree: '「？」に入る宗教は？', lmap: '光っている地域の言葉は、どの語族？', lhint: 'この特徴に合う言葉のなかまは？', omap: '光っている国ぐにの公用語は？', imap: '光っている所でおきた問題は？', who: 'この人びとが関係する問題は？', border: '線で示した国境は？', umap: '光っている国ぐにのまとまりは？', uhint: 'この説明に合う国家群は？', ship: '外国の船がいる所は？', shint: 'この説明に合う範囲は？' })[q.kind],
-    body: (q, done) => figure(q) ? `<div class="q-fig">${q.kind === 'tree' ? faithTree(TREE, { on: [q.c], ask: done ? null : q.c, hide: q.opts, small: upright.matches }) : seaSection(S, { nm: q.nm, on: done ? q.c : null, ask: !done, small: upright.matches })}</div>` : '<div class="q-map" id="q-map"></div>',
+    title: q => ({ fmap: '光っている地域に多い宗教は？', fhint: 'この特徴に合う宗教は？', tree: '「？」に入る宗教は？', lmap: '光っている地域の言葉は、どのなかま？', lhint: 'この特徴に合う言葉のなかまは？', omap: '光っている国ぐにの公用語は？', imap: '光っている所に関係するのはどれ？', who: 'この人びとが関係する問題は？', border: '線で示した国境は？', umap: '光っている国ぐにのまとまりは？', uhint: 'この説明に合う国家群は？', ship: '外国の船がいる所は？', shint: 'この説明に合う範囲は？' })[q.kind],
+    body: (q, done) => figure(q) ? `<div class="q-fig" id="q-fig">${q.kind === 'tree' ? faithTree(TREE, { on: [q.c], ask: done ? null : q.c, hide: q.opts, small: upright.matches }) : seaSection(S, { nm: q.nm, on: done ? q.c : null, ask: !done, small: upright.matches })}</div>` : '<div class="q-map" id="q-map"></div>',
     after(q, done) {
-      if (figure(q)) { const b = $('#quiz .q-fig'), x = q.kind === 'tree' ? 1 : SS.X(q.nm) / 1100; b.scrollLeft = x * b.scrollWidth - b.clientWidth * (q.kind === 'tree' ? 1 : .5); return; }
+      if (figure(q)) { const b = $('#q-fig'), x = q.kind === 'tree' ? 1 : SS.X(q.nm) / 1100; b.scrollLeft = x * b.scrollWidth - b.clientWidth * (q.kind === 'tree' ? 1 : .5); return; }
       const it = item(q.c), o = { center: innerWidth < 700 ? [150, 12] : [155, 12], muted: NONE, tint: .06 }; let m; const box = $('#q-map');
       if (q.kind === 'fmap') m = new GeoMap(box, Object.assign(o, { zones: ZN.faith, colors: Object.fromEntries(FC.map(c => [c, PICK])), active: [q.c], view: 0 }));
       else if (q.kind === 'lmap') m = new GeoMap(box, Object.assign(o, { zones: ZN.lang, colors: Object.fromEntries(LC.map(c => [c, PICK])), active: [q.c] }));
@@ -371,6 +371,7 @@
       else { const c = {}, on = q.kind === 'omap' ? speak(q.c) : U[q.c].m.split(' ').concat(q.c === 'eu' ? second('eu') : []); Object.keys(W.rings).forEach(k => { c[k] = NONE; }); on.forEach(k => { c[k] = PICK; }); m = new GeoMap(box, Object.assign(o, { zones: W, colors: c, active: on })); }
       m.show('grid', false); if (q.kind !== 'fmap' && q.kind !== 'lmap') m.show('border', true);
     },
+    notes: q => { const x = QD[q.kind] ? QD[q.kind][q.c] : item(q.c); return ({ f: () => [['教え', x.belief], ['くらし', x.life], ['広まり方', x.why], ['注意', x.trap]], l: () => [['言葉', x.words + '。'], ['地域', x.where], ['補足', x.note], ['注意', x.trap]], o: () => [['理由', x.why], ['補足', x.note], ['注意', x.trap]], u: () => [['目的', x.aim], ['いま', x.now], ['注意', x.trap]], s: () => [['できること', x.right], ['ほかの国', x.other], ['注意', x.trap]], i: () => [['人びと', x.f + '。'], ['いま', x.now]], b: () => [] })[{ fmap: 'f', fhint: 'f', tree: 'f', lmap: 'l', lhint: 'l', omap: 'o', umap: 'u', uhint: 'u', ship: 's', shint: 's', imap: 'i', who: 'i', border: 'b' }[q.kind]](); },
     qn: (q, c) => QD[q.kind] ? QD[q.kind][c].name : item(c).n, why: q => QD[q.kind] ? `${QD[q.kind][q.c].catch}。` : item(q.c).kind === 'issue' ? plain(item(q.c).why) : `${item(q.c).c}の国境。${item(q.c).f}。`,
     link: q => HREF[q.kind] ? HREF[q.kind] + q.c : `#nation/${item(q.c).g}/${q.c}`, see: q => ['tree', 'ship', 'shint'].includes(q.kind) ? '図' : '地図'
   });

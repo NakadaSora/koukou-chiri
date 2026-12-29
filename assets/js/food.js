@@ -108,10 +108,12 @@ window.foodView = function (o) {
   const pickOpts = c => { const n = NEAR[c], r = shuffle(MAPS.filter(x => x !== c && !n.includes(x))).slice(0, 1); return MAPS.filter(x => x === c || n.includes(x) || r.includes(x)); };
   const bank = () => ['food', 'fhint'].flatMap(kind => MAPS.map(c => ({ kind, c, part: 'food' }))).concat(GR.map(g => ({ kind: 'sea', c: g.id, part: 'food' })));
   const opts = q => q.kind === 'sea' ? shuffle([q.c].concat(shuffle(GR.filter(x => x.id !== q.c).map(x => x.id)).slice(0, 3))) : pickOpts(q.c);
+  const scale = (c, done) => window.quiz.scale(I[c].ramp.map((h, i) => [h, i ? I[c].steps[i - 1] + '%〜' : I[c].steps[0] + '%未満']), I[c].share ? '少ない' : '低い', I[c].share ? '多い' : '高い', I[c].key, done, I[c].share ? '' : NONE);
+  const qnotes = q => q.kind === 'sea' ? [] : [['何の数字か', I[q.c].def]].concat(I[q.c].rows, [['注意', I[q.c].trap]]);
   const ground = id => GR.find(g => g.id === id);
 
   return {
-    I, drawLegend, land: () => land, pickLand, focus: focusGround, marks, tooltip, list, bank, opts, colorsOf, ground,
+    I, drawLegend, land: () => land, pickLand, focus: focusGround, marks, tooltip, list, bank, opts, scale, qnotes, colorsOf, ground,
     leave() { const m = o.map(); $('[data-layer="rank"]').textContent = '上位の国'; m.setFlows([]); m.setMarkers([]); },
     open(arg) { if (arg !== undefined) { tour = null; focus = null; o.map().reset(); } if (I[arg]) { item = arg; land = null; } else if (N[arg]) land = arg; else if (arg === '') { item = null; land = null; } draw(); },
     qname: (q, c) => q.kind === 'sea' ? ground(c).n : I[c].name, qlink: q => q.kind === 'sea' ? '#food/ground' : '#food/' + q.c,

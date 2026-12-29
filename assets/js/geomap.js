@@ -10,6 +10,7 @@
  *     four: true                            // 印（setMarkers）の名前を、右と左に置けないときは上と下にも置く
  *     slop: 4                               // 押している間にこのpxまで動いても、地図を動かさずに「押した」とみなす
  *     onPlace() {}                          // 印の位置が変わったとき（印にそえた部品を動かす）
+ *     onDraw(c, map) {}                     // 塗り分けの上、緯線と名前の下に、ほかの絵を重ねる（昼と夜など）。描き直しは map.redraw()
  *     around: true                          // 全体の表示で、世界1周分を横にちょうど入れる。縦長の枠では上下に海の色があまる（都市あてゲーム）
  *   });
  *   map.setActive(['Cs'])   選んだ区分だけ光らせる。null で全部
@@ -215,6 +216,7 @@
     }
     setColors(colors, seal) { this.seal = !!seal; this.codes.forEach(c => { if (colors[c]) this.rgb[c] = hex(colors[c]); }); this.dirty = true; this._kick(); }
     setFlows(list) { this.flows = list; this._kick(); }
+    redraw() { this._kick(); }      // onDraw の絵だけが変わったとき
     setLand(on) { this.land = on; this.dirty = true; this._kick(); }
     setMuted(color) { this.opt.muted = dye(color); this.mutedRgb = hex(color); this.dirty = true; this._kick(); }
     setLines(types) { this.lineOn = types ? new Set(types) : null; this._kick(); }
@@ -534,6 +536,7 @@
         c.strokeStyle = 'rgba(9,31,42,.85)'; c.strokeText(s, x, y); c.fillStyle = color; c.fillText(s, x, y);
       };
       this._drawEdges(c);
+      if (this.opt.onDraw) { c.save(); this.opt.onDraw(c, this); c.restore(); }
       if (this.flows.length) this._drawFlows(c);
       /* 世界1周分より広く見えているときは、両端のくり返しの部分を暗くする */
       const side = Math.max(0, (this.w - 360 * k) / 2);

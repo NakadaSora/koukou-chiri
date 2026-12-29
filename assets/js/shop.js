@@ -72,7 +72,8 @@
       name: q => c => q.kind === 'tri' ? (c[0] === 'y' ? c.slice(1) + '年' : h.nm(c)) : I[c].name,
       title: q => ({ shop: '色のついた店は？', shint: 'この説明に合う店は？' })[q.kind] || (q.c[0] === 'y' ? '日本の、何年の点？' : '2025年の、どの国の点？'),
       link: q => q.kind === 'tri' ? '#serv/j3/' + (q.c[0] === 'y' ? 'JP' : q.c) : '#shop/' + q.c,
-      why: q => { if (q.kind !== 'tri') return I[q.c].hint; const v = triOf(q.c); return `第1次産業 ${pc(v[1])}、第2次産業 ${pc(v[2])}、第3次産業 ${pc(v[3])}。`; },
+      notes: q => q.kind === 'tri' ? [] : [['場所', I[q.c].where], ['売る物', I[q.c].goods + '。'], ['理由', I[q.c].why], ['いま', I[q.c].now], ['注意', I[q.c].trap]],
+      why: q => { if (q.kind !== 'tri') return I[q.c].catch + '。'; const v = triOf(q.c); return `第1次産業 ${pc(v[1])}、第2次産業 ${pc(v[2])}、第3次産業 ${pc(v[3])}。`; },
       body: q => q.kind === 'tri' ? `<div class="q-tri">${fig.point(triOf(q.c))}</div>` : '<div class="q-map tw-q" id="q-shop"></div>',
       after: q => { const el = $('#q-shop'); if (!el || q.kind !== 'shop') return; const t = new Town(el, { colors: COLORS, interactive: false }); t.setScene('shop', Math.max(I[q.c].t, 2)); t.setActive([q.c]); el.scrollLeft = (el.scrollWidth - el.clientWidth) / 2; }
     };

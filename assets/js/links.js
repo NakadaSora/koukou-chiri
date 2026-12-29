@@ -46,8 +46,8 @@
   });
 
   /* 国の入口。[ページ, ハッシュ, 見られるもの]。単元の並び（units.js）と同じ順 */
-  const LAND_TO = [['environment', 'where/co2', '二酸化炭素'], ['agriculture', 'crop', '作物と家畜'], ['industry', 'res', '資源と製品'], ['industry', 'power', '発電'], ['trade', 'trade', '貿易'], ['population', 'pyr', '人口ピラミッド'], ['culture', 'union', '国家群']];
-  const LAND_AT = /^#(?:crop|food|res|power|pyr|pop|union|trade|(?:where|serv)\/\w+)\/([A-Z]{2})(?:\/|$)/;
+  const LAND_TO = [['environment', 'where/co2', '二酸化炭素'], ['agriculture', 'crop', '作物と家畜'], ['industry', 'res', '資源と製品'], ['industry', 'power', '発電'], ['trade', 'trade', '貿易'], ['population', 'pyr', '人口ピラミッド'], ['culture', 'union', '国家群'], ['maps', 'map', '標準時']];
+  const LAND_AT = /^#(?:crop|food|res|power|pyr|pop|union|trade|map|(?:where|serv)\/\w+)\/([A-Z]{2})(?:\/|$)/;
   const landHere = () => { const m = page !== 'climate' && page !== 'landform' && location.hash.match(LAND_AT); return m && names[m[1]] ? m[1] : null; };
 
   /* ==== 解説の下の入口 ==== */

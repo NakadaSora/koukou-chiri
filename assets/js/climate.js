@@ -300,6 +300,15 @@
     const near = shuffle(groupOf(c).codes.filter(x => x !== c)), far = shuffle(CODES.filter(x => x !== c && !near.includes(x)));
     return CODES.filter(x => [c].concat(near.slice(0, 2), far).slice(0, 4).includes(x));
   }
+  /* 雨温図の問題の解説。「判定」のタブと同じ手順（analyze）から、決め手になった所だけを文にする */
+  const reason = s => {
+    const { steps, code } = analyze(s), txt = h => h.replace(/<[^>]+>/g, ''), n = steps.length, F = k => txt(steps[k].fact), num = q => q.match(/（(.+?)）/)[1], g = code[0];
+    if (g === 'E') return `${F(0)}10℃未満なので、E 寒帯。0℃${code === 'ET' ? '以上' : '未満'}なので、${code}。`;
+    if (g === 'B') return `${F(1)}乾燥限界の${num(steps[1].q)}より少ないので、B 乾燥帯。その半分の${num(steps[2].q)}${code === 'BS' ? '以上ある' : 'より少ない'}ので、${code}。`;
+    if (g === 'A') return `${F(2)}18℃以上なので、A 熱帯。${F(3)}60mm${code === 'Af' ? '以上なので、Af。' : `未満なので、乾季がある。${(m => m[0] === '−' ? '年降水量がとても多く、境目（100−0.04×年降水量）は0mmより低いので、Am。' : `境目（100−0.04×年降水量）の${m}${code === 'Am' ? '以上' : '未満'}なので、${code}。`)(txt(steps[4].why).match(/＝ (.+?mm)/)[1])}`}`;
+    const wet = code[1] === 'f', rain = F(3).slice(0, -1);
+    return `${F(2)}${g === 'C' ? '−3〜18℃なので、C 温帯' : '−3℃未満なので、D 亜寒帯'}。${rain}${code === 'Cs' ? 'で、3倍以上。夏に乾くので、Cs' : wet ? `で、10倍に届かない。年中${g === 'C' ? '雨' : '降水'}があるので、${g}f` : `で、10倍以上。冬に乾くので、${code}`}。${n > 4 ? `${F(4)}22℃${code === 'Cfa' ? '以上' : '未満'}なので、${code}。` : ''}`;
+  };
   const renderQuiz = window.quiz({
     key: 'climate', name: '気候区分クイズ',
     parts: [['sys', '気候のしくみ']].concat(G.map(g => [g.id, short(g)])),
@@ -314,7 +323,8 @@
       new GeoMap($('#q-map'), { zones: window.CLIMATE_ZONES, colors, tint: 0, active: q.kind === 'tap' && !done ? null : [q.c],      // 地図を押す問題は、どこを押せるかわかるように、答えるまで全部の色を出す
         center: innerWidth < 700 ? [150, 12] : [155, 12], onPick: c => { if (q.kind === 'tap' && !done && c) answer(c); }, tooltip: done ? tooltip : null });
     },
-    qn: (q, c) => `${c}（${Z[c].name}）`, why: q => `${q.kind === 'graph' ? `${q.s.name}（${q.s.country}）。` : ''}${Z[q.c].catch}。`, link: q => '#map/' + q.c, see: () => '地図', tag: q => tag(q.c)
+    qn: (q, c) => `${c}（${Z[c].name}）`, why: q => q.kind === 'graph' ? `${q.s.name}（${q.s.country}）。${reason(q.s)}` : `${Z[q.c].catch}。`,
+    notes: q => [['見分け方', Z[q.c].rule + '。'], ['理由', Z[q.c].cause], ['注意', Z[q.c].trap]], link: q => '#map/' + q.c, see: () => '地図', tag: q => tag(q.c)
   });
 
   /* ==== 画面の切り替え（番地がなければ地図。#map/Cs+Cfb、#start、#judge/地点番号、#list、#quiz） ==== */
