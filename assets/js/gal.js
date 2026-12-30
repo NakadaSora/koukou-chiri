@@ -16,7 +16,7 @@
   if (!on) return;
 
   document.documentElement.classList.add('gal');
-  document.write('<link rel="stylesheet" href="assets/css/gal.css">');
+  document.write('<link rel="stylesheet" href="assets/css/gal.css?v=bcb370a1">');
 
   /* 言葉のかきかえ。文字がぴったり同じ所だけ。国や宗教の争いと災害をあつかう単元では、軽い言葉にしない */
   const SAY = { 'すべて表示': 'ぜんぶ見せて', '見どころ': 'ココ見て', '地図を寄せる': '地図、寄ってみる', 'もう一度': 'もっかい', 'でもわかる地理。': 'でもわかる地理♡', 'ギャルモード': 'ふつうにもどす' };
