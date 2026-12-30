@@ -32,7 +32,7 @@
     qBest: ['自己最高を更新した。', '過去の自分を超えた。', '積み重ねが、点になった。'],
     qGood: ['その調子。', '満点が見えてきた。', '地理の勘がさえている。', 'しっかり身についている。', '本番でも戦える。'],
     qTry: ['間違えた所が、 次の得点源になる。', '解説を読めば、 次は取れる。', '伸びるのは、ここから。', '挑んだ人だけが強くなる。', '今日の1問が、 本番の1点になる。'],
-    run: ['いい流れ。', '絶好調。', '止まらない。', '無敵。']      // 3問、5問、10問、15問から
+    run: ['その調子。', 'いい流れ。', '波に乗った。', '絶好調。', '勢いがついてきた。', 'ゾーンに入った。', '強すぎる。', '手がつけられない。', 'ついに二桁。', '止まらない。', '圧巻。', '敵なし。', '異次元。', '伝説。', '無敵。']      // 2問、3問、…、16問から
   };
   const GAL_SAY = {
     first: ['一番のり♡ さすがすぎ', 'きょうの1人目♡ はやっ', 'トップバッター♡ えらすぎ', 'まだだれもいない♡ ひとりじめ'],
@@ -55,7 +55,7 @@
     qBest: ['自分こえた♡ えぐい', 'レベルアップ♡ しすぎ', 'うちら♡ つよくなってる'],
     qGood: ['まぢいけてる♡ 推せる', 'センス♡ ありすぎ', 'いいかんじ♡ のってる', 'てっぺん♡ 見えてるって', '地理力♡ もれてる'],
     qTry: ['のびしろ♡ えぐい', '解説よんだら♡ さいきょー', 'ナイスファイト♡ だいすき', 'ここから♡ 主人公ターン', 'まちがいは♡ のびるサイン'],
-    run: ['いいかんじ♡', 'ノリにのってる♡', 'えぐい♡ とまらない', 'さいきょー♡']
+    run: ['いいかんじ♡', 'のってきた♡', 'アガる♡', 'ノリにのってる♡', 'やばいって♡', 'えぐい♡', 'つよすぎ♡', 'とまらない♡', 'まぢ天才♡', 'カリスマ♡', 'レジェンド♡', 'てっぺん♡', 'さいきょー♡', 'でんせつ♡', 'もう先生♡ やって']
   };
   const TALK = GAL ? GAL_SAY : SAY;
 
@@ -117,14 +117,14 @@
     /* 下からふわふわ上がる */
     float: { sec: 3.8, g: 0, drag: 0, n: .9, sway: 46, born: (i, W, H) => ({ x: R() * W, y: H + 20, u: 0, v: -H * (.34 + R() * .34), wait: R() * 1.2 }) }
   };
-  /* from の所から、だいたい n 枚。画面を押すじゃまはしない。画面が変わったら消える */
-  function pop(from, n, move, kit) {
-    const M = MOVE[move], K = KIT[kit], c = document.createElement('canvas'), k = Math.min(2, devicePixelRatio || 1), W = innerWidth, H = innerHeight, q = c.getContext('2d'), b = from.getBoundingClientRect(), spot = [0, 1, 2, 3, 4].map(i => [(i % 2 ? .12 : .58) + R() * .3, .15 + R() * .45]);
-    c.className = 'gm-pop'; c.width = W * k; c.height = H * k; q.scale(k, k); document.body.append(c);
+  /* from の所から、だいたい n 枚。画面を押すじゃまはしない。画面が変わったら消える。run は連続正解。帯が消えても最後まで飛ばし、hush で消す */
+  function pop(from, n, move, kit, run) {
+    const M = MOVE[move], K = KIT[kit], c = document.createElement('canvas'), k = Math.min(run ? 1.5 : 2, devicePixelRatio || 1), W = innerWidth, H = innerHeight, q = c.getContext('2d'), b = from.getBoundingClientRect(), spot = [0, 1, 2, 3, 4].map(i => [(i % 2 ? .12 : .58) + R() * .3, .15 + R() * .45]);
+    c.className = run ? 'gm-pop run' : 'gm-pop'; c.width = W * k; c.height = H * k; q.scale(k, k); document.body.append(c);
     const P = Array.from({ length: n * M.n | 0 }, (_, i) => ({ wait: 0, ...M.born(i, W, H, b.left + b.width / 2, b.top + b.height / 2, spot), g: K.shape.length ? K.shape[i % K.shape.length] : '', r: R() * 6, s: (R() - .5) * (M.sway ? 4 : 16), w: (K.shape.length ? 7 : 5) + R() * 6, ph: R() * 6, c: K.color[i % K.color.length] }));
     const t0 = performance.now(); let last = t0;
     const step = t => {
-      const dt = Math.min(.04, Math.max(0, (t - last) / 1000)), age = (t - t0) / 1000; last = t; if (age > M.sec || !from.isConnected) { c.remove(); return; }
+      const dt = Math.min(.04, Math.max(0, (t - last) / 1000)), age = (t - t0) / 1000; last = t; if (age > M.sec || !(run ? c : from).isConnected) { c.remove(); return; }
       q.clearRect(0, 0, W, H); q.globalAlpha = Math.min(1, (M.sec - age) * 2);
       P.forEach(p => {
         if (age < p.wait) return; p.v += M.g * dt; if (M.drag) { p.u *= 1 - M.drag * dt; if (M.drag > 1.5) p.v *= 1 - M.drag * dt; } p.x += p.u * dt; p.y += p.v * dt; p.r += p.s * dt;
@@ -137,6 +137,9 @@
       requestAnimationFrame(step);
     }; requestAnimationFrame(step); setTimeout(() => c.remove(), M.sec * 1000 + 1600);
   }
+
+  /* 連続正解の帯の色。2問、3問、…、15問から */
+  const RUN = ['#c6ff4a', '#7dff9a', '#5ff0d0', '#5fe3ff', '#6fc4ff', '#8fa8ff', '#b9a0ff', '#e58bff', '#ff8fd0', '#ff7f9c', '#ff9a5c', '#ffb84a', '#ffd35c', '#ffe45c'];
 
   /* ==== 結果に出す ==== */
   const LOOK = GAL ? ['leo', 'night', 'cho', 'hana', 'check', 'yume'] : ['ray', 'ring', 'beam'], HUE = ['', 'h2', 'h3'], LAND = ['land', 'drop', 'spin', 'jelly'];
@@ -158,13 +161,18 @@
       el.insertAdjacentHTML('beforeend', GAL ? `<p class="g-say">${lines(word)}</p>${all ? CROWN : ''}${TWINKLE}` : `<p class="gm-say">${lines(word)}</p>`);
       if (!still) pop(from, all ? 150 : up ? 110 : 80, pick('move', Object.keys(MOVE), 3), GAL ? el.dataset.look : 'paper');
     },
-    /* 単元のクイズの連続正解。3問、5問、そのあとは5問ごとに、画面を横ぎる帯を短く出す。押すじゃまはしない。読み上げには、クイズの「◯問連続」の文字を使う */
-    run(n) {
-      this.hush(); if (n !== 3 && (n < 5 || n % 5)) return; const lv = n < 5 ? 0 : n < 10 ? 1 : n < 15 ? 2 : 3, el = document.createElement('div');
-      el.className = `q-streak v${lv}`; el.setAttribute('aria-hidden', 'true'); el.innerHTML = `<p><b>${n}</b>${GAL ? '問れんちゃん♡' : '問連続正解'}</p><small>${lines(TALK.run[lv])}</small>`;
-      document.body.append(el); pop($('b', el), [45, 70, 110, 150][lv], lv < 2 ? 'burst' : 'side', GAL ? 'leo' : 'paper'); setTimeout(() => el.remove(), 1700);
+    /* 単元のクイズの連続正解。2問目から正解するたびに、画面を横ぎる帯を短く出す。続くほど、帯・数字・光・紙ふぶきがふえ、15問でいちばん派手になる。
+     * 押すじゃまはしない。読み上げには、クイズの「◯問連続」の文字を使う。low は、次の問題がもう出ているとき（用語を書く）。問題をかくさないように、下に出す */
+    run(n, low) {
+      this.hush(); if (n < 2) return; const t = Math.min(1, .28 + .72 * (n - 2) / 13), el = document.createElement('div'), sec = 1.1 + t * .9, kit = GAL ? ['leo', 'check', 'hana', 'cho', 'yume', 'night'][n % 6] : 'paper', st = el.style;
+      el.className = 'q-streak' + (low ? ' low' : '') + [3, 9, 15].map((m, i) => n < m ? '' : ` x${i + 1}`).join('');
+      st.setProperty('--t', t.toFixed(3)); st.setProperty('--sec', sec + 's'); st.setProperty('--c', RUN[Math.min(n - 2, RUN.length - 1)]); el.setAttribute('aria-hidden', 'true');
+      el.innerHTML = `<p><b>${n}</b>${GAL ? '問れんちゃん♡' : '問連続正解'}</p><small>${lines(TALK.run[Math.min(n - 2, TALK.run.length - 1)])}</small>`; document.body.append(el);
+      const go = (m, move) => pop($('b', el), m, move, kit, true); go(35 + t * 75 | 0, 'burst'); go(22 + t * 65 | 0, 'side'); if (n > 3) go(20 + t * 45 | 0, 'works'); if (n > 11) go(30 + t * 40 | 0, 'rain');
+      if (n > 5) { const a = 1 + t * 6; $('#quiz').animate([0, a, -a, a * .6, -a * .6, 0].map(x => ({ transform: `translate(${x}px, ${-x / 2}px)` })), 320); }      // 6問からは、画面も少しゆれる
+      setTimeout(() => el.remove(), sec * 1000 + 300);
     },
-    hush() { document.querySelectorAll('.q-streak').forEach(x => x.remove()); },
+    hush() { document.querySelectorAll('.q-streak, .gm-pop.run').forEach(x => x.remove()); },
     /* 練習の結果。ギャルモードはいつも、ふだんは最高記録か全問正解のときだけ、紙ふぶきを出す */
     done(el, res, up, still) {
       el.insertAdjacentHTML('beforeend', GAL ? `<p class="g-say">${lines(say(null, res))}</p>${TWINKLE}` : lines(say(null, res))); if (GAL) el.classList.add('on');

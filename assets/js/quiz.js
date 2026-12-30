@@ -210,7 +210,7 @@
       const reply = q.write
         ? (Z.open ? `<div class="q-ans"><p class="q-a" tabindex="-1">${qn(q, q.c)}</p>${isTerm(q) && say(q) === why(q) ? '' : `<p class="say">${why(q)}</p>`}</div><div class="q-opts txt two"><button type="button" class="opt" data-mark="1">書けた</button><button type="button" class="opt" data-mark="0">書けなかった</button></div>`
           : '<div class="q-next"><p class="say">紙に書いてから、答えを見る。</p><button type="button" class="btn main" data-open>答えを見る</button></div>')
-        : done ? `<div class="q-next"><p class="say"><b class="${right ? 'o' : 'x'}">${right ? '正解' : '不正解'}</b>${right && run() > 2 ? `<i class="q-run">${run()}問連続</i>` : ''}　${right ? '' : q.kind === 'tap' ? `押した所は${qn(q, a)}。` : `正しくは${qn(q, q.c)}。`}${why(q)}</p><button type="button" class="btn main" data-next>${last ? '結果を見る' : '次へ'}</button></div>` : '';
+        : done ? `<div class="q-next"><p class="say"><b class="${right ? 'o' : 'x'}">${right ? '正解' : '不正解'}</b>${right && run() > 1 ? `<i class="q-run">${run()}問連続</i>` : ''}　${right ? '' : q.kind === 'tap' ? `押した所は${qn(q, a)}。` : `正しくは${qn(q, q.c)}。`}${why(q)}</p><button type="button" class="btn main" data-next>${last ? '結果を見る' : '次へ'}</button></div>` : '';
       el.innerHTML = `<div class="q-bar" role="img" aria-label="${N}問中${Z.i + 1}問目">${Z.qs.map((_, i) => `<i class="${i < Z.res.length ? (Z.res[i] ? 'o' : 'x') : i === Z.i ? 'now' : ''}"></i>`).join('')}</div>
         <div class="box q-card"><h3><small>${Z.i + 1} / ${N}</small>${title(q)}</h3>${body}
         ${q.opts ? `<div class="q-opts${txt ? ' txt' : ''}${q.opts.length === 3 ? ' three' : ''}">${q.opts.map(c => `<button type="button" class="opt${done && eq(c, q.c) ? ' good' : done && eq(c, a) ? ' bad' : ''}" data-ans="${c}"${done ? ' disabled' : ''}>${txt ? qn(q, c) : u.opt(q, c)}</button>`).join('')}</div>` : ''}
@@ -227,7 +227,7 @@
     /* 正誤をつけて、間違えた問題の一覧に足すか、消す */
     function mark(ok) { const q = Z.qs[Z.i], L = read('miss', []).filter(x => x !== q.id); if (!ok) L.push(q.id); save('miss', L); seen.add(q.id); Z.res.push(ok); }
     function answer(c) { if (!Z || Z.ans != null) return; Z.ans = c; mark(eq(c, Z.qs[Z.i].c)); render(); cheer(); }
-    function cheer() { if (!calm.matches && Z.res[Z.res.length - 1]) window.CHEER.run(run()); }
+    function cheer(low) { if (!calm.matches && Z.res[Z.res.length - 1]) window.CHEER.run(run(), low); }
     function next() { window.CHEER.hush(); Z.i++; Z.ans = null; Z.open = false; render(); top(); }
 
     el.addEventListener('click', e => {
@@ -246,7 +246,7 @@
       if (d.setup != null) { Z = null; render(); top(); }
       if (d.ans != null) answer(d.ans);
       if (d.open != null) { Z.open = true; render(); }
-      if (d.mark != null) { mark(d.mark === '1'); next(); if (Z.i < Z.qs.length) cheer(); }      // 最後の問題は、すぐに結果が出るので、結果の演出だけにする
+      if (d.mark != null) { mark(d.mark === '1'); next(); if (Z.i < Z.qs.length) cheer(true); }      // 最後の問題は、すぐに結果が出るので、結果の演出だけにする
       if (d.next != null) next();
       if (d.quit != null) { if (Z.res.length) { Z.over = true; } else Z = null; render(); top(); }
       if (d.term != null) addEventListener('hashchange', () => setTimeout(() => find(d.term), 0), { once: true });
