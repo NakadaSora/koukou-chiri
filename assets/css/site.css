@@ -52,10 +52,10 @@ a { color: inherit; }
 .game-btn:hover { background: #d6e7fa; } .game-btn svg { width: 18px; height: 18px; fill: currentColor; }
 
 /* ギャルモードの入り切り（gal.js）。ふだんの画面でも、このボタンだけはギャル（ハート型。ふちはヒョウ柄）。ギャルモード中の見た目は gal.css */
-@font-face { font-family: "Gal Btn"; src: url(gal-btn.woff2) format("woff2"); font-display: swap; }      /* 「ギャルモード」の字だけ */
+@font-face { font-family: "Gal Btn"; src: url(gal-btn.woff2?v=50d40e50) format("woff2"); font-display: swap; }      /* 「ギャルモード」の字だけ */
 .gal-btn { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 5px; min-height: 30px; padding: 0 11px; border-radius: var(--pill); font-size: 13px; color: var(--ink2); white-space: nowrap; transition: background .2s, color .2s; }
 .gal-btn svg { width: 15px; height: 15px; fill: #fff; }
-html:not(.gal) .gal-btn { --w: 39px; min-height: 36px; padding: 0 3px 0 calc(var(--w) + 5px); border-radius: 12px; background: url(gal-heart.svg) 0 50% / var(--w) no-repeat; color: #d1006f; font-family: "Gal Btn", "Hiragino Maru Gothic ProN", var(--sans); font-size: 14px; -webkit-text-stroke: .05em currentColor; } html:not(.gal) .gal-btn svg { display: none; }
+html:not(.gal) .gal-btn { --w: 39px; min-height: 36px; padding: 0 3px 0 calc(var(--w) + 5px); border-radius: 12px; background: url(gal-heart.svg?v=20f5fe16) 0 50% / var(--w) no-repeat; color: #d1006f; font-family: "Gal Btn", "Hiragino Maru Gothic ProN", var(--sans); font-size: 14px; -webkit-text-stroke: .05em currentColor; } html:not(.gal) .gal-btn svg { display: none; }
 html:not(.gal) .gal-btn:hover { filter: brightness(1.07) saturate(1.1); } html:not(.gal) .gal-btn:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 
 /* 覚える語と赤シート */
