@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://dopachiri.com/sitemap.xml

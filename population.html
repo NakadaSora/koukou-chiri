@@ -3,7 +3,6 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="robots" content="noindex">
 <title>人口と都市 | ドパ地理</title>
 <meta name="description" content="年を動かせる人口ピラミッド、押せる都市の模型、出生率・高齢化・大都市が光る世界地図、赤シート、クイズで覚える高校地理の学習ページ。">
 <meta property="og:type" content="article">
@@ -11,13 +10,17 @@
 <meta property="og:locale" content="ja_JP">
 <meta property="og:title" content="人口と都市 | ドパ地理">
 <meta property="og:description" content="年を動かせる人口ピラミッド、押せる都市の模型、出生率・高齢化・大都市が光る世界地図、赤シート、クイズで覚える高校地理の学習ページ。">
-<meta property="og:url" content="https://nakadasora.github.io/koukou-chiri/population.html">
-<meta property="og:image" content="https://nakadasora.github.io/koukou-chiri/assets/ogp.png">
+<meta property="og:url" content="https://dopachiri.com/population.html">
+<meta property="og:image" content="https://dopachiri.com/assets/ogp.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="暗い海の世界地図で、乾燥帯だけが黄色く光っている。押すと光る世界地図、ドパ地理。">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="stylesheet" href="assets/css/site.css?v=93de47c4">
+<link rel="canonical" href="https://dopachiri.com/population.html">
+<link rel="icon" href="favicon.ico" sizes="48x48">
+<link rel="icon" href="assets/icon-192.png?v=7c68f62c" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="assets/icon-180.png?v=fcbd96cd">
+<link rel="stylesheet" href="assets/css/site.css?v=0ef22d1a">
 <link rel="stylesheet" href="assets/css/unit.css?v=067281ae">
 <link rel="stylesheet" href="assets/css/landform.css?v=5ceba804">
 <link rel="stylesheet" href="assets/css/agriculture.css?v=9f5c8e78">
@@ -77,7 +80,7 @@
     <li>人口ピラミッド、出生率、死亡率、人口などは、国際連合の <a href="https://population.un.org/wpp/">World Population Prospects 2024</a>（United Nations, Department of Economic and Social Affairs, Population Division、<a href="https://creativecommons.org/licenses/by/3.0/igo/">CC BY 3.0 IGO</a>）を加工しました。2023年までは推計、2024年からは予測（中位推計）です。5年ごとの値の間は、直線でつないでいます。</li>
     <li>都市人口率と大都市の人口は、国際連合の <a href="https://population.un.org/wup/">World Urbanization Prospects 2025</a>（同、CC BY 3.0 IGO）を加工しました。大都市の人口は、市の境界ではなく、人が密に住む範囲でかぞえた値です。前の版（2018年）とは順位がちがい、教科書では東京が1位のことがあります。</li>
     <li>人口ピラミッドの型の区切りは、このサイトで決めた目安です。15歳未満が33%以上を富士山型、10歳未満が30〜49歳の世代よりずっと少ないものをつぼ型、20〜49歳の男性が女性よりずっと多いものを「働き手の転入が多い」、ほかを釣鐘型としました。</li>
-    <li>高齢化の速さは、内閣府「<a href="https://www8.cao.go.jp/kourei/whitepaper/w-2019/html/zenbun/s1_1_2.html">令和元年版高齢社会白書</a>」によります。東京の昼と夜の人口は、総務省「令和2年国勢調査」の値を、<a href="https://www.city.toshima.lg.jp/documents/47020/2-7-r4.pdf">豊島区の資料</a>から写しました。</li>
+    <li>高齢化の速さは、内閣府「<a href="https://www8.cao.go.jp/kourei/whitepaper/w-2019/html/zenbun/s1_1_2.html">令和元年版高齢社会白書</a>」によります。東京の昼と夜の人口は、総務省「令和2年国勢調査」をもとにした<a href="https://www.toukei.metro.tokyo.lg.jp/tyukanj/2020/tj20gaiyou.pdf">東京都の資料</a>の値です（年齢などがわからなかった人の分をおぎなった「不詳補完値」）。</li>
     <li>都市と村落の模型と、しくみの図は模式図です。実在の場所の形や大きさではありません。人の移動の矢印は、代表的な流れだけを示しています。</li>
     <li>海岸線と国の形は Natural Earth によります。おもに実効支配にもとづく線で、日本の教科書の表記と異なる所があります。北方領土は日本、クリミア半島はウクライナとして塗っています。</li>
   </ul>
@@ -88,18 +91,18 @@
 <script src="assets/data/pyramids.js?v=1c77c087"></script>
 <script src="assets/data/pop-stats.js?v=30b47074"></script>
 <script src="assets/data/cities.js?v=b1eec264"></script>
-<script src="assets/data/population-content.js?v=dfb5783d"></script>
+<script src="assets/data/population-content.js?v=3ee7536f"></script>
 <script src="assets/data/units.js?v=9d2c87fa"></script>
 <script src="assets/js/common.js?v=e0fe36a0"></script>
 <script src="assets/js/quiz.js?v=daa37f2e"></script>
 <script src="assets/js/geomap.js?v=866438d9"></script>
 <script src="assets/js/pyramid.js?v=49b81d26"></script>
 <script src="assets/js/town.js?v=08f2b5a8"></script>
-<script src="assets/js/population-figs.js?v=2df7fa61"></script>
+<script src="assets/js/population-figs.js?v=13138e2f"></script>
 <script src="assets/js/population.js?v=2bb60364"></script>
 <script src="assets/data/links.js?v=7d1cc811"></script>
 <script src="assets/data/link-lands.js?v=e4cf3544"></script>
 <script src="assets/js/links.js?v=c2657568"></script>
-<script src="assets/js/feedback.js?v=92ceae36"></script>
+<script src="assets/js/feedback.js?v=46999dd8"></script>
 </body>
 </html>
