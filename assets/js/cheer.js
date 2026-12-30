@@ -1,4 +1,4 @@
-/* 都市あてゲームとドパ地理模試の結果に出す、ひとことと演出。開くたびに、ひとこと・背景・紙ふぶきの組み合わせが変わる。
+/* 都市あてゲーム・ドパ地理模試・単元のクイズの結果と、クイズの連続正解に出す、ひとことと演出。開くたびに、ひとこと・背景・紙ふぶきの組み合わせが変わる。
  * ひとことを直すときは SAY（ふだん）と GAL_SAY（ギャルモード）。決まりは3つ：
  *   ・どの順位でも前向きに。なぐさめや、順位が低いことにふれる文は書かない
  *   ・その人に本当にあてはまることだけを書く（どの組に入れるかは tone を見る）
@@ -6,7 +6,7 @@
  * ギャルの文は、書体に入っている字だけで書く（tools/build_gal_title.py の CHARS。ない字は別の書体になる） */
 (function () {
   'use strict';
-  const { store } = window.CHIRI, GAL = !!(window.GAL && window.GAL.on);
+  const { $, store } = window.CHIRI, GAL = !!(window.GAL && window.GAL.on);
 
   /* ==== ひとこと ==== */
   const SAY = {
@@ -24,7 +24,15 @@
     xBest: ['自己最高を更新した。', '過去の自分を超えた。', '積み重ねが、点になった。', '解き直しが効いている。'],
     xUp: ['前回より上がった。', '確実に伸びている。', '解き直しが効いている。'],
     xGood: ['読み取りが正確。', '地図とグラフが読めている。', 'その調子。', '満点が見えてきた。', '本番でも戦える。'],
-    xTry: ['最後まで解ききった。', '間違えた所が、 次の得点源になる。', '解説を読めば、 次は取れる。', '伸びるのは、ここから。', '挑んだ人だけが強くなる。', '今日の1問が、 本番の1点になる。']
+    xTry: ['最後まで解ききった。', '間違えた所が、 次の得点源になる。', '解説を読めば、 次は取れる。', '伸びるのは、ここから。', '挑んだ人だけが強くなる。', '今日の1問が、 本番の1点になる。'],
+    /* ここから下は単元のクイズ。qAll 全問正解、qCore 重要問題を全問正解、qFix 間違えた問題の解き直しで全問正解、qBest 最高記録、qGood 半分より多く正解、qTry そのほか（途中でやめたときも出るので「最後まで」とは書かない） */
+    qAll: ['全問正解。言うことなし。', '一つも落とさなかった。', '完璧。', '非の打ち所がない。'],
+    qCore: ['重要問題を制覇した。', 'なぜそうなるかを、 全部つかんだ。', 'この単元の柱は、 もう立った。'],
+    qFix: ['間違えた所を、 全部取り返した。', '苦手が、得意に変わった。', '解き直した分だけ、 強くなった。'],
+    qBest: ['自己最高を更新した。', '過去の自分を超えた。', '積み重ねが、点になった。'],
+    qGood: ['その調子。', '満点が見えてきた。', '地理の勘がさえている。', 'しっかり身についている。', '本番でも戦える。'],
+    qTry: ['間違えた所が、 次の得点源になる。', '解説を読めば、 次は取れる。', '伸びるのは、ここから。', '挑んだ人だけが強くなる。', '今日の1問が、 本番の1点になる。'],
+    run: ['いい流れ。', '絶好調。', '止まらない。', '無敵。']      // 3問、5問、10問、15問から
   };
   const GAL_SAY = {
     first: ['一番のり♡ さすがすぎ', 'きょうの1人目♡ はやっ', 'トップバッター♡ えらすぎ', 'まだだれもいない♡ ひとりじめ'],
@@ -40,7 +48,14 @@
     xBest: ['自分こえた♡ えぐい', 'さいこー点♡ ぶちあげ', 'レベルアップ♡ しすぎ', 'うちら♡ つよくなってる'],
     xUp: ['前より♡ あがってる', 'のびてる♡ まぢのびてる', 'ふくしゅう♡ えらすぎ'],
     xGood: ['まぢいけてる♡ 推せる', 'センス♡ ありすぎ', '地図よめるの♡ つよい', 'てっぺん♡ 見えてるって', 'いいかんじ♡ のってる', '本番も♡ よゆーじゃん'],
-    xTry: ['さいごまで♡ やりきった天才', 'のびしろ♡ えぐい', '解説よんだら♡ さいきょー', 'ナイスファイト♡ だいすき', 'ここから♡ 主人公ターン', 'テストといた♡ それがえらい', 'まちがいは♡ のびるサイン']
+    xTry: ['さいごまで♡ やりきった天才', 'のびしろ♡ えぐい', '解説よんだら♡ さいきょー', 'ナイスファイト♡ だいすき', 'ここから♡ 主人公ターン', 'テストといた♡ それがえらい', 'まちがいは♡ のびるサイン'],
+    qAll: ['ぜんぶ正解♡ まぢ天才', 'パーフェクト♡ えぐいって', 'かんぺき♡ すきがない', 'もう先生♡ やって'],
+    qCore: ['だいじなとこ♡ ぜんぶとった', '「なぜ」が♡ ぜんぶわかる子', 'てっぺん♡ とっちゃった'],
+    qFix: ['とりかえした♡ つよすぎ', 'にがて♡ もうないじゃん', 'おさらい♡ えらすぎ'],
+    qBest: ['自分こえた♡ えぐい', 'レベルアップ♡ しすぎ', 'うちら♡ つよくなってる'],
+    qGood: ['まぢいけてる♡ 推せる', 'センス♡ ありすぎ', 'いいかんじ♡ のってる', 'てっぺん♡ 見えてるって', '地理力♡ もれてる'],
+    qTry: ['のびしろ♡ えぐい', '解説よんだら♡ さいきょー', 'ナイスファイト♡ だいすき', 'ここから♡ 主人公ターン', 'まちがいは♡ のびるサイン'],
+    run: ['いいかんじ♡', 'ノリにのってる♡', 'えぐい♡ とまらない', 'さいきょー♡']
   };
   const TALK = GAL ? GAL_SAY : SAY;
 
@@ -68,6 +83,8 @@
     const good = x.hit * 2 > x.n, list = x.p === x.full ? TALK.x100 : [...(x.top ? TALK.xBest : x.up ? TALK.xUp : []), ...(good ? TALK.xGood : x.top || x.up ? [] : TALK.xTry)];
     return pick('say', list, 9);
   }
+  /* 単元のクイズ。hit は正解の数、n は解いた数、end は最後まで解いたか、core は重要問題、fix は間違えた問題の解き直し、rec は最高記録を更新したか */
+  const quizTone = x => x.end && x.hit === x.n ? x.fix ? 'qFix' : x.core ? 'qCore' : 'qAll' : x.rec ? 'qBest' : x.hit * 2 > x.n ? 'qGood' : 'qTry';
   const lines = s => s.split(' ').map(x => `<span>${esc(x)}</span>`).join('');
 
   /* ==== 紙ふぶき。形と色は背景ごと、動きは5種類 ==== */
@@ -133,16 +150,26 @@
       if (!still) pop(from, rank.n === 1 ? 150 : rank.n < 4 ? 110 : 80, pick('move', Object.keys(MOVE), 3), GAL ? el.dataset.look : 'paper');
     },
     /* ドパ地理模試の点が決まったとき。from は数字 */
-    exam(el, from, x, still) {
-      const all = x.p === x.full; el.classList.add('on', pick('land', LAND, 2)); if (all) el.classList.add('n1');
-      el.insertAdjacentHTML('beforeend', GAL ? `<p class="g-say">${lines(mark(x))}</p>${all ? CROWN : ''}${TWINKLE}` : `<p class="gm-say">${lines(mark(x))}</p>`);
-      if (!still) pop(from, all ? 150 : x.top || x.up ? 110 : 80, pick('move', Object.keys(MOVE), 3), GAL ? el.dataset.look : 'paper');
+    exam(el, from, x, still) { this.face(el, from, mark(x), x.p === x.full, x.top || x.up, still); },
+    /* 単元のクイズの結果が決まったとき。from は数字 */
+    quiz(el, from, x, still) { this.face(el, from, pick('say', TALK[quizTone(x)], 9), x.end && x.hit === x.n, x.rec, still); },
+    face(el, from, word, all, up, still) {
+      el.classList.add('on', pick('land', LAND, 2)); if (all) el.classList.add('n1');
+      el.insertAdjacentHTML('beforeend', GAL ? `<p class="g-say">${lines(word)}</p>${all ? CROWN : ''}${TWINKLE}` : `<p class="gm-say">${lines(word)}</p>`);
+      if (!still) pop(from, all ? 150 : up ? 110 : 80, pick('move', Object.keys(MOVE), 3), GAL ? el.dataset.look : 'paper');
     },
+    /* 単元のクイズの連続正解。3問、5問、そのあとは5問ごとに、画面を横ぎる帯を短く出す。押すじゃまはしない。読み上げには、クイズの「◯問連続」の文字を使う */
+    run(n) {
+      this.hush(); if (n !== 3 && (n < 5 || n % 5)) return; const lv = n < 5 ? 0 : n < 10 ? 1 : n < 15 ? 2 : 3, el = document.createElement('div');
+      el.className = `q-streak v${lv}`; el.setAttribute('aria-hidden', 'true'); el.innerHTML = `<p><b>${n}</b>${GAL ? '問れんちゃん♡' : '問連続正解'}</p><small>${lines(TALK.run[lv])}</small>`;
+      document.body.append(el); pop($('b', el), [45, 70, 110, 150][lv], lv < 2 ? 'burst' : 'side', GAL ? 'leo' : 'paper'); setTimeout(() => el.remove(), 1700);
+    },
+    hush() { document.querySelectorAll('.q-streak').forEach(x => x.remove()); },
     /* 練習の結果。ギャルモードはいつも、ふだんは最高記録か全問正解のときだけ、紙ふぶきを出す */
     done(el, res, up, still) {
       el.insertAdjacentHTML('beforeend', GAL ? `<p class="g-say">${lines(say(null, res))}</p>${TWINKLE}` : lines(say(null, res))); if (GAL) el.classList.add('on');
       if (!still && (GAL || up || res.every(r => r.hit))) pop(el, 80, pick('move', Object.keys(MOVE), 3), GAL ? el.dataset.look : 'paper');
     },
-    GAL, SAY, GAL_SAY, LOOK, MOVE, tone      // 確かめるとき用
+    GAL, SAY, GAL_SAY, LOOK, MOVE, tone, quizTone      // 確かめるとき用
   };
 })();

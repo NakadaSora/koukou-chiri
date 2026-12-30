@@ -20,6 +20,7 @@
  *   notes(q)          「問題と解説」の一覧の「くわしい解説」 [[見出し, 文], …]。文は [[ ]] で赤い字にできる
  *   of(q) rep nofig(q)   同じ一覧で、答えとちがう名前でまとめるときの名前、代表にする問題の種類（なければ最初の問題）、図のない問題の印
  * 番地：#quiz、#quiz/all/範囲の記号/問題の番号（問題と解説の一覧。範囲の記号が core なら、重要問題だけ）
+ * 連続正解と結果の演出は cheer.js の run と quiz。1問ごとの正解・不正解は、静かなまま
  * 保存するもの（この端末の localStorage）：chiri-<key>-best 最高記録、-miss 間違えた問題の印、-quiz 選んだ範囲など */
 (function () {
   'use strict';
@@ -96,7 +97,7 @@
 
     let Z = null;      // いま解いている問題。qs 問題、res 正誤、ans 選んだ答え、open 答えを見たか
     const ready = q0 => { const q = Object.assign({}, q0); if (!q.write && q.kind !== 'tap') q.opts = q.kind === 'term' ? four(names.filter(n => !far(q.c).includes(n)), q.c, TERMS.filter(t => t.t[2] === term(q.c).t[2]).map(t => t.n)) : u.opts(q); return q; };
-    function start(L, redo) { if (!L.length) return; Z = { i: 0, res: [], ans: null, open: false, redo, record: !redo && !core() && whole() && set.m === 'mix' && set.n === 10, qs: L.map(ready) }; render(); top(); }
+    function start(L, redo) { if (!L.length) return; Z = { i: 0, res: [], ans: null, open: false, redo, core: core(), record: !redo && !core() && whole() && set.m === 'mix' && set.n === 10, qs: L.map(ready) }; render(); top(); }
 
     const isTerm = q => q.kind === 'term', qn = (q, c) => isTerm(q) ? c : u.qn(q, c), say = q => isTerm(q) ? term(q.c).s : plain(u.say(q));
     const why = q => plain(isTerm(q) ? term(q.c).t[1] : u.why(q)), href = q => isTerm(q) ? '#list/term' : u.link(q), see = q => isTerm(q) ? '一覧表' : u.see(q), rowOf = q => isTerm(q) ? term(q.c).t[0] : u.row ? u.row(q) : '';
@@ -121,13 +122,23 @@
 
     /* ---- 結果 ---- */
     function result() {
-      const N = Z.res.length, ok = Z.res.filter(Boolean).length, miss = Z.qs.slice(0, N).filter((q, i) => !Z.res[i]), rec = Z.record && N === 10 && ok > best(); if (rec) store.set(key('best'), ok);
+      const N = Z.res.length, ok = Z.res.filter(Boolean).length, miss = Z.qs.slice(0, N).filter((q, i) => !Z.res[i]), end = N >= Z.qs.length, old = Z.face; if (!old && Z.record && N === 10 && ok > best()) { Z.rec = best() > 0; store.set(key('best'), ok); }
       const row = q => { const tag = !isTerm(q) && u.tag ? u.tag(q) : '', head = q.p ? q.p.n + '：' : !isTerm(q) && u.head ? u.head(q) : ''; return `<li${tag ? '' : ' class="lf"'}>${tag}<span><b>${head}${qn(q, q.c)}</b><br>${q.p ? q.p.f + '。' : why(q)}${isTerm(q) ? '' : `<br><a href="${noteOf(q)}">くわしい解説</a>`}</span><a class="btn" href="${href(q)}"${rowOf(q) ? ` data-term="${rowOf(q)}"` : ''}>${see(q)}で見直す</a></li>`; };
       const again = `<button type="button" class="btn${miss.length ? '' : ' main'}" data-start>もう一度</button>`;
-      el.innerHTML = `<h2>結果</h2><p class="q-score">${ok}<small>/ ${N}問正解${rec ? '　最高記録' : ''}</small></p>
-        ${miss.length ? `<ul class="q-miss">${[...new Set(miss.map(row))].join('')}</ul>` : '<p class="lead">全問正解。</p>'}
+      el.innerHTML = `<div class="gm q-res"><div class="gm-place"><h3 role="heading" aria-level="2">結果</h3><p><b>${ok}</b><small>/ ${N}問正解</small></p></div></div>${Z.rec ? '<p class="lead">最高記録を更新。</p>' : ''}
+        ${miss.length ? `<ul class="q-miss">${[...new Set(miss.map(row))].join('')}</ul>` : `<p class="lead">${end ? '全問正解。' : 'ここまで、全部正解。'}</p>`}
         <div class="q-go">${miss.length ? `<button type="button" class="btn main" data-again>間違えた${miss.length}問を解き直す</button>` : ''}${pool().length ? again : ''}<button type="button" class="btn" data-setup>${BACK}</button><a class="btn" href="#quiz/all/${from()}">問題と解説の一覧</a></div>`;
+      const box = $('.gm-place', el); if (old) { old.classList.add('still'); box.replaceWith(old); } else { Z.face = box; reveal(box, { hit: ok, n: N, end, core: Z.core, fix: !!Z.redo, rec: !!Z.rec }); }      // もどってきたときは、同じ面を動かさずに出す
     }
+    /* 正解の数を0から数え上げ、決まったら光と紙ふぶきを出す */
+    function reveal(box, x) {
+      const C = window.CHEER, num = $('p > b', box), still = calm.matches || document.hidden; C.hush(); C.dress(box); if (still || !x.hit) return C.quiz(box, num, x, still);
+      const t0 = performance.now(), ms = 350 + Math.min(x.hit, 15) * 45; num.textContent = 0;
+      const step = t => { const f = Math.min(1, Math.max(0, (t - t0) / ms)); num.textContent = Math.round(x.hit * (1 - (1 - f) ** 2)); if (f < 1 && box.isConnected) return requestAnimationFrame(step); num.textContent = x.hit; C.quiz(box, num, x, !box.isConnected); };
+      requestAnimationFrame(step);
+    }
+    /* いま何問続けて正解しているか */
+    const run = () => Z.res.length - 1 - Z.res.lastIndexOf(false);
 
     /* ---- 問題と解説の一覧。1つの範囲ずつ、クイズの全部の問題を、同じ問いの文と図で出す。
      * 答えが同じ問題は1つのまとまりにして、代表の1問を図と解説つきで出し、残りは「似た問題」に折りたたむ。図も解説もない文の問題（用語など）は、最後に表のように並べる ---- */
@@ -199,7 +210,7 @@
       const reply = q.write
         ? (Z.open ? `<div class="q-ans"><p class="q-a" tabindex="-1">${qn(q, q.c)}</p>${isTerm(q) && say(q) === why(q) ? '' : `<p class="say">${why(q)}</p>`}</div><div class="q-opts txt two"><button type="button" class="opt" data-mark="1">書けた</button><button type="button" class="opt" data-mark="0">書けなかった</button></div>`
           : '<div class="q-next"><p class="say">紙に書いてから、答えを見る。</p><button type="button" class="btn main" data-open>答えを見る</button></div>')
-        : done ? `<div class="q-next"><p class="say"><b class="${right ? 'o' : 'x'}">${right ? '正解' : '不正解'}</b>　${right ? '' : q.kind === 'tap' ? `押した所は${qn(q, a)}。` : `正しくは${qn(q, q.c)}。`}${why(q)}</p><button type="button" class="btn main" data-next>${last ? '結果を見る' : '次へ'}</button></div>` : '';
+        : done ? `<div class="q-next"><p class="say"><b class="${right ? 'o' : 'x'}">${right ? '正解' : '不正解'}</b>${right && run() > 2 ? `<i class="q-run">${run()}問連続</i>` : ''}　${right ? '' : q.kind === 'tap' ? `押した所は${qn(q, a)}。` : `正しくは${qn(q, q.c)}。`}${why(q)}</p><button type="button" class="btn main" data-next>${last ? '結果を見る' : '次へ'}</button></div>` : '';
       el.innerHTML = `<div class="q-bar" role="img" aria-label="${N}問中${Z.i + 1}問目">${Z.qs.map((_, i) => `<i class="${i < Z.res.length ? (Z.res[i] ? 'o' : 'x') : i === Z.i ? 'now' : ''}"></i>`).join('')}</div>
         <div class="box q-card"><h3><small>${Z.i + 1} / ${N}</small>${title(q)}</h3>${body}
         ${q.opts ? `<div class="q-opts${txt ? ' txt' : ''}${q.opts.length === 3 ? ' three' : ''}">${q.opts.map(c => `<button type="button" class="opt${done && eq(c, q.c) ? ' good' : done && eq(c, a) ? ' bad' : ''}" data-ans="${c}"${done ? ' disabled' : ''}>${txt ? qn(q, c) : u.opt(q, c)}</button>`).join('')}</div>` : ''}
@@ -211,12 +222,13 @@
     }
     const render = () => { eye.disconnect(); near.clear(); const w = where(); if (w) listAll(w); else if (!Z) setup(); else if (Z.over || Z.i >= Z.qs.length) result(); else card(); };
     /* 画面が入れかわって、先頭が上のバーにかくれたとき、先頭へもどす */
-    const top = () => { if (el.getBoundingClientRect().top < 0) window.scrollTo(0, 0); };
+    const top = () => { const bar = $('.top'); if (el.getBoundingClientRect().top < (bar ? bar.offsetHeight : 0)) window.scrollTo(0, 0); };
 
     /* 正誤をつけて、間違えた問題の一覧に足すか、消す */
     function mark(ok) { const q = Z.qs[Z.i], L = read('miss', []).filter(x => x !== q.id); if (!ok) L.push(q.id); save('miss', L); seen.add(q.id); Z.res.push(ok); }
-    function answer(c) { if (!Z || Z.ans != null) return; Z.ans = c; mark(eq(c, Z.qs[Z.i].c)); render(); }
-    function next() { Z.i++; Z.ans = null; Z.open = false; render(); top(); }
+    function answer(c) { if (!Z || Z.ans != null) return; Z.ans = c; mark(eq(c, Z.qs[Z.i].c)); render(); cheer(); }
+    function cheer() { if (!calm.matches && Z.res[Z.res.length - 1]) window.CHEER.run(run()); }
+    function next() { window.CHEER.hush(); Z.i++; Z.ans = null; Z.open = false; render(); top(); }
 
     el.addEventListener('click', e => {
       const b = e.target.closest('button, a'); if (!b || b.disabled) return; const d = b.dataset;
@@ -234,7 +246,7 @@
       if (d.setup != null) { Z = null; render(); top(); }
       if (d.ans != null) answer(d.ans);
       if (d.open != null) { Z.open = true; render(); }
-      if (d.mark != null) { mark(d.mark === '1'); next(); }
+      if (d.mark != null) { mark(d.mark === '1'); next(); if (Z.i < Z.qs.length) cheer(); }      // 最後の問題は、すぐに結果が出るので、結果の演出だけにする
       if (d.next != null) next();
       if (d.quit != null) { if (Z.res.length) { Z.over = true; } else Z = null; render(); top(); }
       if (d.term != null) addEventListener('hashchange', () => setTimeout(() => find(d.term), 0), { once: true });
