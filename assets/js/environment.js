@@ -274,11 +274,24 @@
   const LQ = { valley: 'debris', fan: 'debris', cliff: 'slope', slip: 'slope', back: 'flood', oldriver: 'liquid', fill: 'liquid' }, TREATQ = TREATY.filter(n => n === '国連人間環境会議' || n === '国連環境開発会議（地球サミット）' || !plain(treaty(n)[2]).includes(n.slice(0, 5)));
   const rname = c => c === 'shake' ? '地震の強いゆれ' : D.risk[c].name;      // 「ゆれやすさ」は災害の名前ではないので、クイズでは言いかえる
   const mechHref = c => (EC.includes(c) ? '#env/' : '#dis/') + c;
+  /* 理由の図。しくみの図は、名札を出さずに使う（.q-mech）。地図は、答えたあとに色や海溝や地名を足す */
+  const whyFig = (w, done) => w.fig === 'river' ? `<div class="wy-s w">${fig('river', !done)}</div>` : w.fig.map(([k, a, box, cap, z]) => `<div class="wy-s w q-mech${w.duo ? ' hf' : ''}"><svg viewBox="${box}" role="img" aria-label="しくみの図">${M.fig(k, done && z || a, { k: 1 })}</svg>${cap ? `<span class="wy-c">${cap}</span>` : ''}</div>`).join('');
+  function whyMap(o, done) {
+    const k = o.kind, jp = ['quake', 'volc', 'cold', 'bay'].includes(k), Z = jp ? JP : k === 'dry' ? window.CLIMATE_ZONES : W, c = Object.fromEntries(Object.keys(Z.rings).map(x => [x, jp ? '#5f8494' : NONE])); let on = jp ? Object.keys(c) : ['none'], symbols = null;
+    if (choro(k)) { on = Object.keys(c).filter(x => val(k, x) != null); on.forEach(x => { c[x] = mixc(D.hot[k].color, NONE, FADE[stepc(D.hot[k], val(k, x))]); }); }
+    if (k === 'dry') { Object.assign(c, DRYC); on = ['BW', 'BS']; }
+    if (k === 'quake') symbols = quakes(small() ? .6 : .9);
+    if (k === 'volc') symbols = D.jspots.filter(p => p.g === 'volc').map(p => ({ lon: p.p[0], lat: p.p[1], shape: 'tri', color: '#ff5a3c', name: p.n, quiet: true }));
+    if (k === 'cold' && done) { D.jp.cold.full1.forEach(x => { c[x] = D.jp.cold.color; }); D.jp.cold.part.forEach(x => { c[x] = mixc(D.jp.cold.color, '#456675', .55); }); }
+    return { zones: Z, colors: c, active: on, muted: choro(k) ? '#203a48' : '#456675', clip: true, grid: false, border: k === 'acid' || choro(k), center: o.center || (small() ? [150, 12] : [155, 12]), zoom: o.zoom || 1, symbols,
+      lines: done && (k === 'quake' || k === 'volc') ? LINES : null, names: done && o.names ? o.names.map(([lon, lat, text]) => ({ lon, lat, text })) : null };
+  }
   const renderQuiz = window.quiz({
     key: 'env', name: '環境問題と災害クイズ',
     parts: [['env', '環境問題'], ['dis', '日本の災害'], ['town', '防災の町']],
     bank: () => [].concat(['fig', 'next'].flatMap(kind => EC.concat(DC).map(c => ({ kind, c, part: EC.includes(c) ? 'env' : 'dis' }))), Object.keys(WQ).map(c => ({ kind: 'where', c, part: 'env' })), Object.keys(JQ).map(c => ({ kind: 'jp', c, part: 'dis' })), Object.keys(LQ).map(land => ({ kind: 'land', land, c: LQ[land], x: land, tok: [land], part: 'town' })),
       ['flood', 'liquid', 'shake'].map(risk => ({ kind: 'home', risk, c: 'upland', x: risk, part: 'town' })), ['ppm', 'temp', 'hole'].map(c => ({ kind: 'graph', c, part: 'env' })), TREATQ.map(c => ({ kind: 'treaty', c, part: 'env' }))),
+    reasons: D.reasons, whyFig, whyMap, core: D.core, coreSay: '環境問題や災害が、なぜそこでおこるのかを、図と地図で考える。',
     w: { fig: 2, next: 1, where: 1, jp: 1, land: 1, home: .5, graph: .5, treaty: 1, term: 3 }, text: { treaty: '会議や条約の名前' }, say: q => treaty(q.c)[2],
     terms: D.terms, termPart: t => ({ '環境': 'env', '災害': 'dis', '防災': 'town' })[t[2]],
     opts(q) {

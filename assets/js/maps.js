@@ -249,6 +249,16 @@
   const CITY = C.filter(c => c.std != null && c.id !== 'tokyo'), RIGHT = { angle: '角度', area: '面積', dist: '中心からの距離と方位', all: '角度・面積・距離のすべて' }, PATH = { gc: '大圏航路', rh: '等角航路', eq: '赤道', dl: '日付変更線' };
   const flight = ([a, b, h, n]) => { const A = city(a), B = city(b), v = h * 60 + n * 60 + (B.off - A.off) * 60; return { v, d: B.off - A.off, say: `${A.n}を10日の${h}時に出た飛行機が、${n}時間飛んで${B.n}に着く。着いたときの、${B.n}の日付と時刻は？　${B.n}は${A.n}より、${span(B.off - A.off)}${B.off > A.off ? '進んでいる' : 'おそい'}。${A.dst || B.dst ? 'サマータイムは考えない。' : ''}` }; };
   const gapOf = ([a, b]) => Math.abs(a - b) / 15;
+  /* 理由の図。問題文は maps-content.js の reasons、出し方は quiz.js */
+  const whyFig = (w, done) => w.fig === 'table' ? `<div class="wy-s wy-t${done ? '' : ' ask'}">${FIGS[w.table]()}</div>` : w.fig === 'day' ? '<div class="wy-s w"><div class="q-map wy-d"></div></div>'
+    : `<div class="wy-s w${w.projs.length > 1 ? ' wy-2' : ''}">${w.projs.map(o => `<div class="q-map pj-q wy-d">${o.cap ? `<span class="wy-c">${o.cap}${done ? `<small>${o.when}</small>` : ''}</span>` : ''}</div>`).join('')}</div>`;
+  function whyAfter(w, done, box) {
+    const els = $$('.wy-d', box); if (w.fig === 'proj') w.projs.forEach((o, i) => new ProjMap(els[i], { proj: o.proj, layers: o.layers, lon0: o.lon0 == null ? 150 : o.lon0, names: true, points: o.points || [] }));
+    if (w.fig !== 'day') return;
+    const o = w.day, d = new DayMap(els[0], { t: o.t, season: o.season || 3, hours: !!o.sun && done, sun: !!o.sun, line: !!o.line, dates: done, geo: { interactive: false, center: o.center || [10, 12], zoom: o.zoom || 1 } });
+    if (o.gold) d.gold(o.gold === 'dst' ? TZ.dst : o.gold); if (o.mer) d.meridians([{ lon: o.mer[0], color: '#ff9a7a', text: o.mer[1] }]);
+    d.map.setMarkers((o.pins || []).map(([lon, lat, a, b], i) => ({ id: 'p' + i, lon, lat, label: done ? b : a, color: '#ffffff' })));
+  }
   const renderQuiz = window.quiz({
     key: 'maps', name: '地図と時差クイズ',
     parts: [['time', '時差の計算'], ['date', '時刻と日付'], ['proj', '図法']],
@@ -259,6 +269,7 @@
       [6, 12, 18, 0].map(h => ({ kind: 'sun', c: String(h), part: 'date' })),
       PJ.flatMap(p => [{ kind: 'which', c: p, part: 'proj' }, { kind: 'right', c: P[p].g, x: p, pj: p, part: 'proj' }]), Q.hints.map(([p, s], i) => ({ kind: 'hint', c: p, x: i, s, part: 'proj' })),
       ['merc', 'azim'].flatMap(p => ['gc', 'rh'].map(k => ({ kind: 'path', c: k, x: p, pj: p, part: 'proj' }))), Q.far.map(f => ({ kind: 'far', c: farBest(f), x: f[1], f, part: 'proj' })), Q.facts.map((f, i) => ({ kind: 'fact', c: f[2], x: i, s: f[1], f, part: f[0], noWrite: true }))),
+    reasons: M.reasons, whyFig, whyAfter, core: M.core, coreSay: '時差と図法が、なぜそうなるのかを、図と地図で考える。',
     w: { calc: 3, back: 1, gap: 1, fly: 1, sun: 1, which: 1, right: 1, path: 1, far: 1, hint: 1, fact: 2, term: 3 }, text: { fact: '', back: '日付と時刻', gap: '時差', fly: '日付と時刻', hint: '図法の名前' },
     say: q => q.kind === 'back' ? `${q.city.n}が10日の${hm(q.base)}のとき、日本は何日の何時？　${q.city.n}の標準時の経線は、${meri(q.city.std)}。${q.city.dst ? 'サマータイムは考えない。' : ''}` : q.kind === 'gap' ? `標準時の経線が、${meri(q.g[0])}の国と${meri(q.g[1])}の国。2つの国の時刻の差は？` : q.kind === 'fly' ? q.F.say : q.s,
     terms: M.terms, termPart: t => t[2] === '図法' ? 'proj' : 'date', apart: [['正角図法', 'メルカトル図法'], ['正積図法', 'サンソン図法', 'モルワイデ図法', 'グード図法（ホモロサイン図法）'], ['標準時', '協定世界時（UTC）']],

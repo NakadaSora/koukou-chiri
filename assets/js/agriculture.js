@@ -314,11 +314,19 @@
   const top3 = (c, m) => list(c, m).slice(0, 3).map(([k, v]) => `${nm(k)} ${pct(v)}`).join('、');
   /* 色の見方。1位の国の問題は、答えるまで候補の国を同じ色で出すので、答えたあとだけ */
   const cropScale = (q, done) => { const m = q.m || 'exp', c = q.kind === 'first' ? q.k : q.c; return window.quiz.scale([[NONE, STEP[0] + '%未満']].concat(STEP.map((s, i) => [RAMP[m][i], s + '%〜'])), '少ない', '多い', `世界の${met(c, m)}にしめる割合`, done); };
+  /* 理由の図。答えたあとに、光る地域や地名を足す */
+  const whyFig = (w, done) => `<div class="wy-s w">${w.fig === 'rain' ? `<div class="st-fig">${fig.rain()}</div>` : fig(w.fig, !done)}</div>`;
+  function whyMap(o, done) {
+    const base = { muted: NONE, grid: false, center: o.center || (innerWidth < 700 ? [150, 10] : [155, 10]), zoom: o.zoom || 1, names: done && o.names ? o.names.map(([lon, lat, text]) => ({ lon, lat, text })) : null };
+    if (o.crop) { const col = {}, on = []; Object.keys(W.rings).forEach(k => { col[k] = NONE; }); list(o.crop, o.m).forEach(([k, v]) => { if (v >= 1) { col[k] = shade('exp', v); on.push(k); } }); return Object.assign(base, { zones: W, colors: col, active: on, border: true }); }
+    return Object.assign(base, { muted: '#456675', zones: ZN.zones, colors: zoneColors, active: (done && o.lit) || o.on || ['none'], lines: o.lines ? Object.assign({}, LINES, { list: LINES.list.filter(l => o.lines.includes(l.t)) }) : null });
+  }
   const renderQuiz = window.quiz({
     key: 'agri', name: '農業クイズ',
     parts: [['zone', '農業地域'], ['crop', '作物の産地'], ['food', '食料・水産・林業']],
     bank: () => [].concat(['zone', 'zhint'].flatMap(kind => CODES.map(c => ({ kind, c, part: 'zone' }))), PLACES.filter(p => p.quiz !== 0).map(p => ({ kind: 'place', c: p.k, x: p.id, p, part: 'zone' })),
       CROPS.map(c => ({ kind: 'crop', c, m: 'prod', x: 'prod', part: 'crop' })), EXPS.map(c => ({ kind: 'crop', c, m: 'exp', x: 'exp', part: 'crop' })), ['bars', 'chint'].flatMap(kind => CROPS.map(c => ({ kind, c, m: 'prod', part: 'crop' }))), EXPS.map(k => ({ kind: 'first', c: list(k, 'exp')[0][0], k, x: k, tok: [k], part: 'crop' })), food.bank()),
+    reasons: A.reasons, whyFig, whyMap, core: A.core, coreSay: 'その農業がなぜそこでおこなわれるのかを、図と地図で考える。',
     w: { zone: 2, zhint: 1, place: 1, crop: 2, bars: .5, chint: .5, first: 1, food: 1, sea: .5, fhint: .5, term: 3 }, text: { zhint: '農業の名前', chint: '作物や家畜の名前', fhint: '', sea: '漁場の名前' },
     say: q => q.kind === 'zhint' ? U[q.c].hint : q.kind === 'chint' ? C[q.c].hint : q.kind === 'fhint' ? FD.items[q.c].hint : food.ground(q.c).hint,
     terms: A.terms.concat(FD.terms), termPart: t => ({ '考え方': 'zone', 'しくみ': 'zone', '社会': 'zone crop' })[t[2]] || 'food',

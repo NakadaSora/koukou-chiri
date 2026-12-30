@@ -380,10 +380,19 @@
   /* ==== クイズ（枠は quiz.js） ==== */
   const four = window.quiz.four, HINTED = D.places.filter(p => p.hint).map(p => p.id), SPOT = placesOf('strait').map(p => p.id), RANK = D.ranks.map(r => r.id), rankOf = i => D.ranks.find(r => r.id === i);
   const inGroup = (L, c) => L.find(g => g.codes.includes(c)).codes, shopQ = q => ['shop', 'shint', 'tri'].includes(q.kind);
+  /* 理由の図。答えたあとに、国や場所の名前を足す */
+  const whyFig = (w, done) => w.fig === 'flow' ? `<div class="wy-s w"><div class="q-fig q-flow">${FF.country(T.y[2024][w.land], { by: 'g', name: nm(w.land), look: looker(T.y[2024][w.land]), small: small() })}</div></div>` : `<div class="wy-s w">${fig(w.fig, !done)}</div>`;
+  function whyMap(o, done) {
+    const col = Object.fromEntries(Object.keys(W.rings).map(k => [k, NONE])), d = o.net && D.net[o.net], on = o.fam ? Object.keys(TOP).filter(k => topOf(k)[0] === o.fam) : d ? Object.keys(d.v || NS[o.net]) : [];
+    on.forEach(k => { if (col[k]) col[k] = o.fam ? PICK : d.v ? d.color : mixc(d.color, NONE, FADE[step(d, NS[o.net][k][0])]); });
+    return { muted: on.length ? NONE : '#456675', grid: false, border: true, zones: W, colors: col, active: on.length ? on : ['none'], center: o.center || (small() ? [150, 12] : [155, 12]), zoom: o.zoom || 1, names: done && o.names ? o.names.map(([lon, lat, text]) => ({ lon, lat, text })) : null,
+      lines: o.lines ? Object.assign({}, LINES, { list: LINES.list.filter(l => o.lines.includes(l.t)) }) : null, symbols: o.ports ? placesOf('port').filter(p => p.v).sort((a, b) => b.v - a.v).slice(0, 10).map(p => ({ lon: p.p[0], lat: p.p[1], r: Math.sqrt(p.v) * .13, color: PICK, name: p.n, quiet: true })) : null };
+  }
   const renderQuiz = window.quiz({
     key: 'trade', name: '貿易と交通クイズ',
     parts: [['trade', '国の貿易'], ['goods', '品目の流れ'], ['move', '交通'], ['net', '通信と観光'], ['shop', '商業']],
     bank: () => [].concat(LC.map(c => ({ kind: 'land', c, part: 'trade' })), ['good', 'ghint'].flatMap(kind => GC.map(c => ({ kind, c, part: 'goods' }))), D.famOrder.map(c => ({ kind: 'fam', c, part: 'trade goods' })), SPOT.map(c => ({ kind: 'spot', c, part: 'move' })), HINTED.map(c => ({ kind: 'phint', c, part: 'move', noWrite: !['strait', 'port', 'river'].includes(place(c).g) })), RANK.map(c => ({ kind: 'rank', c, part: rankOf(c).href.startsWith('#net') ? 'net' : 'move' })), shop.quiz.bank()),
+    reasons: D.reasons, whyFig, whyMap, core: D.core, coreSay: '物や人がなぜそう動くのかを、図と地図で考える。',
     w: { land: 1, shop: .5, shint: .5, good: 1, ghint: 1, fam: 1, spot: 1, phint: 1, tri: .5, rank: .5, term: 3 }, text: { ghint: '', phint: '場所の名前', shint: '店の種類' }, say: q => q.kind === 'shint' ? shop.quiz.say(q) : (q.kind === 'ghint' ? D.goods[q.c] : place(q.c)).hint,
     terms: D.terms, termPart: t => ({ '交通': 'move', '通信と観光': 'net', '商業・サービス業': 'shop' })[t[2]] || 'trade goods', apart: D.apart,
     writeOnly: n => /^[A-Z]+$/.test(n) || n === 'デジタルデバイド',      // 頭文字だけの用語と、説明から選ぶのがやさしすぎる用語

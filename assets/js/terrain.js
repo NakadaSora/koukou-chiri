@@ -220,10 +220,19 @@
   const nm = c => T.answers[c] || U[c].name, ansOf = p => p.q || p.k, codesOf = c => c === 'fan' ? ['fantop', 'fanmid', 'fanend'] : c === 'flood' ? ['levee', 'swamp', 'oxbow'] : [c];
   const four = (c, ban) => { const s = U[codesOf(c)[0]].scene, o = shuffle(inScene(s).filter(x => !codesOf(c).concat(ban || []).includes(x))).slice(0, 3); return shuffle(o.concat(c)); };
   const why = q => q.p ? `${q.p.n}（${q.p.c}）：${q.p.f}。` : U[q.c].catch + '。', onFig = q => ['tap', 'lit', 'flat'].includes(q.kind);
+  /* 理由の図。でき方の図に印をのせる。答える前は、文字と、w.hide のもの（土地の使い方、矢印）を消す */
+  function whyFig(w, done) {
+    return (done && w.then || w.fig).map(([k, i, cap], n) => {
+      const wide = STEPS[k].frames[i][2] || 240, r = wide > 240 ? 15 : 9, pic = done ? stepSvg(k, i) : stepSvg(k, i).replace(/aria-label="[^"]*"/, 'aria-label="地形の断面図か平面図"');
+      const pins = (w.pins || []).filter(p => p[0] === n).map(([, x, y, t]) => `<g class="wy-n"><circle cx="${x}" cy="${y}" r="${r}"/><text x="${x}" y="${y + r * .42}" style="font-size:${r * 1.2}px">${t}</text></g>`).join('');
+      return `<div class="wy-s${wide > 240 ? ' w' : ''}${done ? '' : ' secret' + [...(w.hide || '')].map(h => ' no-' + h).join('')}">${pic.replace('</svg>', pins + '</svg>')}${cap ? `<span class="wy-c">${cap}</span>` : ''}</div>`;
+    }).join('');
+  }
   const renderQuiz = window.quiz({
     key: 'terrain', name: '小地形クイズ',
     parts: [['river', '河川'], ['coast', '海岸'], ['reef', 'サンゴ礁'], ['glacier', '氷河'], ['karst', 'カルスト']],
     bank: () => [].concat(FLAT_OK.map(c => ({ kind: 'flat', c })), ['tap', 'lit', 'hint'].flatMap(kind => CODES.map(c => ({ kind, c }))), PICS.map(f => ({ kind: 'pic', c: f[2], x: f[0] + f[1], f })), T.places.filter(p => p.quiz !== 0).map(p => ({ kind: 'place', c: ansOf(p), x: p.id, p }))).map(q => Object.assign(q, { part: U[codesOf(q.c)[0]].scene, tok: codesOf(q.c) })),
+    reasons: T.reasons, whyFig, core: T.core, coreSay: 'その地形ができる理由と、土地の使い方の理由を、図で考える。',
     w: { flat: 1, tap: 2, lit: 2, hint: 2, pic: 1, place: 2, term: 3 }, text: { hint: '地形の名前' }, say: q => U[q.c].hint,
     terms: T.terms, termPart: t => ({ '河川': 'river', '海岸': 'coast', '氷河': 'glacier', 'カルスト': 'karst' })[t[2]],
     opts: q => q.kind === 'pic' && q.f[3] ? shuffle(q.f[3].concat(q.c)) : q.kind === 'place' ? four(q.c, ks(q.p)) : four(q.c),

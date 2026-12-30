@@ -272,11 +272,20 @@
   const RANGE = { stable: ['shield', 'plat'], old: ['old'], pac: ['pac'], alp: ['alp'] }, BIG = PCODES.filter(c => !['SC', 'JF'].includes(c));
   const RNAME = { stable: '安定陸塊', old: '古期造山帯', pac: '環太平洋造山帯', alp: 'アルプス＝ヒマラヤ造山帯' }, rangeOf = k => Object.keys(RANGE).find(r => RANGE[r].includes(k));
   const some = (list, c, n) => { const o = shuffle(list.filter(x => x !== c)).slice(0, n - 1).concat(c); return list.filter(x => o.includes(x)); };
+  /* 理由の図の地図と断面図（問題は landform-content.js の reasons） */
+  const whySym = (list, shape, color) => list.map(([name, lon, lat]) => ({ name, lon, lat, shape, color, quiet: true }));
+  function whyMap(o, done) {
+    const pl = o.zones === 'plate', lines = o.lines && (done || !o.late) ? Object.assign({}, LINES, { list: PL.lines.filter(l => o.lines === true || o.lines.includes(l.t)) }) : null;
+    return { zones: pl ? PL.zones : window.LANDFORM_ZONES, colors: pl ? plateColors : o.group ? Object.assign({}, zoneColors, Object.fromEntries(ZONES.map(c => [c, groupOf(c).color]))) : zoneColors, clip: !pl, grid: false, merge: !!o.group, edges: !o.group, lines, active: pl ? null : (done && o.lit) || o.on || ['none'],
+      symbols: o.volc ? whySym(L.volcanoes, 'tri', '#ff5a3c').concat(o.volc === 'v' ? [] : whySym(L.quakes, 'dot', '#e0147a')) : o.ores ? o.ores.flatMap(([k, shape, color]) => whySym(L.resources[k].list, shape, color)) : null };
+  }
+  const whyFig = (w, done) => w.fig === 'two' ? [['sub', 'ア'], ['col', 'イ']].map(([k, cap]) => `<div class="wy-s">${section(k, { secret: !done })}<span class="wy-c">${cap}</span></div>`).join('') : section(w.fig, { secret: !done, marks: w.marks });
   const renderQuiz = window.quiz({
     key: 'landform', name: '大地形クイズ',
     parts: [['zone', '造山帯と安定陸塊'], ['edge', 'プレートの境界'], ['plate', 'プレートの名前']],
     bank: () => [].concat(ZONES.map(c => ({ kind: 'zone', c, part: 'zone' })), ['edge', 'sec'].flatMap(kind => EDGES.map(c => ({ kind, c, part: 'edge' }))), CODES.map(c => ({ kind: 'hint', c, part: U[c].line ? 'edge' : 'zone' })), ['plate', 'tap'].flatMap(kind => BIG.map(c => ({ kind, c, part: 'plate' }))),
       PLACES.filter(p => p.quiz !== 0).map(p => U[p.k].line ? { kind: 'where', c: p.k, x: p.id, p, part: 'edge' } : { kind: 'range', c: rangeOf(p.k), x: p.id, p, part: 'zone' })),
+    reasons: L.reasons, whyMap, whyFig, core: L.core, coreSay: '地形・地震・資源がそこにある理由を、図と地図で考える。',
     w: { zone: 1, edge: 1, sec: 1, where: 1, hint: 1, plate: 1, tap: 1, range: 3, term: 3 }, text: { hint: '大地や境界の名前' }, say: q => U[q.c].hint,
     terms: L.terms, termPart: t => ({ '大地の古さと形': 'zone', 'プレート': 'edge plate', '火山と日本列島': 'edge' })[t[2]],
     opts: q => { const f = { zone: () => some(ZONES, q.c, 4), hint: () => some(U[q.c].line ? EDGES : ZONES, q.c, 4), plate: () => some(BIG, q.c, 4), range: () => Object.keys(RANGE) }[q.kind]; return f ? f() : EDGES; },

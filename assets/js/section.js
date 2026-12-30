@@ -3,6 +3,7 @@
  *   life 海嶺で生まれて海溝で沈むプレート（「まずこの6つ」）
  *   rift 大地溝帯（陸の広がる境界） / stable 安定陸塊 / old 古期造山帯 / young 新期造山帯
  *   { secret: true } にすると、答えになる文字を出さない（クイズ用）
+ *   { marks: [[x, y, 'ア']] } で、図の上に印をつける（クイズの理由の図）
  */
 window.section = (function () {
   'use strict';
@@ -19,7 +20,7 @@ window.section = (function () {
   const back = `<rect width="400" height="210" fill="#edf5f8"/>`;
 
   const DRAW = {
-    life: () => `${back}<path d="M0 100H400V210H0Z" fill="${MANTLE}"/><path d="M104 46H400V120H104Z" fill="${SEA}"/>
+    life: s => `${back}<path d="M0 100H400V210H0Z" fill="${MANTLE}"/><path d="M104 46H400V120H104Z" fill="${SEA}"/>
       <path d="M302 88C286 122 272 164 252 210H352C332 164 318 122 302 88Z" fill="url(#g)"/>
       <path d="M302 80C286 86 268 94 244 98C210 103 176 104 154 105C130 106 116 114 104 128C82 154 64 182 46 210H92C104 186 118 162 134 146C144 136 154 132 172 131C214 130 262 118 302 92Z" fill="${OCEAN}"/><path d="M302 80C318 86 336 94 360 98L400 101V121C362 118 330 108 302 92Z" fill="${OCEAN}"/>
       <path d="M294 82L302 74L310 82L305 96H299Z" fill="${HOT}"/>
@@ -27,7 +28,7 @@ window.section = (function () {
       <path d="M93 146C88 126 86 104 86 76V29H82V76C80 106 80 136 84 160Z" fill="${HOT}"/><path d="M75 28C77 20 83 16 84 24C87 14 97 20 93 28Z" fill="#8fa0a8"/>
       <path d="M142 196C176 204 214 204 240 192" fill="none" stroke="#b98a5c" stroke-width="3" stroke-dasharray="7 5"/><path d="M250 186L236 187L243 199Z" fill="#b98a5c"/>
       ${arrow(236, 113, -62, 6)}${arrow(346, 108, 44, 4)}${arrow(106, 148, -28, 40)}
-      ${T(302, 64, '海嶺', { b: 1, k: 1 })}${T(158, 68, '海溝', { b: 1, k: 1 })}${lead(155, 75, 147, 101)}${T(8, 84, '大陸', { a: 'start' })}${T(8, 100, 'プレート', { a: 'start' })}${T(232, 84, '海洋プレート', {})}${T(204, 156, '冷えて重くなる', { b: 1 })}${T(196, 188, 'マントル', {})}`,
+      ${s ? '' : T(302, 64, '海嶺', { b: 1, k: 1 }) + T(158, 68, '海溝', { b: 1, k: 1 }) + lead(155, 75, 147, 101)}${T(8, 84, '大陸', { a: 'start' })}${T(8, 100, 'プレート', { a: 'start' })}${T(232, 84, '海洋プレート', {})}${s ? '' : T(204, 156, '冷えて重くなる', { b: 1 })}${T(196, 188, 'マントル', {})}`,
     spread: s => `${back}<path d="M0 40H400V130H0Z" fill="${SEA}"/><path d="M0 130L100 118L200 76L300 118L400 130V210H0Z" fill="${MANTLE}"/>
       <path d="M200 74C186 110 172 160 150 210H250C228 160 214 110 200 74Z" fill="url(#g)"/>
       <path d="M0 106C64 104 112 96 150 78C166 70 182 64 190 65L200 80C158 124 84 156 0 162Z" fill="${OCEAN}"/><path d="M400 106C336 104 288 96 250 78C234 70 218 64 210 65L200 80C242 124 316 156 400 162Z" fill="${OCEAN}"/>
@@ -76,6 +77,6 @@ window.section = (function () {
   const NAME = { life: '海嶺で生まれ、海溝で沈むプレート', spread: '広がる境界', rift: '大地溝帯', sub: '沈み込み帯', col: '衝突帯', slip: 'ずれる境界', spot: 'ホットスポット', stable: '安定陸塊', old: '古期造山帯', young: '新期造山帯' };
   return (k, o) => {
     const id = 'sg' + (++n), secret = !!(o && o.secret);
-    return `<svg class="sc" viewBox="0 0 400 210" role="img" aria-label="${secret ? 'プレートの境界の断面図' : NAME[k] + 'の断面図'}"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${HOT}"/><stop offset="1" stop-color="${HOT}" stop-opacity="0"/></linearGradient></defs>${DRAW[k](secret).replace(/url\(#g\)/g, `url(#${id})`)}</svg>`;
+    return `<svg class="sc" viewBox="0 0 400 210" role="img" aria-label="${secret ? 'プレートの境界の断面図' : NAME[k] + 'の断面図'}"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${HOT}"/><stop offset="1" stop-color="${HOT}" stop-opacity="0"/></linearGradient></defs>${DRAW[k](secret).replace(/url\(#g\)/g, `url(#${id})`)}${((o && o.marks) || []).map(([x, y, t]) => `<path d="M${x} ${y + 10}V${y + 24}M${x - 4} ${y + 19}l4 5l4 -5" class="sc-l" fill="none"/><circle cx="${x}" cy="${y}" r="10.5" fill="${INK}"/>${T(x, y + 5, t, { w: 1, b: 1 })}`).join('')}</svg>`;
   };
 })();

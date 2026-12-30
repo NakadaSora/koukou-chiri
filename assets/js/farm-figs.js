@@ -40,10 +40,10 @@
         span(x, w, 50, 34, 3, 6, RICE) + span(x, w, 50, 34, 7, 11, RICE) + t(x + w * 4, 72, '稲', { b: 1, w: 1 }) + t(x + w * 8.5, 72, '稲', { b: 1, w: 1 }) + span(x, w, 110, 34, 6, 10, RICE) + span(x, w, 110, 34, 11, 5, WHEAT) + t(x + w * 7.5, 132, '稲', { b: 1, w: 1 }) + t(x + w * 2.5, 132, '小麦', { b: 1 }) + t(x + w * 11, 132, '小麦', { b: 1 }) +
         t(180, 182, '月は例。同じ作物を2回か、ちがう作物を順にか');
     }],
-    rotate: ['三圃式農業から輪作へ', () => {
+    rotate: ['三圃式農業から輪作へ', bare => {
       const C = { 小麦: WHEAT, 大麦: '#d9d08a', 休閑: '#d3dbdf', かぶ: '#d993ba', 牧草: '#94c794' }, A = ['小麦', '大麦', '休閑'], B = ['小麦', 'かぶ', '大麦', '牧草'];
       const grid = (L, x, w, h) => L.map((_, y) => L.map((__, k) => { const n = L[(k + y) % L.length]; return r(x + k * w, 58 + y * h, w - 3, h - 3, C[n]) + t(x + k * w + w / 2 - 1.5, 58 + y * h + h / 2 + 3, n); }).join('')).join('');
-      return r(0, 0, 360, 200, '#f5f5f7', 0) + t(66, 22, '三圃式農業', { b: 1 }) + t(66, 44, '3年に1度休む') + grid(A, 6, 40, 38) + arrow(134, 114, 162, 114, RED, 3) + t(264, 22, '輪作（混合農業）', { b: 1 }) + t(264, 44, '休みなし。家畜のえさがふえる') + grid(B, 172, 46, 29) + t(66, 190, '下へ1年ずつ進む') + t(264, 190, 'かぶと牧草がえさになる');
+      return r(0, 0, 360, 200, '#f5f5f7', 0) + t(66, 22, '三圃式農業', { b: 1 }) + t(66, 44, '3年に1度休む') + grid(A, 6, 40, 38) + arrow(134, 114, 162, 114, RED, 3) + t(264, 22, '輪作（混合農業）', { b: 1 }) + t(264, 44, bare ? '休みなし' : '休みなし。家畜のえさがふえる') + grid(B, 172, 46, 29) + t(66, 190, '下へ1年ずつ進む') + (bare ? '' : t(264, 190, 'かぶと牧草がえさになる'));
     }],
     medyear: ['リスボンの雨と、農作業', () => {
       const R = [95.8, 76.3, 73.7, 71.7, 51.7, 16.3, 2.3, 7.6, 35.5, 100.1, 132.0, 99.6], x = 74, w = 23;      // stations.js のリスボン
@@ -120,7 +120,7 @@
     </svg>`;
   }
   const wrap = (title, body) => `<svg class="ff" viewBox="0 0 360 200" role="img" aria-label="${title}">${body}</svg>`;
-  window.farmFig = (k, arg) => k === 'climate' ? wrap('主な産地の気温と雨', climate(arg)) : wrap(F[k][0], F[k][1]());
+  window.farmFig = (k, arg) => k === 'climate' ? wrap('主な産地の気温と雨', climate(arg)) : wrap(F[k][0], F[k][1](arg));      // rotate の arg は、クイズで理由の文を出さないとき true
   window.farmFig.title = k => k === 'climate' ? '主な産地の気温と雨' : F[k][0];
   window.farmFig.kinds = Object.keys(F); window.farmFig.rain = rain;
 })();

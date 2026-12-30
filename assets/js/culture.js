@@ -348,10 +348,22 @@
   const CLOSE = ['cath', 'orth', 'sunni', 'shia', 'thera'], kin = c => D.faithGroups.find(g => g.codes.includes(c)).id;
   const QD = { fmap: F, fhint: F, tree: F, lmap: L, lhint: L, omap: O, umap: U, uhint: U, ship: S, shint: S }, HREF = { fmap: '#faith/', fhint: '#faith/', tree: '#tree/', lmap: '#lang/', lhint: '#lang/', omap: '#off/', umap: '#union/', uhint: '#union/', ship: '#sea/', shint: '#sea/' };
   const figure = q => q.kind === 'tree' || q.kind === 'ship', group = (all, c) => all.filter(x => item(x).g === item(c).g);
+  /* 理由の図。問題文は culture-content.js の reasons、出し方は quiz.js */
+  const whyFig = (w, done) => `<div class="wy-s">${fig(w.fig, !done)}</div>`;
+  function whyMap(o, done) {
+    const b = { center: o.center, zoom: o.zoom, muted: NONE, grid: false, border: true, names: done && o.names ? o.names.map(([lon, lat, text]) => ({ lon, lat, text })) : null }, Z = o.faith ? 'faith' : o.lang ? 'lang' : o.issue ? 'issue' : null;
+    if (o.edge && (done || !o.late)) b.lines = Object.assign({}, LINES, { list: LINES.list.filter(l => o.edge.includes(l.t)) });
+    if (Z) return Object.assign(b, { zones: ZN[Z], active: o[Z], colors: Object.fromEntries((Z === 'issue' ? D.issues.map(i => i.id) : Z === 'faith' ? FC : LC).map(c => [c, o[Z].includes(c) ? PICK : NONE])) });
+    const c = {}, on = []; Object.keys(W.rings).forEach(k => { c[k] = NONE; });
+    if (o.union) members(o.union).forEach(k => { c[k] = PICK; on.push(k); });
+    else Object.entries(o.lands).forEach(([k, v]) => (v === 'speak' ? speak(k).filter(q => langsOf(q)[0] === k) : [k]).forEach(q => { c[q] = v === 'speak' ? O[k].color : v; on.push(q); }));
+    return Object.assign(b, { zones: W, colors: c, active: on.length ? on : ['none'], muted: on.length ? NONE : '#456675' });
+  }
   const renderQuiz = window.quiz({
     key: 'culture', name: '民族・宗教・国家クイズ',
     parts: [['faith', '宗教'], ['lang', '言語'], ['nation', '民族と国境'], ['union', '国家群'], ['sea', '領土と海']],
     bank: () => { const of = (part, o) => Object.entries(o).flatMap(([kind, cs]) => cs.map(c => ({ kind, c, part }))); return [].concat(of('faith', { fmap: FC.filter(c => c !== 'jew' && c !== 'sikh'), fhint: FC, tree: FC }), of('lang', { lmap: LC.filter(c => ZN.lang.share[c] >= .4), omap: D.offOrder }), LC.map(c => ({ kind: 'lhint', c, part: 'lang', noWrite: ['iso', 'ieo', 'indig'].includes(c) })), of('nation', { imap: ISS, who: WHO, border: BD }), of('union', { umap: UC, uhint: UC }), of('sea', { ship: SHIP, shint: D.seaOrder })); },
+    reasons: D.reasons, whyFig, whyMap, core: D.core, coreSay: '宗教や言葉、国境がなぜそうなったのかを、図と地図で考える。',
     w: { fmap: 1, fhint: .5, tree: .5, lmap: 1, lhint: .5, omap: .5, imap: 1, who: .5, border: .5, umap: 1, uhint: 1, ship: 1, shint: 1, term: 3 }, text: { fhint: '宗教の名前', lhint: '語族や言葉のなかまの名前', uhint: '国家群の名前', shint: '範囲の名前', who: '' }, say: q => q.kind === 'who' ? item(q.c).f + '。' : QD[q.kind][q.c].hint,
     terms: D.terms, termPart: (t, n) => ({ '国家と国境': 'nation', '国家群': 'union', '領土と海': 'sea' })[t[2]] || (/語/.test(n) ? 'lang' : /宗教|神教|ハラール|ラマダーン/.test(n) ? 'faith' : 'nation'), apart: D.apart,
     opts(q) {

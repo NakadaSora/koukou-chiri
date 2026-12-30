@@ -377,11 +377,24 @@
   const top3 = L => L.slice(0, 3).map(([k, v]) => `${nm(k)} ${pct(v)}`).join('、'), isLand = q => q.kind === 'first' || q.kind === 'mix';
   /* 色の見方。1位の国の問題は、答えるまで候補の国を同じ色で出すので、答えたあとだけ */
   const colorScale = (q, done) => { const pw = q.kind === 'power', S = pw ? PSTEP : STEP, m = q.m || 'prod'; return window.quiz.scale([[NONE, S[0] + '%未満']].concat(S.map((s, i) => [RAMP[m][i], s + '%〜'])), pw ? '低い' : '少ない', pw ? '高い' : '多い', pw ? 'その国の発電にしめる割合' : `世界の${met(q.k || q.c, m)}にしめる割合`, done); };
+  /* 理由の図。答えたあとに、国や工業地域の名前を足す */
+  const whyFig = (w, done) => `<div class="wy-s w">${w.fig === 'rare' ? fig('rare') : fig(w.fig, !done)}</div>`;
+  function whyMap(o, done) {
+    const base = { grid: false, center: o.center || (innerWidth < 700 ? [150, 10] : [155, 10]), zoom: o.zoom || 1, names: done && o.names ? o.names.map(([lon, lat, text]) => ({ lon, lat, text })) : null };
+    if (o.on || o.lit || o.lines) return Object.assign(base, { muted: '#456675', zones: ZN.zones, colors: zoneColors, active: (done && o.lit) || o.on || ['none'], lines: o.lines ? Object.assign({}, LINES, { list: LINES.list.filter(l => o.lines.includes(l.t)) }) : null });
+    let col = blank(), on = []; const paint = (k, c) => { col[k] = c; on.push(k); };
+    if (o.res) [col, on] = resColors(o.res, o.m);
+    else if (o.top) LANDS.forEach(k => { if (o.top === 'all' || o.top.includes(topSrc(k))) paint(k, P[topSrc(k)].color); });
+    else if (o.geo) LANDS.forEach(k => { if (share(k, 'geo') >= 8) paint(k, '#35d0ba'); });
+    else if (o.order) I.first.find(t => t.map === 'order').names.forEach(([k, n]) => paint(k, ORDER[n]));
+    return Object.assign(base, { muted: NONE, zones: W, colors: col, active: on, border: true });
+  }
   const renderQuiz = window.quiz({
     key: 'industry', name: '資源と工業クイズ',
     parts: [['res', '資源と製品'], ['power', '発電'], ['ind', '工業地域']],
     bank: () => [].concat(['res', 'bars', 'rhint'].flatMap(kind => QRES.map(c => ({ kind, c, m: 'prod', x: kind === 'res' ? 'prod' : null, part: 'res' }))), EXPQ.map(c => ({ kind: 'res', c, m: 'exp', x: 'exp', part: 'res' })), QRES.filter(k => list(k, 'prod').length > 3).map(k => ({ kind: 'first', c: list(k, 'prod')[0][0], k, x: k, tok: [k], part: 'res' })),
       SRC.map(c => ({ kind: 'power', c, part: 'power' })), SRC.map(c => ({ kind: 'phint', c, part: 'power' })), LANDQ.map(c => ({ kind: 'mix', c, part: 'power' })), CODES.map(c => ({ kind: 'uhint', c, part: 'ind' })), PLACES.filter(p => p.quiz !== 0).map(p => ({ kind: 'place', c: p.k, x: p.id, p, part: 'ind' }))),
+    reasons: I.reasons, whyFig, whyMap, core: I.core, coreSay: 'その資源や工場がなぜそこにあるのかを、図と地図で考える。',
     w: { res: 2, bars: 1, rhint: 1, first: 1, power: 1, phint: .5, mix: 1, uhint: 1, place: 2, term: 3 }, text: { rhint: '資源や製品の名前', phint: '発電の名前', uhint: '' }, say: q => (q.kind === 'phint' ? P : q.kind === 'uhint' ? U : R)[q.c].hint,
     terms: I.terms, termPart: t => ({ '資源': 'res', '発電とエネルギー': 'power' })[t[2]] || 'ind', apart: I.apart,
     opts: q => q.kind === 'first' ? shuffle([q.c].concat(shuffle(list(q.k, 'prod').slice(1, 7).map(x => x[0])).slice(0, 3))) : q.kind === 'power' || q.kind === 'phint' ? four(SRC, q.c) : q.kind === 'mix' ? four(LANDQ, q.c) : q.part === 'ind' ? four(CODES, q.c) : q.m === 'exp' ? EXPQ : four(q.kind === 'rhint' ? QRES : apart(q.c), q.c, resNear(q.c)),

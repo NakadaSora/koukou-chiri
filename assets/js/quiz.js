@@ -2,7 +2,7 @@
  * 問題の中身は、各単元の js が window.quiz({ … }) でわたす。もどり値は、画面を描く関数。
  *   key, name         保存に使う名前、見出し
  *   parts             範囲 [[記号, 名前], …]
- *   bank()            問題の一覧 [{ kind 種類, c 答え, part 範囲の記号（空白で区切って2つ以上も可）, x 同じ kind と c を区別する印 }, …]。noWrite は「用語を書く」に出さない印。ほかの値も自由に足せる
+ *   bank()            問題の一覧 [{ kind 種類, c 答え, part 範囲の記号（空白で区切って2つ以上も可）, x 同じ kind と c を区別する印 }, …]。noWrite は「用語を書く」に出さない印。txt は選択肢が文の問題の印、id は自分で決める印。ほかの値も自由に足せる
  *   w                 「まぜて」で出す割合 { kind: 数 }。term は用語（なければ2）
  *   text              文を読んで答える種類と、書くときの聞き方 { kind: '気候の名前' }。空にすると、選ぶ問題だけに使う。ここにない種類は「図と地図」
  *   say(q)            その文
@@ -10,12 +10,16 @@
  *   apart             同じ問題の選択肢にならべない用語 [[名前, 名前], …]
  *   writeOnly(名前)   「用語を書く」だけで出す用語
  *   opts(q)           選択肢。押して答える問題（tap）では使わない
- *   title(q) body(q, done) after(q, done, 答え, 答える関数)   問題の文、図、図を描いたあとの仕上げ
+ *   title(q) body(q, done) after(q, done, 答え, 答える関数, 図の入った枠)   問題の文、図、図を描いたあとの仕上げ
  *   数の大きさで塗った地図には、body で window.quiz.scale(…) の色の見方を必ず付ける
  *   qn(q, c) why(q) link(q) see(q)   答えの名前、理由、見直す所の番地と呼び名。一覧表で見直すときは、row(q) に行の名前
+ *   core coreSay       「重要」で出す問題の id と、その説明の1文。書いた単元だけ、はじめの画面に「重要・全部」の切り替えが出る。「重要」では、範囲などを選ばずに全部の重要問題を出す
+ *   reasons           「なぜ」を図で問う問題（種類は why）。[{ id, name 呼び名, part, link, see 見直す所の名前（なければ、その単元の see）, q 問い, opts, a, exp 解説（[[ ]] で赤い字）, key 線や印の見方 [KEY の記号], maps または fig }, …]
+ *                     maps は動かせない地図 [{ wide 横長, cap 札, when 答えたあとに札にそえる文, center, zoom, on 光らせる区分, bands 緯度の帯 [[南, 北, 名前]], pins 印 [[経度, 緯度, 字, 横にずらすpx]], flows 矢印 [[経度, 緯度, 経度, 緯度]], then 答えたあとだけの矢印, bend 矢印の曲がり, currents 海流 }]
+ *   whyMap(m, done) whyFig(w, done)   その地図の GeoMap の設定（symbols で記号、grid: false で緯線なし、border で国の境、names で地名、merge で同じ色の間の線を消す）と、fig を書いた問題の図。geomap.js のほかの地図は、whyAfter(w, done, 枠) でかく
  *   notes(q)          「問題と解説」の一覧の「くわしい解説」 [[見出し, 文], …]。文は [[ ]] で赤い字にできる
  *   of(q) rep nofig(q)   同じ一覧で、答えとちがう名前でまとめるときの名前、代表にする問題の種類（なければ最初の問題）、図のない問題の印
- * 番地：#quiz、#quiz/all/範囲の記号/問題の番号（問題と解説の一覧）
+ * 番地：#quiz、#quiz/all/範囲の記号/問題の番号（問題と解説の一覧。範囲の記号が core なら、重要問題だけ）
  * 保存するもの（この端末の localStorage）：chiri-<key>-best 最高記録、-miss 間違えた問題の印、-quiz 選んだ範囲など */
 (function () {
   'use strict';
@@ -25,7 +29,38 @@
   /* 似たもの（near）を2つまで入れて、4つの選択肢をつくる。並びは all の順 */
   const four = (all, c, near) => { const n = shuffle((near || []).filter(x => x !== c && all.includes(x))).filter((x, i, a) => a.indexOf(x) === i).slice(0, 2), o = n.concat(shuffle(all.filter(x => x !== c && !n.includes(x)))).slice(0, 3).concat(c); return all.filter(x => o.includes(x)); };
 
+  /* 理由の図。答える前は、答えにつながる名前を出さない */
+  const SQ = 'M1 1H13V13H1Z', KEY = { warm: ['#ff8f78', '暖流'], cold: ['#4db4e6', '寒流'], wind: ['#fff', '風'], move: ['#fff', 'プレートの動き'], volcano: ['#ff5a3c', '火山', 'M7 1.5L12.5 12H1.5Z'], quake: ['#e0147a', '大地震', 'M7 2a5 5 0 1 0 .01 0Z'], shal: ['#ff5a3c', '深さ30kmまで', 'M7 2a5 5 0 1 0 .01 0Z'], mid: ['#ffb03a', '30〜100km', 'M7 2a5 5 0 1 0 .01 0Z'], low: ['#5fd0c4', '100〜300km', 'M7 2a5 5 0 1 0 .01 0Z'], deep: ['#5aa2ff', '300kmより深い', 'M7 2a5 5 0 1 0 .01 0Z'],
+    p500: ['#ffd35c', '年降水量500mm'], p1000: ['#fff', '年降水量1000mm'], w100: ['#ff9ad0', '西経100度'], dairy: ['#94c794', '酪農', SQ], mixed: ['#5d7e38', '混合農業', SQ], med: ['#8566b3', '地中海式農業', SQ], nomad: ['#eddaca', '遊牧', SQ], ranch: ['#c75d67', '企業的牧畜', SQ],
+    hydro: ['#56b4ff', '水力', SQ], nuke: ['#ffc2dc', '原子力', SQ], windp: ['#f2d21c', '風力・太陽光', SQ], coalp: ['#6f5bd0', '石炭火力', SQ], gasp: ['#e4552f', 'ガス・石油火力', SQ], frost: ['#dfe9f5', 'スノーベルト'], sun: ['#ffb27a', 'サンベルト'], pacific: ['#ffe08a', '太平洋ベルト'], suez: ['#ffd35c', '運河を通る道'], cape: ['#8a68f2', '運河を通らない道'] };
+  const whyBody = (u, w, done) => `<div class="q-why${(n => n > 1 ? ' n' + n : '')((w.maps || [].concat(w.fig)).length)}">${w.fig ? u.whyFig(w, done) : w.maps.map(m => `<div class="wy-m${m.wide ? ' one' : m.half ? ' half' : ''}">${m.cap ? `<span class="wy-c">${m.cap}${done && m.when ? `<small>${m.when}</small>` : ''}</span>` : ''}</div>`).join('')}${w.key ? `<p class="wy-k">${w.key.map(k => KEY[k]).map(([c, t, d]) => `<span>${d ? `<svg viewBox="0 0 14 14" aria-hidden="true"><path d="${d}" fill="${c}"/></svg>` : `<i${c === '#fff' ? ' class="w"' : ''} style="--z:${c}"></i>`}${t}</span>`).join('')}</p>` : ''}</div>`;
+  function whyDraw(u, box, w, done) {
+    (w.maps || []).forEach((o, i) => {
+      const el = box.querySelectorAll('.wy-m')[i], b = u.whyMap(o, done), pins = (o.pins || []).map(p => { const e = document.createElement('span'); e.className = 'wy-p'; e.textContent = p[2]; return [e, p]; });
+      const m = new window.GeoMap(el, Object.assign({ tint: 0, interactive: false, plainCurrents: !done, active: o.on, center: o.center, zoom: o.zoom, onDraw(c, map) {
+        (o.bands || []).forEach(([s, n, name]) => {
+          const y0 = map.toScreen(0, n)[1], y1 = map.toScreen(0, s)[1]; c.fillStyle = 'rgba(255,255,255,.26)'; c.fillRect(0, y0, map.w, y1 - y0); c.fillStyle = 'rgba(255,255,255,.85)'; c.fillRect(0, y0, map.w, 1.5); c.fillRect(0, y1 - 1.5, map.w, 1.5);
+          if (done && name) { c.font = `600 ${map.w < 300 ? 11 : 13}px ${getComputedStyle(el).fontFamily}`; c.textAlign = 'right'; c.lineJoin = 'round'; c.lineWidth = 3.5; c.strokeStyle = 'rgba(9,31,42,.85)'; c.strokeText(name, map.w - 10, y1 - 8); c.fillStyle = '#fff'; c.fillText(name, map.w - 10, y1 - 8); }
+        });
+        pins.forEach(([e, p]) => { const [x, y] = map.toScreen(p[0], p[1]); e.style.transform = `translate(${x + (p[3] || 0)}px,${y}px)`; });
+      } }, b));
+      pins.forEach(([e]) => el.append(e)); if (o.currents) m.show('currents', true); if (b.grid === false) m.show('grid', false); if (b.merge) m.setColors(b.colors, true); if (b.symbols) m.setSymbols(b.symbols); if (b.border) m.show('border', true); if (b.flows) m.setFlows(b.flows); if (b.names) { m.show('motion', true); m.setMotion([], b.names); }
+      const F = (o.flows || []).concat(done && o.then || []); if (F.length) m.setFlows(F.map(f => ({ from: f.slice(0, 2), to: f.slice(2), color: '#fff', w: 5, bend: o.bend == null ? .12 : o.bend })));
+    });
+    if (u.whyAfter) u.whyAfter(w, done, box);      // geomap.js のほかの地図を使う単元は、ここでかく
+  }
+  /* 単元の設定に、理由の図の問題を足す。どの単元でも同じ形なので、ここで受けもつ */
+  function withReasons(u) {
+    const or = (f, g) => (q, ...a) => q.kind === 'why' ? f(q, ...a) : g ? g(q, ...a) : '';
+    return Object.assign({}, u, {
+      bank: () => u.bank().concat(u.reasons.map(w => ({ id: 'why:' + w.id, kind: 'why', c: w.a, w, part: w.part, tok: [w.id], txt: true }))), w: Object.assign({ why: 3 }, u.w),
+      opts: or(q => q.w.opts.every(o => o.length < 3) ? q.w.opts : shuffle(q.w.opts.slice()), u.opts), title: or(q => q.w.q, u.title), body: or((q, done) => whyBody(u, q.w, done), u.body), after: or((q, done, a, answer, box) => whyDraw(u, $('.q-why', box), q.w, done), u.after),
+      qn: or((q, c) => c, u.qn), of: or(q => q.w.name, u.of), head: or(q => q.w.name + '：', u.head), why: or(q => q.w.exp, u.why), notes: or(() => [], u.notes || (() => [])), link: or(q => q.w.link, u.link), see: or(q => q.w.see || u.see(q), u.see), tag: or(() => '', u.tag), row: or(() => '', u.row), nofig: or(() => false, u.nofig)
+    });
+  }
+
   window.quiz = u => {
+    if (u.reasons) u = withReasons(u);
     const el = $('#quiz'), text = Object.assign({ term: '用語' }, u.text), ids = u.parts.map(p => p[0]), key = n => `chiri-${u.key}-${n}`;
     const read = (n, d) => { try { return JSON.parse(store.get(key(n))) || d; } catch (e) { return d; } }, save = (n, v) => store.set(key(n), JSON.stringify(v));
     const TERMS = (u.terms || []).flatMap(t => (t[3] || [[t[0], t[1]]]).map(([n, s]) => ({ n, s: plain(s), t, part: u.termPart(t, n) }))), names = TERMS.map(t => t.n), term = n => TERMS.find(t => t.n === n);
@@ -39,10 +74,11 @@
     const inPart = (q, P) => q.part.split(' ').some(p => P.includes(p));
 
     /* 選んだ範囲など。前に選んだものを、次に開いたときも使う */
-    const was = read('quiz', {}), set = { p: ids.filter(p => (was.p || []).includes(p)), m: MODES.some(m => m[0] === was.m) ? was.m : 'mix', n: NUMS.includes(was.n) ? was.n : 10 };
+    const was = read('quiz', {}), set = { p: ids.filter(p => (was.p || []).includes(p)), m: MODES.some(m => m[0] === was.m) ? was.m : 'mix', n: NUMS.includes(was.n) ? was.n : 10, c: u.core && was.c !== 'all' ? 'core' : 'all' };
+    const core = () => set.c === 'core', isCore = q => !!u.core && u.core.includes(q.id);
     const parts = () => set.p.length ? set.p : ids, whole = () => !set.p.length || set.p.length === ids.length;
-    const pool = () => all().filter(q => inMode(q, set.m) && inPart(q, parts()));
-    const missed = () => { const L = read('miss', []); return all().filter(q => L.includes(q.id)); };
+    const pool = () => all().filter(q => core() ? isCore(q) : inMode(q, set.m) && inPart(q, parts()));
+    const missed = () => { const L = read('miss', []); return all().filter(q => L.includes(q.id) && (core() ? isCore(q) : inPart(q, parts()))); };      // 選んだ範囲のうち、間違えたままの問題
     const best = () => +(store.get(key('best')) || 0);
 
     /* 種類ごとの割合を守って n 問とる（端数は、はじめる所を毎回ずらして配る）。まだ出ていない問題と、ちがう答えの問題を先に */
@@ -60,24 +96,27 @@
 
     let Z = null;      // いま解いている問題。qs 問題、res 正誤、ans 選んだ答え、open 答えを見たか
     const ready = q0 => { const q = Object.assign({}, q0); if (!q.write && q.kind !== 'tap') q.opts = q.kind === 'term' ? four(names.filter(n => !far(q.c).includes(n)), q.c, TERMS.filter(t => t.t[2] === term(q.c).t[2]).map(t => t.n)) : u.opts(q); return q; };
-    function start(L, redo) { if (!L.length) return; Z = { i: 0, res: [], ans: null, open: false, redo, record: !redo && whole() && set.m === 'mix' && set.n === 10, qs: L.map(ready) }; render(); top(); }
+    function start(L, redo) { if (!L.length) return; Z = { i: 0, res: [], ans: null, open: false, redo, record: !redo && !core() && whole() && set.m === 'mix' && set.n === 10, qs: L.map(ready) }; render(); top(); }
 
     const isTerm = q => q.kind === 'term', qn = (q, c) => isTerm(q) ? c : u.qn(q, c), say = q => isTerm(q) ? term(q.c).s : plain(u.say(q));
-    const why = q => isTerm(q) ? plain(term(q.c).t[1]) : u.why(q), href = q => isTerm(q) ? '#list/term' : u.link(q), see = q => isTerm(q) ? '一覧表' : u.see(q), rowOf = q => isTerm(q) ? term(q.c).t[0] : u.row ? u.row(q) : '';
+    const why = q => plain(isTerm(q) ? term(q.c).t[1] : u.why(q)), href = q => isTerm(q) ? '#list/term' : u.link(q), see = q => isTerm(q) ? '一覧表' : u.see(q), rowOf = q => isTerm(q) ? term(q.c).t[0] : u.row ? u.row(q) : '';
     const title = q => q.write ? `この説明に合う${text[q.kind]}を書く` : isTerm(q) ? 'この説明に合う用語はどれ？' : u.title(q);
     const btn = (k, v, on, name) => `<button type="button" data-set="${k}:${v}" aria-pressed="${on}">${name}</button>`;
 
+    const BACK = u.core ? '問題を選び直す' : '範囲を選び直す', from = () => core() ? 'core' : parts()[0];
+
     /* ---- はじめの画面 ---- */
     function setup() {
-      const L = pool(), n = Math.min(set.n, L.length), M = missed().filter(q => inPart(q, parts())).length, all1 = whole();
-      el.innerHTML = `<h2>${u.name}</h2><p class="lead">テストの範囲にしぼって解ける。間違えた所は、最後に見直せる。</p>
+      const L = pool(), n = core() ? L.length : Math.min(set.n, L.length), M = missed().length, all1 = whole();
+      el.innerHTML = `<h2>${u.name}</h2><p class="lead">${core() ? '' : 'テストの範囲にしぼって解ける。'}間違えた所は、最後に見直せる。</p>
         <div class="box q-set">
-          <div role="group" aria-label="範囲"><h3>範囲<small>いくつでも選べる</small></h3><div class="q-pick">${btn('p', '', all1, '全部')}${u.parts.map(([p, name]) => btn('p', p, !all1 && set.p.includes(p), name)).join('')}</div></div>
+          ${u.core ? `<div role="group" aria-label="出す問題"><h3>出す問題</h3><div class="q-seg n2">${btn('c', 'core', core(), '重要')}${btn('c', 'all', !core(), '全部')}</div><p aria-live="polite">${core() ? `全部で${all().filter(q => !q.write).length}問あるうちの、先に解きたい${L.length}問。${u.coreSay}` : '範囲、種類、問題数を選んで解く。'}</p></div>` : ''}
+          ${core() ? '' : `<div role="group" aria-label="範囲"><h3>範囲<small>いくつでも選べる</small></h3><div class="q-pick">${btn('p', '', all1, '全部')}${u.parts.map(([p, name]) => btn('p', p, !all1 && set.p.includes(p), name)).join('')}</div></div>
           <div role="group" aria-label="問題の種類"><h3>問題の種類</h3><div class="q-seg">${MODES.map(([m, name]) => btn('m', m, m === set.m, name)).join('')}</div><p>${MODES.find(m => m[0] === set.m)[2]}</p></div>
-          <div role="group" aria-label="問題数"><h3>問題数</h3><div class="q-seg n3">${NUMS.map(x => btn('n', x, x === set.n, x + '問')).join('')}</div><p aria-live="polite">${L.length ? `選んだ範囲の問題は、全部で${L.length}問。` : 'この範囲に、この種類の問題はない。範囲か種類を変える。'}</p></div>
+          <div role="group" aria-label="問題数"><h3>問題数</h3><div class="q-seg n3">${NUMS.map(x => btn('n', x, x === set.n, x + '問')).join('')}</div><p aria-live="polite">${L.length ? `選んだ範囲の問題は、全部で${L.length}問。` : 'この範囲に、この種類の問題はない。範囲か種類を変える。'}</p></div>`}
         </div>
-        <div class="q-go"><button type="button" class="btn main" data-start${n ? '' : ' disabled'}>${n ? n + '問' : ''}はじめる</button>${M ? `<button type="button" class="btn" data-redo>間違えた問題だけ解く（${Math.min(M, MOST)}問）</button>` : ''}<a class="btn" href="#quiz/all/${parts()[0]}">問題と解説の一覧</a></div>
-        <p class="q-note">間違えた問題は、この端末に残る。正解すると消える。${best() ? `<br>最高記録　${best()} / 10（範囲「全部」、種類「まぜて」、10問のとき）` : ''}</p>`;
+        <div class="q-go"><button type="button" class="btn main" data-start${n ? '' : ' disabled'}>${n ? n + '問' : ''}はじめる</button>${M ? `<button type="button" class="btn" data-redo>間違えた問題だけ解く（${Math.min(M, MOST)}問）</button>` : ''}<a class="btn" href="#quiz/all/${from()}">問題と解説の一覧</a></div>
+        <p class="q-note">間違えた問題は、この端末に残る。正解すると消える。${best() && !core() ? `<br>最高記録　${best()} / 10（範囲「全部」、種類「まぜて」、10問のとき）` : ''}</p>`;
     }
 
     /* ---- 結果 ---- */
@@ -87,14 +126,14 @@
       const again = `<button type="button" class="btn${miss.length ? '' : ' main'}" data-start>もう一度</button>`;
       el.innerHTML = `<h2>結果</h2><p class="q-score">${ok}<small>/ ${N}問正解${rec ? '　最高記録' : ''}</small></p>
         ${miss.length ? `<ul class="q-miss">${[...new Set(miss.map(row))].join('')}</ul>` : '<p class="lead">全問正解。</p>'}
-        <div class="q-go">${miss.length ? `<button type="button" class="btn main" data-again>間違えた${miss.length}問を解き直す</button>` : ''}${pool().length ? again : ''}<button type="button" class="btn" data-setup>範囲を選び直す</button><a class="btn" href="#quiz/all/${parts()[0]}">問題と解説の一覧</a></div>`;
+        <div class="q-go">${miss.length ? `<button type="button" class="btn main" data-again>間違えた${miss.length}問を解き直す</button>` : ''}${pool().length ? again : ''}<button type="button" class="btn" data-setup>${BACK}</button><a class="btn" href="#quiz/all/${from()}">問題と解説の一覧</a></div>`;
     }
 
     /* ---- 問題と解説の一覧。1つの範囲ずつ、クイズの全部の問題を、同じ問いの文と図で出す。
      * 答えが同じ問題は1つのまとまりにして、代表の1問を図と解説つきで出し、残りは「似た問題」に折りたたむ。図も解説もない文の問題（用語など）は、最後に表のように並べる ---- */
-    const items = p => all().filter(q => inPart(q, [p]) && (!q.write || q.writeOnly)).sort((a, b) => (a.kind in text) - (b.kind in text));
+    const items = p => all().filter(q => (p === 'core' ? isCore(q) : inPart(q, [p])) && (!q.write || q.writeOnly)).sort((a, b) => p === 'core' ? u.core.indexOf(a.id) - u.core.indexOf(b.id) : (a.kind in text) - (b.kind in text));
     const noteOf = q => { const p = q.part.split(' ')[0]; return `#quiz/all/${p}/${items(p).findIndex(x => x.id === q.id || 'w:' + x.id === q.id) + 1}`; };
-    const where = () => { const [v, a, p, n] = location.hash.slice(1).split('/'); return v === 'quiz' && a === 'all' ? { p: ids.includes(p) ? p : ids[0], n } : null; };
+    const where = () => { const [v, a, p, n] = location.hash.slice(1).split('/'); return v === 'quiz' && a === 'all' ? { p: ids.includes(p) || (u.core && p === 'core') ? p : ids[0], n } : null; };
     const hasPic = q => !(q.kind in text) && !(u.nofig && u.nofig(q)), notesOf = q => !isTerm(q) && u.notes ? u.notes(q).filter(x => x[1]) : [];
     const groupOf = q => isTerm(q) ? q.id : (u.of && u.of(q)) || qn(q, q.c);
     function groups(L) {
@@ -106,7 +145,7 @@
     const no = q => L.indexOf(q), linkOf = q => isTerm(q) ? '' : `<a href="${href(q)}"${rowOf(q) ? ` data-term="${rowOf(q)}"` : ''}>${see(q)}で見る</a>`;
     const ask = q => `<h4>${title(q)}</h4>${q.kind in text ? `<p class="q-say">${say(q)}</p>` : hasPic(q) ? `<div class="q-pic" data-pic="${no(q)}" inert></div>` : ''}`;
     /* 答えの理由から、問いの文や代表の問題にもう出ている文をのぞく */
-    const reason = (q, had) => { const s = q.kind in text ? say(q) : '', w = why(q), rest = s && w.includes(s) ? w.replace(s, '') : w; return had && had.includes(rest) ? '' : rest; };
+    const reason = (q, had) => { const s = q.kind in text ? say(q) : '', w = why(q), rest = s && w.includes(s) ? w.replace(s, '') : w; return had && had.includes(rest) ? '' : rest === w && !isTerm(q) ? fmt(u.why(q)) : rest; };      // 理由の [[ ]] は、一覧では赤い字にする
     function group({ name, g }) {
       const [r, ...more] = g, N = notesOf(r), had = [why(r)].concat(N.map(x => plain(x[1])));
       const shape = q => { let t = title(q).replace(/\d+時(\d+分)?/g, '◯時'); [q.city && q.city.n, q.p && `${q.p.n}（${q.p.c}）`, q.p && q.p.n, qn(q, q.c), name].filter(x => x && x !== t).forEach(x => { t = t.split(x).join('◯◯'); }); return t; }, kinds = {}; more.forEach(q => { const t = shape(q); kinds[t] = (kinds[t] || 0) + 1; });
@@ -117,7 +156,7 @@
     function listAll({ p, n }) {
       L = items(p); const [G, F] = groups(L), folded = G.reduce((s, x) => s + x.g.length - 1, 0), T = [...new Set(F.map(title))];
       el.innerHTML = `<h2>問題と解説</h2><p class="lead">クイズに出る問題を、図と答えつきで並べた。解いたあとに使う。赤シートを使うと、答えと図の名前が隠れる。</p>
-        <nav class="q-pick" aria-label="範囲">${u.parts.map(([x, name]) => `<a href="#quiz/all/${x}"${x === p ? ' aria-current="true"' : ''}>${name}</a>`).join('')}</nav>
+        <nav class="q-pick" aria-label="範囲">${(u.core ? [['core', '重要']] : []).concat(u.parts).map(([x, name]) => `<a href="#quiz/all/${x}"${x === p ? ' aria-current="true"' : ''}>${name}</a>`).join('')}</nav>
         <p class="q-note">全部で${L.length}問。${folded ? '答えが同じ問題は、1問だけを出して、残りは「似た問題」に折りたたんだ。' : ''}</p>
         ${G.length > 5 ? `<nav class="q-toc" aria-label="目次">${G.map(x => `<button type="button" data-jump="qa-${no(x.g[0]) + 1}">${x.name}</button>`).join('')}</nav>` : ''}
         <div class="q-tool">${folded ? '<button type="button" data-fold aria-pressed="false">似た問題を全部開く</button>' : ''}${G.length && F.length ? '<button type="button" data-jump="qs-w">用語の問題へ</button>' : ''}</div>
@@ -146,7 +185,7 @@
     }
     /* 図は、クイズで答えたあとの形。赤シートのときは、答える前の形。図の中の id は、次の図とぶつからないように消す */
     function paint(b) {
-      const q = ready(L[b.dataset.pic]), done = !sheet(); b.innerHTML = u.body(q, done); if (u.after) u.after(q, done, done ? q.c : null, () => {});
+      const q = ready(L[b.dataset.pic]), done = !sheet(); b.innerHTML = u.body(q, done); if (u.after) u.after(q, done, done ? q.c : null, () => {}, b);
       b.querySelectorAll('[id^="q-"]').forEach(x => x.removeAttribute('id')); b.style.minHeight = '';
     }
     function wipe(b) { if (!b.firstChild) return; const C = b.querySelectorAll('canvas'); if (b.offsetHeight) b.style.minHeight = b.offsetHeight + 'px'; b.textContent = ''; setTimeout(() => C.forEach(c => { c.width = c.height = 0; }), 2000); }
@@ -156,7 +195,7 @@
     /* ---- 1問 ---- */
     function card() {
       const N = Z.qs.length, q = Z.qs[Z.i], a = Z.ans, done = a != null, right = done && eq(a, q.c), last = Z.i + 1 >= N, words = q.kind in text;
-      const body = words ? `<p class="q-hint">${say(q)}</p>` : u.body(q, done), txt = q.opts && !(u.opt && !isTerm(q));
+      const body = words ? `<p class="q-hint">${say(q)}</p>` : u.body(q, done), txt = q.opts && (q.txt || !(u.opt && !isTerm(q)));
       const reply = q.write
         ? (Z.open ? `<div class="q-ans"><p class="q-a" tabindex="-1">${qn(q, q.c)}</p>${isTerm(q) && say(q) === why(q) ? '' : `<p class="say">${why(q)}</p>`}</div><div class="q-opts txt two"><button type="button" class="opt" data-mark="1">書けた</button><button type="button" class="opt" data-mark="0">書けなかった</button></div>`
           : '<div class="q-next"><p class="say">紙に書いてから、答えを見る。</p><button type="button" class="btn main" data-open>答えを見る</button></div>')
@@ -165,8 +204,8 @@
         <div class="box q-card"><h3><small>${Z.i + 1} / ${N}</small>${title(q)}</h3>${body}
         ${q.opts ? `<div class="q-opts${txt ? ' txt' : ''}${q.opts.length === 3 ? ' three' : ''}">${q.opts.map(c => `<button type="button" class="opt${done && eq(c, q.c) ? ' good' : done && eq(c, a) ? ' bad' : ''}" data-ans="${c}"${done ? ' disabled' : ''}>${txt ? qn(q, c) : u.opt(q, c)}</button>`).join('')}</div>` : ''}
         <div aria-live="polite">${reply}</div></div>
-        <p class="q-quit"><button type="button" data-quit>${Z.res.length ? 'ここでやめて、結果を見る' : '範囲を選び直す'}</button></p>`;
-      if (!words && u.after) u.after(q, done, a, answer);
+        <p class="q-quit"><button type="button" data-quit>${Z.res.length ? 'ここでやめて、結果を見る' : BACK}</button></p>`;
+      if (!words && u.after) u.after(q, done, a, answer, el);
       const n = done ? $('[data-next]', el) : Z.open ? $('.q-a', el) : null, end = done ? n : Z.open ? $('.q-opts', el) : null;
       if (n) { n.focus({ preventScroll: true }); if (end.getBoundingClientRect().bottom > innerHeight) end.scrollIntoView({ block: 'end', behavior: calm.matches ? 'auto' : 'smooth' }); }
     }
@@ -189,8 +228,8 @@
         if (k === 'p') { const now = whole() ? [] : set.p; set.p = !v ? [] : ids.filter(p => (p === v) !== now.includes(p)); if (set.p.length === ids.length) set.p = []; } else set[k] = k === 'n' ? +v : v;
         save('quiz', set); render(); const f = $(`[data-set="${d.set}"]`, el); if (f) f.focus({ preventScroll: true });
       }
-      if (d.start != null) start(draw(pool(), set.n));
-      if (d.redo != null) start(shuffle(missed().filter(q => inPart(q, parts()))).slice(0, MOST), true);
+      if (d.start != null) start(core() ? shuffle(pool()) : draw(pool(), set.n));
+      if (d.redo != null) start(shuffle(missed()).slice(0, MOST), true);
       if (d.again != null) { const L = Z.qs.slice(0, Z.res.length).filter((q, i) => !Z.res[i]).map(q => all().find(x => x.id === q.id)); start(shuffle(L), true); }
       if (d.setup != null) { Z = null; render(); top(); }
       if (d.ans != null) answer(d.ans);

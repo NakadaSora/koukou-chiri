@@ -373,11 +373,19 @@
   const some = (L, c, n) => shuffle([c].concat(shuffle(L.filter(x => x !== c)).slice(0, (n || 4) - 1))), one = L => shuffle(L)[0], INDQ = ['b', 'o', 'n', 'u', 'd'], MODELS = ['ring', 'sector', 'multi'], TOWNS = ['eu', 'us', 'dev'];
   const iname = c => c === 'u' ? '都市人口率' : I[c].name;
   const colorScale = (i, done) => window.quiz.scale(keyText(i).map((t, n) => [RAMP.amber[n], t]), '低い', '高い', i === 'urb' ? '都市人口率（%）' : I[i].key, done);      // 色は、答えのヒントにならないように、どの数字も同じ
+  /* 理由の図。問題文は population-content.js の reasons、出し方は quiz.js */
+  const pyr = (k, big) => PY.svg(PY.get(k, NOW), { big, max: scale(k), label: `${NOW}年の人口ピラミッド` });
+  const whyFig = (w, done) => w.fig !== 'pyr' ? `<div class="wy-s">${fig(w.fig, !done)}</div>` : w.lands.length === 1 ? `<div class="wy-s w"><div class="q-pyr">${pyr(w.lands[0], true)}</div></div>` : `<div class="wy-s w wy-py">${w.lands.map((k, i) => `<figure>${pyr(k)}<figcaption>${'アイウ'[i]}${done ? `<small>${nm(k)}</small>` : ''}</figcaption></figure>`).join('')}</div>`;
+  function whyMap(o, done) {
+    const c = base(), on = o.ind ? LANDS.filter(k => { const v = val(o.ind, k, o.year); if (v != null) c[k] = RAMP.amber[binsOf(o.ind).filter(b => v >= b).length]; return v != null; }) : [];
+    return { zones: W, colors: c, active: on.length ? on : ['none'], muted: on.length ? NONE : '#456675', grid: false, border: true, center: o.center || (innerWidth < 700 ? [150, 10] : [155, 10]), zoom: o.zoom || 1, flows: o.move ? D.flows.map(f => Object.assign({ color: '#ffffff' }, f)) : null, names: done && o.names ? o.names.map(([lon, lat, text]) => ({ lon, lat, text })) : null };
+  }
   const renderQuiz = window.quiz({
     key: 'population', name: '人口と都市クイズ',
     parts: [['pyr', '人口ピラミッド'], ['pop', '世界の人口'], ['city', '都市と村落'], ['mega', '世界の都市']],
     bank: () => [].concat(['shape', 'hint'].flatMap(kind => D.typeOrder.map(c => ({ kind, c, part: 'pyr' }))), Object.values(REAL).flat().map(c => ({ kind: 'real', c, part: 'pyr' })), YEARS.map(c => ({ kind: 'year', c, part: 'pyr' })), INDQ.map(c => ({ kind: 'ind', c, part: c === 'u' ? 'pop mega' : 'pop' })),
       ZQ.map(([s, c]) => ({ kind: 'zone', c, s, x: s, part: 'city' })), VILLAGE.concat(MODELS, TOWNS).map(c => ({ kind: 'scene', c, part: 'city' })), D.places.filter(x => KQ.includes(x.k) && x.quiz !== 0).map(p => ({ kind: 'place', c: p.k, x: p.id, p, part: 'mega' }))),
+    reasons: D.reasons, whyFig, whyMap, core: D.core, coreSay: '人がなぜ増え、移り、集まるのかを、図と地図で考える。',
     w: { shape: .5, hint: .5, real: 1, year: 1, ind: 2, zone: 1, scene: 1, place: 2, term: 3 }, text: { hint: '人口ピラミッドの型' }, say: q => T[q.c].hint,
     terms: D.terms, termPart: (t, n) => t[2] === '村落' ? 'city' : t[2] === '都市' ? 'city mega' : /爆発|転換|ボーナス|オーナス|高齢/.test(n) ? 'pyr pop' : 'pop',
     opts: q => ({ shape: () => some(D.typeOrder, q.c), hint: () => some(D.typeOrder, q.c), real: () => shuffle([q.c].concat(Object.values(REAL).filter(L => !L.includes(q.c)).map(one))), year: () => YEARS,

@@ -309,10 +309,19 @@
     const wet = code[1] === 'f', rain = F(3).slice(0, -1);
     return `${F(2)}${g === 'C' ? '−3〜18℃なので、C 温帯' : '−3℃未満なので、D 亜寒帯'}。${rain}${code === 'Cs' ? 'で、3倍以上。夏に乾くので、Cs' : wet ? `で、10倍に届かない。年中${g === 'C' ? '雨' : '降水'}があるので、${g}f` : `で、10倍以上。冬に乾くので、${code}`}。${n > 4 ? `${F(4)}22℃${code === 'Cfa' ? '以上' : '未満'}なので、${code}。` : ''}`;
   };
+  /* 理由の図の、空気の動きの断面図。ほかの理由の図は、quiz.js が climate-content.js の reasons からかく */
+  const AIR = (() => {
+    const X = [70, 300, 560], go = (x, y, X2, Y2) => `<path d="M${x} ${y}L${X2} ${Y2}" marker-end="url(#wy-h)"/>`;
+    return `<svg class="wy-a" viewBox="0 0 640 300" role="img" aria-label="赤道から緯度60度までの断面図。アの赤道とウの緯度60度では空気が上昇し、その間のイでは下降する"><defs><marker id="wy-h" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0L10 5L0 10z"/></marker></defs>
+      <rect y="222" width="640" height="78"/><g class="go">${go(X[0], 205, X[0], 70)}${go(X[1], 70, X[1], 205)}${go(X[2], 205, X[2], 100)}${go(X[0] + 22, 46, X[1] - 22, 46)}${go(X[1] - 24, 206, X[0] + 24, 206)}${go(X[1] + 24, 206, X[2] - 24, 206)}</g>
+      ${['ア', 'イ', 'ウ'].map((t, i) => `<circle cx="${X[i]}" cy="246" r="17"/><text class="k" x="${X[i]}" y="253">${t}</text>`).join('')}<text x="${X[0]}" y="289">赤道</text><text x="${X[2]}" y="289">緯度60度</text><text x="185" y="30">上空</text></svg>`;
+  })();
   const renderQuiz = window.quiz({
     key: 'climate', name: '気候区分クイズ',
     parts: [['sys', '気候のしくみ']].concat(G.map(g => [g.id, short(g)])),
     bank: () => ['map', 'hint', 'tap'].flatMap(kind => CODES.map(c => ({ kind, c, part: groupOf(c).id }))).concat(JS.map(s => ({ kind: 'graph', c: s.k, x: s.id, s, part: groupOf(s.k).id }))),
+    reasons: window.CLIMATE.reasons, whyMap: () => ({ zones: window.CLIMATE_ZONES, colors }), whyFig: () => AIR,
+    core: window.CLIMATE.core, coreSay: 'なぜそこに分布するかを、図と地図で考える。',
     w: { map: 3, graph: 3, hint: 2, tap: 2, term: 3 }, text: { hint: '気候の名前' }, say: q => Z[q.c].hint,
     terms: window.CLIMATE.terms, termPart: t => t[4] || 'sys', apart: window.CLIMATE.apart,
     opts: q => choices(q.c), opt: (q, c) => `<span class="code">${c}</span>${Z[c].name}`,
