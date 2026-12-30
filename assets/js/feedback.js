@@ -1,4 +1,4 @@
-/* 要望と、まちがい・不具合の報告を送る小さな画面。全ページの出典のところに入り口を足し、押すとその場で開く。
+/* 要望と、まちがい・不具合の報告を送る小さな画面。全ページの出典のところに入り口を足し、押すとその場で開く。となりに「このサイトについて」（about.html）へのリンクもならべる。
  * 送り先は Google の Firestore（順位を出す rank.js と同じプロジェクト）の feedback。送れるだけで、サイトからは読めない。
  * 読み方は README の「要望と報告」、書きこめる形の決まりは tools/firestore.rules。種類の名前と字数を変えたら、決まりも直す */
 (function () {
@@ -13,7 +13,8 @@
   const home = !!document.querySelector('main > .hero');
 
   const way = document.createElement(home ? 'span' : 'p'); way.className = 'fb-way';
-  way.innerHTML = `<button type="button"${home ? '' : ' class="btn"'}>要望・まちがいの報告</button>`;
+  const cls = home ? '' : ' class="btn"', about = document.body.dataset.unit === 'about' ? '' : `<a href="about.html"${cls}>このサイトについて</a>`;
+  way.innerHTML = `<button type="button"${cls}>要望・まちがいの報告</button>${about}`;
   if (home) foot.querySelector('p').append(way); else foot.prepend(way);
 
   const box = document.createElement('dialog'); box.className = 'fb'; box.setAttribute('aria-labelledby', 'fb-t');
