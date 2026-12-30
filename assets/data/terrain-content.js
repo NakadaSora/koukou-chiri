@@ -496,7 +496,7 @@ window.TERRAIN = {
     { scene: 'coast', title: '砂はどうやって島や岬をつなぐのか', codes: ['spit', 'bar', 'lagoon', 'tombolo'], level: .5, steps: 'drift',
       text: '海岸に沿って流れる[[沿岸流]]が砂を運び、海岸線の曲がる所で落とす。突き出れば砂嘴、対岸にとどけば砂州、島にとどけばトンボロ。砂州にふさがれた海は[[ラグーン]]になる。' },
     { scene: 'reef', title: '沈む島と、育つサンゴ', codes: ['fringing', 'barrier', 'atoll'], steps: 'atoll',
-      text: 'サンゴは、[[暖かく浅い、きれいな海]]でしか育たない。島が沈んでも海面近くへ育ち続けるので、裾礁が堡礁へ、最後は環礁へと変わる。手前の切り口で、石灰岩がだんだん厚くなるのを見てみよう。' },
+      text: 'サンゴ礁をつくるサンゴは、[[暖かく浅い、きれいな海]]でしか育たない。島が沈んでも海面近くへ育ち続けるので、裾礁が堡礁へ、最後は環礁へと変わる。手前の切り口で、石灰岩がだんだん厚くなるのを見てみよう。' },
     { scene: 'glacier', title: '氷期の山はどう見えたか', codes: ['horn', 'cirque', 'uvalley'], level: 1, steps: 'cirque',
       text: '氷期には、カールで生まれた氷が谷をうめて流れ下った。氷の上に出ていた山頂が[[ホルン]]、氷がけずった谷が[[U字谷]]。つまみを「今」へもどすと、氷の下でつくられた形が現れる。' },
     { scene: 'glacier', title: '大陸氷河はどこまで来たか', codes: ['moraine', 'glake', 'drumlin', 'esker'], level: 0, steps: 'sheet',

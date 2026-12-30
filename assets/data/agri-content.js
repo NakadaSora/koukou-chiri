@@ -196,7 +196,7 @@ window.AGRI = {
     { id: 'guinea', ng: ['shift'], k: 'plant', n: 'ギニア湾の沿岸', c: 'コートジボワール・ガーナ', lon: -4, lat: 6.5, f: '世界一のカカオ産地' },
     { id: 'malay', ng: ['rice'], k: 'plant', n: 'マレー半島', c: 'マレーシア', lon: 102, lat: 4, f: '天然ゴムから油やしへの植えかえが進んだ' },
     { id: 'saopaulo', ng: ['ranch', 'mixed'], k: 'plant', n: 'ブラジルの南東部', c: 'ブラジル', lon: -47, lat: -22, f: '大農園のファゼンダでコーヒーをつくる' },
-    { id: 'assam', ng: ['rice'], k: 'plant', n: 'アッサム地方', c: 'インド', lon: 93.5, lat: 26.8, f: '雨のとても多い丘に茶畑が広がる' }
+    { id: 'assam', ng: ['rice'], k: 'plant', n: 'アッサム地方', c: 'インド', lon: 93.5, lat: 26.8, f: '雨のとても多い、ブラマプトラ川の平野に茶畑が広がる' }
   ],
 
   lines: {
