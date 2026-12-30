@@ -104,7 +104,9 @@ body:has(> main > .hero) .credits { margin: 19px 0 0; padding: 14px 20px; border
   .hero-abc { --h: clamp(132px, 100vh - 752px, 152px); margin-bottom: 8px; }
   .hero .btn { min-height: 44px; }
 }
-@media (min-width: 761px) and (orientation: landscape) and (min-height: 501px) and (max-height: 785px) { .hero .btn { min-height: 38px; } .hero-play { margin-bottom: 9px; } .hero-go, .hero-play { gap: 7px; } }
+@media (min-width: 761px) and (orientation: landscape) and (min-height: 501px) and (max-height: 845px) { .hero .btn { min-height: 38px; } .hero-play, .hero .btn.first { margin-bottom: 9px; } .hero-go, .hero-play { gap: 7px; } }
+@media (min-width: 761px) and (orientation: landscape) and (min-height: 501px) and (max-height: 795px) { .hero .btn { min-height: 33px; padding-top: 2px; padding-bottom: 2px; } }
+@media (min-width: 761px) and (orientation: landscape) and (min-height: 501px) and (max-height: 740px) { .hero-abc { --h: 112px; } }
 .g-sp { position: absolute; width: 30px; height: 30px; background: #fff; -webkit-clip-path: polygon(50% 0, 56% 44%, 100% 50%, 56% 56%, 50% 100%, 44% 56%, 0 50%, 44% 44%); clip-path: polygon(50% 0, 56% 44%, 100% 50%, 56% 56%, 50% 100%, 44% 56%, 0 50%, 44% 44%); pointer-events: none; }
 .g-sp.a { left: 79%; top: 49%; width: 52px; height: 52px; } .g-sp.b { left: 83%; top: 42%; width: 24px; height: 24px; background: #ff9fd0; } .g-sp.c { left: 51%; top: 64%; } .g-sp.d { left: 31.5%; top: 7%; width: 26px; height: 26px; background: #ffd23f; }
 
@@ -158,7 +160,7 @@ body:has(> main > .hero) .credits { margin: 19px 0 0; padding: 14px 20px; border
 .gm .gm-place .g-say span { margin: 0 .16em; }
 .gm .gm-place:is(.cho, .check) .g-say { border-radius: 18px 18px 4px 18px; transform: rotate(2.5deg); } .gm .gm-place:is(.night, .hana) .g-say { border-radius: 6px; transform: rotate(-2deg) skewX(-8deg); } .gm .gm-place.yume .g-say { border-radius: 18px; box-shadow: 0 0 0 3px #b98cff; transform: none; }
 .gm .gm-place:is(.check, .hana) .g-tw { clip-path: none; background: #fff; -webkit-mask: var(--heart-in) center / 100% no-repeat; mask: var(--heart-in) center / 100% no-repeat; } .gm .gm-place.check .g-tw { background: #ff1f8f; }
-/* テスト問題の結果と合計 */
+/* ドパ地理模試の結果と合計 */
 .ex-ox svg { background: #fff; box-shadow: 0 0 0 3px var(--n); } .ex-ox .o svg { stroke: var(--n); } .ex-ox .x svg { stroke: #c9a3b8; } .gm .ex-ox small { display: table; margin: 6px auto 0; padding: 0 7px; border-radius: 9px; background: #fff; color: var(--n2); font-family: var(--maru) !important; font-size: 11px; opacity: 1; -webkit-text-stroke: 0; }
 .gm .gm-place .ex-ox { margin: 12px 0 10px; } .gm.ex-res .gm-place:not(.on) { padding-bottom: 56px; } .ex-tot b, .ex-was dd { font-family: var(--pop); font-weight: 400; -webkit-text-stroke: .035em currentColor; color: #ff1f8f; } .ex-was dd small, .ex-was em { font-family: var(--maru); -webkit-text-stroke: 0; } .ex-was em { color: #a02cff; } .ex-sum { border-top: 2px dotted #ff9fd0; }
 .ex-sum i { height: 14px; border-radius: 7px; background: #ffe3f1; } .ex-sum u, .ex-sum .cur u { border-radius: 7px; background: var(--gum); box-shadow: inset 0 1.5px 1px rgba(255, 255, 255, .7); } .ex-sum .cur span { color: #e6007a; }

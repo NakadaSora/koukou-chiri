@@ -66,3 +66,9 @@ ol.st > li { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1f
 /* 幅の狭いスマホ。マークの分だけタブのすき間を詰めて、幅360pxまで全部のタブが1段に入るようにする（320px は横に送る） */
 @media (max-width: 400px) { .tabs:has(a[href="#start"]) { gap: 0; padding: 0 3px; } .tabs a[href="#start"]::before { width: 10px; height: 12px; margin-right: 1px; } }
 @media (max-width: 374px) { .terrain .tabs a { letter-spacing: -.02em; } .gal .tabs:has(a[href="#start"]) a { letter-spacing: -.04em; } }
+/* はじめての人への、使い方の案内の吹き出し（guide.js）。上のバーの中に置くので、動かしてもタブの下から離れない */
+.gd { position: absolute; left: 12px; width: min(330px, calc(100% - 24px)); padding: 16px 18px; border-radius: var(--r-l); background: var(--paper); box-shadow: 0 10px 40px rgba(0, 0, 0, .28); line-height: 1.7; }
+.gd::before { content: ''; position: absolute; left: var(--x); top: -7px; width: 16px; height: 16px; margin-left: -8px; border-radius: 3px 0 0; background: inherit; transform: rotate(45deg); }
+.gd small { display: block; font-size: 12px; color: var(--ink2); } .gd b { display: block; font-size: 18px; line-height: 1.5; } .gd p { margin-top: 4px; font-size: 14.5px; word-break: auto-phrase; }
+.gd-go { display: flex; justify-content: flex-end; gap: 8px; margin-top: 12px; } .gd-go .btn { min-width: 84px; }
+.tabs a.gd-on, .top .game-btn.gd-on { background: var(--act); color: #fff; }

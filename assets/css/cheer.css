@@ -1,4 +1,4 @@
-/* 結果の派手な面。都市あてゲームの順位と、テスト問題の点で使う。言葉・背景の選び方と紙ふぶきは cheer.js、ギャルモードの見た目は gal.css */
+/* 結果の派手な面。都市あてゲームの順位と、ドパ地理模試の点で使う。言葉・背景の選び方と紙ふぶきは cheer.js、ギャルモードの見た目は gal.css */
 .gm-place { --c: #c6ff4a; position: relative; isolation: isolate; overflow: hidden; padding: 14px 12px 16px; border-radius: var(--r-l) var(--r-l) 0 0; background: var(--sea); color: #fff; text-align: center; }
 .gm-place.h2 { --c: #5fe3ff; } .gm-place.h3 { --c: #ff9acb; } .gm-place.n1 { --c: #ffd35c; } .gm-place.n2 { --c: #dcecf5; } .gm-place.n3 { --c: #ffa869; }
 .gm-place h3 { font-size: 14px; } .gm-place p { display: flex; justify-content: center; align-items: baseline; font-weight: 600; font-variant-numeric: tabular-nums; line-height: 1; white-space: nowrap; }

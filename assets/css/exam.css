@@ -1,4 +1,4 @@
-/* テスト問題モード（exam.html）。PCは左に問題、右に残る解答用紙。スマホは、下に残る帯が解答用紙になる。決まりは DESIGN.md */
+/* ドパ地理模試（exam.html）。PCは左に問題、右に残る解答用紙。スマホは、下に残る帯が解答用紙になる。決まりは DESIGN.md */
 .ex { display: grid; grid-template-columns: minmax(0, 760px) 264px; justify-content: center; align-items: start; gap: 20px; padding: 28px 20px 48px; }
 .box { background: var(--paper); border-radius: var(--r-l); }
 .ex-say { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
