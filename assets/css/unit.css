@@ -208,7 +208,6 @@ details { margin-top: 10px; font-size: 13px; } summary { cursor: pointer; color:
 /* 用語を書く問題の答え */
 .q-ans { margin-top: 18px; } .q-a { font-size: 26px; font-weight: 600; line-height: 1.4; } .q-a:focus-visible { outline: none; } .q-ans .say { margin-top: 4px; }
 .q-quit { margin-top: 14px; text-align: center; } .q-quit button { min-height: 36px; padding: 0 12px; font-size: 13px; color: var(--ink2); } .q-quit button:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
-.q-score { display: flex; align-items: baseline; gap: 10px; font: 600 72px/1.1 var(--code); letter-spacing: -.03em; } .q-score small { letter-spacing: 0; font: 400 16px var(--sans); color: var(--ink2); }
 .q-miss { margin: 16px 0 20px; } .q-miss li { display: grid; grid-template-columns: 50px 1fr auto; gap: 12px; padding: 10px 0; border-top: 1px solid var(--line2); font-size: 14px; line-height: 1.6; align-items: center; } .q-miss li.lf { grid-template-columns: 1fr auto; }
 /* はじめの画面。範囲は選ぶボタン、種類と問題数は切り替え */
 .q-set { padding: 4px 26px; } .q-set > div { padding: 20px 0; } .q-set > div + div { border-top: 1px solid var(--line2); }

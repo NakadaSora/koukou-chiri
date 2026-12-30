@@ -1,4 +1,4 @@
-/* 結果の派手な面。都市あてゲームの順位と、ドパ地理模試の点で使う。言葉・背景の選び方と紙ふぶきは cheer.js、ギャルモードの見た目は gal.css */
+/* 結果の派手な面。都市あてゲームの順位、ドパ地理模試の点、単元のクイズの点で使う。言葉・背景の選び方と紙ふぶきは cheer.js、ギャルモードの見た目は gal.css */
 .gm-place { --c: #c6ff4a; position: relative; isolation: isolate; overflow: hidden; padding: 14px 12px 16px; border-radius: var(--r-l) var(--r-l) 0 0; background: var(--sea); color: #fff; text-align: center; }
 .gm-place.h2 { --c: #5fe3ff; } .gm-place.h3 { --c: #ff9acb; } .gm-place.n1 { --c: #ffd35c; } .gm-place.n2 { --c: #dcecf5; } .gm-place.n3 { --c: #ffa869; }
 .gm-place h3 { font-size: 14px; } .gm-place p { display: flex; justify-content: center; align-items: baseline; font-weight: 600; font-variant-numeric: tabular-nums; line-height: 1; white-space: nowrap; }
@@ -17,3 +17,15 @@
 @keyframes gm-spin { from { transform: perspective(500px) rotateY(900deg) scale(.5); } } @keyframes gm-jelly { 0% { transform: scale(0); } 30% { transform: scale(1.35, .7); } 48% { transform: scale(.8, 1.25); } 64% { transform: scale(1.12, .9); } 82% { transform: scale(.96, 1.05); } }
 @media (prefers-reduced-motion: reduce) { .gm-place, .gm-place::before, .gm-place::after, .gm-place :is(b, .gm-say) { animation: none !important; } }
 .gm-pop { position: fixed; inset: 0; z-index: 60; width: 100%; height: 100%; pointer-events: none; }
+
+/* 単元のクイズの結果。もどってきたとき（still）は、動かさずに出す */
+.q-res { margin-bottom: 18px; } .q-res .gm-place { padding: 20px 12px 22px; border-radius: var(--r-l); } .q-res .gm-place b { font-size: 104px; } .q-res .gm-place p small { margin-left: 6px; } .q-res .gm-place .gm-say { font-size: 18px; } .q-res .gm-place:not(.on) { padding-bottom: 59px; }
+.gm-place.still, .gm-place.still * , .gm-place.still::before, .gm-place.still::after { animation: none !important; }
+/* 単元のクイズの連続正解。画面を横ぎる帯。長く続くほど、大きく明るい色になる */
+.q-run { margin-left: 8px; padding: 2px 9px 3px; border-radius: 10px; background: var(--ink); color: #fff; font-size: 12.5px; font-style: normal; font-weight: 600; white-space: nowrap; }
+.q-streak { --c: #c6ff4a; --s: 74px; position: fixed; z-index: 55; left: 0; right: 0; top: 17vh; overflow: hidden; isolation: isolate; padding: 12px 10px 14px; background: var(--sea); color: #fff; text-align: center; pointer-events: none; animation: q-in .28s cubic-bezier(.2, .9, .3, 1), q-out .3s 1.35s ease-in forwards; }
+.q-streak.v1 { --c: #5fe3ff; --s: 88px; } .q-streak.v2 { --c: #ff9acb; --s: 104px; } .q-streak.v3 { --c: #ffd35c; --s: 120px; }
+.q-streak::before { content: ""; position: absolute; z-index: -1; left: 50%; top: 50%; width: 1600px; height: 1600px; margin: -800px; background: repeating-conic-gradient(var(--c) 0 7deg, transparent 7deg 18deg); opacity: .3; animation: gm-ray 14s linear infinite; }
+.q-streak p { display: flex; align-items: baseline; justify-content: center; gap: 6px; font-size: calc(var(--s) * .32); font-weight: 600; line-height: 1; } .q-streak b { font-size: var(--s); letter-spacing: -.03em; font-variant-numeric: tabular-nums; color: var(--c); text-shadow: 0 0 28px var(--c); animation: gm-land .5s cubic-bezier(.2, .8, .3, 1); } .q-streak small { display: block; margin-top: 6px; font-size: 17px; font-weight: 600; }
+@keyframes q-in { from { transform: scaleY(0); } } @keyframes q-out { to { opacity: 0; transform: scaleY(.2); } }
+@media (max-width: 760px) { .q-streak { --s: 64px; } .q-streak.v1 { --s: 74px; } .q-streak.v2 { --s: 84px; } .q-streak.v3 { --s: 92px; } .q-res .gm-place b { font-size: 88px; } }
