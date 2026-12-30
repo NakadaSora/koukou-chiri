@@ -214,7 +214,7 @@ details { margin-top: 10px; font-size: 13px; } summary { cursor: pointer; color:
 .q-set { padding: 4px 26px; } .q-set > div { padding: 20px 0; } .q-set > div + div { border-top: 1px solid var(--line2); }
 .q-set h3 { margin-bottom: 10px; font-size: 15px; } .q-set h3 small { margin-left: 10px; font-size: 12.5px; font-weight: 400; color: var(--ink2); } .q-set p { margin-top: 9px; font-size: 13px; line-height: 1.6; color: var(--ink2); }
 .q-pick { display: flex; flex-wrap: wrap; gap: 6px; } .q-pick button { min-height: 38px; padding: 4px 15px; border-radius: var(--r-m); background: var(--bg); font-size: 14px; transition: background .2s, color .2s; } .q-pick button:hover { background: var(--fill); } .q-pick button[aria-pressed=true] { background: var(--ink); color: #fff; }
-.q-seg { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); max-width: 560px; padding: 2px; border-radius: var(--r-m); background: var(--fill); } .q-seg.n3 { grid-template-columns: repeat(3, minmax(0, 1fr)); max-width: 300px; }
+.q-seg { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); max-width: 560px; padding: 2px; border-radius: var(--r-m); background: var(--fill); } .q-seg.n3 { grid-template-columns: repeat(3, minmax(0, 1fr)); max-width: 300px; } .q-seg.n2 { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 240px; }
 .q-seg button { min-height: 34px; padding: 0 6px; border-radius: 8px; font-size: 14px; text-align: center; transition: background .2s; } .q-seg button:hover { background: rgba(255, 255, 255, .5); } .q-seg button[aria-pressed=true] { background: #fff; font-weight: 600; box-shadow: 0 1px 4px rgba(0, 0, 0, .14); }
 .q-go { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; } .q-go .btn { min-height: 44px; padding: 6px 22px; font-size: 15px; } .q-go .btn:disabled { opacity: .4; cursor: default; }
 /* 問題と解説の一覧 */
@@ -317,3 +317,15 @@ details { margin-top: 10px; font-size: 13px; } summary { cursor: pointer; color:
   /* 見出しの行は画面の幅で折り返し、表を横に送っても左に残す */
   #list .list tr.g th { padding: 18px 9px 8px; font-size: 15px; } #list .list .gs { position: sticky; left: 9px; width: calc(100vw - 50px); } #list .list .g-rule { display: block; margin-left: 0; font-size: 12px; line-height: 1.5; }
 }
+
+/* クイズの「理由の図」（quiz.js の reasons） */
+.q-why { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: min(100%, max(300px, 88vh)); margin: 0 auto; } .q-pic .q-why { width: 100%; gap: 6px; } .q-why > :is(svg, .one, .wy-k) { grid-column: 1 / -1; } .q-why.n4 { grid-template-columns: repeat(4, 1fr); width: min(100%, 780px); } .q-why.n3 { grid-template-columns: repeat(3, 1fr); width: min(100%, 780px); }
+.wy-s { position: relative; } .wy-s .wy-c { box-shadow: 0 0 0 1px var(--line2); }
+.wy-m { aspect-ratio: 1; border-radius: var(--r-m); overflow: hidden; cursor: default; } .wy-m:is(.one, .half) { aspect-ratio: 360 / 186.2; }
+.wy-p { position: absolute; left: 0; top: 0; z-index: 3; width: 26px; height: 26px; margin: -13px 0 0 -13px; border-radius: 50%; background: #fff; color: var(--ink); font-size: 15px; font-weight: 600; line-height: 26px; text-align: center; box-shadow: 0 0 0 2px rgba(8, 26, 36, .8); }
+.wy-c { position: absolute; right: 8px; top: 8px; z-index: 4; padding: 0 10px; border-radius: 6px; background: #fff; color: var(--ink); font-size: 15px; font-weight: 600; line-height: 28px; } .wy-c small { margin-left: 8px; font-size: 13px; }
+.wy-k { display: flex; flex-wrap: wrap; gap: 2px 18px; font-size: 13px; color: var(--ink2); } .wy-k i { display: inline-block; width: 22px; height: 3px; margin-right: 6px; vertical-align: 4px; background: var(--z); } .wy-k .w { box-shadow: 0 0 0 1.5px var(--ink); } .wy-k svg { width: 13px; height: 13px; margin-right: 5px; vertical-align: -2px; }
+@media (max-width: 760px) { .wy-p { width: 18px; height: 18px; margin: -9px 0 0 -9px; font-size: 11.5px; line-height: 18px; } .wy-c { right: 5px; top: 5px; padding: 0 7px; font-size: 13px; line-height: 22px; } .wy-c small { margin-left: 5px; font-size: 11.5px; } .q-why { gap: 8px; } .q-why.n4 { grid-template-columns: 1fr 1fr; } .wy-m.half { grid-column: 1 / -1; } .q-why:not(.n3) .wy-s { grid-column: 1 / -1; } }
+.q-opts.txt .opt { text-wrap: balance; }
+/* クイズの理由の図。たてに長い2枚は、スマホでも横にならべる。世界の地図2枚は、広く出す */
+.q-why:not(.n2, .n3) .wy-s { grid-column: 1 / -1; } .q-why.n2 .wy-s.hf { grid-column: auto; } .q-why.n2:has(> .hf) { width: min(100%, 460px); } .q-why.n2:has(> .half) { width: min(100%, 780px); } .wy-m.half .wy-c { top: auto; bottom: 6px; right: auto; left: 6px; }

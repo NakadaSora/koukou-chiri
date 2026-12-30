@@ -72,5 +72,9 @@ button.stp:hover .st { box-shadow: 0 0 0 1px var(--ink3); }
 .rl:focus-visible { outline: none; } .rl:focus-visible .key { outline: 3px solid var(--act); outline-offset: 2px; }
 .rl .nm { position: absolute; left: 10px; top: 0; transform: translateY(-50%); padding: 2px 7px; border-radius: var(--r-s); background: #fff; color: var(--ink); font-size: 13px; font-weight: 600; line-height: 1.45; white-space: nowrap; box-shadow: 0 2px 8px rgba(8, 28, 39, .35); } .rl.left .nm { left: auto; right: 10px; }
 .tg:disabled { opacity: .45; cursor: default; }
-.secret .st-t { display: none; }
+.secret :is(.st-t, .st-l) { display: none; }
 @media (min-width: 761px) and (max-width: 1240px) { .legend.tr { gap: 8px; } .legend.tr .lc { padding: 4px; } }
+/* クイズの理由の図。1枚だけの図は、まん中に大きく出す */
+.no-u .st-u, .no-a .st-a { display: none; } .q-why:not(.n2, .n3) .wy-s:not(.w) { width: min(100%, 460px); margin: 0 auto; }
+.wy-s .st { display: block; width: 100%; border-radius: var(--r-m); } .wy-n circle { fill: var(--ink); stroke: #fff; stroke-width: 1.5; } .wy-n text { fill: #fff; font-family: var(--sans); font-weight: 600; text-anchor: middle; }
+@media (max-width: 760px) { .wy-s.w .st-t { font-size: 20px; } .q-why.n3 .st-t { display: none; } }
