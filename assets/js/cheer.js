@@ -1,4 +1,4 @@
-/* 都市あてゲームとテスト問題の結果に出す、ひとことと演出。開くたびに、ひとこと・背景・紙ふぶきの組み合わせが変わる。
+/* 都市あてゲームとドパ地理模試の結果に出す、ひとことと演出。開くたびに、ひとこと・背景・紙ふぶきの組み合わせが変わる。
  * ひとことを直すときは SAY（ふだん）と GAL_SAY（ギャルモード）。決まりは3つ：
  *   ・どの順位でも前向きに。なぐさめや、順位が低いことにふれる文は書かない
  *   ・その人に本当にあてはまることだけを書く（どの組に入れるかは tone を見る）
@@ -19,7 +19,7 @@
     perfect: ['5都市すべて、1回で正解。', '全問正解。言うことなし。', '完璧な5都市。'],
     good: ['手がかりの使い方がうまい。', 'その調子。', '地理の勘がさえている。', '世界地図が 頭に入ってきた。', 'もう1回やれば、 もっと取れる。'],
     try: ['5都市を最後まで解ききった。', '決め手を5つ手に入れた。', '挑んだ人だけが強くなる。', '伸びるのは、ここから。', '次に同じ都市が出たら、 もう当てられる。', 'この5都市は、もう味方。'],
-    /* ここから下はテスト問題。x100 満点、xBest 最高点を更新、xUp 前回より上、xGood 半分より多く正解、xTry そのほか */
+    /* ここから下はドパ地理模試。x100 満点、xBest 最高点を更新、xUp 前回より上、xGood 半分より多く正解、xTry そのほか */
     x100: ['満点。言うことなし。', '5問すべて正解。', '完璧な答案。', 'この大問は、もう制覇した。'],
     xBest: ['自己最高を更新した。', '過去の自分を超えた。', '積み重ねが、点になった。', '解き直しが効いている。'],
     xUp: ['前回より上がった。', '確実に伸びている。', '解き直しが効いている。'],
@@ -63,7 +63,7 @@
     if (first.length) list.push(...TALK.city);
     return pick('say', list, 9).replace('{市}', () => first[Math.random() * first.length | 0]);
   }
-  /* テスト問題。p は点、full は満点、hit は正解の数、n は問題の数、top は最高点を更新したか、up は前回より上がったか */
+  /* ドパ地理模試。p は点、full は満点、hit は正解の数、n は問題の数、top は最高点を更新したか、up は前回より上がったか */
   function mark(x) {
     const good = x.hit * 2 > x.n, list = x.p === x.full ? TALK.x100 : [...(x.top ? TALK.xBest : x.up ? TALK.xUp : []), ...(good ? TALK.xGood : x.top || x.up ? [] : TALK.xTry)];
     return pick('say', list, 9);
@@ -132,7 +132,7 @@
       el.classList.add(pick('land', LAND, 2)); el.insertAdjacentHTML('beforeend', GAL ? `<p class="g-say">${lines(say(rank, res))}</p>${rank.n === 1 ? CROWN : ''}${TWINKLE}` : `<p class="gm-say">${lines(say(rank, res))}</p>`);
       if (!still) pop(from, rank.n === 1 ? 150 : rank.n < 4 ? 110 : 80, pick('move', Object.keys(MOVE), 3), GAL ? el.dataset.look : 'paper');
     },
-    /* テスト問題の点が決まったとき。from は数字 */
+    /* ドパ地理模試の点が決まったとき。from は数字 */
     exam(el, from, x, still) {
       const all = x.p === x.full; el.classList.add('on', pick('land', LAND, 2)); if (all) el.classList.add('n1');
       el.insertAdjacentHTML('beforeend', GAL ? `<p class="g-say">${lines(mark(x))}</p>${all ? CROWN : ''}${TWINKLE}` : `<p class="gm-say">${lines(mark(x))}</p>`);

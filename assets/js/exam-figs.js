@@ -1,4 +1,4 @@
-/* テスト問題モードの図（exam.html）。examFig[種類](図) で HTML の文字列を返す。数字と記号は exam-content.js
+/* ドパ地理模試の図（exam.html）。examFig[種類](図) で HTML の文字列を返す。数字と記号は exam-content.js
  * 地図（map・quake）は枠だけを返し、中は exam.js の drawMaps が描く */
 (function () {
   'use strict';

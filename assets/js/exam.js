@@ -1,4 +1,4 @@
-/* テスト問題モード（exam.html）。問題は exam-content.js、図は exam-figs.js
+/* ドパ地理模試（exam.html）。問題は exam-content.js、図は exam-figs.js
  * #なしで大問の一覧、#pacific などで1つの大問、#answers で30問の解答と解説の一覧（#answers/river/3 で大問3の問3へ）
  * 制限時間はない。解いている間は正解を出さず、最後にまとめて採点する。途中の解答は大問ごとにブラウザに覚えておくので、読み直しても続きから解ける */
 (function () {
@@ -60,7 +60,7 @@
     return `<section class="ex-sum" aria-label="6つの大問の合計"><h3>合計<small>大問ごとの最高点を足した点</small></h3><p class="ex-tot"><b>${sumOf()}</b>/ ${SUM}点</p>
       <ol>${ALL.map((e, i) => { const b = topOf(e); return `<li${e === cur ? ' class="cur"' : ''}><a href="#${e.id}" aria-label="第${i + 1}問 ${e.title}、${b == null ? 'まだ解いていない' : `最高${b}点`}"><i><u style="--v:${(b || 0) / full(e)}"></u></i><span>第${i + 1}問</span><b>${b == null ? '–' : b}</b></a></li>`; }).join('')}</ol><p class="ex-rest">${rest ? `あと${rest}つで、6つ全部の点がそろう` : sumOf() === SUM ? '6つすべて満点' : '6つすべて採点ずみ'}</p></section>`;
   }
-  const list = () => `<section class="ex-list"><h2>テスト問題</h2><p class="lead">地図とグラフを読み取って答える、本番を想定した大問。6つで100点満点、時間の制限はない。</p>${ALL.some(e => topOf(e) != null) ? `<div class="box ex-all6">${total()}</div>` : ''}<div class="ex-cards">${ALL.map(card).join('')}</div>
+  const list = () => `<section class="ex-list"><h2>ドパ地理模試</h2><p class="lead">地図とグラフを読み取って答える、本番を想定した大問。6つで100点満点、時間の制限はない。</p>${ALL.some(e => topOf(e) != null) ? `<div class="box ex-all6">${total()}</div>` : ''}<div class="ex-cards">${ALL.map(card).join('')}</div>
       <div class="ex-go"><a class="btn" href="#answers">解答と解説の一覧</a></div><p class="ex-org">どれもドパ地理のオリジナル問題。大学入試センターの過去問ではない。</p></section>`;
   const back = '<a class="btn" href="#">大問の一覧へ</a>';
   /* 解答と解説の一覧。上の表で正解を見わたし、押すとその問題へ行く */
@@ -95,7 +95,7 @@
       `<li data-i="${i}"><button type="button" class="n" data-to="${i}" aria-label="問${i + 1}へ"><span>${i + 1}</span><b></b></button><span class="ms">${Array.from({ length: count(q.opts) }, (_, k) => `<button type="button" class="m" data-q="${i}" data-n="${k + 1}"${S.end ? ' disabled' : ''} aria-label="問${i + 1}に${k + 1}と答える">${k + 1}</button>`).join('')}</span></li>`).join('')}</ol>
       ${S.end ? '' : '<div class="ex-end"><p id="left"></p><button type="button" class="btn main" data-end>採点する</button></div>'}</aside>`;
   function render(live) {
-    sure = false; stat.innerHTML = ''; root.classList.remove('wait'); document.title = `${all ? '解答と解説 | ' : E ? E.title + ' | ' : ''}テスト問題 | ドパ地理`;
+    sure = false; stat.innerHTML = ''; root.classList.remove('wait'); document.title = `${all ? '解答と解説 | ' : E ? E.title + ' | ' : ''}ドパ地理模試`;
     if (all) { root.innerHTML = answers(); drawMaps(ALL.flatMap(e => e.qs)); return; }
     if (!E) { root.innerHTML = list(); return; }
     root.innerHTML = `<div class="ex-paper">${S.end ? result() : `<header class="ex-h"><h2>${E.title}</h2><p>${E.lead}<small>配点　${FULL}点。正解と解説は、採点したあとに出る。</small></p><div class="ex-go">${back}</div></header>`}
