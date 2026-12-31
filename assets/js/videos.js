@@ -38,7 +38,12 @@
   if (row) {
     if (row.getAttribute('aria-expanded') !== 'true') row.click();
     /* スマホでは、画面の説明とほかの見どころが先にならぶと、動画の続きが画面の下にかくれる。ほかの所を押すまでは、続きを図のすぐ下に出す（unit.css の .from-video） */
-    const root = document.documentElement, end = () => root.classList.remove('from-video'); root.classList.add('from-video');
+    const root = document.documentElement; root.classList.add('from-video');
+    /* 図が大きいページでは、動画のボタンが画面の下にかくれる。半分見えるまでは、画面の下に同じボタンを出す */
+    const btn = document.querySelector('#panel .tour.on [data-video]'), bar = document.createElement('button'); bar.type = 'button'; bar.className = 'btn main vid-bar'; bar.dataset.video = v.id; bar.hidden = true;
+    bar.innerHTML = btn.querySelector('svg').outerHTML + '動画を見る（30秒）'; document.body.append(bar);
+    const eye = new IntersectionObserver(L => { const e = L[L.length - 1]; bar.hidden = !btn.isConnected || e.intersectionRatio > .45 || e.boundingClientRect.top < innerHeight / 2; }, { threshold: [0, .25, .46, .7, 1] }); eye.observe(btn);
+    const drop = () => { eye.disconnect(); bar.remove(); }, end = () => { root.classList.remove('from-video'); drop(); }; bar.addEventListener('click', drop);
     document.addEventListener('click', e => { if (e.target.closest('#panel button:not([data-see], [data-video]), #panel a, .stage, .strip')) end(); }, true); addEventListener('hashchange', end);
   }
   try { history.replaceState(null, '', location.pathname + location.hash); } catch (e) { /* ファイルを直接開いたとき、番地を変えられないブラウザがある */ }

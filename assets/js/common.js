@@ -125,8 +125,8 @@ window.CHIRI = (function () {
    * L は見どころの配列（または [見どころ, 番号] の組）、open は開いている見どころ、body はその中身の HTML。
    * o = { title, key（ボタンの data-◯◯。はじめは tour）, home（閉じるときの data-◯◯。はじめは home）, mark（題名の右の印） }
    * 開く・閉じるの動きは、ほかのボタンと同じく各ページの panel の click で決める */
-  /* 30秒の動画がある見どころ（data/videos.js）には、「動画を見る」を付ける。押したあとの動きは videos.js */
-  const videoBtn = t => { const v = (window.VIDEOS || []).find(x => x.tour === t.title); return v ? `<button type="button" class="btn tour-v" data-video="${v.id}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.2v13.6a1 1 0 0 0 1.5.86l11.2-6.8a1 1 0 0 0 0-1.72L9.5 4.34A1 1 0 0 0 8 5.2z"/></svg>動画を見る（30秒）</button>` : ''; };
+  /* 30秒の動画がある見どころ（data/videos.js）には、動画の1場面を見せたボタンを付ける。押したあとの動きは videos.js */
+  const videoBtn = t => { const v = (window.VIDEOS || []).find(x => x.tour === t.title); return v ? `<button type="button" class="tour-v" data-video="${v.id}"><span class="tv-p" style="background-image:url(assets/video/${v.id}.jpg)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.2v13.6a1 1 0 0 0 1.5.86l11.2-6.8a1 1 0 0 0 0-1.72L9.5 4.34A1 1 0 0 0 8 5.2z"/></svg></span><span class="tv-t">動画を見る<small>30秒・音が出ます</small></span></button>` : ''; };
   const tourList = (L, open, body, o = {}) => `<h3 class="p-sec">${o.title || '見どころ'}</h3><div class="tours">${L.map((x, i) => Array.isArray(x) ? x : [x, i]).map(([t, i]) => {
     const on = t === open;
     return `<div class="tour${on ? ' on' : ''}" data-row="${i}"><h4><button type="button" data-${on ? o.home || 'home' : o.key || 'tour'}="${i}" aria-expanded="${on}"><span>${t.title}</span>${o.mark ? o.mark(t) : ''}<i aria-hidden="true"></i></button></h4>${on ? `<div class="p-body tour-b">${videoBtn(t)}<p>${fmt(t.text)}</p><button type="button" class="btn tour-up" data-see>上の図を見る</button>${body(t)}</div>` : ''}</div>`;
