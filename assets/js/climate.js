@@ -1,7 +1,7 @@
 /* 気候区分のページ */
 (function () {
   'use strict';
-  const { $, $$, sum, sign, fmt, inkOn, latlon, shuffle, same, store, dressKeys, tourList, panelTop, showFig, groupBtn, groupUp, groupHead, goRow, pickRow, PICK_NOTE, startSheet, litUp } = window.CHIRI;
+  const { $, $$, sum, sign, fmt, inkOn, latlon, shuffle, same, store, dressKeys, tourPath, tourList, panelTop, showFig, groupBtn, groupUp, groupHead, goRow, pickRow, PICK_NOTE, startSheet, litUp } = window.CHIRI;
   const { zones: Z, groups: G, tours } = window.CLIMATE, S = window.STATIONS, share = window.CLIMATE_ZONES.share;
   const CODES = Object.keys(Z), groupOf = c => G.find(g => g.codes.includes(c));
   const colors = {}; CODES.forEach(c => { colors[c] = Z[c].color; });
@@ -144,6 +144,9 @@
     if (e.target.closest('[data-home]')) { ['currents', 'belts'].forEach(n => setLayer(n, false)); pick([]); map.view(null); }
   });
 
+  /* 見どころの道すじ。タブの順に、見どころのある画面をならべる。「次の見どころ」は、この順に進む（common.js の tourPath） */
+  tourPath([['#map', '地図', tours]]);
+
   /* ==== まずこの6つ ==== */
   /* 風が曲がるわけの図。点線は自転がないときの向き、太い線は実際の向き。赤道の真上から見た地球なので、緯度の線は横にまっすぐ */
   function turnFig() {
@@ -197,7 +200,7 @@
         go: t.codes.length > 1 && !t.say ? { href: '#map/' + CODES.filter(c => t.codes.includes(c)).join('+') } : null,
         why: t.why ? { fig: `<div class="st-fig">${FIGS[t.why.fig]()}</div>`, title: t.why.title, lead: t.why.lead, rows: t.why.rows.map(([k, v], j) => [k, v, t.winds ? WIND[j ? 'west' : 'trade'] : j ? 'hi' : 'lo']) } : null
       })),
-      end: `ここまでは入口。${CODES.length}の気候それぞれの条件・植生・土壌・農業は、「地図」と「一覧表」にある。`, next: ['#map', '地図をひらく']
+      end: `${CODES.length}の気候それぞれの条件・植生・土壌・農業は、「地図」と「一覧表」にある。`, next: ['地図', '光って']
     });
     $$('.st-map').forEach((el, i) => {
       const t = F[i], m = new GeoMap(el, { zones: window.CLIMATE_ZONES, colors, interactive: false, active: t.codes.length ? t.codes : null, center: t.center, zoom: t.zoom || 1 });

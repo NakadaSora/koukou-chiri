@@ -1,7 +1,7 @@
 /* 人口と都市のページ */
 (function () {
   'use strict';
-  const { $, $$, fmt, inkOn, latlon, sign, shuffle, store, dressKeys, tourList, panelTop, showFig, covered, startSheet, litUp, AT } = window.CHIRI;
+  const { $, $$, fmt, inkOn, latlon, sign, shuffle, store, dressKeys, tourPath, tourList, panelTop, showFig, covered, startSheet, litUp, AT } = window.CHIRI;
   const D = window.POPU, S = window.POPS.s, W = window.COUNTRIES, N = W.names, C = window.CITIES, PY = window.PYRAMID, fig = window.popFig, Town = window.Town;
   const T = D.types, I = D.ind, Z = D.zones, SC = D.scenes, K = D.kinds, NOW = 2025, calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const INDS = D.indGroups.flatMap(g => g.codes), KINDS = D.kindGroups.flatMap(g => g.codes), zs = h => `--z:${h};--zi:${inkOn(h)}`, SHORT = { HK: 'ホンコン', MO: 'マカオ' }, nm = c => SHORT[c] || N[c] || c;
@@ -19,6 +19,9 @@
   const colorOf = (i, v) => { let q = 0; binsOf(i).forEach((b, n) => { if (v >= b) q = n + 1; }); return RAMP[rampOf(i)][q]; };
   const keyText = i => { const u = i === 'p' ? ['1000万人〜', '5000万人〜', '1億人〜', '5億人〜'] : binsOf(i).map(b => sign(b) + '〜'); return [(i === 'p' ? '1000万人' : sign(binsOf(i)[0])) + '未満'].concat(u); };
 
+  /* 見どころの道すじ。タブの順に、見どころのある画面をならべる。「次の見どころ」は、この順に進む（common.js の tourPath） */
+  tourPath([['#pyr', '人口ピラミッド', D.pyrTours], ['#pop', '世界の人口', D.popTours], ['#city', '都市と村落', D.cityTours], ['#mega', '世界の都市', D.megaTours]]);
+
   /* ==== まずこの6つ ==== */
   /* 上から読むだけの1枚。文は population-content.js の first、形は common.js の startSheet。図と地図は動かせない小さなもの */
   let started = false, goTour = null, fresh = false;      // 入口から開くとき。見どころの番号と、前に選んだものを消すかどうか
@@ -33,7 +36,7 @@
         go: { href: t.go[0], text: t.go[1], attr: ` data-go="${t.go[2]}"` },
         why: t.why && Object.assign({}, t.why, { fig: `<div class="st-figs">${t.why.figs.map(k => `<figure><figcaption>${fig.title(k)}</figcaption>${fig(k)}</figure>`).join('')}</div>` })
       })),
-      end: '人口の指標は「世界の人口」に、国ごとの形は「人口ピラミッド」に、地区と都市問題、村落の形は「都市と村落」に、大都市と都市の種類は「世界の都市」にある。', next: ['#pyr', '人口ピラミッドをひらく']
+      end: '人口の指標は「世界の人口」に、国ごとの形は「人口ピラミッド」に、地区と都市問題、村落の形は「都市と村落」に、大都市と都市の種類は「世界の都市」にある。', next: ['図', '動いて']
     });
     $('#start').addEventListener('click', e => { const l = e.target.closest('a'); if (!l) return; goTour = l.dataset.go || null; fresh = true; });
     $$('.st-map').forEach((el, i) => {

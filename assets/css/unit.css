@@ -96,6 +96,9 @@
 .tour.on h4 button { padding: 12px 14px 8px; border-radius: 0; background: none; font-size: 16px; } .tour.on h4 button > i { margin-top: 5px; transform: rotate(225deg); }
 .tour-b.p-body { padding: 2px 14px 18px; } .tour-b :is(.p-rule, .btn:not(.main)) { background: #fff; } .tour-b .btn:not(.main):hover { background: var(--fill); } .tour-b > p:first-child { margin-bottom: 14px; } .tour-b > :last-child { margin-bottom: 0; } .tour-b .cmp { padding: 0; } .tour-b .cmp h3:first-child { margin-top: 0; } .tour-b .p-fig { margin-bottom: 14px; }
 .tour-up { display: none; }
+/* 開いた見どころの終わりの「次の見どころ」と、見どころの下の「見どころの次は、クイズ」（common.js の tourNext と TO_QUIZ） */
+.tour-n { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; } .tour-b > * + .tour-n { margin-top: 18px; } .tours + .tour-n { max-width: 440px; padding: 14px 22px 18px; }
+.tour-n > b { font-size: 18px; font-weight: 600; line-height: 1.4; } .tour-n .btn { min-height: 44px; } .tour-n > .btn:only-child { flex: 1; }
 /* 30秒の動画（videos.js）。見どころの題名のすぐ下に、動画の1場面と再生の印が付いた青いボタンを出す。押すと縦長の画面が開く */
 .tour-v { display: flex; align-items: center; gap: 14px; width: 100%; max-width: 380px; margin: 0 0 14px; padding: 7px; border-radius: 14px; background: var(--act); color: #fff; text-align: left; transition: background .2s, transform .2s; } .tour-v:hover { background: var(--act2); } .tour-v:active { transform: scale(.98); } .tour-v + p { margin-bottom: 14px; }
 .tv-p { flex: none; display: flex; align-items: center; justify-content: center; width: 112px; height: 72px; border-radius: 9px; background: #0a1e29 50% 42% / cover; } .tv-p svg { width: 38px; height: 38px; padding: 8px 7px 8px 9px; border-radius: 50%; background: #fff; fill: var(--act); box-shadow: 0 2px 8px rgba(0, 0, 0, .35); }
@@ -351,3 +354,5 @@ details { margin-top: 10px; font-size: 13px; } summary { cursor: pointer; color:
 .q-why:not(.n2, .n3) .wy-s { grid-column: 1 / -1; } .q-why.n2 .wy-s.hf { grid-column: auto; } .q-why.n2:has(> .hf) { width: min(100%, 460px); } .q-why.n2:has(> .half) { width: min(100%, 780px); } .wy-m.half .wy-c { top: auto; bottom: 6px; right: auto; left: 6px; }
 /* TikTok の動画の続きを開いたとき（videos.js）。スマホの縦では、開いた見どころを図のすぐ下に出す。ほかの所を押したら、いつもの並びにもどる */
 @media (max-width: 760px) and (orientation: portrait) { .from-video #panel .p-intro { display: none; } .from-video .p-sec:has(+ .tours) { margin: 6px 22px 2px; font-size: 20px; } .from-video #panel .tours { display: flex; flex-direction: column; } .from-video #panel .tour.on { order: -1; } }
+/* 「まずこの◯つ」から来たときと、「次の見どころ」で進んだとき（common.js の seeTour）。解説が図の下にある画面では、開いている見どころを図のすぐ下に出す。見どころを閉じたら、いつもの並びにもどる */
+@media (max-width: 1080px) { .tour-first #panel .p-intro { display: none; } .tour-first .p-sec:has(+ .tours) { margin: 12px 22px 2px; } .tour-first #panel .tours { display: flex; flex-direction: column; } .tour-first #panel .tour.on { order: -1; } }

@@ -1,7 +1,7 @@
 /* 貿易と交通のページ */
 (function () {
   'use strict';
-  const { $, $$, fmt, inkOn, shuffle, store, dressKeys, tourList, panelTop, showFig, covered, startSheet, litUp, AT } = window.CHIRI;
+  const { $, $$, fmt, inkOn, shuffle, store, dressKeys, tourPath, tourList, panelTop, showFig, covered, startSheet, litUp, AT } = window.CHIRI;
   const D = window.TRD, W = window.COUNTRIES, N = W.names, T = window.TRADE, GF = window.GOODS_FLOW, TOP = window.TRADE_TOP, NS = window.NET_STATS, SH = window.SHOP, fig = window.tradeFig, FF = window.flowFig;
   const LC = D.types.flatMap(t => t.codes), GC = D.goodsGroups.flatMap(g => g.codes), MC = D.moveGroups.flatMap(g => g.codes), XC = D.netGroups.flatMap(g => g.codes), RC = D.trips.flatMap(t => t.codes);
   const SHORT = { US: 'アメリカ', HK: 'ホンコン', CF: '中央アフリカ共和国' }, nm = c => c === '--' ? 'その他' : SHORT[c] || N[c] || c, zs = h => `--z:${h};--zi:${inkOn(h)}`, NONE = '#2e4a59', PICK = '#ffd35c', PALE = '#8fb6c6';
@@ -35,6 +35,9 @@
   const onMap = () => !['trade', 'goods', 'shop'].includes(mode), job = () => sel || 'j3', small = () => innerWidth < 760, land = () => sel || 'JP', good = () => sel || 'oil', nets = () => sel || 'net', trip = () => tripOf(sel);
   const rec = (c, y) => (T.y[y || year] || {})[c], has = (c, y) => !!rec(c, y);
 
+  /* 見どころの道すじ。タブの順に、見どころのある画面をならべる。「次の見どころ」は、この順に進む（common.js の tourPath） */
+  tourPath([['#trade', '国の貿易', D.tradeTours], ['#goods', '品目の流れ', D.goodsTours], ['#top', '輸出1位の地図', D.topTours], ['#move', '交通', D.moveTours], ['#route', '遠回りくらべ', D.routeTours], ['#net', '通信と観光', D.netTours], ['#shop', '商業', SH.tours], ['#serv', '産業の地図', SH.jobTours]]);
+
   /* ==== まずこの6つ ==== */
   /* 上から読むだけの1枚。文は trade-content.js の first、形は common.js の startSheet。図と地図は動かせない小さなもの */
   let started = false, goTour = null;      // goTour は、入口から開く見どころの番号
@@ -51,7 +54,7 @@
         title: t.title, text: t.text, world: t.map !== 'flow', rows: t.rows.map(row), over: t.code === 'net' ? key('net') : '', lit: lit(t), go: { href: t.go[0], text: t.go[1], attr: ` data-go="${t.go[2]}"` },
         why: t.why && Object.assign({}, t.why, { fig: `<div class="st-figs">${t.why.figs.map(k => `<figure><figcaption>${fig.title(k)}</figcaption>${fig(k)}</figure>`).join('')}</div>` })
       })),
-      end: `ここまでは入口。国ごとの相手国と品目、${GC.length}品目の流れ、海峡と港と空港、観光の順位、商業は、それぞれのタブにある。`, next: ['#trade', '国の貿易をひらく']
+      end: `国ごとの相手国と品目、${GC.length}品目の流れ、海峡と港と空港、観光の順位、商業は、それぞれのタブにある。`, next: ['図', '変わって']
     });
     $('#start').addEventListener('click', e => { const l = e.target.closest('a'); if (l) goTour = l.dataset.go || null; });
     $$('.st-map').forEach((el, i) => {

@@ -1,7 +1,7 @@
 /* 資源と工業のページ */
 (function () {
   'use strict';
-  const { $, $$, fmt, inkOn, latlon, shuffle, same, store, dressKeys, tourList, panelTop, showFig, startSheet, litUp, groupBtn, groupUp, groupHead, goRow, pickRow, PICK_NOTE, covered, AT } = window.CHIRI;
+  const { $, $$, fmt, inkOn, latlon, shuffle, same, store, dressKeys, tourPath, tourList, panelTop, showFig, startSheet, litUp, groupBtn, groupUp, groupHead, goRow, pickRow, PICK_NOTE, covered, AT } = window.CHIRI;
   const I = window.IND, R = I.res, P = I.power, U = I.units, G = I.groups, ST = window.RES_STATS, PW = window.POWER, W = window.COUNTRIES, N = W.names, ZN = window.IND_ZONES, fig = window.indFig;
   const RES = I.resGroups.flatMap(g => g.codes), SRC = Object.keys(P), CODES = G.flatMap(g => g.codes), PLACES = I.places.map(p => Object.assign({ color: U[p.k].color }, p));
   const zoneColors = Object.fromEntries(CODES.map(c => [c, U[c].color])), zs = h => `--z:${h};--zi:${inkOn(h)}`, nm = c => N[c] || c, us = s => s.replace('アメリカ合衆国', 'アメリカ');
@@ -33,6 +33,9 @@
   const topNames = (c, m) => list(c, m).filter(x => AT[x[0]]).slice(0, 5).map(([k, v]) => at(k, `${rankOf(c, m, k)} ${us(nm(k))} ${pct(v)}`, true));
   const powerColors = () => { const o = blank(); LANDS.forEach(k => { o[k] = P[topSrc(k)].color; }); return o; };
 
+  /* 見どころの道すじ。タブの順に、見どころのある画面をならべる。「次の見どころ」は、この順に進む（common.js の tourPath） */
+  tourPath([['#res', '資源と製品', I.resTours], ['#power', '発電', I.powerTours], ['#ind', '工業地域', I.tours]]);
+
   /* ==== まずこの6つ ==== */
   /* 上から読むだけの1枚。文は industry-content.js の first、形は common.js の startSheet。地図は動かせない小さなもの */
   let goTour = null, fresh = 0;      // 入口から開くとき。見どころと、前に選んだものを消すかどうか（1 地図の位置だけ、2 すべて）
@@ -55,7 +58,7 @@
         title: t.title, text: t.text, world: !t.view, one: !!t.src, over: over[t.map], lit: lit(t), rows: rows(t), go: { href: t.go[0], text: t.go[1], attr: t.go[2] ? ` data-go="${t.go[2]}"` : '' },
         why: t.why && Object.assign({}, t.why, { fig: `<figure class="st-paper"><figcaption>${fig.title(t.why.fig)}</figcaption>${fig(t.why.fig)}</figure>` })
       })),
-      end: `ここまでは入口。資源ごとの産地や使いみちは「資源と製品」に、国ごとの電気は「発電」に、${PLACES.length}の地域は「工業地域」にある。`, next: ['#res', '資源と製品をひらく']
+      end: `資源ごとの産地や使いみちは「資源と製品」に、国ごとの電気は「発電」に、${PLACES.length}の地域は「工業地域」にある。`, next: ['地図', '光って']
     });
     $('#start').addEventListener('click', e => { const l = e.target.closest('a'); if (!l) return; goTour = l.dataset.go || null; fresh = l.hash.includes('/') ? 1 : 2; });
     $$('.st-map').forEach((el, i) => {

@@ -20,7 +20,7 @@
  *   whyMap(m, done) whyFig(w, done)   その地図の GeoMap の設定（symbols で記号、grid: false で緯線なし、border で国の境、names で地名、merge で同じ色の間の線を消す）と、fig を書いた問題の図。geomap.js のほかの地図は、whyAfter(w, done, 枠) でかく
  *   notes(q)          「問題と解説」の一覧の「くわしい解説」 [[見出し, 文], …]。文は [[ ]] で赤い字にできる
  *   of(q) rep nofig(q)   同じ一覧で、答えとちがう名前でまとめるときの名前、代表にする問題の種類（なければ最初の問題）、図のない問題の印
- * 番地：#quiz、#quiz/all/範囲の記号/問題の番号（問題と解説の一覧。範囲の記号が core なら、重要問題だけ）
+ * 番地：#quiz、#quiz/core（「重要」を選んだ、はじめの画面。見どころの下の「クイズへ」が、ここに来る）、#quiz/all/範囲の記号/問題の番号（問題と解説の一覧。範囲の記号が core なら、重要問題だけ）
  * 連続正解と結果の演出は cheer.js の run と quiz。1問ごとの正解・不正解は、静かなまま
  * 「重要」を最後まで解いたときだけ、結果に「結果を送る」が出る（全員が同じ問題を解くので、友だちとくらべられる）
  * 保存するもの（この端末の localStorage）：chiri-<key>-best 最高記録、-miss 間違えた問題の印、-quiz 選んだ範囲など */
@@ -229,7 +229,9 @@
       const n = done ? $('[data-next]', el) : Z.open ? $('.q-a', el) : null, end = done ? n : Z.open ? $('.q-opts', el) : null;
       if (n) { n.focus({ preventScroll: true }); if (end.getBoundingClientRect().bottom > innerHeight) end.scrollIntoView({ block: 'end', behavior: calm.matches ? 'auto' : 'smooth' }); }
     }
-    const render = () => { eye.disconnect(); near.clear(); const w = where(); if (w) listAll(w); else if (!Z) setup(); else if (Z.over || Z.i >= Z.qs.length) result(); else card(); };
+    /* #quiz/core で来たとき。解いているとちゅうなら、消さずにそのつづきを出す */
+    function toCore() { if (location.hash !== '#quiz/core') return; history.replaceState(null, '', '#quiz'); if (Z && !Z.over && Z.i < Z.qs.length) return; Z = null; if (u.core) set.c = 'core'; }
+    const render = () => { toCore(); eye.disconnect(); near.clear(); const w = where(); if (w) listAll(w); else if (!Z) setup(); else if (Z.over || Z.i >= Z.qs.length) result(); else card(); };
     /* 画面が入れかわって、先頭が上のバーにかくれたとき、先頭へもどす */
     const top = () => { const bar = $('.top'); if (el.getBoundingClientRect().top < (bar ? bar.offsetHeight : 0)) window.scrollTo(0, 0); };
 

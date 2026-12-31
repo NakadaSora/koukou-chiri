@@ -1,7 +1,7 @@
 /* 小地形のページ */
 (function () {
   'use strict';
-  const { $, $$, fmt, inkOn, shuffle, same, store, dressKeys, tourList, panelTop, showFig, startSheet, litUp, groupBtn, groupUp, groupHead, goRow, pickRow, PICK_NOTE } = window.CHIRI;
+  const { $, $$, fmt, inkOn, shuffle, same, store, dressKeys, tourPath, tourList, panelTop, showFig, startSheet, litUp, groupBtn, groupUp, groupHead, goRow, pickRow, PICK_NOTE } = window.CHIRI;
   const T = window.TERRAIN, U = T.units, S = T.scenes, G = T.groups, K = T.kinds, STEPS = window.STEPS, stepSvg = window.stepSvg;
   const CODES = Object.keys(U), KEYS = Object.keys(S), inScene = s => CODES.filter(c => U[c].scene === s), groupOf = c => G.find(g => g.codes.includes(c));
   const colors = Object.fromEntries(CODES.map(c => [c, U[c].color])), zs = h => `--z:${h};--zi:${inkOn(h)}`, full = c => U[c].full || U[c].name;
@@ -16,6 +16,9 @@
   const calm = matchMedia('(prefers-reduced-motion: reduce)'), smooth = () => calm.matches ? 'auto' : 'smooth';
   const mark = h => { if (location.hash !== h) history.replaceState(null, '', h); };
 
+  /* 見どころの道すじ。タブの順に、見どころのある画面をならべる。「次の見どころ」は、この順に進む（common.js の tourPath） */
+  tourPath([['river', '河川'], ['coast', '海岸'], ['reef', 'サンゴ礁'], ['glacier', '氷河'], ['karst', 'カルスト']].map(([s, name]) => ['#' + s, name, T.tours.map((t, i) => [t, i]).filter(([t]) => t.scene === s)]));
+
   /* ==== まずこの6つ ==== */
   /* 上から読むだけの1枚。文は terrain-content.js の first、形は common.js の startSheet。図は動かせない小さなもの */
   let goTour = null, clean = false;      // 入口から開くとき。見どころの番号と、前に選んだものを消すかどうか
@@ -29,7 +32,7 @@
         title: t.title, text: t.text, lit: lit(t), rows: t.rows.map(row), go: { href: t.go[0], text: t.go[1], attr: t.go[2] == null ? '' : ` data-go="${t.go[2]}"` },
         why: t.why && Object.assign({}, t.why, { fig: `<div class="st-figs">${t.why.figs.map(([k, i, cap]) => `<figure${STEPS[k].frames[i][2] ? ' class="wide"' : ''}><figcaption>${cap}</figcaption>${stepSvg(k, i)}</figure>`).join('')}</div>` })
       })),
-      end: `ここまでは入口。${CODES.length}の地形のでき方、地形図での見え方、日本と世界の例は、「河川」から「カルスト」までのタブにある。`, next: ['#river', '河川をひらく']
+      end: `${CODES.length}の地形のでき方、地形図での見え方、日本と世界の例は、「河川」から「カルスト」までのタブにある。`, next: ['図', '光って']
     });
     $('#start').addEventListener('click', e => { const l = e.target.closest('a'); if (!l) return; goTour = l.dataset.go || null; clean = true; });
     /* 土地の計算に時間がかかるので、図は1枚ずつ順に描く */

@@ -2,7 +2,7 @@
  * かえるのは、部品の色と柄、飾り、書体だけ。区分の色（--z）と、配置と、文字の大きさは、できるだけそのまま使う */
 /* 題名と見出しだけに使う丸文字。はちまるポップ（SIL Open Font License、gal-title-OFL.txt）から、見出しに出る字だけをぬき出したもの。
  * 見出しの言葉をふやしたら、ファイルも作りなおす（README「ギャルモード」）。ない字は、下の --maru で出る */
-@font-face { font-family: "Gal Title"; src: url(gal-title.woff2?v=7e3d3251) format("woff2"); font-display: swap; }
+@font-face { font-family: "Gal Title"; src: url(gal-title.woff2?v=2b1d40c1) format("woff2"); font-display: swap; }
 :root {
   --pop: "Gal Title", var(--maru);
   --ink: #2a0a1e; --ink2: #82416a; --ink3: #c07ba2; --bg: #ffe9f4; --fill: #ffd3e8; --fill2: #ffbfde; --line: #ffb3d6; --line2: #ffd9ea;

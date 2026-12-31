@@ -1,7 +1,7 @@
 /* 地図と時差のページ。時差（#map）と図法（#proj）の2つの図。文は maps-content.js、昼と夜の地図は daymap.js、図法の地図は projection.js */
 (function () {
   'use strict';
-  const { $, $$, fmt, inkOn, latlon, shuffle, dressKeys, tourList, panelTop, showFig, startSheet, litUp, groupBtn, groupUp, goRow, pickRow, PICK_NOTE } = window.CHIRI;
+  const { $, $$, fmt, inkOn, latlon, shuffle, dressKeys, tourPath, tourList, panelTop, showFig, startSheet, litUp, groupBtn, groupUp, goRow, pickRow, PICK_NOTE } = window.CHIRI;
   const M = window.MAPS, C = M.cities, TZ = window.TIME_ZONES, NAMES = window.COUNTRIES.names, G = M.groups, P = M.projs, PJ = Object.keys(P).filter(k => k !== 'globe');
   const zs = h => `--z:${h};--zi:${inkOn(h)}`, mod = (v, n) => ((v % n) + n) % n, city = id => C.find(c => c.id === id), groupOf = p => G.find(g => g.id === P[p].g), zoneOf = p => groupOf(p).color;
   const JP_C = '#ffd76a', TO_C = '#8fd8ff', phone = () => innerWidth < 760;
@@ -60,6 +60,9 @@
   /* 印の名前に、その都市の時刻をつける */
   const stamp = (d, now, off) => { d.map.markers.forEach(m => { const c = city(m.id), L = local(off(c), now), s = m.el.firstElementChild; s.textContent = `${c.n} ${d.map.w < 560 ? '' : dayTag(L.day)}${digi(L.m)}`; m.w = s.offsetWidth; }); d.map._place(); };
 
+  /* 見どころの道すじ。タブの順に、見どころのある画面をならべる。「次の見どころ」は、この順に進む（common.js の tourPath） */
+  tourPath([['#map', '時差', M.tours], ['#proj', '図法', M.ptours]]);
+
   /* ==== まずこの6つ ==== */
   let goTour = null, fresh = false;
   function renderStart() {
@@ -69,7 +72,7 @@
       lead: '時差は15でわるだけ、図法は「何が正しいか」だけ。計算や名前を覚える前に、6つだけ見ておく。',
       items: F.map(t => ({ title: t.title, text: t.text, world: ['day', 'date'].includes(t.map), rows: t.rows.map(row), go: { href: t.go[0], text: t.go[1], attr: t.go[2] == null ? '' : ` data-go="${t.go[2]}"` },
         lit: t.map === 'circles' ? names.map(([id, name]) => ({ id, name, color: zoneOf(id) })) : t.map === 'pair' ? names.slice(1, 3).map(([id, name]) => ({ id, name, color: zoneOf(id) })) : null })),
-      end: '時刻を動かして都市ごとの時差を見るのは「時差」に、図法ごとの正しいものとくずれるものは「図法」にある。', next: ['#map', '時差の地図をひらく']
+      end: '時刻を動かして都市ごとの時差を見るのは「時差」に、図法ごとの正しいものとくずれるものは「図法」にある。', next: ['地図', '動いて']
     });
     $('#start').addEventListener('click', e => { const a = e.target.closest('[data-go]'); if (a) goTour = +a.dataset.go; const l = e.target.closest('a'); fresh = !!l && !l.hash.includes('/'); });
     $$('.st-map').forEach((el, i) => {

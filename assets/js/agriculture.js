@@ -1,7 +1,7 @@
 /* 農業のページ */
 (function () {
   'use strict';
-  const { $, $$, sum, fmt, inkOn, latlon, shuffle, same, store, dressKeys, tourList, panelTop, showFig, groupBtn, groupUp, groupHead, goRow, pickRow, PICK_NOTE, startSheet, litUp, covered, AT } = window.CHIRI;
+  const { $, $$, sum, fmt, inkOn, latlon, shuffle, same, store, dressKeys, tourPath, tourList, panelTop, showFig, groupBtn, groupUp, groupHead, goRow, pickRow, PICK_NOTE, startSheet, litUp, covered, AT } = window.CHIRI;
   const A = window.AGRI, U = A.units, G = A.groups, C = A.crops, ST = window.CROP_STATS, W = window.COUNTRIES, N = W.names, ZN = window.AGRI_ZONES, fig = window.farmFig;
   const CODES = Object.keys(U), CROPS = Object.keys(C), PLACES = A.places.map(p => Object.assign({ color: U[p.k].color }, p));
   const zoneColors = Object.assign({ non: '#465b67' }, Object.fromEntries(CODES.map(c => [c, U[c].color])));
@@ -17,6 +17,9 @@
   const pct = v => (v >= 10 ? Math.round(v) : v.toFixed(1)) + '%', item = (c, m) => C[c].item[m === 'prod' ? 0 : 1];
   const met = (c, m) => m === 'prod' && /頭数$/.test(item(c, m)) ? '頭数' : MET[m], what = (c, m) => met(c, m) === '頭数' ? item(c, m) : item(c, m) + 'の' + MET[m];
   const tag = c => `<span class="tag" style="${zs(U[c].color)}">${U[c].short}</span>`;
+
+  /* 見どころの道すじ。タブの順に、見どころのある画面をならべる。「次の見どころ」は、この順に進む（common.js の tourPath） */
+  tourPath([['#map', '農業地域', A.tours], ['#crop', '作物の産地', A.cropTours], ['#food', '食料・水産・林業', window.FOOD.tours]]);
 
   /* ==== まずこの7つ ==== */
   /* 上から読むだけの1枚。文は agri-content.js の first、形は common.js の startSheet。地図は動かせない小さなもの */
@@ -36,7 +39,7 @@
         rows: t.groups ? G.map(g => sw('#map/' + g.codes.join('+'), g.color, g.name, fmt(g.rule))) : t.crop ? t.more.map(c => ({ href: '#crop/' + c, cls: 'st-only', name: C[c].name, text: `生産の上位は、${ranks(c, 'prod', 2)}<br>輸出の上位は、${ranks(c, 'exp', 3)}` })) : t.codes.map(c => sw('#map/' + c, U[c].color, U[c].name, U[c].catch)),
         go: t.codes ? { href: '#map/' + CODES.filter(c => t.codes.includes(c)).join('+'), attr: t.tour == null ? '' : ` data-go="${t.tour}"` } : null
       })),
-      end: `ここまでは入口。${CODES.length}の農業地域のやり方や作物は「農業地域」に、${CROPS.length}の作物の産地は「作物の産地」に、食料不足や漁業、木材は「食料・水産・林業」にある。`, next: ['#map', '農業地域をひらく']
+      end: `${CODES.length}の農業地域のやり方や作物は「農業地域」に、${CROPS.length}の作物の産地は「作物の産地」に、食料不足や漁業、木材は「食料・水産・林業」にある。`, next: ['地図', '光って']
     });
     $('#start').addEventListener('click', e => { const a = e.target.closest('[data-go]'); if (a) goTour = +a.dataset.go; });
     $$('.st-map').forEach((el, i) => {

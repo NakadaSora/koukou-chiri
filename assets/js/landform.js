@@ -1,7 +1,7 @@
 /* 大地形のページ */
 (function () {
   'use strict';
-  const { $, $$, sum, fmt, inkOn, latlon, shuffle, same, store, dressKeys, tourList, panelTop, showFig, startSheet, litUp, groupBtn, groupUp, groupHead, goRow, pickRow, PICK_NOTE } = window.CHIRI;
+  const { $, $$, sum, fmt, inkOn, latlon, shuffle, same, store, dressKeys, tourPath, tourList, panelTop, showFig, startSheet, litUp, groupBtn, groupUp, groupHead, goRow, pickRow, PICK_NOTE } = window.CHIRI;
   const L = window.LANDFORM, U = L.units, G = L.groups, P = L.plates, PL = window.PLATES, share = window.LANDFORM_ZONES.share, section = window.section;
   const CODES = Object.keys(U), ZONES = CODES.filter(c => !U[c].line), EDGES = CODES.filter(c => U[c].line), PCODES = Object.keys(P);
   const groupOf = c => G.find(g => g.codes.includes(c)), pick1 = (o, f) => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, f(v)]));
@@ -22,6 +22,9 @@
 
   const mk = (shape, c) => `<svg viewBox="0 0 14 14" aria-hidden="true">${{ tri: '<path d="M7 1L13 12H1Z"', box: '<path d="M2 2H12V12H2Z"', dia: '<path d="M7 1L13 7L7 13L1 7Z"', dot: '<circle cx="7" cy="7" r="5.4"' }[shape]} fill="${c}" stroke="#fff" stroke-width="1.4"/></svg>`;
 
+  /* 見どころの道すじ。タブの順に、見どころのある画面をならべる。「次の見どころ」は、この順に進む（common.js の tourPath） */
+  tourPath([['#map', '造山帯と境界', L.tours]]);
+
   /* ==== まずこの6つ ==== */
   /* 上から読むだけの1枚。文は landform-content.js の first、形は common.js の startSheet。地図は動かせない小さなもの */
   let goTour = null, fresh = false;      // 入口から開くとき。見どころの番号と、前に選んだものを消すかどうか
@@ -36,7 +39,7 @@
         over: t.map === 'quake' ? `<div class="map-key low"><span>${mk('tri', '#ff5a3c')}火山</span><span>${mk('dot', '#e0147a')}大地震</span></div>` : '',
         lit: lit(t), why: t.why && { title: t.why.title, lead: t.why.lead, rows: t.why.rows, fig: `<div class="st-figs">${t.why.figs.map(k => `<figure><figcaption>${FIG[k]}</figcaption>${section(k)}</figure>`).join('')}</div>` }
       })),
-      end: `ここまでは入口。造山帯や境界の地形・資源・代表的な場所は「造山帯と境界」に、${PCODES.length}枚のプレートは「プレート」にある。`, next: ['#map', '造山帯と境界をひらく']
+      end: `造山帯や境界の地形・資源・代表的な場所は「造山帯と境界」に、${PCODES.length}枚のプレートは「プレート」にある。`, next: ['地図', '光って']
     });
     $('#start').addEventListener('click', e => { const a = e.target.closest('[data-go]'); if (a) goTour = +a.dataset.go; const l = e.target.closest('a'); fresh = !!l && !l.hash.includes('/'); });
     $$('.st-map').forEach((el, i) => {

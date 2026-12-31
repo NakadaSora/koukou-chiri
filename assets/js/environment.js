@@ -1,7 +1,7 @@
 /* 環境問題と災害のページ */
 (function () {
   'use strict';
-  const { $, $$, fmt, inkOn, shuffle, store, dressKeys, tourList, panelTop, showFig, covered, startSheet, litUp, AT } = window.CHIRI;
+  const { $, $$, fmt, inkOn, shuffle, store, dressKeys, tourPath, tourList, panelTop, showFig, covered, startSheet, litUp, AT } = window.CHIRI;
   const D = window.ENVC, W = window.COUNTRIES, JP = window.JAPAN, PL = window.PLATES, S = window.ENV_STATS, N = W.names, M = window.MECH, fig = window.envFig;
   const EC = D.envGroups.flatMap(g => g.codes), DC = D.disGroups.flatMap(g => g.codes), HC = D.hotGroups.flatMap(g => g.codes), JC = D.jpGroups.flatMap(g => g.codes), RC = Object.keys(D.risk), LC = Object.keys(D.land), IT = D.item;
   const TAB = { env: 'env', where: 'env', dis: 'dis', japan: 'dis', town: 'town' }, SEG = [['env', 'しくみの図', 'where', '世界の地図'], ['dis', 'しくみの図', 'japan', '日本の地図']];
@@ -14,6 +14,9 @@
   const layers = { names: true, border: true }, legend = $('#legend'), panel = $('#panel'), strip = $('#strip'), slider = $('#tm-in'), svg = $('#mech-svg'), calm = matchMedia('(prefers-reduced-motion: reduce)');
   const small = () => innerWidth < 760, onMech = () => mode === 'env' || mode === 'dis', onMap = () => mode === 'where' || mode === 'japan', code = () => sel || { env: 'warm', dis: 'trench', where: 'co2', japan: 'quake', town: null }[mode];
   const risk = () => mode === 'town' && D.risk[sel], land = () => mode === 'town' && D.land[sel], wet = () => risk() && risk().water !== 'calm';
+
+  /* 見どころの道すじ。タブの順に、見どころのある画面をならべる。「次の見どころ」は、この順に進む（common.js の tourPath） */
+  tourPath([['#env', '環境問題', D.tours.env], ['#where', '世界の地図', D.tours.where], ['#dis', '日本の災害', D.tours.dis], ['#japan', '日本の地図', D.tours.japan], ['#town', '防災の町', D.tours.town]]);
 
   /* ==== まずこの5つ ==== */
   /* 上から読むだけの1枚。文は env-content.js の first、形は common.js の startSheet。図と地図は動かせない小さなもの */
@@ -30,7 +33,7 @@
     startSheet($('#start'), {
       pic: '図', lead: `環境問題は${EC.length}つ、日本の災害は${DC.length}ある。1つずつ見る前に、どこで、なぜおこるのかを${F.length}つだけ見ておく。`,
       items: F.map(x => ({ title: x.title, text: x.text, world: x.map === 'where', rows: x.rows.map(row), over: x.code ? KEY[x.code]() : '', lit: x.map === 'town' ? x.names.map(([k]) => ({ id: k, name: D.land[k].name, color: D.land[k].color })) : null, go: { href: x.go[0], text: x.go[1], attr: ` data-go="${x.go[2]}"` }, why: x.why && Object.assign({}, x.why, { fig: `<div class="st-figs">${x.why.figs.map(pic).join('')}</div>` }) })),
-      end: `ここまでは入口。${EC.length + DC.length}の図は、原因から被害までを4つの段階に分けて動かせる。条約と警戒レベルは、一覧表にある。`, next: ['#env', '環境問題をひらく']
+      end: `${EC.length + DC.length}の図は、原因から被害までを4つの段階に分けて動かせる。条約と警戒レベルは、一覧表にある。`, next: ['図', '動いて']
     });
     $('#start').addEventListener('click', e => { const l = e.target.closest('a'); if (l) goTour = l.dataset.go || null; });
     $$('.st-map').forEach((el, i) => {

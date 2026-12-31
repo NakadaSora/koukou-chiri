@@ -1,7 +1,7 @@
 /* 民族・宗教・国家のページ */
 (function () {
   'use strict';
-  const { $, $$, fmt, inkOn, shuffle, same, store, dressKeys, tourList, panelTop, showFig, startSheet, litUp, groupBtn, groupUp, groupHead, goRow, covered, AT } = window.CHIRI;
+  const { $, $$, fmt, inkOn, shuffle, same, store, dressKeys, tourPath, tourList, panelTop, showFig, startSheet, litUp, groupBtn, groupUp, groupHead, goRow, covered, AT } = window.CHIRI;
   const D = window.CULT, W = window.COUNTRIES, N = W.names, ZN = window.CULTURE_ZONES, fig = window.cultFig, SS = window.seaSection;
   const F = D.faith, L = D.lang, O = D.off, NA = D.nation, U = D.union, S = D.sea, J = D.isles;
   const FC = D.faithGroups.flatMap(g => g.codes), LC = D.langGroups.flatMap(g => g.codes), NC = D.nationGroups.flatMap(g => g.codes), UC = D.unionGroups.flatMap(g => g.codes);
@@ -21,6 +21,9 @@
   const legend = $('#legend'), panel = $('#panel'), strip = $('#strip'), slider = $('#tm-in');
   const calm = matchMedia('(prefers-reduced-motion: reduce)');
   const onMap = () => mode !== 'tree' && mode !== 'sea', one = () => sel.length === 1 ? sel[0] : null;
+
+  /* 見どころの道すじ。タブの順に、見どころのある画面をならべる。「次の見どころ」は、この順に進む（common.js の tourPath） */
+  tourPath([['#faith', '宗教', D.faithTours], ['#lang', '言語', D.langTours], ['#nation', '民族と国境', D.nationTours], ['#union', '国家群', D.unionTours], ['#sea', '領土と海', D.seaTours]]);
 
   /* ==== まずこの6つ ==== */
   /* 上から読むだけの1枚。文は culture-content.js の first、形は common.js の startSheet。図と地図は動かせない小さなもの */
@@ -43,7 +46,7 @@
         over: t.map === 'lang' ? '<div class="map-ui ui-season"><button type="button" data-sm="lang" aria-pressed="true">語族</button><button type="button" data-sm="off" aria-pressed="false">公用語</button></div>' : '',
         lit: lit(t, t.map), why: t.why && Object.assign({}, t.why, { fig: figs(t.why.figs) })
       })),
-      end: 'ここまでは入口。宗派や語族、24の民族問題、国家群の加盟国、日本のまわりの海は、それぞれのタブにある。', next: ['#faith', '宗教の地図をひらく']
+      end: '宗派や語族、24の民族問題、国家群の加盟国、日本のまわりの海は、それぞれのタブにある。', next: ['地図', '光って']
     });
     $('#start').addEventListener('click', e => { const l = e.target.closest('a'); if (l) goTour = l.dataset.go || null; });
     $$('.st-map').forEach((el, i) => {
