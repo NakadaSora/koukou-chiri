@@ -107,11 +107,12 @@
     const BACK = u.core ? '問題を選び直す' : '範囲を選び直す', from = () => core() ? 'core' : parts()[0];
 
     /* ---- はじめの画面 ---- */
+    const FIRST = ($('.tabs a[href="#start"]').textContent.match(/\d/) || [''])[0];      // 「まずこの◯つ」の数は、入口のタブの名前からとる
     function setup() {
       const L = pool(), n = core() ? L.length : Math.min(set.n, L.length), M = missed().length, all1 = whole();
       el.innerHTML = `<h2>${u.name}</h2><p class="lead">${core() ? '' : 'テストの範囲にしぼって解ける。'}間違えた所は、最後に見直せる。</p>
         <div class="box q-set">
-          ${u.core ? `<div role="group" aria-label="出す問題"><h3>出す問題</h3><div class="q-seg n2">${btn('c', 'core', core(), '重要')}${btn('c', 'all', !core(), '全部')}</div><p aria-live="polite">${core() ? `全部で${all().filter(q => !q.write).length}問あるうちの、先に解きたい${L.length}問。${u.coreSay}` : '範囲、種類、問題数を選んで解く。'}</p></div>` : ''}
+          ${u.core ? `<div role="group" aria-label="出す問題"><h3>出す問題</h3><div class="q-seg n2">${btn('c', 'core', core(), '重要')}${btn('c', 'all', !core(), '全部')}</div><p aria-live="polite">${core() ? `<strong class="q-from">「<span>まずこの${FIRST}つ</span>」と「<span>見どころ</span>」から出題されます！</strong>全部で${all().filter(q => !q.write).length}問あるうちの、先に解きたい${L.length}問。${u.coreSay}` : '範囲、種類、問題数を選んで解く。'}</p></div>` : ''}
           ${core() ? '' : `<div role="group" aria-label="範囲"><h3>範囲<small>いくつでも選べる</small></h3><div class="q-pick">${btn('p', '', all1, '全部')}${u.parts.map(([p, name]) => btn('p', p, !all1 && set.p.includes(p), name)).join('')}</div></div>
           <div role="group" aria-label="問題の種類"><h3>問題の種類</h3><div class="q-seg">${MODES.map(([m, name]) => btn('m', m, m === set.m, name)).join('')}</div><p>${MODES.find(m => m[0] === set.m)[2]}</p></div>
           <div role="group" aria-label="問題数"><h3>問題数</h3><div class="q-seg n3">${NUMS.map(x => btn('n', x, x === set.n, x + '問')).join('')}</div><p aria-live="polite">${L.length ? `選んだ範囲の問題は、全部で${L.length}問。` : 'この範囲に、この種類の問題はない。範囲か種類を変える。'}</p></div>`}

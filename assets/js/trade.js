@@ -57,10 +57,8 @@
     $$('.st-map').forEach((el, i) => {
       const t = F[i];
       if (t.map === 'flow') {
-        const r = T.y[2024][t.land]; el.classList.add('st-flow'); el.innerHTML = FF.country(r, { by: 'g', sel: null, name: nm(t.land), look: looker(r), small: true });
-        /* 押して広がる所は使わないので切り落とし、見出しは図の上に出す */
-        $$('svg.flow', el).forEach((s, n) => { const b = s.viewBox.baseVal, f = document.createElement('figure'), h = $('.fl-h', s).textContent.replace(/^(輸[入出])/, '$1　'); s.setAttribute('viewBox', `${n ? 0 : 175} 26 200 ${b.height - 30}`); f.innerHTML = `<figcaption>${h}</figcaption>`; s.replaceWith(f); f.append(s); });
-        $$('.fl-h, .fl-s, .fl-tip', el).forEach(x => { const q = x.closest('text'); if (q) q.remove(); }); $$('[tabindex]', el).forEach(x => { x.removeAttribute('tabindex'); x.removeAttribute('role'); x.removeAttribute('aria-pressed'); }); return;
+        const r = T.y[2024][t.land]; el.classList.add('st-flow'); el.innerHTML = FF.country(r, { by: 'g', sel: null, name: nm(t.land), look: looker(r), small: true, still: true });
+        $$('[tabindex]', el).forEach(x => { x.removeAttribute('tabindex'); x.removeAttribute('role'); x.removeAttribute('aria-pressed'); }); return;
       }
       const c = Object.fromEntries(Object.keys(W.rings).map(k => [k, NONE])), at = (k, text) => ({ lon: AT[k][0], lat: AT[k][1], text, dodge: true }); let on = ['none'], muted = NONE, names, syms = [];
       if (t.map === 'top') { on = Object.keys(TOP); on.forEach(k => { if (c[k]) c[k] = strong(k) ? D.fam[topOf(k)[0]].color : mixc(D.fam[topOf(k)[0]].color, NONE, .35); }); names = t.names.map(k => at(k, nm(k))); }
@@ -272,7 +270,7 @@
   const intro = (h, p, extra) => `<div class="p-intro"><h2>${h}</h2><p>${p}</p></div>${tours()}${extra || ''}`;
   const splits = (t, R) => `<h3 class="p-sec">${t}</h3><ul class="split">${R.map(([a, b]) => `<li style="grid-template-columns:1fr"><span><b>${a}</b><br>${fmt(b)}</span></li>`).join('')}</ul>`;
   const INTRO = {
-    trade: () => intro('国を選ぶ', (small() ? '上' : '左') + 'が輸入、' + (small() ? '下' : '右') + 'が輸出。帯が太いほど、金額が大きい。帯を押すと、その品目をどの国と売り買いしているかが、外がわに広がる。選ぶ前は、日本の図。', splits('国の型で覚える', [['製品を売る国', '日本・[[ドイツ]]・韓国など。機械と自動車が中心。'], ['組み立てて売る国', 'メキシコ・[[ベトナム]]など。部品を買い、製品を売る。'], ['原料を売る国', '[[サウジアラビア]]・チリ・コートジボワールなど。1つの品目にたよりやすい。'], ['とりつぐ国', 'オランダ・[[シンガポール]]。買う物と売る物が、よく似ている。']])),
+    trade: () => intro('国を選ぶ', '左が輸入、右が輸出。帯が太いほど、金額が大きい。帯を押すと、その品目をどの国と売り買いしているかが、' + (small() ? '下' : '外がわ') + 'に広がる。選ぶ前は、日本の図。', splits('国の型で覚える', [['製品を売る国', '日本・[[ドイツ]]・韓国など。機械と自動車が中心。'], ['組み立てて売る国', 'メキシコ・[[ベトナム]]など。部品を買い、製品を売る。'], ['原料を売る国', '[[サウジアラビア]]・チリ・コートジボワールなど。1つの品目にたよりやすい。'], ['とりつぐ国', 'オランダ・[[シンガポール]]。買う物と売る物が、よく似ている。']])),
     goods: () => intro('品目を選ぶ', '左が売る国、右が買う国。1つの品目が、どこからどこへ動いているかが見える。選ぶ前は、原油の図。', splits('流れの形で覚える', [['売る国が少ない', '[[鉄鉱石]]・大豆・カカオ豆。土地や気候がかぎられる。'], ['買う国が少ない', '鉄鉱石と大豆は、[[中国]]が6割以上を買う。'], ['売る国も買う国も多い', '自動車・医薬品。工業国どうしで売り買いする。']])),
     top: () => intro('なかまか、国を選ぶ', '国ごとに、輸出でいちばん多いもののなかまの色で塗ってある。色のこい国は、それが輸出の半分以上をしめる。', splits('色のかたまりを読む', [['青（機械・乗り物）', '東アジア、ヨーロッパ、アメリカ、メキシコ'], ['だいだい（燃料）', '西アジア、北アフリカ、ロシア、ノルウェー'], ['緑（食料品・農産物）', '南アメリカ、ニュージーランド、東アフリカ'], ['赤茶（鉱石・金属）', 'オーストラリア、チリ、アフリカの内陸']])),
     move: () => intro('運び方を選ぶ', '人や物の通り道を、海・空・陸に分けて見る。地図の点や線を押すと、説明が出る。', splits('運ぶ物で選ぶ', [['重くて安い物', '[[船]]。原油・鉄鉱石・穀物'], ['軽くて高い物、急ぐ物', '[[飛行機]]。集積回路・医薬品・切り花'], ['戸口から戸口へ', '[[自動車]]。近い距離に強い'], ['大量の液体や気体', '[[パイプライン]]。陸つづきの国へ']])),
@@ -381,7 +379,7 @@
   const four = window.quiz.four, HINTED = D.places.filter(p => p.hint).map(p => p.id), SPOT = placesOf('strait').map(p => p.id), RANK = D.ranks.map(r => r.id), rankOf = i => D.ranks.find(r => r.id === i);
   const inGroup = (L, c) => L.find(g => g.codes.includes(c)).codes, shopQ = q => ['shop', 'shint', 'tri'].includes(q.kind);
   /* 理由の図。答えたあとに、国や場所の名前を足す */
-  const whyFig = (w, done) => w.fig === 'flow' ? `<div class="wy-s w"><div class="q-fig q-flow">${FF.country(T.y[2024][w.land], { by: 'g', name: nm(w.land), look: looker(T.y[2024][w.land]), small: small() })}</div></div>` : `<div class="wy-s w">${fig(w.fig, !done)}</div>`;
+  const whyFig = (w, done) => w.fig === 'flow' ? `<div class="wy-s w"><div class="q-fig q-flow">${FF.country(T.y[2024][w.land], { by: 'g', name: nm(w.land), look: looker(T.y[2024][w.land]), small: small(), still: true })}</div></div>` : `<div class="wy-s w">${fig(w.fig, !done)}</div>`;
   function whyMap(o, done) {
     const col = Object.fromEntries(Object.keys(W.rings).map(k => [k, NONE])), d = o.net && D.net[o.net], on = o.fam ? Object.keys(TOP).filter(k => topOf(k)[0] === o.fam) : d ? Object.keys(d.v || NS[o.net]) : [];
     on.forEach(k => { if (col[k]) col[k] = o.fam ? PICK : d.v ? d.color : mixc(d.color, NONE, FADE[step(d, NS[o.net][k][0])]); });
@@ -400,7 +398,7 @@
       phint: () => four(D.places.filter((p, i, a) => p.id === q.c || (p.n !== place(q.c).n && a.findIndex(x => x.n === p.n) === i)).map(p => p.id), q.c, placesOf(place(q.c).g).map(p => p.id)), rank: () => four(/国$/.test(rankOf(q.c).n) ? RANK.filter(x => /国$/.test(rankOf(x).n)) : RANK, q.c, ['port', 'air']) })[q.kind](),
     title: q => shopQ(q) ? shop.quiz.title(q) : ({ land: 'この貿易をしている国は？', good: 'この流れは、何の貿易？', ghint: 'この説明に合う品目は？', fam: '光っている国ぐにが、いちばん多く輸出しているのは？', spot: '地図の「ここ」は？', phint: 'この説明に合う場所は？', rank: '何の順位？' })[q.kind],
     body: (q, done) => shopQ(q) ? shop.quiz.body(q)
-      : q.kind === 'land' ? `<div class="q-fig q-flow">${FF.country(T.y[2024][q.c], { by: 'g', name: nm(q.c), look: looker(T.y[2024][q.c]), small: small(), ask: !done })}</div>`
+      : q.kind === 'land' ? `<div class="q-fig q-flow">${FF.country(T.y[2024][q.c], { by: 'g', name: nm(q.c), look: looker(T.y[2024][q.c]), small: small(), ask: !done, still: true })}</div>`
       : q.kind === 'good' ? `<div class="q-fig q-flow">${FF.goods(GF[2024][q.c], { name: D.goods[q.c].name, look: k => ({ n: nm(k), c: done ? famCol(q.c) : PICK }), small: small(), ask: !done })}</div>`
       : q.kind === 'rank' ? (R => `<div class="q-bars bars">${R.L.map(([n, v]) => `<div class="bar"><span>${n}</span><span class="tr"><i style="--v:${v / R.L[0][1]};--z:#3b9ff2"></i><b>${v.toLocaleString()}${R.u}</b></span></div>`).join('')}</div>`)(rankOf(q.c)) : '<div class="q-map" id="q-map"></div>',
     after(q, done) {

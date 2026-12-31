@@ -45,8 +45,8 @@ ol.st > li { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1f
 .st-map .rl, .st-map .tw { pointer-events: none; }
 /* 3つの人口ピラミッドと、都市の模型（人口と都市） */
 .st-map.st-pyr { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; align-items: center; padding: 20px 22px; background: var(--bg); } .st-pyr figure { margin: 0; text-align: center; } .st-pyr b { font-size: 15px; } .st-pyr svg { display: block; width: 100%; margin: 8px 0; } .st-pyr figcaption { font-size: 14px; font-weight: 600; } .st-pyr small { display: block; color: var(--ink2); font-size: 12.5px; font-weight: 400; }
-/* 流れの図（貿易と交通）。輸入と輸出を左右にならべる */
-.st-map.st-flow { display: grid; grid-template-columns: 1fr 1fr; align-items: center; background: var(--sea); } .st-flow figure { margin: 0; padding: 14px 10px; color: #fff; text-align: center; } .st-flow figcaption { font-size: 15px; font-weight: 600; } .st-flow .fl-n { cursor: default; } .st-flow .fl-n:hover .fl-w { text-decoration: none; }
+/* 流れの図（貿易と交通） */
+.st-map.st-flow { display: grid; align-items: center; padding: 14px 10px; background: var(--sea); } .st-flow .fl-n { cursor: default; } .st-flow .fl-n:hover .fl-w { text-decoration: none; }
 /* 地図のかわりに、紙の図をならべる */
 .st-map.st-paperbox { display: grid; align-items: center; min-height: 0; background: #fff; border-right: 1px solid var(--line2); }
 .st-map.town { overflow: hidden; background: linear-gradient(#c9dce6, #e9f1f4 70%); }
@@ -54,18 +54,22 @@ ol.st > li { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1f
 .st-paper { align-self: center; margin: 0; padding: 22px 24px; } .st-paper > svg { width: 100%; max-width: 500px; margin: 0 auto; } .st-paper figcaption { max-width: 500px; margin: 0 auto 8px; font-size: 13.5px; font-weight: 600; }
 .st-end { display: flex; align-items: center; justify-content: space-between; gap: 20px; margin-top: 22px; } .st-end p { max-width: 46em; color: var(--ink2); } .st-end .btn { flex: none; }
 
-@media (max-width: 900px) { ol.st > li { grid-template-columns: minmax(0, 1fr); } .st-map { height: auto; min-height: 0; aspect-ratio: 2.1; } .st-map.st-paperbox { aspect-ratio: auto; border: 0; border-bottom: 1px solid var(--line2); } }
+@media (max-width: 900px) { ol.st > li { grid-template-columns: minmax(0, 1fr); } .st-map { height: auto; min-height: 0; aspect-ratio: 2.1; } .st-map.st-flow { aspect-ratio: auto; } .st-map.st-paperbox { aspect-ratio: auto; border: 0; border-bottom: 1px solid var(--line2); } }
 @media (max-width: 760px) {
   .st-map, .st-map.world { aspect-ratio: 1.85; } .st-map .map-key { padding: 4px 8px; gap: 2px 9px; font-size: 11px; } .st-map.st-pyr { gap: 6px; padding: 14px 12px; } .st-map.relief { aspect-ratio: 1.6; } .st-map .rl .key, .st-map .tw .key { padding: 1px 4px; font-size: 11px; } .st-figs .wide .st-t { font-size: 22px; } .st-text { padding: 20px 18px 22px; } .st-text h3 { font-size: 19px; } .st-cell text { font-size: 24px; } .st-paper { padding: 16px 12px; } .st-end { display: block; } .st-end .btn { width: 100%; margin-top: 14px; }
   .st-abc { margin: 8px 12px 14px; } .st-abc.names button { padding: 5px 4px; font-size: 11.5px; } .st-abc.names:has(button:nth-child(6)) button { flex-basis: 30%; }
-  .st-map.st-paperbox, .st-map.st-flow { aspect-ratio: auto; } .st-flow figure { padding: 10px 4px; } .st-flow figcaption { font-size: 13px; }
+  .st-map.st-paperbox, .st-map.st-flow { aspect-ratio: auto; } .st-map.st-flow { padding: 8px 4px; }
 }
 /* 入口のタブ「まずこの◯つ」の若葉マーク。10単元ともここだけで付く。ギャルモードでも同じ */
 .tabs a[href="#start"]::before { content: ''; flex: none; width: 13px; height: 16px; margin-right: 4px; background: url(wakaba.svg?v=2115cc33) 50% / contain no-repeat; }
-@media (max-width: 760px) { .tabs a[href="#start"]::before { width: 12px; height: 14px; margin-right: 2px; } }
+/* 「クイズ」のタブの、？のふきだし。付け方は若葉マークと同じ */
+.tabs a[href="#quiz"]::before { content: ''; flex: none; width: 15px; height: 15px; margin-right: 4px; background: url(quiz.svg?v=89748ff8) 50% / contain no-repeat; }
+@media (max-width: 760px) { .tabs a[href="#start"]::before { width: 12px; height: 14px; margin-right: 2px; } .tabs a[href="#quiz"]::before { width: 13px; height: 13px; margin-right: 2px; } }
+@media (min-width: 761px) and (max-width: 1080px) { :is([data-unit="population"], [data-unit="trade"], [data-unit="culture"]) .tabs:has(a[href="#start"]) a { padding: 0 5px; } }      /* タブの名前が長い単元。タブレットの幅で、右のボタンに重ならないように */
 /* 幅の狭いスマホ。マークの分だけタブのすき間を詰めて、幅360pxまで全部のタブが1段に入るようにする（320px は横に送る） */
-@media (max-width: 400px) { .tabs:has(a[href="#start"]) { gap: 0; padding: 0 3px; } .tabs a[href="#start"]::before { width: 10px; height: 12px; margin-right: 1px; } }
-@media (max-width: 374px) { .terrain .tabs a { letter-spacing: -.02em; } .gal .tabs:has(a[href="#start"]) a { letter-spacing: -.04em; } }
+@media (max-width: 400px) { .tabs:has(a[href="#start"]) { gap: 0; padding: 0 3px; } .tabs a[href="#start"]::before { width: 10px; height: 12px; margin-right: 1px; } .tabs a[href="#quiz"]::before { width: 11px; height: 11px; margin-right: 1px; } }
+@media (max-width: 400px) { .terrain .tabs a { padding: 0 2px; } .gal .tabs:has(a[href="#start"]) a { letter-spacing: -.04em; } }
+@media (max-width: 374px) { .terrain .tabs a { letter-spacing: -.02em; } [data-unit="industry"] .tabs a { padding: 0 3px; } .gal [data-unit="trade"] .tabs:has(a[href="#start"]) a { letter-spacing: -.06em; } }
 /* はじめての人への、使い方の案内の吹き出し（guide.js）。上のバーの中に置くので、動かしてもタブの下から離れない */
 .gd { position: absolute; left: 12px; width: min(330px, calc(100% - 24px)); padding: 16px 18px; border-radius: var(--r-l); background: var(--paper); box-shadow: 0 10px 40px rgba(0, 0, 0, .28); line-height: 1.7; }
 .gd::before { content: ''; position: absolute; left: var(--x); top: -7px; width: 16px; height: 16px; margin-left: -8px; border-radius: 3px 0 0; background: inherit; transform: rotate(45deg); }

@@ -1,5 +1,5 @@
 /* 流れの図の部品。帯の太さが、金額の大きさを表す
- *   flowFig.country(記録, { by: 'g'（品目）か 'p'（相手国）, sel, name, look, small, ask })   1つの国の輸入と輸出
+ *   flowFig.country(記録, { by: 'g'（品目）か 'p'（相手国）, sel, name, look, small, ask, still })   1つの国の輸入と輸出（still は、押せない図）
  *   flowFig.goods(記録, { sel, look, small })                                                1つの品目の、輸出国から輸入国への流れ
  *   look(k) は { n: 名前, c: 色 } を返す。k が '--' なら「その他」
  *   flowFig.read('mach:376:CN23,US18 …')  データの文字列を [{ k, v, t: [[k, 割合]] }] にする
@@ -23,45 +23,55 @@ window.flowFig = (function () {
   /* 長い名前は、文字を小さくして収める */
   const fit = (fs, name, num, room) => f1(Math.min(fs, (room - 7) / (name.length + num.length * .62)));
 
+  /* 国をまん中に置き、輸入を左、輸出を右へ広げる。スマホ（small）では、選んだものの中身を、外がわではなく図の下に広げる */
   function country(R, o) {
-    const S = o.small, W = S ? 375 : 1100, top = S ? 34 : 62, H = S ? 300 : 460, cw = S ? 20 : 46, d1 = S ? 50 : 150, lab = S ? 8 : 13, d2 = S ? 196 : 318, d3 = S ? 230 : 366, fs = S ? 12.5 : 15, pitch = S ? 22 : 26, N = S ? 7 : 8;
-    const other = o.by === 'g' ? 'p' : 'g', side = {};
+    const S = o.small, W = S ? 375 : 1100, top = S ? 36 : 62, H = S ? 280 : 460, cw = S ? 24 : 46, d1 = S ? 42 : 150, lab = S ? 7 : 13, d2 = S ? 172 : 318, d3 = 366, bar = S ? 5 : 7, gap = S ? 4 : 6, fs = S ? 12.5 : 15, pitch = S ? 22 : 26, N = S ? 7 : 8;
+    const other = o.by === 'g' ? 'p' : 'g', side = {}, G = o.by === 'g', mid = top + H / 2, xm = W / 2 - cw / 2;
     ['m', 'x'].forEach(k => {
       const all = read(R[k + o.by]); let L = all.slice(0, N); const hit = o.sel && all.find(e => e.k === o.sel); if (hit && !L.includes(hit)) L = L.slice(0, N - 1).concat(hit);
       const rest = Math.max(0, 1 - L.reduce((a, e) => a + e.v, 0)); side[k] = { L: L.concat({ k: '--', v: rest, t: [] }), tot: R[k], hit };
     });
-    const scale = Math.min(fitScale(['m', 'x'].map(k => side[k].L.map(e => e.v * side[k].tot)), pitch, S ? 4 : 6, H), H / Math.max(R.x, R.m)), mid = top + H / 2;
-    const half = (k, x0, dir) => {
-      const { L, tot, hit } = side[k], P = place(L.map(e => e.v * tot), scale, pitch, S ? 4 : 6, mid), X = d => x0 + dir * d, an = dir > 0 ? 'start' : 'end', way = k === 'x' ? '輸出' : '輸入'; let y = mid - tot * scale / 2, out = '';
+    const scale = Math.min(fitScale(['m', 'x'].map(k => side[k].L.map(e => e.v * side[k].tot)), pitch, gap, H), H / Math.max(R.x, R.m));
+    const at = dir => d => (dir > 0 ? xm + cw : xm) + dir * d, anchor = dir => dir > 0 ? 'start' : 'end';
+    /* 選んだものの中身。a から b までが帯、c0 と h0 は帯の元のまん中と高さ、room は名前に使える幅 */
+    const fan = (hit, dir, a, b, c0, h0, m, Hf, room) => {
+      const X = at(dir), T = hit.t.slice(0, S ? 5 : 6), left = Math.max(0, 1 - T.reduce((s, t) => s + t[1], 0)), V = T.map(t => t[1]).concat(left > .015 ? left : []), Q = place(V, fitScale([V], pitch, 5, Hf), pitch, 5, m), u = h0 / V.reduce((s, v) => s + v, 0); let q = c0 - h0 / 2;
+      return `<g class="fl-fan">` + V.map((v, n) => {
+        const l = n < T.length ? o.look(T[n][0], other) : { n: 'その他', c: REST }, p = Q[n], num = Math.round(v * 100) + '%', g = `<path d="${band(X(a), q, q + v * u, X(b), p.y0, p.y1)}" fill="${l.c}" class="fl-b"/>${rect(X(b), p.y0, dir * bar, p.y1 - p.y0, l.c)}<text x="${f1(X(b + bar + (S ? lab : 10)))}" y="${f1(p.c + fs * .36)}" text-anchor="${anchor(dir)}" font-size="${fit(fs, l.n, num, room)}"><tspan class="fl-w">${l.n}</tspan><tspan class="fl-p" dx="6">${num}</tspan></text>`; q += v * u; return g;
+      }).join('') + '</g>';
+    };
+    /* 選んだものの輸入か輸出が、ほとんどないとき */
+    const none = (k, dir, x, y) => { const n = o.look(o.sel).n; return `<text class="fl-non" y="${f1(y)}" text-anchor="${dir > 0 ? 'end' : 'start'}" font-size="${fs}"><tspan x="${x}">${G ? n + 'の' + (k === 'x' ? '輸出' : '輸入') : n + (k === 'x' ? 'への輸出' : 'からの輸入')}は、</tspan><tspan x="${x}" dy="1.45em">ほとんどない</tspan></text>`; };
+    const half = (k, dir) => {
+      const { L, tot, hit } = side[k], P = place(L.map(e => e.v * tot), scale, pitch, gap, mid), X = at(dir), way = k === 'x' ? '輸出' : '輸入'; let y = mid - tot * scale / 2, out = '';
       L.forEach((e, i) => {
         const h = e.v * tot * scale, p = P[i], on = o.sel === e.k, dim = o.sel && !on, l = e.k === '--' ? { n: 'その他', c: REST } : o.look(e.k), c = l.c;
-        const body = `<path d="${band(X(0), y, y + h, X(d1), p.y0, p.y1)}" fill="${c}" class="fl-b"/>${rect(X(d1), p.y0, dir * (S ? 5 : 7), p.y1 - p.y0, c)}`; y += h;
-        const tx = X(d1 + (S ? 5 : 7) + lab), size = fit(fs, l.n, pct(e.v) + '%', d2 - d1 - (S ? 15 : 24)), num = `<tspan class="fl-p" dx="6">${pct(e.v)}%</tspan>`, name = `<tspan class="fl-w">${l.n}</tspan>`;
-        const text = `<text x="${f1(tx)}" y="${f1(p.c + fs * .36)}" text-anchor="${an}" font-size="${size}"${on ? ` style="fill:${ink(c)}"` : ''}>${name}${num}</text>`;
-        const pill = on ? rect(X(d1 + (S ? 5 : 7)), p.c - pitch / 2 - 1, dir * (d2 - d1 - 7), pitch + 2, c, 5) : `<rect class="fl-hit" x="${f1(Math.min(X(d1), X(d2)))}" y="${f1(p.c - pitch / 2)}" width="${d2 - d1}" height="${pitch}"/>`;
-        out += e.k === '--' ? `<g class="fl-r${dim ? ' fl-dim' : ''}">${body}${text}</g>` : `<g class="fl-n${on ? ' on' : ''}${dim ? ' fl-dim' : ''}" ${pressed(e.k, on, `${way}の${l.n}　${pct(e.v)}%`)}><title>${o.by === 'g' ? way + 'の' + l.n : l.n + (k === 'x' ? 'への輸出' : 'からの輸入')}　約${money(e.v * tot)}（${pct(e.v)}%）</title>${body}${pill}${text}</g>`;
+        const body = `<path d="${band(X(0), y, y + h, X(d1), p.y0, p.y1)}" fill="${c}" class="fl-b"/>${rect(X(d1), p.y0, dir * bar, p.y1 - p.y0, c)}`; y += h;
+        const size = fit(fs, l.n, pct(e.v) + '%', d2 - d1 - (S ? 14 : 24)), num = `<tspan class="fl-p" dx="6">${pct(e.v)}%</tspan>`, name = `<tspan class="fl-w">${l.n}</tspan>`;
+        const text = `<text x="${f1(X(d1 + bar + lab))}" y="${f1(p.c + fs * .36)}" text-anchor="${anchor(dir)}" font-size="${size}"${on ? ` style="fill:${ink(c)}"` : ''}>${name}${num}</text>`;
+        const pill = on ? rect(X(d1 + bar), p.c - pitch / 2 - 1, dir * (d2 - d1 - bar), pitch + 2, c, 5) : `<rect class="fl-hit" x="${f1(Math.min(X(d1), X(d2)))}" y="${f1(p.c - pitch / 2)}" width="${d2 - d1}" height="${pitch}"/>`;
+        out += e.k === '--' ? `<g class="fl-r${dim ? ' fl-dim' : ''}">${body}${text}</g>` : `<g class="fl-n${on ? ' on' : ''}${dim ? ' fl-dim' : ''}" ${pressed(e.k, on, `${way}の${l.n}　${pct(e.v)}%`)}><title>${G ? way + 'の' + l.n : l.n + (k === 'x' ? 'への輸出' : 'からの輸入')}　約${money(e.v * tot)}（${pct(e.v)}%）</title>${body}${pill}${text}</g>`;
       });
-      if (hit) {
-        /* 選んだものの中身を、外がわに広げる */
-        const i = L.indexOf(hit), c0 = P[i].c, T = hit.t.slice(0, S ? 5 : 6), left = Math.max(0, 1 - T.reduce((a, t) => a + t[1], 0)), V = T.map(t => t[1]).concat(left > .015 ? left : []), Hf = H * (S ? .86 : .8), sc = fitScale([V], pitch, 5, Hf), Q = place(V, sc, pitch, 5, mid); let q = c0 - pitch / 2 - 1; const u = (pitch + 2) / V.reduce((a, b) => a + b, 0);
-        out += `<g class="fl-fan">` + V.map((v, n) => {
-          const l = n < T.length ? o.look(T[n][0], other) : { n: 'その他', c: REST }, p = Q[n], g = `<path d="${band(X(d2), q, q + v * u, X(d3), p.y0, p.y1)}" fill="${l.c}" class="fl-b"/>${rect(X(d3), p.y0, dir * (S ? 5 : 7), p.y1 - p.y0, l.c)}<text x="${f1(X(d3 + (S ? 10 : 17)))}" y="${f1(p.c + fs * .36)}" text-anchor="${an}" font-size="${fit(fs, l.n, Math.round(v * 100) + '%', S ? W - cw - d3 - 12 : 550 - cw / 2 - d3 - 20)}"><tspan class="fl-w">${l.n}</tspan><tspan class="fl-p" dx="${S ? 4 : 6}">${Math.round(v * 100)}%</tspan></text>`; q += v * u; return g;
-        }).join('') + '</g>';
-      } else if (o.sel) { const l = o.look(o.sel); const x = f1(X(S ? 366 - cw : 512)); out += `<text class="fl-non" y="${mid - fs * .7}" text-anchor="${dir > 0 ? 'end' : 'start'}" font-size="${fs}"><tspan x="${x}">${o.by === 'g' ? l.n + 'の' + way : l.n + (k === 'x' ? 'への輸出' : 'からの輸入')}は、</tspan><tspan x="${x}" dy="1.45em">ほとんどない</tspan></text>`; }
-      else if (!o.ask) out += `<text class="fl-tip" x="${f1(X(S ? 366 - cw : 505))}" y="${mid - 9}" text-anchor="${dir > 0 ? 'end' : 'start'}">${o.by === 'g' ? '品目' : '国'}を押すと、ここに</text><text class="fl-tip" x="${f1(X(S ? 366 - cw : 505))}" y="${mid + 13}" text-anchor="${dir > 0 ? 'end' : 'start'}">${o.by === 'g' ? (k === 'x' ? '売り先の国' : '買い先の国') : (k === 'x' ? '売っている物' : '買っている物')}が広がる</text>`;
-      return out;
+      if (S) return out;
+      if (hit) return out + fan(hit, dir, d2, d3, P[L.indexOf(hit)].c, pitch + 2, mid, H * .8, 550 - cw / 2 - d3 - 20);
+      if (o.sel) return out + none(k, dir, f1(X(512)), mid - fs * .7);
+      const tip = (y, t) => `<text class="fl-tip" x="${f1(X(505))}" y="${y}" text-anchor="${dir > 0 ? 'end' : 'start'}">${t}</text>`;
+      return o.ask || o.still ? out : out + tip(mid - 9, `${G ? '品目' : '国'}を押すと、ここに`) + tip(mid + 13, `${G ? (k === 'x' ? '売り先の国' : '買い先の国') : (k === 'x' ? '売っている物' : '買っている物')}が広がる`);
     };
-    const core = (k, x, w) => rect(x, mid - side[k].tot * scale / 2, w, side[k].tot * scale, '#ffffff');
-    const svg = (h, inner, label) => `<svg class="flow${S ? ' sm' : ''}" viewBox="0 0 ${W} ${h}" role="group" aria-label="${label}">${inner}</svg>`;
-    const diff = R.x - R.m, bal = `${diff >= 0 ? '輸出' : '輸入'}が${money(Math.abs(diff))}多い`;
-    if (S) {
-      return svg(top + H + 6, `<text x="6" y="20" class="fl-h">輸入<tspan class="fl-p" dx="8">${money(R.m)}</tspan></text>` + core('m', W - cw, cw) + half('m', W - cw, -1), '輸入の流れ') +
-        svg(top + H + 6, `<text x="${W - 6}" y="20" text-anchor="end" class="fl-h">輸出<tspan class="fl-p" dx="8">${money(R.x)}</tspan></text>` + core('x', 0, cw) + half('x', cw, 1), '輸出の流れ');
-    }
-    const xm = W / 2 - cw / 2;
-    return svg(top + H + 40, `<text x="20" y="30" class="fl-h">輸入<tspan class="fl-p" dx="10">${money(R.m)}</tspan></text><text x="${W - 20}" y="30" text-anchor="end" class="fl-h">輸出<tspan class="fl-p" dx="10">${money(R.x)}</tspan></text>
-      ${half('m', xm, -1)}${half('x', xm + cw, 1)}${core('m', xm, cw / 2)}${core('x', xm + cw / 2, cw / 2)}
-      <text x="${W / 2}" y="36" text-anchor="middle" class="fl-c">${o.ask ? '？' : o.name}</text><text x="${W / 2}" y="${top + H + 24}" text-anchor="middle" class="fl-s">${o.ask ? '' : bal}</text>`, `${o.ask ? 'ある国' : o.name}の輸入と輸出の流れ`);
+    const core = (k, x) => rect(x, mid - side[k].tot * scale / 2, cw / 2 + (S && k === 'm' ? .8 : 0), side[k].tot * scale, '#ffffff');      // スマホでは、2本の間にすき間の線が見えないように少し重ねる
+    const diff = R.x - R.m, bal = `${diff >= 0 ? '輸出' : '輸入'}が${money(Math.abs(diff))}多い`, name = o.ask ? '？' : o.name, foot = top + H + (S ? 18 : 24), ex = S ? 6 : 20, ey = S ? 20 : 30;
+    /* スマホで、図の下に出すもの。選ぶ前は使い方、選んだあとは中身（左が輸入、右が輸出） */
+    let h = top + H + (S ? 28 : 40), more = '';
+    if (S && o.sel) {
+      const l = o.look(o.sel), y = h + 6, Hf = pitch * 6, m = y + 32 + Hf / 2, w = Math.min(130, l.n.length * 14 + 24), head = (x, a, t) => `<text x="${x}" y="${y + 17}" text-anchor="${a}" class="fl-u">${t}</text>`;
+      more = `<rect x="${f1(W / 2 - w / 2)}" y="${y}" width="${f1(w)}" height="25" rx="5" fill="${l.c}"/><text x="${W / 2}" y="${y + 17.5}" text-anchor="middle" class="fl-w" font-size="${fit(14, l.n, '', w - 5)}" style="fill:${ink(l.c)}">${l.n}</text>` +
+        head(ex, 'start', G ? '買い先' : '買っている物') + head(W - ex, 'end', G ? '売り先' : '売っている物') + rect(xm, m - Hf * .42, cw, Hf * .84, l.c) +
+        [['m', -1], ['x', 1]].map(([k, dir]) => side[k].hit ? fan(side[k].hit, dir, 0, d1, m, Hf * .84, m, Hf, d2 - d1 - 14) : none(k, dir, dir > 0 ? W - ex : ex, m - fs * .4)).join('');
+      h = y + 32 + Hf + 10;
+    } else if (S && !o.ask && !o.still) { more = `<text class="fl-tip" x="${W / 2}" y="${h + 12}" text-anchor="middle">${G ? '品目を押すと、買い先と売り先の国' : '国を押すと、買っている物と売っている物'}が下に広がる</text>`; h += 24; }
+    return `<svg class="flow${S ? ' sm' : ''}" viewBox="0 0 ${W} ${h}" role="group" aria-label="${o.ask ? 'ある国' : o.name}の輸入と輸出の流れ"><text x="${ex}" y="${ey}" class="fl-h">輸入<tspan class="fl-p" dx="${S ? 6 : 10}">${money(R.m)}</tspan></text><text x="${W - ex}" y="${ey}" text-anchor="end" class="fl-h">輸出<tspan class="fl-p" dx="${S ? 6 : 10}">${money(R.x)}</tspan></text>
+      ${half('m', -1)}${half('x', 1)}${core('m', xm)}${core('x', xm + cw / 2)}
+      <text x="${W / 2}" y="${S ? 21 : 36}" text-anchor="middle" class="fl-c"${S ? ` style="font-size:${f1(Math.min(17, 116 / name.length))}px"` : ''}>${name}</text><text x="${W / 2}" y="${foot}" text-anchor="middle" class="fl-s">${o.ask ? '' : bal}</text>${more}</svg>`;
   }
 
   function goods(G, o) {

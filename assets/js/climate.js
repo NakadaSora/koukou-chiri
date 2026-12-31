@@ -27,7 +27,7 @@
   $('#clear').onclick = () => { pick([]); map.view(null); };
   const toggle = c => pick(sel.length === 1 && sel[0] === c ? [] : [c]);
   function pick(codes, keepTour) {
-    if (!keepTour) { if (tour) ['currents', 'belts'].forEach(n => setLayer(n, false)); tour = null; map.reset(); }      // 見どころで寄せた地図と、重ねた線を元に戻す
+    if (!keepTour) { const had = tour; tour = null; if (had) ['currents', 'belts'].forEach(n => setLayer(n, false)); map.reset(); }      // 見どころで寄せた地図と、重ねた線を元に戻す
     focus = null;
     sel = CODES.filter(c => codes.includes(c));
     const h = '#map' + (sel.length ? '/' + sel.join('+') : '');
@@ -42,12 +42,19 @@
     .map(([k, a, b]) => ({ from: a, to: b, color: WIND[k], w: 5, bend: a[1] > 0 ? .24 : -.24 }));
   const WIND_NAMES = [['trade', 236, 12], ['trade', 103, -17], ['west', 185, 41, { small: [139, 43] }], ['west', 112, -45], ['trade', 218, -17, { zoom: .45 }], ['west', 226, -45, { zoom: .45 }]].map(([k, lon, lat, o]) => Object.assign({ lon, lat, text: k === 'trade' ? '貿易風' : '偏西風', color: WIND[k] }, o));      // zoom .45 は、せまい画面では出さない
   const soft = o => Object.assign({}, o, { drift: 6, alpha: .72 }), SOFT = { flows: WINDS.map(f => Object.assign(soft(f), { w: 2.6 })), names: WIND_NAMES.map(n => Object.assign(soft(n), { zoom: n.zoom || .3 })) };      // 「地図」のタブ用
+  /* 見どころの、アジアの季節風。[lon, lat, lon, lat] は夏（海から大陸へ）の向きで、冬は逆 */
+  const MONSOON = [[60, 5, 74, 17], [83, 6, 91, 20], [116, 7, 109, 21], [143, 18, 127, 32]];
+  function monsoon(s) {
+    map.setFlows(MONSOON.map(([a, b, c, d]) => ({ from: s > 0 ? [a, b] : [c, d], to: s > 0 ? [c, d] : [a, b], color: '#ffffff', w: 5 })));
+    map.setMotion([], [{ lon: 149, lat: 11, text: s > 0 ? '夏の季節風' : '冬の季節風', color: '#ffffff' }]); map.show('motion', true);
+  }
+  const windy = () => tour && tour.monsoon && $('[data-layer="belts"]').getAttribute('aria-pressed') !== 'true';
   function setLayer(name, on) {
     map.show(name, on);
     const b = $(`[data-layer="${name}"]`); b.setAttribute('aria-pressed', on);
-    if (name === 'belts') { $('#season').hidden = !on; map.setFlows(on ? SOFT.flows : []); map.setMotion([], on ? SOFT.names : []); map.show('motion', on); }      // 気圧帯には、風の矢印を細くうすく添える
+    if (name === 'belts') { $('#season').hidden = !on; map.setFlows(on ? SOFT.flows : []); map.setMotion([], on ? SOFT.names : []); map.show('motion', on); if (windy()) { $('#season').hidden = false; monsoon(map.season); } }      // 気圧帯には、風の矢印を細くうすく添える
   }
-  function setSeason(s) { map.setSeason(s); $$('#season button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.season === s)); }
+  function setSeason(s) { map.setSeason(s); if (windy()) monsoon(s); $$('#season button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.season === s)); }
   $('#layers').addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return;
     if (b.dataset.season) setSeason(+b.dataset.season); else setLayer(b.dataset.layer, b.getAttribute('aria-pressed') !== 'true');
@@ -70,6 +77,7 @@
   const REPS = ['シンガポール', 'リヤド', '東京', 'モスクワ', 'ウトキアグヴィク'].map(n => S.find(s => s.name === n));
   function stationsFor() {
     if (!sel.length) return REPS;
+    if (tour && tour.cards) return tour.cards.map(n => S.find(s => s.name === n));
     if (sel.length === 1) return S.filter(s => s.k === sel[0]);
     const n = sel.length > 3 ? 1 : 2;
     return sel.flatMap(c => S.filter(s => s.k === c).slice(0, n));
