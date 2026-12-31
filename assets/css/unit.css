@@ -137,6 +137,9 @@ button.tag { transition: box-shadow .15s; } button.tag:hover { box-shadow: 0 0 0
 .lk-l a::after { position: absolute; right: 16px; top: calc(50% - 4px); }
 .lk-l em { display: inline-block; margin-left: 8px; padding: 0 7px; border-radius: var(--r-s); background: var(--sel); color: var(--link); font-style: normal; font-size: 11.5px; line-height: 1.7; }
 .tour-b .lk { margin: 16px 0 0; padding-bottom: 0; } .tour-b .lk-l a { background: #fff; } .tour-b .lk-l a:hover { background: var(--fill); }
+/* 検索用の「なぜ？」のページへの入口（ページのいちばん下、出典の上） */
+.to-why { max-width: 560px; padding: 24px 20px 0; } .to-why h2 { margin-bottom: 9px; font-size: 15px; } .to-why .lk-l a { background: var(--paper); } .to-why .lk-l a:hover { background: var(--fill); }
+main:not(:has(> .view.on)) + .to-why { display: none; }      /* 地図などを読みこむ間は出さない。先に出ると、読みこみのあとで下へ飛ぶ */
 
 .ret { position: sticky; top: var(--bar); z-index: 20; display: flex; align-items: center; gap: 18px; min-height: 44px; padding: 0 8px 0 20px; background: rgba(232, 241, 252, .9); -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px); } .ret[hidden] { display: none; }
 .ret a { display: flex; align-items: center; gap: 4px; flex: none; padding: 6px 0; color: var(--link); font-size: 14px; font-weight: 600; line-height: 1.5; text-decoration: none; } .ret a:hover { text-decoration: underline; text-underline-offset: 3px; }
