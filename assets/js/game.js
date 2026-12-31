@@ -6,7 +6,8 @@
   'use strict';
   const { $, fmt, store } = window.CHIRI, D = window.GAME, ST = window.GAME_STATS;
   const stat = $('#stat'), back = $('#home'), cards = $('#cards'), act = $('#act');
-  const calm = matchMedia('(prefers-reduced-motion: reduce)');
+  const calm = matchMedia('(prefers-reduced-motion: reduce)'), S = window.SOUND;
+  if (S) { stat.insertAdjacentHTML('afterend', S.button()); stat.nextElementSibling.addEventListener('click', e => e.currentTarget.setAttribute('aria-pressed', S.toggle())); }
   const at = c => window.STATIONS.find(s => s.name === c.id), zero = v => String(v).replace(/\.0$/, ''), num = n => Math.round(n).toLocaleString();
 
   /* ==== 出題 ==== */
@@ -83,6 +84,35 @@
   const link = (c, x) => x.link || (D.kinds[x.k].link || '').replace('{k}', c.k);
   const card = (c, x, i, cls) => `<article class="gm-card ${cls || ''}" data-k="${x.k}"><h3><b>${i + 1}</b>${D.kinds[x.k].name}</h3>${body(c, x)}${G.done && link(c, x) ? `<a class="gm-more" href="${link(c, x)}" target="_blank" rel="noopener">単元でくわしく見る</a>` : ''}</article>`;
 
+  /* ==== まちがえた都市との見くらべ ====
+   * 雨温図のちがいがいちばん大きい所を1つだけ選び、1行の文と、しるしを付ける月（0〜11。[b の月, a の月]）にする。a が正解、b がまちがえた都市。文は値から作るので、都市を足しても書かなくてよい
+   *   1 南半球と北半球（どちらも、暑い月と寒い月の差が6℃以上のとき）
+   *   2 夏か冬の、気温か降水量。どちらとも言えないとき（1年じゅう暑い都市や、差が春か秋にいちばん大きいとき）は、気温はいちばん寒い月か暑い月、降水量は差がいちばん大きい月
+   *   3 どちらの差も小さければ、雨温図では見分けにくいと伝える */
+  function differ(a, b) {
+    const hotOf = s => s.t.indexOf(Math.max(...s.t)), coldOf = s => s.t.indexOf(Math.min(...s.t)), swing = s => s.t[hotOf(s)] - s.t[coldOf(s)], side = s => s.lat < 0 ? '南' : '北';
+    const deg = v => `${String(Math.round(v)).replace('-', '−')}℃`, mm = v => `${num(v)}mm`, mean = (L, M) => M.reduce((x, m) => x + L[m], 0) / M.length;
+    const real = Math.min(swing(a), swing(b)) >= 6;
+    if (real && side(a) !== side(b)) return { m: [hotOf(b), hotOf(a)], text: `${b.name}は${hotOf(b) + 1}月がいちばん暑い${side(b)}半球、${a.name}は${hotOf(a) + 1}月がいちばん暑い${side(a)}半球。` };
+    const S = side(a) === '北' ? [['夏', [5, 6, 7]], ['冬', [11, 0, 1]]] : [['夏', [11, 0, 1]], ['冬', [5, 6, 7]]], seasons = real && side(a) === side(b);
+    const root = s => s.p.map(Math.sqrt), T = a.t.map((t, m) => (b.t[m] - t) / 3), P = root(b).map((v, m) => (v - root(a)[m]) / 2), far = L => L.reduce((x, v, m) => Math.abs(v) > Math.abs(L[x]) ? m : x, 0);
+    const t = far(T), p = far(P), rain = Math.abs(P[p]) > Math.abs(T[t]), m = rain ? p : t, big = rain ? P : T, L = rain ? 'p' : 't', up = big[m] > 0;
+    if (Math.abs(big[m]) < 1.4) return { m: [-1, -1], text: `${b.name}と${a.name}は、雨温図がよく似ている。${a.country === b.country ? '国も同じなので、決め手で見分ける。' : 'ほかのカードで見分ける。'}` };
+    const at3 = seasons && S.find(([, M]) => M.includes(m) && (mean(b[L], M) > mean(a[L], M)) === up), f = rain ? mm : deg;
+    if (!rain && !at3) {
+      const [say, of] = Math.abs(b.t[coldOf(b)] - a.t[coldOf(a)]) >= Math.abs(b.t[hotOf(b)] - a.t[hotOf(a)]) ? ['寒い', coldOf] : ['暑い', hotOf];
+      return { m: [of(b), of(a)], text: `いちばん${say}月の平均気温は、${b.name}が${deg(b.t[of(b)])}、${a.name}が${deg(a.t[of(a)])}。` };
+    }
+    const what = rain ? `${at3 ? at3[0] : `${m + 1}月`}の降水量が${up ? '多い' : '少ない'}` : `${at3[0]}が${at3[0] === '夏' ? up ? '暑い' : 'すずしい' : up ? 'あたたかい' : '寒い'}`;
+    return { m: [m, m], text: `${b.name}は、${a.name}より${what}。${at3 ? `${m + 1}月は、` : ''}${b.name}が${f(b[L][m])}、${a.name}が${f(a[L][m])}。` };
+  }
+  /* まちがえた都市（左）と正解（右）の雨温図を並べる。月をくらべやすいように、目盛りをそろえる。
+   * まちがえたときは、決め手のカードがもう開いているので、決め手より上に置く（スマホで、グラフが下のボタンにかくれないように） */
+  function versus(a, b, name) {
+    const d = differ(a, b), pmax = Math.max(...a.p, ...b.p) > 400 ? 800 : 400, fig = (s, who, m) => `<figure><figcaption><small>${who}・${s.country}</small>${s.name}</figcaption>${window.climagraph(s, { w: 158, h: 144, pmax, marks: m < 0 ? [] : [m] })}</figure>`;
+    return `<p class="gm-tip"><b>ちがい</b>${d.text}</p><div class="gm-vs">${fig(b, name, d.m[0])}${fig(a, '正解', d.m[1])}</div>`;
+  }
+
   /* ==== 地図 ==== */
   const stage = $('#stage'); let goBtn = null;
   const map = new window.GeoMap(stage, { center: [150, 12], around: true, four: true, slop: 10, muted: '#5d7f8e', onMarker: id => aim(id), onPick: () => { const id = hit(...at0); if (id) aim(id); }, onPlace: () => { if (goBtn) beside(); } });
@@ -154,11 +184,11 @@
   }
   function open() {
     if (C) C.hush(); Object.assign(G, { n: G.day ? G.day.n : D.deal, guess: null, miss: null, done: false }); pins(cur().opts.map(s => [s, ME])); map.setFlows([]); map.view(null);
-    cards.className = 'gm-cards'; cards.innerHTML = cur().deck.slice(0, G.n).map((x, i) => card(cur().c, x, i, 'new')).join(''); rewind(); drawStat(); if (G.day && G.day.miss) fail(cur().opts.find(s => s.name === G.day.miss)); else drawAct(); toTop();
+    cards.className = 'gm-cards'; cards.innerHTML = cur().deck.slice(0, G.n).map((x, i) => card(cur().c, x, i, 'new')).join(''); rewind(); drawStat(); if (G.day && G.day.miss) fail(cur().opts.find(s => s.name === G.day.miss)); else drawAct(); toTop(); if (S) S.cards(G.n);
   }
   function draw() {
     if (G.done || G.miss || G.n >= LAST) return;
-    cards.insertAdjacentHTML('beforeend', card(cur().c, cur().deck[G.n], G.n, 'new')); G.n++; keep({ n: G.n }); drawAct(); show(cards.lastElementChild);
+    cards.insertAdjacentHTML('beforeend', card(cur().c, cur().deck[G.n], G.n, 'new')); G.n++; keep({ n: G.n }); drawAct(); show(cards.lastElementChild); if (S) S.cards(1);
   }
   /* 残りのカードを全部開いて、その1枚目が見えるようにする */
   function openRest() {
@@ -185,15 +215,15 @@
     if (!G.guess || G.done) return;
     const { c, deck } = cur(), s = at(c), g = G.guess, hit = g === s;
     if (!hit && !G.miss) { fail(g); return; }
-    const bad = [G.miss, hit ? null : g].filter(Boolean), pt = !hit ? 0 : G.miss ? D.again : full(G.n), who = q => `${q.name}（${q.country}）`; G.done = true; G.res.push({ c, pt, hit, n: G.n, miss: bad.length }); if (G.day) keep({ res: [...G.day.res, [pt, G.n, bad.length]], n: D.deal, miss: '' });
+    const bad = [G.miss, hit ? null : g].filter(Boolean), pt = !hit ? 0 : G.miss ? D.again : full(G.n); G.done = true; G.res.push({ c, pt, hit, n: G.n, miss: bad.length }); if (G.day) keep({ res: [...G.day.res, [pt, G.n, bad.length]], n: D.deal, miss: '' });
     const all = deck.slice(0, LAST - 1).map((x, i) => card(c, x, i)), rest = all.slice(G.n), old = all.slice(0, G.n);      // まだ見ていないカードを先に。5枚目は決め手として上に出すので、並べない
     pins([[s, GOAL], ...bad.map((q, i) => [q, ME, `${i + 1}回目：${q.name}`])]); mark(s.name, 'goal'); map.setFlows(bad.map(q => line([q.lon, q.lat], [s.lon, s.lat]))); frame([s, ...bad]);
     const tip = point(c), sure = G.miss ? '2回目で正解' : `カード${G.n}枚`;
     cards.innerHTML = `<section class="gm-res"><h2>${c.id}<small>${c.land}</small></h2><p class="gm-pt${hit ? ' win' : ''}"><strong class="${hit ? 'o' : 'x'}">${hit ? '正解' : '不正解'}</strong><b id="pt">${num(pt)}</b>点${hit ? `<small>${sure}</small>` : ''}</p>
-        <p class="gm-tip"><b>決め手</b>${tip.text}</p>${bad.length ? `<p class="gm-km">${hit ? '1回目' : 'あなた'}の答えは${bad.map(who).join('と')}</p>` : ''}<p>${fmt(c.why.replace(/気候\]\]/, `$&（${s.k}）`)).replace(/class="key"/g, 'class="gm-key"')}</p>${tip.link ? `<a class="gm-more" href="${tip.link}" target="_blank" rel="noopener">決め手を単元でくわしく見る</a>` : ''}</section>`
+        ${bad.map((q, i) => versus(s, q, `${i + 1}回目`)).join('')}<p class="gm-tip"><b>決め手</b>${tip.text}</p><p>${fmt(c.why.replace(/気候\]\]/, `$&（${s.k}）`)).replace(/class="key"/g, 'class="gm-key"')}</p>${tip.link ? `<a class="gm-more" href="${tip.link}" target="_blank" rel="noopener">決め手を単元でくわしく見る</a>` : ''}</section>`
       + (rest.length ? `<p class="gm-rest">引かなかったカード</p>${rest.join('')}<p class="gm-rest">引いたカード</p>` : '') + old.join('');
     cards.className = 'gm-cards done'; rewind(); drawStat(); drawAct(); toTop(); count($('#pt'), pt);
-    if (hit && C && !calm.matches && !document.hidden) C.city(stage, map.markers[0].el, { name: s.name, pt, max: D.max[0], n: G.n, miss: bad.length });      // 正解の演出。まちがいのときは静かなまま
+    if (hit && C && !document.hidden) C.city(stage, map.markers[0].el, { name: s.name, pt, max: D.max[0], n: G.n, miss: bad.length }, calm.matches);      // 正解の演出。まちがいのときは静かなまま
   }
   function count(el, to) {
     if (calm.matches || document.hidden) return; const t0 = performance.now();
@@ -208,35 +238,37 @@
     cards.className = 'gm-cards end'; cards.innerHTML = `<section class="gm-res">${G.day && window.RANK ? '<div class="gm-place" id="place" role="status"></div>' : party && !G.day ? '<div class="gm-place g-only" id="cheer" role="status"><h3>結果</h3></div>' : ''}${party && !G.day ? '' : `<h2>${G.day ? `今日の5都市<small>${dateOf(G.day.day)}</small>` : '結果'}</h2>${C && !G.day ? '<p class="gm-cheer" id="cheer" role="status"></p>' : ''}`}<p class="gm-pt"><b id="pt">${num(sum)}</b>点<small>${num(D.max[0] * D.per)}点満点</small></p><p class="gm-km"><b>${G.res.filter(r => r.hit).length} / ${D.per}都市 正解</b>${G.day ? '次は午前0時から' : up ? was ? `最高記録。前の記録は${num(was)}点` : '最初の記録' : was ? `これまでの最高は${num(was)}点` : ''}</p>
       <ul class="gm-list">${G.res.map(r => `<li><span><b>${r.c.id}</b><small>${!r.hit ? '不正解' : r.miss ? '2回目で正解' : `<span>正解</span><span>カード${r.n}枚</span>`}</small></span><i style="--v:${r.pt / D.max[0]}"></i><b>${num(r.pt)}</b><p>${point(r.c).text}</p></li>`).join('')}</ul></section>`;
     rewind(); drawStat(); drawAct(); toTop(); count($('#pt'), sum); if (G.day) place(); else if (C) { const el = $('#cheer'); if (party) C.dress(el); C.done(el, G.res, up && was > 0, calm.matches || document.hidden); }
+    if (S && !G.day && sum && !document.hidden) S.total(calm.matches ? { ticks: [], slam: .02, part: sum / D.max[0] / D.per, pops: [] } : { ticks: [.03, .07, .11, .16, .22, .29, .37, .47, .58], slam: .7, part: sum / D.max[0] / D.per, pops: [] });      // 0.7秒は、点を数え上げる時間（count）
   }
-  /* 今日の順位。点数を1回だけ送ってから数える。開き直すたびに、今の順位に変わる。人数は、遊んだ人が D.crowd になった日だけ出す。
+  /* 人数と順位。点数を1回だけ送ってから数える。開き直すたびに、今の順位に変わる。人数は、少ない日も1人目から出す。
    * 数えている間は数字が回り、だんだんおそくなって、自分の順位で止まる。動きをへらす設定のときは、回さずに出す */
-  const wait = ms => new Promise(r => setTimeout(r, ms)), many = r => r.all >= D.crowd;      // many は、人数も出すか
+  const wait = ms => new Promise(r => setTimeout(r, ms));
   async function place() {
     const g = G, d = g.day, el = $('#place'), pt = total(); if (!el) return;
-    el.className = 'gm-place'; if (C) C.dress(el); el.innerHTML = '<h3>今日の順位</h3><p aria-hidden="true"><b>–</b><small>位</small></p>';
-    const p = el.querySelector('p'), me = p.querySelector('b'), still = calm.matches || document.hidden, t0 = performance.now(), any = (max, not) => { let v; do v = 1 + Math.random() * max | 0; while (v === not); return num(v); };
-    const roll = still ? 0 : setInterval(() => { me.textContent = any(99); }, 55);
+    el.className = 'gm-place'; if (C) C.dress(el); el.innerHTML = '<h3>今日の順位</h3><p aria-hidden="true"><b>–</b><small>位</small><span>/</span><i>–</i><small>人</small></p>';
+    const me = el.querySelector('b'), all = el.querySelector('i'), still = calm.matches || document.hidden, t0 = performance.now(), any = (max, not) => { let v; do v = 1 + Math.random() * max | 0; while (v === not); return num(v); };
+    let turn = 0; const roll = still ? 0 : setInterval(() => { me.textContent = any(99); all.textContent = any(99); if (S && el.isConnected && turn++ % 2 === 0) S.tick(0); }, 55), slow = [60, 70, 85, 105, 135, 180, 250, 340];
     try {
       if (!d.saved) { await window.RANK.send(d.day, d.id, pt); if (G === g) keep({ saved: true }); else d.saved = true; }
       const r = g.rank = await window.RANK.place(d.day, pt); if (!still) await wait(Math.max(0, 700 - (performance.now() - t0))); clearInterval(roll); if (!el.isConnected) return;
-      if (many(r)) { p.insertAdjacentHTML('beforeend', `<span>/</span><i>${num(r.all)}</i><small>人</small>`); el.classList.toggle('long', (num(r.n) + num(r.all)).length > 6); } else el.classList.add('solo');
-      if (!still) for (const ms of [60, 70, 85, 105, 135, 180, 250, 340]) { me.textContent = any(Math.max(9, r.all), r.n); await wait(ms); }
+      all.textContent = num(r.all); el.classList.toggle('long', (num(r.n) + num(r.all)).length > 6);
+      if (!still) for (const [i, ms] of slow.entries()) { me.textContent = any(Math.max(9, r.all), r.n); if (S && el.isConnected) S.tick((i + 1) / slow.length); await wait(ms); }
       if (!el.isConnected) return; me.textContent = num(r.n); el.classList.add('on', 'n' + Math.min(4, r.n));
-      p.removeAttribute('aria-hidden');
-      if (C) C.rank(el, me, r, G.res, still);
+      el.querySelector('p').removeAttribute('aria-hidden');
+      if (C) C.rank(el, me, r, G.res, still); if (S && pt && !document.hidden) S.land(r.n === 1 ? 1 : r.n < 4 ? .8 : .5);
     } catch (e) { clearInterval(roll); if (el.isConnected) el.innerHTML = '<h3>順位を読みこめなかった</h3><button type="button" class="btn" data-do="place">もう一度</button>'; }
   }
   cards.addEventListener('click', e => { if (e.target.closest('[data-do=place]')) place(); });
   const dateOf = day => { const d = new Date(day * 864e5); return `${d.getUTCMonth() + 1}月${d.getUTCDate()}日`; };
   /* 答えの都市名は入れない */
   function share() {
-    const r = G.rank; window.CHIRI.share(act.querySelector('[data-do=share]'), `ドパ地理　今日の5都市　${dateOf(G.day.day)}\n${G.res.map(x => !x.hit ? '🟥' : x.miss ? '🟨' : '🟩').join('')}　${num(total())}点${r ? `\n今日の順位　${num(r.n)}位${many(r) ? ` / ${num(r.all)}人` : ''}` : ''}`);
+    const r = G.rank; window.CHIRI.share(act.querySelector('[data-do=share]'), `ドパ地理　今日の5都市　${dateOf(G.day.day)}\n${G.res.map(x => !x.hit ? '🟥' : x.miss ? '🟨' : '🟩').join('')}　${num(total())}点${r ? `\n今日の順位　${num(r.n)}位 / ${num(r.all)}人` : ''}`);
   }
 
   /* ==== 上の段と、下のボタン ==== */
   function drawStat() {
     if (back) back.hidden = !G; askQuit(false);
+    document.body.classList.toggle('gm-play', !!G && !G.over);      // 遊んでいる間だけ、スマホで上のメニューと地図のボタンをたたむ（game.css）
     stat.innerHTML = !G ? '<span>雨温図から、世界の都市をあてるゲーム</span>' : `<span class="gm-dots" role="img" aria-label="${D.per}都市中${Math.min(D.per, G.i + 1)}都市目">${G.list.map((_, i) => `<i class="${G.res[i] ? 'on' : i === G.i ? 'now' : ''}"></i>`).join('')}</span><span>${G.over ? 'おわり' : `${G.i + 1} / ${D.per}都市目`}</span><span>合計 <b>${num(total())}</b>点</span>`;
   }
   function drawAct() {
@@ -259,7 +291,7 @@
     <dl><dt>わからなければ</dt><dd>カードをあと${LAST - D.deal}枚まで引ける。引くほど、強いヒントになる。</dd>
     <dt>わかったら</dt><dd>地図の都市を押して選び、「この都市で答える」を押す。まちがえると、残りのカードが全部開いて、もう1回だけ選べる。</dd>
     <dt>得点</dt><dd>1回目で正解なら${num(D.max[0])}点。カードを引くと、${D.max.slice(1).map(num).join('点、')}点に下がる。2回目で正解なら${num(D.again)}点。</dd>
-    <dt>今日の5都市</dt><dd>全員が同じ問題を、1日1回だけ解く。${window.RANK ? '自分の順位が出る。送るのは点数だけで、名前は送らない。' : ''}</dd></dl>${best() ? `<p class="gm-km">これまでの最高は${num(best())}点</p>` : ''}</section>`;
+    <dt>今日の5都市</dt><dd>全員が同じ問題を、1日1回だけ解く。${window.RANK ? '遊んだ人数と順位が出る。送るのは点数だけで、名前は送らない。' : ''}</dd></dl>${best() ? `<p class="gm-km">これまでの最高は${num(best())}点</p>` : ''}</section>`;
     rewind(); drawStat(); drawAct(); toTop();
   }
   /* 上の段の「トップ」。今日の5都市は続きから始められるが、練習は途中の点が消えるので、進んでいたら、ボタンのすぐ下で先にたしかめる。

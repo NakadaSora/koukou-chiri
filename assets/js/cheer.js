@@ -36,7 +36,8 @@
     cTop: ['{枚}枚で見抜いた。', '満点の正解。', 'これ以上ない正解。', '{市}を見抜いた。', '文句なしの満点。'],
     cHit: ['1回で決めた。', 'みごとな読み。', '{市}を見抜いた。', '手がかりがつながった。'],
     cBack: ['2回目で決めた。', '立て直した。', '粘りの正解。', '{市}にたどり着いた。'],
-    run: ['その調子。', 'いい流れ。', '波に乗った。', '絶好調。', '勢いがついてきた。', 'ゾーンに入った。', '強すぎる。', '手がつけられない。', 'ついに二桁。', '止まらない。', '圧巻。', '敵なし。', '異次元。', '伝説。', '無敵。']      // 2問、3問、…、16問から
+    run: ['その調子。', 'いい流れ。', '波に乗った。', '絶好調。', '勢いがついてきた。', 'ゾーンに入った。', '強すぎる。', '手がつけられない。', 'ついに二桁。', '止まらない。', '圧巻。', '敵なし。', '異次元。', '伝説。', '無敵。'],      // 2問、3問、…、16問から
+    back: ['リベンジ成功', '前に間違えた問題が解けた。']      // 前に間違えた問題に正解したとき。1つ目は1問目の帯の大きい字、2つ目は帯の下の文
   };
   const GAL_SAY = {
     first: ['一番のり♡ さすがすぎ', 'きょうの1人目♡ はやっ', 'トップバッター♡ えらすぎ', 'まだだれもいない♡ ひとりじめ'],
@@ -62,7 +63,8 @@
     cTop: ['カード{枚}まい♡ えぐい', 'はやすぎ♡ まぢ天才', '{市}♡ よゆーじゃん', 'さいきょー♡ すきがない', 'もう地理の先生♡'],
     cHit: ['一発♡ つよすぎ', 'センス♡ ありすぎ', '{市}♡ 見えてた', 'アガる♡ そのままいこ'],
     cBack: ['とりかえした♡ えらい', 'ねばった♡ えらすぎ', '{市}♡ とうちゃく', 'ラストで♡ きめた'],
-    run: ['いいかんじ♡', 'のってきた♡', 'アガる♡', 'ノリにのってる♡', 'やばいって♡', 'えぐい♡', 'つよすぎ♡', 'とまらない♡', 'まぢ天才♡', 'カリスマ♡', 'レジェンド♡', 'てっぺん♡', 'さいきょー♡', 'でんせつ♡', 'もう先生♡ やって']
+    run: ['いいかんじ♡', 'のってきた♡', 'アガる♡', 'ノリにのってる♡', 'やばいって♡', 'えぐい♡', 'つよすぎ♡', 'とまらない♡', 'まぢ天才♡', 'カリスマ♡', 'レジェンド♡', 'てっぺん♡', 'さいきょー♡', 'でんせつ♡', 'もう先生♡ やって'],
+    back: ['リベンジ♡', '前のまちがい♡ とりかえした']
   };
   const TALK = GAL ? GAL_SAY : SAY;
 
@@ -147,10 +149,74 @@
     }; requestAnimationFrame(step); setTimeout(() => c.remove(), M.sec * 1000 + 1600);
   }
 
-  /* 連続正解の帯の色。2問、3問、…、15問から */
+  /* 画面のゆれ。els をまとめて、a の幅（ピクセル）でゆらす。都市あてゲームの正解と、クイズの正解で同じゆれ方にする */
+  const quake = (els, a, ms) => els.forEach(e => e && e.animate([0, a, -a, a * .6, -a * .6, 0].map(v => ({ transform: `translate(${v}px, ${-v / 2}px)` })), ms || 340));
+
+  /* 点でかいた世界地図。tools/build_dots.js で作った。100列37行で、陸の所だけ。もどり値は、まん中を0とした [横, 縦]（横の幅が1） */
+  const DOTS = '4AAAYD8AAAAACYAP/AAAEZ//GAAAB+1Af4AP4O////7j//R0g/OA3f/////9P///njgAO//////zg///wQGAIJ/////ggAA//h4AAwf////8CAAA//vwABf/////4AAAB///gAD//////gAAAD//xAANcd///8gAAAP/+AADQv3///EAAAA//wAABg////0gAAAD/+AAA/I////IAAAAD/wAAH/////8AAAAAP1AAA///v//wAAAAAOAAAD///j78AAAAAAYIAAP/+8HHAAAAAAA8IAB///AYOAAAAAAAYAAD//yBgYgAAAAAAgAAH//wCACAAAAAAAfAAAf/AAYgAAAAAAB/AAB/wAAmAAAAAAAP8AAH+AABd8gAAAAA/+AAP4AACAYAAAAAD/+AA/wAAAAAAAAAAH/wAD/AAAAwAAAAAAf+AAP5AAAP4AAAAAAf4AA/MAAB/wAAAAAB/gAD8AAAP/gAAAAAH4AAHgAAA/+AAAAAAfgAAcAAAD34AAAAAD8AAAAAAAAHAAAAAAPAAAAAAAAAABAAAAA4AAAAAAAAAAAAAAADAAAAAAAAAABAAAAAcAAAAAAAAAAAAAAAAgAAAAAAAAAAAAAAACAA';
+  let land = null;
+  const world = () => land || (land = [...DOTS].flatMap((ch, i) => { const v = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/'.indexOf(ch); return [0, 1, 2, 3, 4, 5].filter(b => v >> 5 - b & 1).map(b => { const k = i * 6 + b; return [(k % 100 + .5) / 100 - .5, ((k / 100 | 0) - 16) / 100]; }); }));
+
+  /* クイズの光。暗くした画面の上の、1枚の紙にかく。世界地図の点に明かりがつき、光がはじけ、波が広がる。色は c と白だけにする
+   * box 暗くした面 / to 数字（地図のまん中になる） / c 色 / rest 明かりがついたあとの明るさ / gold 金色の粉をまいて、地図をまたたかせる / plan いつ、どこで光るか。画面の大きさがわかってから呼ぶ。もどり値は
+   *   on(X, Y, u) 点に明かりがつく秒。つかない点は Infinity / dust 粉が出はじめる秒
+   *   F はじける光 [横, 縦, 出る秒, 数, 飛ぶ長さ, 1なら画面のスクロールについて動く] / V 広がる波 [横, 縦, 出る秒, 速さ, 太さ, 色, 同じ] / G ぼうっとした光 [横, 縦, 出る秒, 大きさ, 同じ] */
+  const HIT = .26, side = t => Math.max(0, Math.floor(t * 5.2) - 1);      // side は、まわりではじける光の数
+  function shine(box, to, c, rest, gold, plan) {
+    const cv = document.createElement('canvas'), W = box.clientWidth, H = box.clientHeight, k = Math.min(W > 800 ? 1.25 : 2, devicePixelRatio || 1), q = cv.getContext('2d'), b = to.getBoundingClientRect(), o = box.getBoundingClientRect();
+    cv.width = W * k; cv.height = H * k; q.scale(k, k); box.prepend(cv);
+    const cx = W / 2, cy = b.top - o.top + b.height / 2, wide = Math.min(1080, W * 1.04), r = wide / 100 * .3, sy = scrollY;
+    const { on, F, V, G, dust = 0 } = plan({ W, H, cx, cy, ox: o.left, oy: o.top, far: Math.min(300, W * .5) }), P = world().map(([u, v]) => { const X = cx + u * wide, Y = cy + v * wide; return { X, Y, on: on(X, Y, u + .5), ph: R() * 6.3, big: R() < .16 }; });
+    const L = F.flatMap(([X, Y, w, n, d, tap]) => Array.from({ length: n }, (_, i) => { const a = (i + R()) / n * 6.283, z = d * (.3 + R() ** 1.6 * .9); return { X, Y, w, u: Math.cos(a) * z, v: Math.sin(a) * z, z: .8 + R() * 1.7, l: .45 + R() * .5, c: R() < .3 ? '#fff' : c, tap }; }));
+    const D = gold ? Array.from({ length: 46 }, () => ({ X: R() * W, Y: H * (.1 + R() * .95), v: 20 + R() * 46, z: .7 + R() * 1.5, ph: R() * 6.3 })) : [], halo = document.createElement('canvas'), h = halo.getContext('2d'); halo.width = halo.height = 48; const g = h.createRadialGradient(24, 24, 0, 24, 24, 24); g.addColorStop(0, c); g.addColorStop(.3, c + '66'); g.addColorStop(1, c + '00'); h.fillStyle = g; h.fillRect(0, 0, 48, 48);
+    const ease = (s, e) => 1 - Math.exp(-e * s), t0 = performance.now();
+    const step = now => {
+      const s = Math.max(0, now - t0) / 1000, dy = sy - scrollY; if (!cv.isConnected) return; q.clearRect(0, 0, W, H); q.globalCompositeOperation = 'lighter'; q.lineCap = 'round';
+      /* 世界地図。明るさを10段に分けて、段ごとにまとめてかく */
+      const B = Array.from({ length: 11 }, () => []); P.forEach(p => { const e = s - p.on, f = e < 0 ? .09 : rest * (1 - Math.exp(-9 * e)) * (gold ? .8 + .2 * Math.sin(s * 5 + p.ph) : 1) + Math.exp(-6 * e); B[Math.min(10, Math.ceil(f * 10))].push(p, e < 0 ? 1 : 1 + 1.1 * Math.exp(-8 * e)); if (gold && p.big && e > 0) { q.globalAlpha = .55 * Math.min(1, e * 4); const z = r * 9; q.drawImage(halo, p.X - z / 2, p.Y - z / 2, z, z); } });
+      q.fillStyle = c; B.forEach((A, i) => { if (!A.length) return; q.globalAlpha = i / 10; q.beginPath(); for (let j = 0; j < A.length; j += 2) { const p = A[j], z = r * A[j + 1]; q.moveTo(p.X + z, p.Y); q.arc(p.X, p.Y, z, 0, 6.3); } q.fill(); });
+      /* 波。押した所と、数字の所から */
+      V.forEach(([X, Y, w, v, z, col, tap]) => { const e = s - w, f = e / .5; if (f <= 0 || f >= 1) return; q.globalAlpha = (1 - f) ** 1.5; q.lineWidth = z; q.strokeStyle = col; q.beginPath(); q.arc(X, Y + (tap ? dy : 0), 14 + v * e, 0, 6.3); q.stroke(); });
+      G.forEach(([X, Y, w, z, tap]) => { const e = (s - w) / .42; if (e <= 0 || e >= 1) return; q.globalAlpha = (1 - e) ** 2 * .9; const d = z * (.55 + e * .6); q.drawImage(halo, X - d / 2, Y - d / 2 + (tap ? dy : 0), d, d); });
+      L.forEach(p => { const e = s - p.w; if (e <= 0 || e >= p.l) return; const a = ease(e, 6.5), z = ease(Math.max(0, e - .045), 6.5), Y = p.Y + (p.tap ? dy : 0); q.globalAlpha = (1 - e / p.l) ** 1.2; q.lineWidth = p.z; q.strokeStyle = p.c; q.beginPath(); q.moveTo(p.X + p.u * z, Y + p.v * z + 70 * e * e); q.lineTo(p.X + p.u * a, Y + p.v * a + 78 * e * e); q.stroke(); });
+      q.fillStyle = '#fff'; if (s > dust) D.forEach(p => { q.globalAlpha = Math.min(1, (s - dust) * 2) * (.35 + .65 * Math.abs(Math.sin(s * 3 + p.ph))); const z = p.z * 5; q.drawImage(halo, p.X - z, p.Y - p.v * s - z, z * 2, z * 2); q.beginPath(); q.arc(p.X, p.Y - p.v * s, p.z * .7, 0, 6.3); q.fill(); });
+      requestAnimationFrame(step);
+    }; requestAnimationFrame(step);
+  }
+  /* 結果の面のうしろに置く、動かない地図。正解した割合（part）だけ明かりがついている */
+  function globe(el, part, c) {
+    const cv = document.createElement('canvas'), q = cv.getContext('2d'), w = 900, h = 420; cv.width = w; cv.height = h; cv.className = 'gm-globe'; q.fillStyle = c;
+    world().forEach(([u, v]) => { q.globalAlpha = u + .5 < part ? .34 : .08; q.beginPath(); q.arc(w / 2 + u * w, h / 2 + v * w, 2.7, 0, 6.3); q.fill(); }); el.prepend(cv);
+  }
+  /* 正解の光。押した所（x, y）から光の波が広がり、波が通った所から世界地図に明かりがつく。波が数字に届いたとき（HIT 秒）に、数字の所からも光がはじける。t 強さ（0〜1）。続くほど、まわりでも開く */
+  const right = (x0, y0, c, t) => ({ W, H, cx, cy, ox, oy, far }) => {
+    const x = x0 - ox, y = y0 - oy, v = Math.max(900, Math.hypot(cx - x, cy - y) / HIT), many = n => n * (.45 + t) | 0;
+    return {
+      on: (X, Y) => Math.max(0, Math.hypot(X - x, Y - y) - 14) / v,
+      F: [[x, y, 0, many(46), far * .62, 1], [cx, cy, HIT, many(64), far * (.7 + t * .5)], ...Array.from({ length: side(t) }, (_, i) => [W * (i % 2 ? .1 + R() * .22 : .68 + R() * .22), cy + (R() - .35) * H * .34, HIT + .16 + i * .13, 34, far * .55])],
+      V: [[x, y, 0, v, 2.5, c, 1], [x, y, .05, v * .55, 1.5, '#fff', 1], [cx, cy, HIT, 620, 2 + t * 3, c]], G: [[x, y, 0, 190, 1], [cx, cy, HIT, 300 + t * 200]]
+    };
+  };
+  /* 結果の光。数え上げ（cnt 秒）のあいだに、正解した割合（part）だけ、西から東へ明かりがともる。決まる瞬間（slam 秒）に、数字の所からはじける。pops は、そのあとまわりで開く時間 */
+  const total = (c, part, cnt, slam, pops) => ({ W, H, cx, cy, far }) => ({
+    on: (X, Y, u) => { const o = u * .88 + R() * .12; return o < part || part === 1 ? cnt * Math.min(1, o / part) ** .75 : Infinity; }, dust: slam,
+    F: [[cx, cy, slam, 50 + part * 90 | 0, far * (.8 + part * .5)], ...pops.map((w, i) => [W * (i % 2 ? .06 + R() * .34 : .6 + R() * .34), H * (part === 1 ? .08 + (i * .37 + R() * .2) % .84 : .1 + R() * .55), w, 44, far * (part === 1 ? .5 + R() * .5 : .45 + R() * .3)])],
+    V: [[cx, cy, slam, 900, 3 + part * 3, c], [cx, cy, slam + .09, 520, 1.5, '#fff'], ...(part === 1 ? [[cx, cy, slam + .5, 700, 3, c], [cx, cy, slam + 1, 700, 3, c]] : [])], G: [[cx, cy, slam, 380 + part * 260]]
+  });
+  /* 数字を、もどる所（to）へ吸いこませる。着いたら done */
+  function home(ttl, to, done) {
+    const a = ttl.getBoundingClientRect(), b = to && to.getBoundingClientRect(), go = b && b.bottom > 0 && b.top < innerHeight, m = ttl.animate([{ transform: 'none', opacity: 1 }, { opacity: 1, offset: .75 }, { transform: go ? `translate(${b.left + b.width / 2 - a.left - a.width / 2}px, ${b.top + b.height / 2 - a.top - a.height / 2}px) scale(${Math.max(.1, b.width / a.width)})` : 'translateY(-60px)', opacity: 0 }], { duration: 300, easing: 'cubic-bezier(.6, 0, .85, .5)', fill: 'forwards' });
+    if (go) m.onfinish = done;
+  }
+  const bump = (e, k) => e.animate([{ transform: `scale(${k})` }, { transform: 'scale(.94)', offset: .55 }, { transform: 'none' }], { duration: 320, easing: 'ease-out' });
+  /* 金色の回かどうか。いつ来るかわからないのが楽しいので、くじで決める。前の金色から3問目までは出ず、だんだん出やすくなり、10問目には必ず出る（数えるのは正解だけ）。10問連続と15問連続は、かならず金色 */
+  let since = 0;
+  const lucky = n => { since++; if (n !== 10 && n !== 15 && (since < 3 || (since < 10 && R() > .1 + (since - 3) * .05))) return false; since = 0; return true; };
+
+  /* クイズの正解の色。1〜2問、3問、…、15問から */
   const RUN = ['#c6ff4a', '#7dff9a', '#5ff0d0', '#5fe3ff', '#6fc4ff', '#8fa8ff', '#b9a0ff', '#e58bff', '#ff8fd0', '#ff7f9c', '#ff9a5c', '#ffb84a', '#ffd35c', '#ffe45c'];
 
-  let later = 0;      // 都市の正解の光を片づける予約
+  const later = [], wait = (ms, f) => { later.push(setTimeout(f, ms)); };      // 時間をずらして出す演出の予約。hush で取り消す
 
   /* ==== 結果に出す ==== */
   const LOOK = GAL ? ['leo', 'night', 'cho', 'hana', 'check', 'yume'] : ['ray', 'ring', 'beam'], HUE = ['', 'h2', 'h3'], LAND = ['land', 'drop', 'spin', 'jelly'];
@@ -165,41 +231,65 @@
     },
     /* ドパ地理模試の点が決まったとき。from は数字 */
     exam(el, from, x, still) { this.face(el, from, mark(x), x.p === x.full, x.top || x.up, still, true); },
-    /* 単元のクイズの結果が決まったとき。from は数字、x.send は「結果を送る」を出すか */
-    quiz(el, from, x, still) { this.face(el, from, pick('say', TALK[quizTone(x)], 9), x.end && x.hit === x.n, x.rec, still, x.send); },
+    /* 単元のクイズの結果。画面いっぱいの暗い海の上で、正解の数を数え上げ、正解した分だけ世界地図に明かりがともる。ひと呼吸おいて、数字が決まり、画面がゆれる。全問正解は金色で、花火のように光がつづく。さいごに、数字が結果の面へもどる
+     * 結果の面（el）は、はじめから、できあがった形で下に出しておく。押すと、とちゅうで終わらせられる。下のボタンを、見えないまま押してしまわないように、この演出だけは押すのを受けとめる
+     * num は面の中の数字、x.send は「結果を送る」を出すか、still は動かさずに出すとき、calm はそのうち音だけ鳴らすとき */
+    quiz(el, num, x, still, calm) {
+      this.hush(); const word = pick('say', TALK[quizTone(x)], 9), part = x.hit / x.n, all = x.end && part === 1, c = all ? '#ffd35c' : GAL ? '#ff5fb0' : part > .7 ? '#c6ff4a' : part > .4 ? '#5fe3ff' : '#ff9acb';
+      if (GAL) this.dress(el); else { el.classList.add('globe'); el.style.setProperty('--c', c); globe(el, part, c); } this.face(el, num, word, all, x.rec, true, x.send);
+      const cnt = .45 + Math.min(x.hit, 20) * .065, slam = cnt + .24, end = slam + 1 + part * .5 + (all ? 1.3 : 0), pops = Array.from({ length: all ? 24 : Math.floor(part * 7) }, (_, i) => slam + .18 + i * (all ? .08 : .12)), tick = i => cnt * (i / x.hit) ** .75;
+      if (!x.hit || (still && !calm)) return; if (window.SOUND) window.SOUND.total({ ticks: calm ? [] : Array.from({ length: x.hit }, (_, i) => tick(i + 1)), slam: calm ? .02 : slam, end: calm ? 0 : end, part, all, pops: calm ? [] : pops.filter((p, i) => !all || i % 2 === 0) }); if (still) return;
+      const st = document.createElement('div'); st.className = 'q-lit fin' + (all ? ' gold' : ''); st.setAttribute('aria-hidden', 'true'); Object.entries({ '--t': part.toFixed(3), '--sec': end + 's', '--hit': slam + 's', '--c': c, '--x': '50%', '--y': '40%' }).forEach(([k, v]) => st.style.setProperty(k, v));
+      st.innerHTML = `<div><b>0</b><span>/ ${x.n}問正解</span><small>${lines(word)}</small></div>`; document.body.append(st);
+      const ttl = st.firstChild, b = $('b', ttl), parts = [$('.top'), st]; b.style.minWidth = `${String(x.hit).length * .62}em`; shine(st, b, c, all ? .85 : .55, all, total(c, part, cnt, slam, pops));
+      for (let i = 1; i <= x.hit; i++) wait(tick(i) * 1000, () => { b.textContent = i; b.animate([{ transform: 'scale(1.09)' }, { transform: 'none' }], 90); });
+      wait(slam * 1000 - 60, () => { b.classList.add('done'); b.animate([{ transform: 'scale(2.2)', opacity: .2 }, { transform: 'scale(.86)', opacity: 1, offset: .2 }, { transform: 'scale(1.12)', offset: .46 }, { transform: 'scale(.985)', offset: .72 }, { transform: 'none' }], { duration: 560, easing: 'cubic-bezier(.2, .8, .3, 1)' }); });
+      wait(slam * 1000 + 40, () => { quake(parts, 6 + part * 8, 400); if (GAL) pop(b, 60 + part * 80 | 0, 'burst', el.dataset.look, true); }); if (all) [.5, 1].forEach(w => wait((slam + w) * 1000, () => quake(parts, 6, 300)));
+      wait(end * 1000, () => home(ttl, num, () => bump(num, 1.25))); wait(end * 1000 + 480, () => st.remove());
+      const t0 = performance.now(), quit = () => { if (performance.now() - t0 < 400) return; later.splice(0).forEach(clearTimeout); if (window.SOUND) window.SOUND.stop(); st.animate([{ opacity: 1 }, { opacity: 0 }], 160).onfinish = () => this.hush(); }; st.addEventListener('click', quit); addEventListener('hashchange', () => this.hush(), { once: true });
+    },
     /* send なら、ひとことの下に「結果を送る」を出す。それまでの場所は、cheer.css の to-send と exam.css の余白で空けておく。押したときの動きは quiz.js と exam.js */
     face(el, from, word, all, up, still, send) {
       el.classList.add('on', pick('land', LAND, 2)); if (all) el.classList.add('n1');
       el.insertAdjacentHTML('beforeend', GAL ? `<p class="g-say">${lines(word)}</p>${all ? CROWN : ''}${TWINKLE}` : `<p class="gm-say">${lines(word)}</p>`); if (send) el.insertAdjacentHTML('beforeend', '<button type="button" class="btn send" data-share>結果を送る</button>');
       if (!still) pop(from, all ? 150 : up ? 110 : 80, pick('move', Object.keys(MOVE), 3), GAL ? el.dataset.look : 'paper');
     },
-    /* 単元のクイズの連続正解。2問目から正解するたびに、画面を横ぎる帯を短く出す。続くほど、帯・数字・光・紙ふぶきがふえ、15問でいちばん派手になる。
-     * 押すじゃまはしない。読み上げには、クイズの「◯問連続」の文字を使う。low は、次の問題がもう出ているとき（用語を書く）。問題をかくさないように、下に出す */
-    run(n, low) {
-      this.hush(); if (n < 2) return; const t = Math.min(1, .28 + .72 * (n - 2) / 13), el = document.createElement('div'), sec = 1.1 + t * .9, kit = GAL ? ['leo', 'check', 'hana', 'cho', 'yume', 'night'][n % 6] : 'paper', st = el.style;
-      el.className = 'q-streak' + (low ? ' low' : '') + [3, 9, 15].map((m, i) => n < m ? '' : ` x${i + 1}`).join('');
-      st.setProperty('--t', t.toFixed(3)); st.setProperty('--sec', sec + 's'); st.setProperty('--c', RUN[Math.min(n - 2, RUN.length - 1)]); el.setAttribute('aria-hidden', 'true');
-      el.innerHTML = `<p><b>${n}</b>${GAL ? '問れんちゃん♡' : '問連続正解'}</p><small>${lines(TALK.run[Math.min(n - 2, TALK.run.length - 1)])}</small>`; document.body.append(el);
-      const go = (m, move) => pop($('b', el), m, move, kit, true); go(35 + t * 75 | 0, 'burst'); go(22 + t * 65 | 0, 'side'); if (n > 3) go(20 + t * 45 | 0, 'works'); if (n > 11) go(30 + t * 40 | 0, 'rain');
-      if (n > 5) { const a = 1 + t * 6; $('#quiz').animate([0, a, -a, a * .6, -a * .6, 0].map(x => ({ transform: `translate(${x}px, ${-x / 2}px)` })), 320); }      // 6問からは、画面も少しゆれる
-      setTimeout(() => el.remove(), sec * 1000 + 300);
+    /* 単元のクイズの正解。押した瞬間に画面がゆれて、暗い海になる。押した所から光の波が広がり、世界地図に明かりがつく。波が届くと、数字が決まって、もう1回ゆれる。さいごに、数字が「◯問連続」（1問目は「正解」）の所へもどる
+     * 続くほど、ゆれ・数字・光が強くなる。ときどき金色になり、世界中に明かりがともる（lucky）
+     * n 何問続けて正解しているか / at 押した所 [x, y] / to 数字がもどる所 / back 前に間違えた問題か / low 次の問題がもう出ているとき（用語を書く）。問題をかくさないように、下だけを暗くする
+     * calm 「動きを減らす」の端末。画面は動かさず、音だけにする
+     * 押すじゃまはしない。読み上げには、クイズの「◯問連続」の文字を使う。音は sound.js */
+    run(n, { at, to, back, low, calm, lucky: must }) {
+      this.hush(); const t = n < 2 ? .15 : Math.min(1, .28 + .72 * (n - 2) / 13), num = n > 1, gold = !calm && (lucky(n) || !!must), c = gold ? '#ffd35c' : this.hue(n), sec = low ? .8 : (num ? .8 + t * .6 : back ? 1.05 : .7) + (gold ? .55 : 0), el = document.createElement('div'), st = el.style;
+      if (window.SOUND) window.SOUND.right({ n, t, gold, back, hit: HIT, end: sec, side: side(t) }); if (calm) return;
+      el.className = 'q-lit' + (low ? ' low' : '') + (gold ? ' gold' : '') + (num ? '' : back ? ' txt' : ' one'); el.setAttribute('aria-hidden', 'true');
+      Object.entries({ '--t': t.toFixed(3), '--sec': sec + 's', '--hit': HIT + 's', '--c': c, '--x': at[0] + 'px', '--y': at[1] + 'px' }).forEach(([k, v]) => st.setProperty(k, v));
+      el.innerHTML = `<div><b>${num ? `<i class="was">${n - 1}</i><i>${n}</i>` : [...(back ? TALK.back[0] : '正解')].map((x, i) => `<i style="--i:${i}">${x}</i>`).join('')}</b>${num ? `<span>${GAL ? '問れんちゃん♡' : '問連続正解'}</span>` : ''}${num || back ? `<small>${lines(back ? TALK.back[1] : TALK.run[Math.min(n - 2, TALK.run.length - 1)])}</small>` : ''}</div>`; document.body.append(el);
+      const ttl = el.firstChild, all = [$('#quiz'), $('.top'), el]; shine(el, $('b', ttl), c, gold ? .8 : .2 + t * .3, gold, right(at[0], at[1], c, t)); quake(all, 4 + t * 3, 240);
+      wait(HIT * 1000 + 60, () => { quake(all, 5 + t * 6 + (gold ? 2 : 0)); if (GAL) pop($('b', ttl), 30 + t * 60 | 0, 'burst', ['leo', 'check', 'hana', 'cho', 'yume', 'night'][n % 6], true); });
+      /* 数字が、「◯問連続」の札に吸いこまれる */
+      wait(sec * 1000, () => home(ttl, to, () => { to.style.setProperty('--c', c); to.classList.add('got'); bump(to, 1.45); }));
+      wait(sec * 1000 + 480, () => el.remove());
     },
-    hush() { clearTimeout(later); document.querySelectorAll('.q-streak, .gm-pop.run, .gm-nova, .gm-plus').forEach(x => x.remove()); },
+    /* n 問連続のときの色。札の字も同じ色にする */
+    hue: n => GAL ? '#ff5fb0' : RUN[Math.min(Math.max(0, n - 2), RUN.length - 1)],
+    hush() { if (window.SOUND) window.SOUND.stop(); later.splice(0).forEach(clearTimeout); document.querySelectorAll('.q-lit, .q-streak, .gm-pop.run, .gm-nova, .gm-plus').forEach(x => x.remove()); },
     /* 都市あてゲームの正解。地図の上に「正解！」の帯を出し、帯が消えると、当てた都市が光ってはじけ、取った点が浮かぶ。点が高いほど派手で、満点は金色。
      * 押すじゃまはしない。答え合わせのカードはかくさない。stage は地図、pin は当てた都市の印。x は name 都市、pt 点、max 満点、n カードの枚数、miss まちがえた数 */
-    city(stage, pin, x) {
+    city(stage, pin, x, calm) {
       this.hush(); const t = .1 + .9 * x.pt / x.max, top = x.pt === x.max, sec = 1.15 + t * .45, kit = GAL ? pick('kit', Object.keys(KIT).slice(1), 3) : 'paper', c = top ? '#ffd35c' : t > .7 ? '#c6ff4a' : t > .5 ? '#5fe3ff' : '#ff9acb';
+      const letters = [...(GAL ? '正解♡' : '正解！')], snd = window.SOUND; if (snd) snd.city({ t, top, at: calm ? [0] : letters.map((_, i) => .1 + .11 * i + .17), end: calm ? 0 : sec }); if (calm) return;      // .17 は、文字が落ちてくる動き（gm-slam）で、地図に当たるまで
       const named = !GAL || /^[ァ-ヶー]+$/.test(x.name), word = pick('hit', TALK[x.miss ? 'cBack' : top ? 'cTop' : 'cHit'].filter(s => named || !s.includes('{市}')), 3).replace('{市}', () => x.name).replace('{枚}', x.n);
       const el = document.createElement('div'), go = (from, m, move) => pop(from, m | 0, move, kit, true); el.className = 'q-streak on-map' + (top ? ' x2' : ''); el.setAttribute('aria-hidden', 'true');
       el.style.setProperty('--t', t.toFixed(3)); el.style.setProperty('--sec', sec + 's'); el.style.setProperty('--c', c);
-      el.innerHTML = `<p>${[...(GAL ? '正解♡' : '正解！')].map((s, i) => `<b style="--i:${i}">${s}</b>`).join('')}</p><small>${lines(word)}</small>`; stage.append(el);
+      el.innerHTML = `<p>${letters.map((s, i) => `<b style="--i:${i}">${s}</b>`).join('')}</p><small>${lines(word)}</small>`; stage.append(el);
       go(el, 40 + t * 80, 'burst'); go(el, 30 + t * 70, 'side'); if (t > .7) go(el, 30 + t * 50, 'works'); if (top) go(el, 80, 'rain');
-      const a = 2 + t * 7, shake = k => stage.animate([0, a, -a, a * .6, -a * .6, 0].map(v => ({ transform: `translate(${v * k}px, ${-v * k / 2}px)` })), 340); shake(1);
+      const a = 2 + t * 7, shake = k => quake([stage], a * k); shake(1);
       /* 帯が閉じはじめたら、都市を光らせる。時間で待つと、おそい端末では帯と重なる */
       el.addEventListener('animationstart', e => {
-        if (e.animationName !== 'q-out') return; const lost = pin.hidden || !pin.isConnected, high = pin.getBoundingClientRect().top - stage.getBoundingClientRect().top < 110; go(lost ? stage : pin, 50 + t * 90, NOVA); if (lost) return; shake(.7);
+        if (e.animationName !== 'q-out') return; const lost = pin.hidden || !pin.isConnected, high = pin.getBoundingClientRect().top - stage.getBoundingClientRect().top < 110; go(lost ? stage : pin, 50 + t * 90, NOVA); if (snd) snd.nova({ t, top }); if (lost) return; shake(.7);
         pin.insertAdjacentHTML('beforeend', `<i class="gm-nova${top ? ' gold' : ''}" style="--t:${t.toFixed(3)};--c:${c}" aria-hidden="true"><i></i><i></i><i></i></i><em class="gm-plus${high ? ' dn' : ''}" style="--c:${c}" aria-hidden="true">+${x.pt.toLocaleString()}</em>`);
-        later = setTimeout(() => { el.remove(); pin.querySelectorAll('.gm-nova, .gm-plus').forEach(e => e.remove()); }, 3200);
+        wait(3200, () => { el.remove(); pin.querySelectorAll('.gm-nova, .gm-plus').forEach(e => e.remove()); });
       });
     },
     /* 練習の結果。ギャルモードはいつも、ふだんは最高記録か全問正解のときだけ、紙ふぶきを出す */

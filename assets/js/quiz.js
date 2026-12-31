@@ -136,18 +136,11 @@
       el.innerHTML = `<div class="gm q-res"><div class="gm-place${send ? ' to-send' : ''}"><h3 role="heading" aria-level="2">結果</h3><p><b>${ok}</b><small>/ ${N}問正解</small></p></div></div>${Z.rec ? '<p class="lead">最高記録を更新。</p>' : ''}
         ${miss.length ? `<ul class="q-miss">${[...new Set(miss.map(row))].join('')}</ul>` : `<p class="lead">${end ? '全問正解。' : 'ここまで、全部正解。'}</p>`}
         <div class="q-go">${miss.length ? `<button type="button" class="btn main" data-again>間違えた${miss.length}問を解き直す</button>` : ''}${pool().length ? again : ''}<button type="button" class="btn" data-setup>${BACK}</button><a class="btn" href="#quiz/all/${from()}">問題と解説の一覧</a></div>`;
-      const box = $('.gm-place', el); if (old) { old.classList.add('still'); box.replaceWith(old); } else { Z.face = box; reveal(box, { hit: ok, n: N, end, core: Z.core, fix: !!Z.redo, rec: !!Z.rec, send }); }      // もどってきたときは、同じ面を動かさずに出す
+      const box = $('.gm-place', el); if (old) { old.classList.add('still'); box.replaceWith(old); } else { Z.face = box; window.CHEER.quiz(box, $('p > b', box), { hit: ok, n: N, end, core: Z.core, fix: !!Z.redo, rec: !!Z.rec, send }, calm.matches || document.hidden, calm.matches && !document.hidden); }      // もどってきたときは、同じ面を動かさずに出す
     }
     /* 結果を送る。解いた順に、5問ずつならべる。何の問題をまちがえたかは入れない */
     function share(b) {
       const L = Z.res, ok = L.filter(Boolean).length; window.CHIRI.share(b, `ドパ地理　${u.name.replace('クイズ', '')}の重要${L.length}問\n${L.map((r, i) => (i && i % 5 === 0 ? '\n' : '') + (r ? '🟩' : '🟥')).join('')}\n${ok === L.length ? '全問正解！' : `${ok} / ${L.length}問正解`}`, '#quiz');
-    }
-    /* 正解の数を0から数え上げ、決まったら光と紙ふぶきを出す */
-    function reveal(box, x) {
-      const C = window.CHEER, num = $('p > b', box), still = calm.matches || document.hidden; C.hush(); C.dress(box); if (still || !x.hit) return C.quiz(box, num, x, still);
-      const t0 = performance.now(), ms = 350 + Math.min(x.hit, 15) * 45; num.textContent = 0;
-      const step = t => { const f = Math.min(1, Math.max(0, (t - t0) / ms)); num.textContent = Math.round(x.hit * (1 - (1 - f) ** 2)); if (f < 1 && box.isConnected) return requestAnimationFrame(step); num.textContent = x.hit; C.quiz(box, num, x, !box.isConnected); };
-      requestAnimationFrame(step);
     }
     /* いま何問続けて正解しているか */
     const run = () => Z.res.length - 1 - Z.res.lastIndexOf(false);
@@ -226,9 +219,9 @@
       const reply = q.write
         ? (Z.open ? `<div class="q-ans"><p class="q-a" tabindex="-1">${qn(q, q.c)}</p>${isTerm(q) && say(q) === why(q) ? '' : `<p class="say">${why(q)}</p>`}</div><div class="q-opts txt two"><button type="button" class="opt" data-mark="1">書けた</button><button type="button" class="opt" data-mark="0">書けなかった</button></div>`
           : '<div class="q-next"><p class="say">紙に書いてから、答えを見る。</p><button type="button" class="btn main" data-open>答えを見る</button></div>')
-        : done ? `<div class="q-next"><p class="say"><b class="${right ? 'o' : 'x'}">${right ? '正解' : '不正解'}</b>${right && run() > 1 ? `<i class="q-run">${run()}問連続</i>` : ''}　${right ? '' : q.kind === 'tap' ? `押した所は${qn(q, a)}。` : `正しくは${qn(q, q.c)}。`}${why(q)}</p><button type="button" class="btn main" data-next>${last ? '結果を見る' : '次へ'}</button></div>` : '';
-      el.innerHTML = `<div class="q-bar" role="img" aria-label="${N}問中${Z.i + 1}問目">${Z.qs.map((_, i) => `<i class="${i < Z.res.length ? (Z.res[i] ? 'o' : 'x') : i === Z.i ? 'now' : ''}"></i>`).join('')}</div>
-        <div class="box q-card"><h3><small>${Z.i + 1} / ${N}</small>${title(q)}</h3>${body}
+        : done ? `<div class="q-next"><p class="say"><b class="${right ? 'o' : 'x'}">${right ? '正解' : '不正解'}</b>${right && run() > 1 ? `<i class="q-run" style="--c:${window.CHEER.hue(run())}">${run()}問連続</i>` : ''}　${right ? '' : q.kind === 'tap' ? `押した所は${qn(q, a)}。` : `正しくは${qn(q, q.c)}。`}${why(q)}</p><button type="button" class="btn main" data-next>${last ? '結果を見る' : '次へ'}</button></div>` : '';
+      el.innerHTML = `<div class="q-bar" role="img" aria-label="${N}問中${Z.i + 1}問目">${Z.qs.map((_, i) => `<i class="${i < Z.res.length ? (Z.res[i] ? run() > 1 && i >= Z.res.length - run() ? 'o hot' : 'o' : 'x') : i === Z.i ? 'now' : ''}"></i>`).join('')}</div>
+        <div class="box q-card">${window.SOUND ? window.SOUND.button() : ''}<h3><small>${Z.i + 1} / ${N}${!done && run() > 1 ? `<i class="q-run" style="--c:${window.CHEER.hue(run())}">${run()}問連続中</i>` : ''}</small>${title(q)}</h3>${body}
         ${q.opts ? `<div class="q-opts${txt ? ' txt' : ''}${q.opts.length === 3 ? ' three' : ''}">${q.opts.map(c => `<button type="button" class="opt${done && eq(c, q.c) ? ' good' : done && eq(c, a) ? ' bad' : ''}" data-ans="${c}"${done ? ' disabled' : ''}>${txt ? qn(q, c) : u.opt(q, c)}</button>`).join('')}</div>` : ''}
         <div aria-live="polite">${reply}</div></div>
         <p class="q-quit"><button type="button" data-quit>${Z.res.length ? 'ここでやめて、結果を見る' : BACK}</button></p>`;
@@ -240,10 +233,15 @@
     /* 画面が入れかわって、先頭が上のバーにかくれたとき、先頭へもどす */
     const top = () => { const bar = $('.top'); if (el.getBoundingClientRect().top < (bar ? bar.offsetHeight : 0)) window.scrollTo(0, 0); };
 
-    /* 正誤をつけて、間違えた問題の一覧に足すか、消す */
-    function mark(ok) { const q = Z.qs[Z.i], L = read('miss', []).filter(x => x !== q.id); if (!ok) L.push(q.id); save('miss', L); seen.add(q.id); Z.res.push(ok); }
+    /* 正誤をつけて、間違えた問題の一覧に足すか、消す。back は、前に間違えた問題か（解き直しでは、全部がそうなので数えない） */
+    function mark(ok) { const q = Z.qs[Z.i], M = read('miss', []), L = M.filter(x => x !== q.id); Z.back = !Z.redo && L.length < M.length; if (!ok) L.push(q.id); save('miss', L); seen.add(q.id); Z.res.push(ok); }
     function answer(c) { if (!Z || Z.ans != null) return; Z.ans = c; mark(eq(c, Z.qs[Z.i].c)); render(); cheer(); }
-    function cheer(low) { if (!calm.matches && Z.res[Z.res.length - 1]) window.CHEER.run(run(), low); }
+    /* 正解の演出。光は押した所から出す。キーボードで答えたときは、正解の選択肢から */
+    let at = null; addEventListener('pointerdown', e => { at = [e.clientX, e.clientY]; }, true); addEventListener('keydown', () => { at = null; }, true);
+    function cheer(low) {
+      if (!Z.res[Z.res.length - 1]) return; const o = $('.opt.good', el), b = (o || $('.q-card', el)).getBoundingClientRect(); if (o && !calm.matches) o.classList.add('pop');
+      window.CHEER.run(run(), { at: at || [b.left + b.width / 2, b.top + b.height / 2], to: $('.q-run', el) || $('.say b.o', el) || [...el.querySelectorAll('.q-bar .o')].pop(), back: Z.back, low, calm: calm.matches });
+    }
     function next() { window.CHEER.hush(); Z.i++; Z.ans = null; Z.open = false; render(); top(); }
 
     el.addEventListener('click', e => {
@@ -256,11 +254,13 @@
         if (k === 'p') { const now = whole() ? [] : set.p; set.p = !v ? [] : ids.filter(p => (p === v) !== now.includes(p)); if (set.p.length === ids.length) set.p = []; } else set[k] = k === 'n' ? +v : v;
         save('quiz', set); render(); const f = $(`[data-set="${d.set}"]`, el); if (f) f.focus({ preventScroll: true });
       }
+      if (document.querySelector('.q-lit.fin')) window.CHEER.hush();      // 結果の演出のとちゅうで、キーボードから下のボタンを押したとき
       if (d.start != null) start(core() ? shuffle(pool()) : draw(pool(), set.n));
       if (d.redo != null) start(shuffle(missed()).slice(0, MOST), true);
       if (d.again != null) { const L = Z.qs.slice(0, Z.res.length).filter((q, i) => !Z.res[i]).map(q => all().find(x => x.id === q.id)); start(shuffle(L), true); }
       if (d.setup != null) { Z = null; render(); top(); }
       if (d.share != null) share(b);
+      if (d.sound != null) b.setAttribute('aria-pressed', window.SOUND.toggle());
       if (d.ans != null) answer(d.ans);
       if (d.open != null) { Z.open = true; render(); }
       if (d.mark != null) { mark(d.mark === '1'); next(); if (Z.i < Z.qs.length) cheer(true); }      // 最後の問題は、すぐに結果が出るので、結果の演出だけにする
