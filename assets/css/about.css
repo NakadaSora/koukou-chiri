@@ -1,4 +1,4 @@
-/* このサイトについて（about.html）と、ページが見つからないとき（404.html）。文章だけの、しずかなページ。色と形の決まりは DESIGN.md */
+/* このサイトについて（about.html）、先生へ（teachers.html）と、ページが見つからないとき（404.html）。文章だけの、しずかなページ。色と形の決まりは DESIGN.md */
 .page .top h1 { position: static; grid-area: tabs; width: auto; height: auto; overflow: visible; clip-path: none; }
 .ab { max-width: 760px; margin: 0 auto; padding: 44px 20px 12px; }
 .ab-lead { font-size: 26px; font-weight: 600; line-height: 1.5; text-wrap: balance; } .ab-lead + p { margin-top: 12px; }
@@ -8,6 +8,7 @@
 .ab dt { margin-top: 18px; font-weight: 600; } .ab a:not(.btn) { color: var(--link); }
 .ab-off { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin-top: 12px; } .ab-off .btn { min-height: 44px; }
 .ab-go { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 26px; } .ab-go .btn { min-height: 44px; font-size: 15px; } .ab-go .main { padding: 6px 26px; }
+.ab section > p + p, .ab ul + p { margin-top: 12px; }
 .page .credits { max-width: 760px; margin: 0 auto; }
 @media (max-width: 760px) {
   .page { --bar: 72px; } .page .top { grid-template: "brand title sheet" var(--t-row) "units units units" var(--u-row) / auto 1fr auto; } .page .top h1 { grid-area: title; }

@@ -20,6 +20,10 @@
 .why-o { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 18px; } .why-o li { position: relative; padding-left: 26px; } .why-o b { position: absolute; left: 0; }
 .why-main summary { width: max-content; min-height: 44px; cursor: pointer; list-style: none; } .why-main summary::-webkit-details-marker { display: none; } .why-main details p { margin-top: 12px; }
 .why-n { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 28px; } .why-n .btn { min-height: 48px; padding: 6px 26px; font-size: 16px; }
+/* つぎの「なぜ？」と、一覧（why.html）。行の形は unit.css の .lk-l */
+.why-next { margin-top: 40px; } .why-main .why-next h2, .why-main .why-list h2 { margin-bottom: 10px; font-size: 17px; } .why-main .lk-l a { background: var(--paper); } .why-main .lk-l a:hover { background: var(--fill); } .why-main .lk-l b { word-break: keep-all; overflow-wrap: break-word; }
+.why-next p { margin-top: 6px; } .why-next p a { display: inline-block; padding: 9px 0; font-size: 14px; color: var(--link); text-decoration: none; } .why-next p a:hover { text-decoration: underline; }
+.why-lead { margin-top: 10px; } .why-main .why-list { padding: 0; background: none; }
 .why .credits { max-width: 760px; margin: 0 auto; }
 @media (max-width: 760px) {
   .why { --bar: 72px; } .why .top { grid-template: "brand title sheet" var(--t-row) "units units units" var(--u-row) / auto 1fr auto; } .why-in { grid-area: title; font-size: 13px; }

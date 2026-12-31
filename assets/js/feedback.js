@@ -15,7 +15,7 @@
   const way = document.createElement(home ? 'span' : 'p'); way.className = 'fb-way';
   const cls = home ? '' : ' class="btn"', about = document.body.dataset.unit === 'about' ? '' : `<a href="about.html"${cls}>このサイトについて</a>`;
   way.innerHTML = `<button type="button"${cls}>要望・まちがいの報告</button>${about}`;
-  if (home) foot.querySelector('p').append(way); else foot.prepend(way);
+  if (home) { foot.querySelector('p').append(way); const t = foot.querySelector('a[href="teachers.html"]'); if (t) way.append(t); } else foot.prepend(way);      // ホームでは、先生へのリンクも同じ行にならべる
 
   const box = document.createElement('dialog'); box.className = 'fb'; box.setAttribute('aria-labelledby', 'fb-t');
   box.innerHTML = `<form novalidate><h2 id="fb-t">要望・まちがいの報告</h2>
