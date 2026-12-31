@@ -1,11 +1,10 @@
 /* つながる単元。解説のいちばん下に、関係するほかの単元への入口を出す。移った先の上には、戻る帯を出す
- *   いま開いている番地（#map/Cs など）を links.js の pair とくらべ、相手の番地を並べる。
- *   国を開いているときは、同じ国をほかの単元で見る入口も出す（どのページにその国があるかは link-lands.js） */
+ *   いま開いている番地（#map/Cs など）を links.js の pair とくらべ、相手の番地を出す。1か所にはふつう1件だけ */
 (function () {
   'use strict';
-  const L = window.LINKS, LANDS = window.LINK_LANDS, panel = document.getElementById('panel');
+  const L = window.LINKS, panel = document.getElementById('panel');
   if (!L || !panel) return;
-  const page = document.body.dataset.unit, names = (window.COUNTRIES || { names: {} }).names;
+  const page = document.body.dataset.unit;
   const $ = s => panel.querySelector(s);
   const href = a => a.includes('#') ? a.replace('#', '.html#') : a + '.html';
   /* 番地を、ページ・途中・最後の組にわける */
@@ -16,10 +15,11 @@
     if (!now.codes.every(c => x.codes.includes(c))) return 0;
     return x.codes.length === now.codes.length ? 2 : now.codes.length === 1 ? 1 : 0;
   };
+  /* まとめた番地（A+B）どうしが重なる所では、先に書いた1件だけを出す。ぴったりの番地のものは全部出す */
   function find(now) {
     const out = [];
     L.pair.forEach(([a, b, why]) => { [[a, b], [b, a]].forEach(([me, to]) => { const f = fit(me, now); if (f) out.push({ to, why, f }); }); });
-    return out.sort((x, y) => y.f - x.f);
+    return out.sort((x, y) => y.f - x.f).filter((o, i) => !i || o.f === 2);
   }
 
   /* ==== 戻る帯 ====
@@ -45,24 +45,14 @@
     const to = a.getAttribute('href').replace('.html#', '#'); if (L.unit[unitOf(to)] && unitOf(to) !== page) leave(to, a.dataset.why);
   });
 
-  /* 国の入口。[ページ, ハッシュ, 見られるもの]。単元の並び（units.js）と同じ順 */
-  const LAND_TO = [['environment', 'where/co2', '二酸化炭素'], ['agriculture', 'crop', '作物と家畜'], ['industry', 'res', '資源と製品'], ['industry', 'power', '発電'], ['trade', 'trade', '貿易'], ['population', 'pyr', '人口ピラミッド'], ['culture', 'union', '国家群'], ['maps', 'map', '標準時']];
-  const LAND_AT = /^#(?:crop|food|res|power|pyr|pop|union|trade|map|(?:where|serv)\/\w+)\/([A-Z]{2})(?:\/|$)/;
-  const landHere = () => { const m = page !== 'climate' && page !== 'landform' && location.hash.match(LAND_AT); return m && names[m[1]] ? m[1] : null; };
-
   /* ==== 解説の下の入口 ==== */
   const row = o => `<a href="${href(o.to)}" data-to="${o.to}" data-why="${o.why}"><small>${L.unit[unitOf(o.to)]}${o.back ? '<em>さっき見ていた所</em>' : ''}</small><b>${L.name[o.to]}</b><span>${o.why}</span></a>`;
   function html() {
-    const h = location.hash.slice(1), k = landHere(); let list = [];
-    if (h.includes('/')) {
-      list = find(cut(page + '#' + h));
-      if (!list.length && h.split('/').length > 2) list = find(cut(page + '#' + h.split('/').slice(0, 2).join('/')));      // 品目の相手国など、1つ奥を開いているとき
-    }
+    const h = location.hash.slice(1); if (!h.includes('/')) return '';
+    let list = find(cut(page + '#' + h));
+    if (!list.length && h.split('/').length > 2) list = find(cut(page + '#' + h.split('/').slice(0, 2).join('/')));      // 品目の相手国など、1つ奥を開いているとき
     const f = last(), i = f ? list.findIndex(o => o.to === f.at) : -1; if (i >= 0) { list[i].back = true; list.unshift(list.splice(i, 1)[0]); }
-    const lands = k ? LAND_TO.filter(([p, m]) => p !== page && LANDS[p + '/' + m.split('/')[0]].split(' ').includes(k)) : [];
-    if (!list.length && !lands.length) return '';
-    return `<nav class="lk" aria-label="つながる単元">${list.length ? `<h3>つながる単元</h3><div class="lk-l">${list.map(row).join('')}</div>` : ''}
-      ${lands.length ? `<h3>${names[k]}を、ほかの単元で見る</h3><div class="lk-c">${lands.map(([p, m, n]) => `<a href="${p}.html#${m}/${k}">${n}</a>`).join('')}</div>` : ''}</nav>`;
+    return list.length ? `<nav class="lk" aria-label="つながる単元"><h3>つながる単元</h3><div class="lk-l">${list.map(row).join('')}</div></nav>` : '';
   }
   function draw(again) {
     const old = panel.querySelector('.lk'); if (old && again !== true) return; if (old) old.remove();

@@ -1,244 +1,58 @@
 /* 単元どうしのつながり。文章や組み合わせを直すときはここ
- *   番地は「ページ名#ハッシュ」。A+B のように + でつないだ番地は、A だけ、B だけを開いているときにも出る
+ *   2026年12月31日に、165件から20件にへらした。つながりすぎて、使いづらかったため。
+ *   残したのは、「行った先の地図や図を見ると、理由がわかる」もの。同じ物を別のページで見るだけのものと、解説にもう書いてあるだけのものは入れない。
+ *   1か所に1件が目安（稲作だけは、原因の気候と、結果の人口密度の2件）。足したいときは、いまあるものと入れかえる
+ *   番地は「ページ名#ハッシュ」。A+B のように + でつないだ番地は、A だけ、B だけを開いているときにも出る。そこで重なったら、先に書いた1件だけが出る
  *   name  番地の名前（行き先のページでの呼び名）
- *   pair  [番地, 番地, なぜつながるか]。1行書けば、両方のページに入口が出る。先に書いたものほど上に出る
- *   trail 単元をまたぐ話の道すじ。2026年12月にホームから外し、いまはどこにも出していない。となりどうしは pair にあること */
+ *   pair  [番地, 番地, なぜつながるか]。1行書けば、両方のページに入口が出る */
 window.LINKS = {
   unit: { climate: '気候区分', landform: '大地形', terrain: '小地形', environment: '環境問題と災害', agriculture: '農業', industry: '資源と工業', trade: '貿易と交通', population: '人口と都市', culture: '民族・宗教・国家', maps: '地図と時差' },
 
   name: {
-    'climate#map/Af+Am+Aw': '熱帯の気候', 'climate#map/BS+BW+ET': 'ステップ・砂漠・ツンドラ気候', 'climate#map/BS+BW': '乾燥帯の気候', 'climate#map/Am+Aw+Cw+Cfa': '季節風で夏に雨の多い気候',
-    'climate#map/Aw+BS+Cw+Dw': 'サバナ・ステップなど、雨の少なめな気候', 'climate#map/Cfa+Cfb+Df': '年中雨の降る温帯と亜寒帯', 'climate#map/Cfb+Df': '夏もすずしい気候', 'climate#map/Cs': '地中海性気候',
-    'climate#map/BS+Cfa+Df': 'ステップ気候と、そのまわりの草原', 'climate#map/Aw+BS+BW': 'サバナ・ステップ・砂漠気候', 'climate#map/Af': '熱帯雨林気候', 'climate#map/BS': 'ステップ気候', 'climate#map/BW': '砂漠気候',
-    'climate#map/ET+EF': '寒帯の気候', 'climate#map/ET': 'ツンドラ気候', 'climate#map/EF': '氷雪気候', 'climate#map/Cw+Cfa': '温暖で夏に雨の多い気候', 'climate#map/Cfa': '温暖湿潤気候', 'climate#map/Df+Dw': '亜寒帯の気候',
+    'climate#map/Am+Aw+Cw+Cfa': '季節風で夏に雨の多い気候', 'climate#map/Cs': '地中海性気候', 'climate#map/Af+Am+Aw': '熱帯の気候', 'climate#map/BS': 'ステップ気候', 'climate#map/BW': '砂漠気候',
 
-    'landform#map/shield+plat': '安定陸塊', 'landform#map/plat': '卓状地', 'landform#map/old': '古期造山帯', 'landform#map/pac': '環太平洋造山帯', 'landform#map/alp': 'アルプス＝ヒマラヤ造山帯', 'landform#map/pac+alp': '新期造山帯',
-    'landform#map/spread+sub': '広がる境界と沈み込み帯', 'landform#map/sub': '沈み込み帯', 'landform#map/col': '衝突帯', 'landform#map/slip': 'ずれる境界', 'landform#plate/PA': '太平洋プレート', 'landform#plate/PS': 'フィリピン海プレート',
+    'landform#map/shield': '楯状地（安定陸塊）', 'landform#map/old': '古期造山帯', 'landform#map/pac': '環太平洋造山帯', 'landform#map/alp': 'アルプス＝ヒマラヤ造山帯', 'landform#map/sub': '沈み込み帯', 'landform#map/spread+sub': '広がる境界と沈み込み帯',
 
-    'terrain#river/vvalley': 'V字谷', 'terrain#river/fantop+fanmid+fanend': '扇状地', 'terrain#river/levee': '自然堤防', 'terrain#river/swamp': '後背湿地', 'terrain#river/oxbow': '三日月湖', 'terrain#river/delta': '三角州', 'terrain#river/upland': '台地',
-    'terrain#coast/ria': 'リアス海岸', 'terrain#coast/estuary': 'エスチュアリ', 'terrain#coast/dune': '海岸砂丘', 'terrain#coast/mterrace': '海岸段丘', 'terrain#reef/fringing': '裾礁', 'terrain#reef/barrier': '堡礁', 'terrain#reef/atoll': '環礁',
-    'terrain#glacier/horn': 'ホルン', 'terrain#glacier/cirque': 'カール', 'terrain#glacier/uvalley': 'U字谷', 'terrain#glacier/fjord': 'フィヨルド', 'terrain#glacier/moraine': 'モレーン', 'terrain#glacier/glake': '氷河湖', 'terrain#karst/doline': 'ドリーネ', 'terrain#karst/tower': 'タワーカルスト',
+    'terrain#river/fantop+fanmid+fanend': '扇状地', 'terrain#river/upland': '台地', 'terrain#coast/ria': 'リアス海岸', 'terrain#glacier/fjord': 'フィヨルド',
 
-    'agriculture#map/nomad': '遊牧', 'agriculture#map/shift': '焼畑農業', 'agriculture#map/oasis': 'オアシス農業', 'agriculture#map/rice': 'アジア式稲作農業', 'agriculture#map/field': 'アジア式畑作農業', 'agriculture#map/mixed': '混合農業', 'agriculture#map/dairy': '酪農', 'agriculture#map/med': '地中海式農業',
-    'agriculture#map/hort': '園芸農業', 'agriculture#map/grain': '企業的穀物農業', 'agriculture#map/ranch': '企業的牧畜', 'agriculture#map/plant': 'プランテーション農業',
-    'agriculture#crop/rice': '米の産地', 'agriculture#crop/wheat': '小麦の産地', 'agriculture#crop/maize': 'とうもろこしの産地', 'agriculture#crop/soy': '大豆の産地', 'agriculture#crop/coffee': 'コーヒーの産地', 'agriculture#crop/cocoa': 'カカオの産地', 'agriculture#crop/tea': '茶の産地', 'agriculture#crop/cotton': '綿花の産地',
-    'agriculture#crop/rubber': '天然ゴムの産地', 'agriculture#crop/palm': '油やしの産地', 'agriculture#crop/cane': 'さとうきびの産地', 'agriculture#crop/grape': 'ぶどうの産地', 'agriculture#crop/cattle': '牛の多い国', 'agriculture#crop/pig': '豚の多い国',
-    'agriculture#food/hunger': '栄養の足りない国', 'agriculture#food/self': '穀物の自給率', 'agriculture#food/ground': '世界の主な漁場', 'agriculture#food/aqua': '養殖のさかんな国', 'agriculture#food/wood': '木材の生産が多い国', 'agriculture#food/fuel': 'まきや炭を多く使う国', 'agriculture#food/lumber': '製材の輸出が多い国',
+    'environment#env/desert': '砂漠化', 'environment#env/aral': '塩害とアラル海', 'environment#env/forest': '熱帯林の減少', 'environment#dis/trench': '海溝型の地震', 'environment#dis/tsunami': '津波', 'environment#town/fan': '谷の出口の危なさ',
 
-    'industry#res/oil': '石油の産出国', 'industry#res/gas': '天然ガスの産出国', 'industry#res/coal': '石炭の産出国', 'industry#res/iron': '鉄鉱石の産出国', 'industry#res/copper': '銅の産出国', 'industry#res/bauxite': 'ボーキサイトの産出国', 'industry#res/gold': '金の産出国', 'industry#res/diamond': 'ダイヤモンドの産出国', 'industry#res/car': '自動車の生産国', 'industry#res/manu': '工業全体の大きさ',
-    'industry#power/coal': '石炭火力', 'industry#power/hydro': '水力発電', 'industry#power/nuke': '原子力発電', 'industry#power/wind': '風力・太陽光', 'industry#power/geo': '地熱発電',
-    'industry#ind/ore': '原料の産地型の工業', 'industry#ind/port': '臨海型の工業', 'industry#ind/city': '大都市型の工業', 'industry#ind/labor': '労働力型の工業', 'industry#ind/tech': '先端技術型の工業',
+    'agriculture#map/rice': 'アジア式稲作農業', 'agriculture#map/med': '地中海式農業', 'agriculture#map/plant': 'プランテーション農業', 'agriculture#crop/cotton': '綿花の産地', 'agriculture#crop/palm': '油やしの産地', 'agriculture#food/ground': '世界の主な漁場', 'agriculture#food/aqua': '養殖のさかんな国',
 
-    'population#pop/n': '人口密度', 'population#pop/m': '人の移動', 'population#pop/inc': '自然増加率', 'population#pop/p': '国の人口', 'population#city/jp': '日本の大都市', 'population#city/kai': '塊村', 'population#city/ro': '路村と新田集落', 'population#city/san': '散村', 'population#city/tship': 'タウンシップ制の村', 'population#mega/size': '世界の大都市', 'population#mega/polit': '政治の都市', 'population#mega/indus': '工業の都市', 'population#mega/mine': '鉱業の都市', 'population#mega/port': '港・貿易の都市', 'population#mega/study': '学術の都市', 'population#mega/relig': '宗教の都市', 'population#mega/resort': '観光・保養の都市', 'population#mega/world': '世界都市', 'population#mega/redev': '再開発', 'population#mega/newt': 'ニュータウン', 'population#mega/eco': '車を減らす町',
+    'industry#res/oil': '石油の産出国', 'industry#res/coal': '石炭の産出国', 'industry#res/iron': '鉄鉱石の産出国', 'industry#res/copper': '銅の産出国', 'industry#res/bauxite': 'ボーキサイトの産出国', 'industry#power/geo': '地熱発電', 'industry#ind/tech': '先端技術型の工業',
 
-    'culture#faith/sunni+shia': 'イスラム教', 'culture#faith/sunni': 'スンナ派', 'culture#faith/hindu': 'ヒンドゥー教', 'culture#faith/cath': 'カトリック', 'culture#lang/altai': 'アルタイ語族', 'culture#off/fr': 'フランス語が公用語の国',
-    'culture#nation/colony': '植民地支配のあと', 'culture#nation/tongue/queb': 'ケベック州', 'culture#nation/native/inui': 'イヌイット', 'culture#nation/native/saam': 'サーミ', 'culture#nation/mount': '山の国境', 'culture#nation/river/rio': 'リオグランデ川の国境', 'culture#nation/river/rhine': 'ライン川の国境',
-    'culture#union/eu': 'EU', 'culture#union/asean': 'ASEAN', 'culture#union/usmca': 'USMCA', 'culture#union/opec': 'OPEC', 'culture#sea/terr': '領海', 'culture#sea/eez': '排他的経済水域', 'culture#sea/high': '公海', 'culture#sea/shelf': '大陸棚',
-
-    'trade#goods/oil': '原油の流れ', 'trade#goods/gas': '天然ガスの流れ', 'trade#goods/coal': '石炭の流れ', 'trade#goods/iron': '鉄鉱石の流れ', 'trade#goods/cuore': '銅鉱の流れ', 'trade#goods/diamond': 'ダイヤモンドの流れ', 'trade#goods/wheat': '小麦の流れ', 'trade#goods/corn': 'とうもろこしの流れ', 'trade#goods/soy': '大豆の流れ', 'trade#goods/coffee': 'コーヒー豆の流れ', 'trade#goods/cacao': 'カカオ豆の流れ', 'trade#goods/flower': '切り花の流れ', 'trade#goods/cotton': '綿花の流れ', 'trade#goods/meat': '肉類の流れ', 'trade#goods/fish': '魚介類の流れ', 'trade#goods/chip': '集積回路の流れ', 'trade#goods/car': '自動車の流れ', 'trade#goods/clothes': '衣類の流れ',
-    'trade#trade/CI': 'コートジボワールの貿易', 'trade#trade/DE': 'ドイツの貿易', 'trade#trade/MX': 'メキシコの貿易', 'trade#trade/VN': 'ベトナムの貿易', 'trade#trade/JP': '日本の貿易',
-    'trade#move/port': 'コンテナ港', 'trade#move/air': 'ハブ空港', 'trade#move/pipe': 'パイプライン', 'trade#move/strait': '海峡と運河', 'trade#move/strait/hormuz': 'ホルムズ海峡', 'trade#move/river/rhine': 'ライン川の水運', 'trade#route/arctic': '北極海航路', 'trade#net/visit': '訪れる人が多い国', 'trade#shop/e00': '郊外の大型店の時代', 'trade#shop/dept': '百貨店', 'trade#shop/mall': '郊外の大型店', 'trade#shop/net': 'ネット通販', 'trade#shop/now': '今の買い物の場所', 'trade#serv/j1': '第1次産業で働く人', 'trade#serv/j2': '第2次産業で働く人', 'trade#serv/j3': '第3次産業で働く人',
-
-    'maps#map/delhi': 'インドの時刻', 'maps#proj/merc': 'メルカトル図法', 'maps#proj/moll': 'モルワイデ図法', 'maps#proj/azim': '正距方位図法', 'maps#proj/globe': '地球儀',
-
-    'environment#env/warm': '地球温暖化', 'environment#env/acid': '酸性雨', 'environment#env/desert': '砂漠化', 'environment#env/aral': '塩害とアラル海', 'environment#env/forest': '熱帯林の減少', 'environment#env/plastic': '海のプラスチック',
-    'environment#where/co2': '二酸化炭素の排出量', 'environment#where/cap': '1人あたりの排出量', 'environment#where/forest/BR': 'ブラジルの森林', 'environment#where/hit/tuvalu': 'ツバル', 'environment#where/hit/bangla': 'バングラデシュの低地', 'environment#where/hit/arctic': '北極海の氷', 'environment#where/hit/perma': 'シベリアの永久凍土', 'environment#where/hit/himal': 'ヒマラヤの氷河', 'environment#where/hit/reef': 'グレートバリアリーフ', 'environment#where/dry/plains': 'グレートプレーンズの地下水', 'environment#where/acid/scan': '北ヨーロッパの湖', 'environment#where/sea': '海のごみの集まる所',
-    'environment#dis/trench': '海溝型の地震', 'environment#dis/inland': '内陸の地震', 'environment#dis/tsunami': '津波', 'environment#dis/volcano': '火山の噴火', 'environment#dis/typhoon': '台風と高潮', 'environment#dis/rain': '豪雨と洪水', 'environment#dis/slide': '土砂災害', 'environment#dis/cold': 'やませと冷害',
-    'environment#japan/volc': '日本のおもな火山', 'environment#japan/past/nankai': '南海トラフの巨大地震', 'environment#japan/past/tohoku': '東北地方太平洋沖地震', 'environment#japan/past/kobe': '兵庫県南部地震', 'environment#town/fan': '谷の出口の危なさ', 'environment#town/levee': '自然堤防の危なさ', 'environment#town/oldriver': '旧河道の危なさ'
+    'trade#trade/CI': 'コートジボワールの貿易', 'population#pop/n': '人口密度', 'population#city/ro': '路村と新田集落', 'maps#map/delhi': 'インドの時刻'
   },
 
   pair: [
     /* ---- 気候 ---- */
     ['climate#map/Am+Aw+Cw+Cfa', 'agriculture#map/rice', '夏の季節風がもたらす雨が、水田に必要な水になる。'],
     ['climate#map/Cs', 'agriculture#map/med', '乾く夏は、乾燥に強いオリーブやぶどう。雨の降る冬は、小麦をつくる。'],
-    ['climate#map/Af+Am+Aw', 'agriculture#map/plant', '熱帯でしか育たない作物を、大きな農園で輸出用につくる。'],
-    ['climate#map/BS+BW+ET', 'agriculture#map/nomad', '作物が育ちにくいので、草を求めて家畜と移動する。'],
-    ['climate#map/BS+BW', 'agriculture#map/oasis', '雨がほとんど降らないので、わき水や、遠くから流れてくる川の水を使う。'],
-    ['climate#map/BS+Cfa+Df', 'agriculture#map/grain', '年降水量500mm前後の草原に、よく肥えた黒い土が広がる。'],
-    ['climate#map/Aw+BS+BW', 'agriculture#map/ranch', '雨が少なく作物に向かない草原で、牛や羊を大規模に放牧する。'],
-    ['climate#map/Cfb+Df', 'agriculture#map/dairy', '夏がすずしく穀物に向かない所を牧草地にして、乳牛を飼う。'],
-    ['climate#map/Cfa+Cfb+Df', 'agriculture#map/mixed', '年中ほどよく雨が降り、穀物も家畜のえさも育つ。'],
-    ['climate#map/Af+Am+Aw', 'agriculture#map/shift', '熱帯の土はやせているので、草木を焼いた灰を肥料にする。'],
-    ['climate#map/Aw+BS+Cw+Dw', 'agriculture#map/field', '稲作には雨が足りないので、小麦や綿花などの畑にする。'],
-    ['climate#map/Af', 'environment#env/forest', '木を切って大雨で表土が流れると、熱帯雨林はもとにもどりにくい。'],
     ['climate#map/Af+Am+Aw', 'industry#res/bauxite', '高温で雨の多い土地では、ほかの成分が流され、アルミニウムのもとが土に残る。'],
-    ['climate#map/Af+Am+Aw', 'terrain#reef/fringing', 'サンゴは、水温の高い浅い海で育つ。'],
     ['climate#map/BS', 'environment#env/desert', '砂漠のまわりの草原で、放牧や畑を広げすぎると、砂漠化が進む。'],
-    ['climate#map/BW', 'population#pop/n', '水を得にくい砂漠に人は少ない。川やオアシスのまわりにだけ集まる。'],
-    ['climate#map/Cfa', 'environment#dis/rain', '日本の大部分がこの気候。梅雨や台風の大雨が、洪水のもとになる。'],
-    ['climate#map/Cw+Cfa', 'terrain#karst/tower', '暖かく雨の多い所では石灰岩がよく溶け、塔のような山が残る。'],
-    ['climate#map/Df+Dw', 'environment#where/hit/perma', '東シベリアなどの地下には永久凍土がある。とけると地面がしずむ。'],
-    ['climate#map/ET+EF', 'environment#env/warm', '気温が上がって氷河や永久凍土がとけ、海面が上がる。'],
-    ['climate#map/ET', 'culture#nation/native/saam', '作物の育たないツンドラで、トナカイを飼ってくらしてきた。'],
-    ['climate#map/EF', 'terrain#glacier/uvalley', '1年中とけない雪が氷河になり、動きながら谷をけずる。'],
+    ['climate#map/BW', 'agriculture#food/ground', 'ペルー沖の冷たい海は魚をふやし、となりの海岸には、雨の降らない砂漠をつくる。'],
 
     /* ---- 大地形 ---- */
-    ['landform#map/shield+plat', 'industry#res/iron', '大昔の海の底にたまった鉄が、安定陸塊の古い地層に多く残っている。'],
+    ['landform#map/shield', 'industry#res/iron', '大昔の海の底にたまった鉄が、安定陸塊の古い地層に多く残っている。'],
     ['landform#map/old', 'industry#res/coal', '古期造山帯のまわりには、大昔の植物がうまってできた良質な石炭が多い。'],
     ['landform#map/alp', 'industry#res/oil', 'ペルシア湾のまわりでは、曲がってふくらんだ地層に石油がたまっている。'],
     ['landform#map/pac', 'industry#res/copper', '火山の多い造山帯では、マグマの熱で銅が集まって鉱床になる。'],
     ['landform#map/sub', 'environment#dis/trench', '沈み込む海のプレートに引きずられた陸のプレートが、はね上がって地震がおきる。'],
-    ['landform#map/sub', 'environment#dis/volcano', '沈み込んだプレートの上でマグマができ、火山が列をつくる。'],
-    ['landform#map/pac', 'environment#japan/volc', '日本列島は環太平洋造山帯の一部なので、活火山が多い。'],
-    ['landform#map/slip', 'environment#dis/inland', '陸の浅い所で断層がずれると、近くがはげしくゆれる。日本では活断層がこれにあたる。'],
-    ['landform#plate/PS', 'environment#japan/past/nankai', 'このプレートが南海トラフで沈み込み、大きな地震をくり返してきた。'],
-    ['landform#plate/PA', 'environment#japan/past/tohoku', 'このプレートが日本海溝で沈み込む所で、2011年の地震がおきた。'],
-    ['landform#map/pac', 'terrain#river/fantop+fanmid+fanend', '高くけわしい山から川が多くの土砂を運び、谷の出口に扇状地をつくる。'],
-    ['landform#map/alp', 'terrain#glacier/horn', 'アルプスやヒマラヤの高い山は、氷河にけずられて鋭くとがる。'],
-    ['landform#map/sub', 'terrain#coast/mterrace', '大地震のたびに土地が持ち上がり、平らな面が階段のように残る。'],
-    ['landform#plate/PA', 'terrain#reef/atoll', 'プレートにのった火山島が沈んでいき、まわりのサンゴ礁だけが輪になって残る。'],
-    ['landform#map/spread+sub', 'industry#power/geo', '火山の多い所では、地下の熱で電気をつくれる。アイスランドや日本が例。'],
-    ['landform#map/pac+alp', 'culture#nation/mount', '高くけわしい山脈は人の行き来をへだてるので、国境になりやすい。'],
-    ['landform#map/plat', 'agriculture#map/grain', '長い間けずられて平らになった土地は、大きな機械を使う農業に向く。'],
-    ['landform#map/col', 'environment#where/hit/himal', '大陸どうしがぶつかってできた高い山に、氷河がある。その氷がへっている。'],
+    ['landform#map/spread+sub', 'industry#power/geo', '火山の多い所では、地下の熱で電気をつくれる。ケニアとアイスランドが代表。'],
 
     /* ---- 小地形 ---- */
-    ['terrain#river/delta', 'agriculture#map/rice', '低く平らで水を引きやすい三角州は、大きな稲作地帯になる。'],
-    ['terrain#river/delta', 'environment#dis/typhoon', '低く平らな三角州には、高潮の海水が奥まで入りやすい。'],
-    ['terrain#river/delta', 'environment#where/hit/bangla', 'ガンジスデルタは低く平らなので、海面が上がると広くつかる。'],
-    ['terrain#river/fantop+fanmid+fanend', 'agriculture#crop/grape', '水はけのよい扇央は水田に向かず、ぶどうや桃の果樹園が多い。'],
     ['terrain#river/fantop+fanmid+fanend', 'environment#town/fan', '扇状地は、谷から出た土砂が積もってできた。いまも土石流がとどきやすい。'],
-    ['terrain#river/swamp', 'agriculture#crop/rice', '水はけの悪い後背湿地は、水田に使われてきた。'],
-    ['terrain#river/swamp', 'environment#dis/rain', 'まわりより低い後背湿地には洪水の水が集まり、なかなか引かない。'],
-    ['terrain#river/levee', 'environment#town/levee', 'まわりより少し高いので水につかりにくく、昔から集落や道がある。'],
-    ['terrain#river/oxbow', 'environment#town/oldriver', '昔の川のあとは低くて水がたまり、地盤もゆるい。'],
-    ['terrain#river/oxbow', 'culture#nation/river/rio', '川の流れが変わると、国境がどこなのかでもめることがある。'],
-    ['terrain#river/upland', 'agriculture#crop/tea', '水を得にくく水田にできない台地では、水はけのよさを生かして茶をつくる。'],
-    ['terrain#river/upland', 'population#mega/newt', '水が得にくく開発のおそかった台地や丘に、広い住宅地がつくられた。'],
-    ['terrain#river/vvalley', 'environment#dis/slide', 'けわしい谷では、大雨のときに土砂が一気に流れ下る。'],
+    ['terrain#river/upland', 'population#city/ro', '水を得にくい台地は、江戸時代に新田として開かれた。'],
     ['terrain#coast/ria', 'environment#dis/tsunami', '奥ほどせまい入り江では、津波が集まって高くなる。'],
-    ['terrain#coast/estuary', 'trade#move/port', '広くて深い河口には大きな船が入れるので、港が発達する。'],
-    ['terrain#coast/dune', 'agriculture#map/hort', '砂地は水はけがよく、野菜や球根づくりに使われる。'],
-    ['terrain#reef/atoll', 'environment#where/hit/tuvalu', '環礁の島は海面から数mの高さしかなく、海面の上昇に弱い。'],
-    ['terrain#reef/barrier', 'environment#where/hit/reef', '海の水温が上がると、サンゴは白くなって弱る。'],
-    ['terrain#glacier/cirque', 'environment#where/hit/himal', '山をけずってきた氷河が、いまはとけて小さくなっている。'],
-    ['terrain#glacier/fjord', 'industry#power/hydro', '切り立ったがけの高低差を生かし、ノルウェーは電気のほとんどを水力でつくる。'],
-    ['terrain#glacier/moraine', 'agriculture#map/dairy', '氷河におおわれていた所は土がやせているので、牧草地にして乳牛を飼う。'],
-    ['terrain#glacier/glake', 'environment#where/acid/scan', '氷河がつくった北ヨーロッパの湖では、酸性雨で魚がいなくなった所がある。'],
-    ['terrain#karst/doline', 'agriculture#map/med', '地中海のまわりでは、くぼ地の底にたまった赤い土を畑にする。'],
+    ['terrain#glacier/fjord', 'agriculture#food/aqua', '波のおだやかな深い入り江で、サーモンを育てる。ノルウェーとチリが中心。'],
 
     /* ---- 農業 ---- */
     ['agriculture#map/rice', 'population#pop/n', '米は同じ広さから多くとれるので、せまい土地で多くの人がくらせる。'],
-    ['agriculture#crop/cotton', 'trade#goods/cotton', '綿花は、糸や布をつくる工場の多いアジアの国へ動く。'],
-    ['agriculture#crop/cotton', 'industry#ind/labor', '綿花から糸や布、服をつくる仕事は人手がいるので、賃金の安い国に集まる。'],
+    ['agriculture#map/plant', 'trade#trade/CI', '植民地だった時代に、輸出用として広められたカカオが、いまも国の輸出を支えている。'],
     ['agriculture#crop/cotton', 'environment#env/aral', '綿花畑に川の水を使いすぎて、アラル海が小さくなった。'],
-    ['agriculture#crop/soy', 'trade#goods/soy', '油をしぼり、残りを豚などのえさにするため、中国が大量に買う。'],
-    ['agriculture#crop/soy', 'environment#where/forest/BR', '大豆畑や牧場が広がり、ブラジルの森林がへった。'],
-    ['agriculture#crop/wheat', 'trade#goods/wheat', 'たくさんつくる国と、たくさん売る国はちがう。中国やインドは、ほとんど国内で食べる。'],
-    ['agriculture#crop/maize', 'trade#goods/corn', '多くは家畜のえさになり、畜産のさかんな国が買う。'],
-    ['agriculture#crop/coffee', 'trade#goods/coffee', '熱帯の国がつくり、おもにヨーロッパやアメリカの国が買う。'],
-    ['agriculture#crop/cocoa', 'trade#goods/cacao', 'ギニア湾岸の国がつくり、チョコレートをつくる国が買う。'],
-    ['agriculture#crop/cattle', 'trade#goods/meat', '広い牧場のあるブラジルやオーストラリアは、牛肉を多く輸出する。'],
-    ['agriculture#map/hort', 'trade#goods/flower', '園芸農業のさかんなオランダに、世界の花が集まり、また売られていく。'],
-    ['agriculture#map/plant', 'culture#nation/colony', 'ヨーロッパの国が、植民地に輸出用の農園をひらいた。'],
-    ['agriculture#map/plant', 'trade#trade/CI', 'カカオなど少ない種類の輸出にたよると、値段が下がったときに国の収入がへる。'],
     ['agriculture#crop/palm', 'environment#env/forest', '油やしの農園を広げるために、東南アジアの熱帯林が切りひらかれてきた。'],
-    ['agriculture#map/shift', 'environment#env/forest', '畑を休ませる期間が短くなると、森がもどらなくなる。'],
-    ['agriculture#map/nomad', 'environment#env/desert', '1か所で家畜をふやしすぎると、草がなくなって砂漠化が進む。'],
-    ['agriculture#map/nomad', 'culture#lang/altai', 'モンゴルや中央アジアの草原では、アルタイ語族の人々が遊牧をしてきた。'],
-    ['agriculture#map/grain', 'environment#where/dry/plains', '畑にまくために地下水をくみ上げすぎて、水がへっている。'],
-    ['agriculture#crop/rice', 'environment#dis/cold', '夏に冷たい風が続くと稲が育たず、米がとれなくなる。'],
-    ['agriculture#crop/pig', 'culture#faith/sunni+shia', 'イスラム教では豚を食べないので、イスラム教の国ではほとんど飼われない。'],
-    ['agriculture#crop/cattle', 'culture#faith/hindu', '牛は神聖とされ、インドでは肉より、乳や農作業のために飼う。'],
-    ['agriculture#crop/grape', 'culture#faith/cath', 'ワインは儀式に使うので、修道院もぶどうづくりを広めた。'],
-    ['agriculture#crop/rubber', 'industry#res/car', '天然ゴムは、自動車のタイヤの原料になる。'],
-    ['agriculture#crop/cane', 'industry#res/car', 'ブラジルでは、さとうきびからつくった燃料で車が走る。'],
-
-    /* ---- 食料・水産・林業 ---- */
-    ['agriculture#food/hunger', 'population#pop/inc', '人口がふえるはやさに、食料をつくる量が追いつかない国がある。'],
-    ['agriculture#food/hunger', 'environment#env/desert', '雨の少ない年が続くと、乾いた土地の畑と牧草がかれて、食料が足りなくなる。'],
-    ['agriculture#food/self', 'trade#goods/wheat', '自給率の高い国でとれた小麦が、低い国へ動く。'],
-    ['agriculture#food/ground', 'culture#sea/eez', '海岸から200海里までの魚をとる権利は、その国にある。遠くの海でとる漁業は、これでへった。'],
-    ['agriculture#food/ground', 'climate#map/BW', 'ペルー沖の冷たい海は魚をふやし、となりの海岸には、雨の降らない砂漠をつくる。'],
-    ['agriculture#food/aqua', 'terrain#glacier/fjord', '波のおだやかな深い入り江で、サーモンを育てる。ノルウェーとチリが中心。'],
-    ['agriculture#food/aqua', 'terrain#coast/ria', '波のおだやかな入り江は、かきやわかめの養殖に向く。'],
-    ['agriculture#food/aqua', 'environment#env/forest', 'えびの養殖池をつくるために、海岸のマングローブが切られてきた。'],
-    ['agriculture#food/lumber', 'climate#map/Df+Dw', '寒さに強い針葉樹の森が、広く続いている。'],
-    ['agriculture#food/fuel', 'environment#env/desert', 'まきにする木を切りすぎると、乾いた土地では草木がもどらない。'],
-    ['agriculture#food/wood', 'environment#env/forest', '熱帯では、木材をとるための道が森の奥までのび、そのあとに農地が広がる。'],
-
-    /* ---- 資源と工業 ---- */
-    ['industry#res/oil', 'trade#goods/oil', 'ペルシア湾の沿岸から、中国や日本、インドなどへ多く動く。'],
-    ['industry#res/oil', 'culture#union/opec', '産油国が、産出量と価格を話し合うためにつくった。'],
-    ['industry#res/oil', 'environment#env/plastic', 'プラスチックは石油からつくられ、自然の中では分解されにくい。'],
-    ['industry#res/oil', 'population#pop/m', '湾岸の産油国には、南アジアなどから多くの人が働きに来る。'],
-    ['industry#res/oil', 'trade#move/strait/hormuz', 'ペルシア湾の原油の多くが、せまいホルムズ海峡を通る。'],
-    ['industry#res/coal', 'culture#union/eu', 'EUの出発点は、石炭と鉄鋼を6か国が共同で管理するしくみだった。'],
-    ['industry#res/coal', 'trade#goods/coal', '産出1位の中国は、ほとんどを国内で使い、さらに輸入もする。'],
-    ['industry#res/iron', 'trade#goods/iron', 'オーストラリアとブラジルから、鉄鋼をつくる中国へ集まる。'],
-    ['industry#res/copper', 'trade#goods/cuore', 'チリやペルーから、銅を取り出す工場の多い中国などへ動く。'],
-    ['industry#res/diamond', 'trade#goods/diamond', 'アフリカなどでとれた石が、みがく工場や取引所のある国を通って動く。'],
-    ['industry#res/gas', 'trade#goods/gas', '陸つづきの国へはパイプラインで、海の向こうへは液体にして船で運ぶ。'],
-    ['industry#res/gas', 'culture#sea/shelf', '海底にはガス田や油田があり、沿岸の国に開発する権利がある。'],
-    ['industry#res/gas', 'trade#move/pipe', 'ガス田から使う国まで、数千kmの管でつなぐ。'],
-    ['industry#res/car', 'trade#goods/car', 'つくる台数の多い国と、輸出の多い国をくらべると、国内で売れる数のちがいがわかる。'],
-    ['industry#ind/port', 'trade#move/port', '原料を大きな船で運び入れるので、港のある海ぞいに工場が集まる。'],
-    ['industry#ind/port', 'trade#trade/JP', '日本は原料を輸入し、製品にして輸出する加工貿易で発展した。'],
-    ['industry#ind/port', 'population#mega/redev', '古い港や工場のあとが、住宅や商業の町につくりかえられている。'],
-    ['industry#ind/labor', 'trade#goods/clothes', '衣類は人手がいるので、賃金の安い国でつくり、所得の高い国へ売る。'],
-    ['industry#ind/labor', 'culture#union/usmca', 'アメリカとの間の関税がなくなり、メキシコに組み立て工場がふえた。'],
-    ['industry#ind/tech', 'trade#goods/chip', '小さくて高い集積回路は、飛行機で世界中へ運べる。'],
-    ['industry#ind/tech', 'population#mega/study', '大学や研究所の近くに、先端技術の会社が集まる。'],
-    ['industry#ind/ore', 'population#mega/indus', '炭田や鉄山の近くに工場が建ち、人が集まって工業都市になった。'],
-    ['industry#ind/city', 'population#mega/size', '大都市には人と情報が集まるので、印刷や衣服などの工業が発達する。'],
-    ['industry#res/gold', 'population#mega/mine', '金や銅の鉱山のまわりに人が集まり、都市ができた。'],
-    ['industry#power/coal', 'environment#env/warm', '同じ量の電気をつくるとき、石炭火力は二酸化炭素をいちばん多く出す。'],
-    ['industry#power/wind', 'environment#env/warm', '風力と太陽光は、発電するときに二酸化炭素を出さない。'],
-    ['industry#power/coal', 'environment#env/acid', '石炭を燃やすと硫黄酸化物が出て、酸性雨のもとになる。'],
-    ['industry#power/nuke', 'environment#dis/tsunami', '2011年の津波で福島第一原子力発電所の事故がおき、日本の原子力発電は大きくへった。'],
-    ['industry#res/manu', 'environment#where/co2', '工業のさかんな国は、二酸化炭素の排出量も多いことが多い。'],
-
-    /* ---- 村落 ---- */
-    ['population#city/kai', 'terrain#river/levee', '洪水をさけられる少し高い所に、昔から家が集まった。'],
-    ['population#city/ro', 'terrain#river/upland', '水の少ない台地は、江戸時代に新田として開かれた。'],
-    ['population#city/san', 'terrain#river/fantop+fanmid+fanend', '砺波平野は扇状地。用水で水が手に入るので、家がはなれていてもこまらない。'],
-    ['population#city/tship', 'agriculture#map/grain', '四角く広い畑は、大きな機械を使う農業に向く。'],
-
-    /* ---- 人口・文化・貿易 ---- */
-    ['population#pop/m', 'culture#faith/sunni+shia', 'トルコや北アフリカからの移住で、ヨーロッパにもイスラム教徒がふえた。'],
-    ['population#pop/m', 'culture#off/fr', '北アフリカからフランスへ移る人が多いのは、もと植民地で言葉が通じるから。'],
-    ['population#mega/relig', 'culture#faith/sunni', '聖地メッカには、世界中から巡礼の人が集まる。'],
-    ['population#mega/polit', 'culture#nation/tongue/queb', '首都オタワは、英語圏とフランス語圏のさかいに近い所に置かれた。'],
-    ['population#mega/port', 'trade#move/port', '船の行きかう所に、貿易でさかえる都市ができた。'],
-    ['population#mega/world', 'trade#move/air', '会社や金融の集まる都市には、航空路も集まる。'],
-    ['population#mega/resort', 'trade#net/visit', '海や山、歴史のある町に、外国からも多くの人が来る。'],
-    ['population#pop/inc', 'environment#env/desert', '人口が急にふえると、まきや畑、家畜がたくさん必要になる。'],
-    ['population#pop/p', 'environment#where/cap', '排出量の多いインドも、人口でわって1人あたりにすると少ない。'],
-    ['population#city/jp', 'environment#dis/rain', '地面がアスファルトでおおわれた都市では、雨が一気に川へ流れこむ。'],
-    ['population#mega/eco', 'environment#env/warm', '路面電車や自転車をふやすと、車から出る二酸化炭素がへる。'],
-    ['trade#shop/mall+e00', 'population#city/jp', '郊外に住宅地が広がり、車で行ける大型店もふえた。'],
-    ['trade#shop/dept', 'population#city/jp', '百貨店は、都心と、電車を乗りかえる副都心に集まる。'],
-    ['trade#shop/now', 'population#mega/newt', '同じころに入った人が一度に高齢になったニュータウンでは、近くの店がなくなり、買い物に困る人がいる。'],
-    ['trade#serv/j1', 'population#pop/inc', '農業が中心の国では、子どもも働き手になるので、人口のふえ方が大きい。'],
-    ['trade#serv/j2', 'industry#res/manu', '働く人の割合が低くても、機械化の進んだ国の工業は大きい。'],
-    ['trade#serv/j3', 'industry#ind/tech', 'ソフトウェアの仕事は、大学や研究所のある町に集まる。'],
-    ['culture#union/opec', 'trade#goods/oil', '加盟国の輸出は原油が中心なので、価格が動くと国の収入も大きく変わる。'],
-    ['culture#union/eu', 'trade#trade/DE', 'EUの中では関税がかからないので、ドイツの貿易の相手はEUの国が多い。'],
-    ['culture#union/usmca', 'trade#trade/MX', '関税のない協定があるので、メキシコの輸出はアメリカ向けがとても多い。'],
-    ['culture#union/asean', 'trade#trade/VN', 'ベトナムは1995年にASEANに入り、外国の工場をよびこんで、機械類の輸出をふやした。'],
-    ['culture#sea/eez', 'trade#goods/fish', '200海里の水域ができて遠洋漁業がへり、日本は魚を多く輸入するようになった。'],
-    ['culture#sea/terr', 'trade#move/strait', 'せまい海峡は沿岸の国の領海になるが、外国の船も通れるきまりがある。'],
-    ['culture#nation/river/rhine', 'trade#move/river/rhine', '国境を流れる国際河川で、どの国の船も自由に通れる。'],
-    ['culture#nation/native/inui', 'environment#where/hit/arctic', '海の氷がへり、氷の上での狩りがむずかしくなっている。'],
-    ['culture#sea/high', 'environment#where/sea', '公海はどこの国のものでもないので、ごみを片づける国が決まらない。'],
-    ['trade#route/arctic', 'environment#where/hit/arctic', '夏に海の氷がへり、船の通れる期間が長くなった。'],
-    ['trade#move/port', 'environment#japan/past/kobe', '埋立地の神戸港が液状化でこわれ、荷物が外国の港へ移った。'],
 
     /* ---- 地図と時差 ---- */
-    ['maps#map/delhi', 'industry#ind/tech', 'アメリカと昼夜がほぼ逆なので、夜にたのまれた仕事を昼のうちに進められる。インドでソフトウェアの仕事がのびた理由の1つ。'],
-    ['maps#proj/merc', 'terrain#river/fantop+fanmid+fanend', '国土地理院の地形図は、円筒を横にしたメルカトル図法（UTM図法）でかいてある。'],
-    ['maps#proj/moll', 'population#pop/n', '人口のような分布図には、面積の正しい図法を使う。'],
-    ['maps#proj/azim', 'trade#move/air', '飛行機は、最短の道に近い所を飛ぶ。中心の都市からの直線が、その道になる。'],
-    ['maps#proj/globe', 'trade#route/arctic', '日本とヨーロッパは、北極海を通ると近い。平らな地図ではわかりにくく、地球儀で見るとわかる。']
-  ],
-
-  /* 単元をまたぐ話の道すじ。いまはどこにも出していない */
-  trail: [
-    { title: '1枚の服を、もとへたどる', text: '服をつくる国から綿花の畑へ。その水は、どこから来たのか。', at: ['trade#goods/clothes', 'industry#ind/labor', 'agriculture#crop/cotton', 'environment#env/aral'] },
-    { title: '石油は、だれが値段を決める？', text: '曲がった地層にたまった石油が、船で運ばれ、国どうしの話し合いになる。', at: ['landform#map/alp', 'industry#res/oil', 'trade#goods/oil', 'culture#union/opec'] },
-    { title: '山のふもとの石炭が、EUの始まりになった', text: '大昔の山脈から、ヨーロッパの国々が手を結ぶまで。', at: ['landform#map/old', 'industry#res/coal', 'culture#union/eu', 'trade#trade/DE'] },
-    { title: 'アジアに人が多いのは、なぜ？', text: '季節風の雨が米を育て、米が多くの人をささえる。', at: ['climate#map/Am+Aw+Cw+Cfa', 'agriculture#map/rice', 'population#pop/n'] },
-    { title: '大豆が売れると、森がへる？', text: '中国の豚のえさと、ブラジルの森林のつながり。', at: ['trade#goods/soy', 'agriculture#crop/soy', 'environment#where/forest/BR'] },
-    { title: '入り江の形から、電気のつくり方まで', text: '津波が高くなる地形と、その津波が変えた日本の発電。', at: ['terrain#coast/ria', 'environment#dis/tsunami', 'industry#power/nuke'] }
+    ['maps#map/delhi', 'industry#ind/tech', 'インドはアメリカと昼夜がほぼ逆。アメリカの夜のあいだに仕事を進められることが、ソフトウェアの仕事がのびた理由の1つ。']
   ]
 };
