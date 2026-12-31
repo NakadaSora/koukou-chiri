@@ -4,6 +4,7 @@
 (function () {
   'use strict';
   const { $, $$, fmt, store } = window.CHIRI, FIG = window.examFig, ALL = window.EXAMS;
+  const TITLE = document.title;      // 大問をえらぶ画面では、検索に出す exam.html の題名のまま
   const root = $('#exam'), stat = $('#stat'), say = $('#say'), phone = matchMedia('(max-width: 760px)'), M = '①②③④⑤⑥⑦⑧';
   const keyOf = e => 'chiri-exam-' + e.id, full = e => e.qs.reduce((a, q) => a + q.pt, 0), count = o => Array.isArray(o) ? o.length : o.num || (o.rows || o.figs || o.bars).length, units = e => [...new Set(e.qs.map(q => q.unit))];
   /* 覚えた解答。{ ans [番号か null], end 採点した時刻（まだなら null）, rev 問題の版 }
@@ -93,7 +94,7 @@
       `<li data-i="${i}"><button type="button" class="n" data-to="${i}" aria-label="問${i + 1}へ"><span>${i + 1}</span><b></b></button><span class="ms">${Array.from({ length: count(q.opts) }, (_, k) => `<button type="button" class="m" data-q="${i}" data-n="${k + 1}"${S.end ? ' disabled' : ''} aria-label="問${i + 1}に${k + 1}と答える">${k + 1}</button>`).join('')}</span></li>`).join('')}</ol>
       ${S.end ? '' : '<div class="ex-end"><p id="left"></p><button type="button" class="btn main" data-end>採点する</button></div>'}</aside>`;
   function render(live) {
-    sure = false; stat.innerHTML = ''; root.classList.remove('wait'); document.title = `${all ? '解答と解説 | ' : E ? E.title + ' | ' : ''}ドパ地理模試`;
+    sure = false; stat.innerHTML = ''; root.classList.remove('wait'); document.title = all || E ? `${all ? '解答と解説' : E.title} | ドパ地理模試` : TITLE;
     if (all) { root.innerHTML = answers(); drawMaps(ALL.flatMap(e => e.qs)); return; }
     if (!E) { root.innerHTML = list(); return; }
     root.innerHTML = `<div class="ex-paper">${S.end ? result() : `<header class="ex-h"><h2>${E.title}</h2><p>${E.lead}<small>配点　${FULL}点。正解と解説は、採点したあとに出る。</small></p><div class="ex-go">${back}</div></header>`}
