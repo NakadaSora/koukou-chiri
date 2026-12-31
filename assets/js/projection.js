@@ -97,7 +97,7 @@
       this.el = el; this.opt = Object.assign({ proj: 'merc', center: TOKYO, lon0: 150, layers: [], points: [] }, opt);
       this.proj = this.opt.proj; this.center = this.opt.center.slice(); this.lon0 = this.opt.lon0; this.layers = new Set(this.opt.layers); this.t = 1; land();
       el.classList.add('projmap'); this.cv = el.appendChild(document.createElement('canvas')); this.c = this.cv.getContext('2d');
-      this.tick = this.tick.bind(this); new ResizeObserver(() => this.resize()).observe(el); this.resize(); if (this.opt.interactive) this.bind();
+      this.tick = this.tick.bind(this); new ResizeObserver(() => this.resize()).observe(el); this.resize(); if (window.GeoMap) window.GeoMap.keep(el, [this.cv], () => this.draw()); if (this.opt.interactive) this.bind();
     }
     resize() {
       const w = this.el.clientWidth, h = this.el.clientHeight; if (!w || !h || (w === this.w && h === this.h)) return;

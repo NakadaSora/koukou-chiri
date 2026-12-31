@@ -185,7 +185,7 @@
       this.tags = this.box.appendChild(document.createElement('div')); this.tags.className = 'town-tags';
       this.tip = this.box.appendChild(document.createElement('div')); this.tip.className = 'geomap-tip'; this.tip.hidden = true;
       this.cells = []; this._tick = this._tick.bind(this);
-      new ResizeObserver(() => this._resize()).observe(this.box);
+      new ResizeObserver(() => this._resize()).observe(this.box); if (window.GeoMap) window.GeoMap.keep(el, [this.cv], () => { if (this.w && this.cells.length) this._draw(); });
       if (this.opt.interactive) this._bind();
     }
     static has(scene, t) { const s = new Set(); for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) { const z = SCENES[scene](i - M, j - M, t).z; if (z) s.add(z); } return s; }

@@ -36,7 +36,7 @@
       this.level = this.opt.level || 0; this.mapT = this.opt.map ? 1 : 0; this.contour = !!this.opt.contour; this.labels = [];
       this.active = this.opt.active && this.opt.active.length ? new Set(this.opt.active) : null;
       this._scene(this.opt.scene);
-      new ResizeObserver(() => { const w = this.box.clientWidth; if (w && w !== this.w) this._draw(); }).observe(this.box);
+      new ResizeObserver(() => { const w = this.box.clientWidth; if (w && w !== this.w) this._draw(); }).observe(this.box); if (window.GeoMap) window.GeoMap.keep(el, this.cv, () => { if (this.box.clientWidth) this._draw(); });
       this._draw();
       if (this.opt.interactive) this._bind();
     }

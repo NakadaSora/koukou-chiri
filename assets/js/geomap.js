@@ -175,6 +175,11 @@
 
   const LINES = [[0, '赤道'], [23.43, '北回帰線'], [-23.43, '南回帰線'], [66.57, '北極圏'], [-66.57, '南極圏']];
 
+  /* メモリが足りないときなど、ブラウザは描いた絵を捨てることがある。もどったら描き直す。Safari は知らせてくれないので、画面にもどったときにも描き直す */
+  const live = new Set(), wake = () => live.forEach(x => { if (x.el.isConnected) x.fn(); else live.delete(x); });
+  const keep = (el, canvases, fn) => { live.add({ el, fn }); canvases.forEach(c => c.addEventListener('contextrestored', fn)); };      // 図法の地図・街の模型・立体図でも使う（GeoMap.keep）
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) wake(); }); addEventListener('pageshow', e => { if (e.persisted) wake(); });
+
   class GeoMap {
     constructor(el, opt) {
       this.el = el;
@@ -198,6 +203,7 @@
       this.b = this.base.getContext('2d'); this.l = this.line.getContext('2d'); this.o = this.over.getContext('2d');
       this.lon = this.opt.center[0]; this.y = yOf(this.opt.center[1]); this.zoom = this.opt.zoom;
       this._tick = this._tick.bind(this);
+      keep(el, [this.base, this.line, this.over], () => this._again());
       new ResizeObserver(() => this._resize()).observe(el);
       this._resize();
       if (this.opt.interactive) this._bind();
@@ -216,6 +222,7 @@
     }
     setColors(colors, seal) { this.seal = !!seal; this.codes.forEach(c => { if (colors[c]) this.rgb[c] = hex(colors[c]); }); this.dirty = true; this._kick(); }
     setFlows(list) { this.flows = list; this._kick(); }
+    _again() { if (!this.w) return; if (this.raf) cancelAnimationFrame(this.raf); this.raf = 0; this.dirty = true; this._drawLines(); this._kick(); }
     redraw() { this._kick(); }      // onDraw の絵だけが変わったとき
     setLand(on) { this.land = on; this.dirty = true; this._kick(); }
     setMuted(color) { this.opt.muted = dye(color); this.mutedRgb = hex(color); this.dirty = true; this._kick(); }
@@ -366,10 +373,28 @@
         if (this.layers.border) { c.strokeStyle = 'rgba(8,28,39,.75)'; c.lineWidth = Math.min(1.2, .6 + this.zoom * .1) / k; c.stroke(this.world.border); }
       });
     }
+    /* 陸の形での切り抜きに clip() は使わない。Safari ではとても重く（1コマ約280ミリ秒。この描き方なら約30ミリ秒）、スマホやタブレットで、押しても光らないことがあった（2026-12-31）。
+     * 先に陸をぬり、その上だけに色を重ね（source-atop）、海はあとから陸の下にしく（destination-over） */
     _drawBase() {
       const c = this.b, k = this.k, copies = this._copies();
+      c.setTransform(this.dpr, 0, 0, this.dpr, 0, 0); c.globalCompositeOperation = 'source-over'; c.clearRect(0, 0, this.w, this.h);
+      copies.forEach(dx => { this._at(c, dx); c.fillStyle = this.clip || this.land ? this.opt.muted : this.opt.sea; c.fill(this.world.land); });     // 塗り分けのない所も、陸地だとわかるように
+      c.globalCompositeOperation = 'source-atop'; c.lineJoin = 'round';
+      copies.forEach(dx => this.codes.forEach(code => {
+        /* 選ばれていない区分も、ごくわずかに自分の色を残す */
+        c.fillStyle = mix(this.mutedRgb, this.rgb[code], this.opt.tint + (1 - this.opt.tint) * this.lit[code]); this._at(c, dx); c.fill(this.zones[code].fill);
+        if (this.seal) { c.strokeStyle = c.fillStyle; c.lineWidth = 1.2 / k; c.stroke(this.zones[code].edge); }
+      }));
+      if (this.clip && this.opt.edges !== false && this.active) copies.forEach(dx => this.active.forEach(code => {      // edges: false なら、光らせた区分のふちの線を引かない
+        if (!this.zones[code]) return;
+        this._at(c, dx); c.strokeStyle = 'rgba(255,255,255,' + (.75 * this.lit[code]) + ')'; c.lineWidth = Math.max(.6, Math.min(1.3, k * .42)) / k; c.stroke(this.zones[code].edge);
+      }));
+      c.globalCompositeOperation = 'destination-over';
+      if (!this.clip) [...copies].reverse().forEach(dx => [...this.codes].reverse().forEach(code => {
+        /* 海の部分は、海の色に自分の色をうすく混ぜる */
+        this._at(c, dx); c.fillStyle = mix(this.seaRgb, this.rgb[code], .06 + .36 * this.lit[code]); c.fill(this.zones[code].fill);
+      }));
       c.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
-      c.fillStyle = this.opt.sea; c.fillRect(0, 0, this.w, this.h);
       if (this.layers.grid) {
         c.strokeStyle = 'rgba(190,220,232,.09)'; c.lineWidth = 1; c.beginPath();
         for (let la = -60; la <= 80; la += 20) { const y = Math.round(this.h / 2 + (yOf(la) - this.y) * k) + .5; c.moveTo(0, y); c.lineTo(this.w, y); }
@@ -378,28 +403,7 @@
         }
         c.stroke();
       }
-      const edges = a => {
-        c.lineJoin = 'round';
-        if (this.active) copies.forEach(dx => this.active.forEach(code => {
-          if (!this.zones[code]) return;
-          this._at(c, dx); c.strokeStyle = 'rgba(255,255,255,' + (a * this.lit[code]) + ')'; c.lineWidth = Math.max(.6, Math.min(1.3, k * .42)) / k; c.stroke(this.zones[code].edge);
-        }));
-      };
-      if (!this.clip) copies.forEach(dx => this.codes.forEach(code => {
-        /* 海の部分は、海の色に自分の色をうすく混ぜる */
-        this._at(c, dx); c.fillStyle = mix(this.seaRgb, this.rgb[code], .06 + .36 * this.lit[code]); c.fill(this.zones[code].fill);
-      }));
-      c.save();
-      this._at(c, copies[0]); c.clip(this.world.rows[Math.min(3, copies.length) - 1]);
-      const fill = (code, dx) => { this._at(c, dx); c.fill(this.zones[code].fill); };
-      if (this.clip || this.land) copies.forEach(dx => { this._at(c, dx); c.fillStyle = this.opt.muted; c.fill(this.world.land); });     // 塗り分けのない所も、陸地だとわかるように
-      copies.forEach(dx => this.codes.forEach(code => {
-        /* 選ばれていない区分も、ごくわずかに自分の色を残す */
-        c.fillStyle = mix(this.mutedRgb, this.rgb[code], this.opt.tint + (1 - this.opt.tint) * this.lit[code]); fill(code, dx);
-        if (this.seal) { c.strokeStyle = c.fillStyle; c.lineWidth = 1.2 / k; c.stroke(this.zones[code].edge); }
-      }));
-      if (this.clip && this.opt.edges !== false) edges(.75);      // edges: false なら、光らせた区分のふちの線を引かない
-      c.restore();
+      c.fillStyle = this.opt.sea; c.fillRect(0, 0, this.w, this.h); c.globalCompositeOperation = 'source-over';
     }
     /* プレートの境界。二重線＝広がる、三角つき＝狭まる（片側は沈み込み、両側は衝突）、破線＝ずれる */
     _drawEdges(c) {
@@ -699,5 +703,6 @@
     }
   }
   GeoMap.yOf = yOf;
+  GeoMap.keep = keep;
   window.GeoMap = GeoMap;
 })();
