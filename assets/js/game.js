@@ -153,7 +153,7 @@
     if (day.res.length < D.per) open(); else finish();
   }
   function open() {
-    Object.assign(G, { n: G.day ? G.day.n : D.deal, guess: null, miss: null, done: false }); pins(cur().opts.map(s => [s, ME])); map.setFlows([]); map.view(null);
+    if (C) C.hush(); Object.assign(G, { n: G.day ? G.day.n : D.deal, guess: null, miss: null, done: false }); pins(cur().opts.map(s => [s, ME])); map.setFlows([]); map.view(null);
     cards.className = 'gm-cards'; cards.innerHTML = cur().deck.slice(0, G.n).map((x, i) => card(cur().c, x, i, 'new')).join(''); rewind(); drawStat(); if (G.day && G.day.miss) fail(cur().opts.find(s => s.name === G.day.miss)); else drawAct(); toTop();
   }
   function draw() {
@@ -189,20 +189,21 @@
     const all = deck.slice(0, LAST - 1).map((x, i) => card(c, x, i)), rest = all.slice(G.n), old = all.slice(0, G.n);      // まだ見ていないカードを先に。5枚目は決め手として上に出すので、並べない
     pins([[s, GOAL], ...bad.map((q, i) => [q, ME, `${i + 1}回目：${q.name}`])]); mark(s.name, 'goal'); map.setFlows(bad.map(q => line([q.lon, q.lat], [s.lon, s.lat]))); frame([s, ...bad]);
     const tip = point(c), sure = G.miss ? '2回目で正解' : `カード${G.n}枚`;
-    cards.innerHTML = `<section class="gm-res"><h2>${c.id}<small>${c.land}</small></h2><p class="gm-pt"><strong class="${hit ? 'o' : 'x'}">${hit ? '正解' : '不正解'}</strong><b id="pt">${num(pt)}</b>点${hit ? `<small>${sure}</small>` : ''}</p>
+    cards.innerHTML = `<section class="gm-res"><h2>${c.id}<small>${c.land}</small></h2><p class="gm-pt${hit ? ' win' : ''}"><strong class="${hit ? 'o' : 'x'}">${hit ? '正解' : '不正解'}</strong><b id="pt">${num(pt)}</b>点${hit ? `<small>${sure}</small>` : ''}</p>
         <p class="gm-tip"><b>決め手</b>${tip.text}</p>${bad.length ? `<p class="gm-km">${hit ? '1回目' : 'あなた'}の答えは${bad.map(who).join('と')}</p>` : ''}<p>${fmt(c.why.replace(/気候\]\]/, `$&（${s.k}）`)).replace(/class="key"/g, 'class="gm-key"')}</p>${tip.link ? `<a class="gm-more" href="${tip.link}" target="_blank" rel="noopener">決め手を単元でくわしく見る</a>` : ''}</section>`
       + (rest.length ? `<p class="gm-rest">引かなかったカード</p>${rest.join('')}<p class="gm-rest">引いたカード</p>` : '') + old.join('');
     cards.className = 'gm-cards done'; rewind(); drawStat(); drawAct(); toTop(); count($('#pt'), pt);
+    if (hit && C && !calm.matches && !document.hidden) C.city(stage, map.markers[0].el, { name: s.name, pt, max: D.max[0], n: G.n, miss: bad.length });      // 正解の演出。まちがいのときは静かなまま
   }
   function count(el, to) {
     if (calm.matches || document.hidden) return; const t0 = performance.now();
-    const step = t => { if (!el.isConnected) return; const f = Math.min(1, (t - t0) / 700); el.textContent = num(to * (1 - (1 - f) ** 3)); if (f < 1) requestAnimationFrame(step); }; requestAnimationFrame(step);
+    const step = t => { if (!el.isConnected) return; const f = Math.max(0, Math.min(1, (t - t0) / 700)); el.textContent = num(to * (1 - (1 - f) ** 3)); if (f < 1) requestAnimationFrame(step); }; requestAnimationFrame(step);
   }
   function next() { if (G.i + 1 < D.per) { G.i++; open(); } else { window.STATS.log('game_done'); finish(); } }
   /* ひとことと演出は cheer.js。練習の結果では、ギャルモード（party）だけ、順位と同じ大きな面に出す */
   const C = window.CHEER, party = C && C.GAL;
   function finish() {
-    const sum = total(), was = best(), up = !G.day && sum > was; if (up && !seed) store.set('chiri-game-best5', sum); G.over = true;
+    if (C) C.hush(); const sum = total(), was = best(), up = !G.day && sum > was; if (up && !seed) store.set('chiri-game-best5', sum); G.over = true;
     pins(G.res.map(r => [at(r.c), GOAL])); map.setFlows([]); map.view(null);
     cards.className = 'gm-cards end'; cards.innerHTML = `<section class="gm-res">${G.day && window.RANK ? '<div class="gm-place" id="place" role="status"></div>' : party && !G.day ? '<div class="gm-place g-only" id="cheer" role="status"><h3>結果</h3></div>' : ''}${party && !G.day ? '' : `<h2>${G.day ? `今日の5都市<small>${dateOf(G.day.day)}</small>` : '結果'}</h2>${C && !G.day ? '<p class="gm-cheer" id="cheer" role="status"></p>' : ''}`}<p class="gm-pt"><b id="pt">${num(sum)}</b>点<small>${num(D.max[0] * D.per)}点満点</small></p><p class="gm-km"><b>${G.res.filter(r => r.hit).length} / ${D.per}都市 正解</b>${G.day ? '次は午前0時から' : up ? was ? `最高記録。前の記録は${num(was)}点` : '最初の記録' : was ? `これまでの最高は${num(was)}点` : ''}</p>
       <ul class="gm-list">${G.res.map(r => `<li><span><b>${r.c.id}</b><small>${!r.hit ? '不正解' : r.miss ? '2回目で正解' : `<span>正解</span><span>カード${r.n}枚</span>`}</small></span><i style="--v:${r.pt / D.max[0]}"></i><b>${num(r.pt)}</b><p>${point(r.c).text}</p></li>`).join('')}</ul></section>`;
@@ -256,7 +257,7 @@
 
   /* ==== 最初の画面 ==== */
   function home() {
-    G = null; pins([]); map.setFlows([]); map.view(null);
+    if (C) C.hush(); G = null; pins([]); map.setFlows([]); map.view(null);
     cards.className = 'gm-cards end'; cards.innerHTML = `<section class="gm-res gm-first"><h2>どこの都市？</h2><p>雨温図と2枚のカードを手がかりに、地図に出ている${D.choices}つの都市から、正解を1つ選ぶ。</p>
     <dl><dt>わからなければ</dt><dd>カードをあと${LAST - D.deal}枚まで引ける。引くほど、強いヒントになる。</dd>
     <dt>わかったら</dt><dd>地図の都市を押して選び、「この都市で答える」を押す。まちがえると、残りのカードが全部開いて、もう1回だけ選べる。</dd>

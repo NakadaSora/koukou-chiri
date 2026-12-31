@@ -39,6 +39,7 @@
 /* 得点と結果 */
 .gm-res { flex: none; padding: 16px 18px 18px; border-radius: var(--r-l); background: var(--paper); font-size: 15px; } .gm-res h2 { font-size: 26px; } .gm-res h2 small { margin-left: 10px; font-size: 14px; font-weight: 400; color: var(--ink2); }
 .gm-pt { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 6px; font-size: 16px; } .gm-pt b { font-size: 52px; line-height: 1.2; letter-spacing: -.02em; font-variant-numeric: tabular-nums; } .gm-pt small { font-size: 13px; color: var(--ink2); } .gm-pt strong { font-size: 17px; font-weight: 600; margin-right: 4px; } .gm-pt .o { color: var(--ok); } .gm-pt .x { color: var(--ng); }
+.gm-pt.win b { animation: gm-bump .5s .66s ease-out; } @keyframes gm-bump { 35% { transform: scale(1.14); } 65% { transform: scale(.97); } } @media (prefers-reduced-motion: reduce) { .gm-pt.win b { animation: none; } }      /* 数え終わりに、はねる */
 .gm-km { margin-bottom: 10px; font-size: 14px; color: var(--ink2); } .gm-km b { margin-right: 8px; font-size: 17px; } .gm-key { font-weight: 600; }
 .gm-place { margin: -16px -18px 14px; } .gm-cheer { margin-top: 2px; font-size: 17px; font-weight: 600; }      /* 順位の面の見た目は cheer.css */
 .gm-tip { margin-bottom: 10px; font-size: 17px; line-height: 1.6; } .gm-tip b { margin-right: 8px; font-size: 13px; color: var(--ink2); }

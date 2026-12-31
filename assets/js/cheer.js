@@ -1,8 +1,8 @@
-/* 都市あてゲーム・ドパ地理模試・単元のクイズの結果と、クイズの連続正解に出す、ひとことと演出。開くたびに、ひとこと・背景・紙ふぶきの組み合わせが変わる。
+/* 都市あてゲーム・ドパ地理模試・単元のクイズの結果と、都市あてゲームの正解、クイズの連続正解に出す、ひとことと演出。開くたびに、ひとこと・背景・紙ふぶきの組み合わせが変わる。
  * ひとことを直すときは SAY（ふだん）と GAL_SAY（ギャルモード）。決まりは3つ：
  *   ・どの順位でも前向きに。なぐさめや、順位が低いことにふれる文は書かない
  *   ・その人に本当にあてはまることだけを書く（どの組に入れるかは tone を見る）
- *   ・「 」（半角の空白）の所だけで改行する。{市} は、当てた都市の名前になる
+ *   ・「 」（半角の空白）の所だけで改行する。{市} は、当てた都市の名前、{枚} は、引いたカードの枚数になる
  * ギャルの文は、書体に入っている字だけで書く（tools/build_gal_title.py の CHARS。ない字は別の書体になる） */
 (function () {
   'use strict';
@@ -32,6 +32,10 @@
     qBest: ['自己最高を更新した。', '過去の自分を超えた。', '積み重ねが、点になった。'],
     qGood: ['その調子。', '満点が見えてきた。', '地理の勘がさえている。', 'しっかり身についている。', '本番でも戦える。'],
     qTry: ['間違えた所が、 次の得点源になる。', '解説を読めば、 次は取れる。', '伸びるのは、ここから。', '挑んだ人だけが強くなる。', '今日の1問が、 本番の1点になる。'],
+    /* 都市あてゲームで正解したとき。cTop カードを引かずに満点、cHit 1回目で正解、cBack 2回目で正解 */
+    cTop: ['{枚}枚で見抜いた。', '満点の正解。', 'これ以上ない正解。', '{市}を見抜いた。', '文句なしの満点。'],
+    cHit: ['1回で決めた。', 'みごとな読み。', '{市}を見抜いた。', '手がかりがつながった。'],
+    cBack: ['2回目で決めた。', '立て直した。', '粘りの正解。', '{市}にたどり着いた。'],
     run: ['その調子。', 'いい流れ。', '波に乗った。', '絶好調。', '勢いがついてきた。', 'ゾーンに入った。', '強すぎる。', '手がつけられない。', 'ついに二桁。', '止まらない。', '圧巻。', '敵なし。', '異次元。', '伝説。', '無敵。']      // 2問、3問、…、16問から
   };
   const GAL_SAY = {
@@ -55,6 +59,9 @@
     qBest: ['自分こえた♡ えぐい', 'レベルアップ♡ しすぎ', 'うちら♡ つよくなってる'],
     qGood: ['まぢいけてる♡ 推せる', 'センス♡ ありすぎ', 'いいかんじ♡ のってる', 'てっぺん♡ 見えてるって', '地理力♡ もれてる'],
     qTry: ['のびしろ♡ えぐい', '解説よんだら♡ さいきょー', 'ナイスファイト♡ だいすき', 'ここから♡ 主人公ターン', 'まちがいは♡ のびるサイン'],
+    cTop: ['カード{枚}まい♡ えぐい', 'はやすぎ♡ まぢ天才', '{市}♡ よゆーじゃん', 'さいきょー♡ すきがない', 'もう地理の先生♡'],
+    cHit: ['一発♡ つよすぎ', 'センス♡ ありすぎ', '{市}♡ 見えてた', 'アガる♡ そのままいこ'],
+    cBack: ['とりかえした♡ えらい', 'ねばった♡ えらすぎ', '{市}♡ とうちゃく', 'ラストで♡ きめた'],
     run: ['いいかんじ♡', 'のってきた♡', 'アガる♡', 'ノリにのってる♡', 'やばいって♡', 'えぐい♡', 'つよすぎ♡', 'とまらない♡', 'まぢ天才♡', 'カリスマ♡', 'レジェンド♡', 'てっぺん♡', 'さいきょー♡', 'でんせつ♡', 'もう先生♡ やって']
   };
   const TALK = GAL ? GAL_SAY : SAY;
@@ -117,9 +124,11 @@
     /* 下からふわふわ上がる */
     float: { sec: 3.8, g: 0, drag: 0, n: .9, sway: 46, born: (i, W, H) => ({ x: R() * W, y: H + 20, u: 0, v: -H * (.34 + R() * .34), wait: R() * 1.2 }) }
   };
-  /* from の所から、だいたい n 枚。画面を押すじゃまはしない。画面が変わったら消える。run は連続正解。帯が消えても最後まで飛ばし、hush で消す */
+  /* 当てた都市の所から、まわり全部へはじける。結果の画面では使わないので、MOVE には入れない */
+  const NOVA = { sec: 2.6, g: 200, drag: 2.1, n: 1, born: (i, W, H, x, y) => { const a = R() * 7, v = (.25 + R() * .75) * Math.min(980, 300 + W * .5); return { x, y, u: Math.cos(a) * v, v: Math.sin(a) * v }; } };
+  /* from の所から、だいたい n 枚。move は MOVE の名前か、動きそのもの。画面を押すじゃまはしない。画面が変わったら消える。run は連続正解と都市の正解。帯が消えても最後まで飛ばし、hush で消す */
   function pop(from, n, move, kit, run) {
-    const M = MOVE[move], K = KIT[kit], c = document.createElement('canvas'), k = Math.min(run ? 1.5 : 2, devicePixelRatio || 1), W = innerWidth, H = innerHeight, q = c.getContext('2d'), b = from.getBoundingClientRect(), spot = [0, 1, 2, 3, 4].map(i => [(i % 2 ? .12 : .58) + R() * .3, .15 + R() * .45]);
+    const M = MOVE[move] || move, K = KIT[kit], c = document.createElement('canvas'), k = Math.min(run ? 1.5 : 2, devicePixelRatio || 1), W = innerWidth, H = innerHeight, q = c.getContext('2d'), b = from.getBoundingClientRect(), spot = [0, 1, 2, 3, 4].map(i => [(i % 2 ? .12 : .58) + R() * .3, .15 + R() * .45]);
     c.className = run ? 'gm-pop run' : 'gm-pop'; c.width = W * k; c.height = H * k; q.scale(k, k); document.body.append(c);
     const P = Array.from({ length: n * M.n | 0 }, (_, i) => ({ wait: 0, ...M.born(i, W, H, b.left + b.width / 2, b.top + b.height / 2, spot), g: K.shape.length ? K.shape[i % K.shape.length] : '', r: R() * 6, s: (R() - .5) * (M.sway ? 4 : 16), w: (K.shape.length ? 7 : 5) + R() * 6, ph: R() * 6, c: K.color[i % K.color.length] }));
     const t0 = performance.now(); let last = t0;
@@ -140,6 +149,8 @@
 
   /* 連続正解の帯の色。2問、3問、…、15問から */
   const RUN = ['#c6ff4a', '#7dff9a', '#5ff0d0', '#5fe3ff', '#6fc4ff', '#8fa8ff', '#b9a0ff', '#e58bff', '#ff8fd0', '#ff7f9c', '#ff9a5c', '#ffb84a', '#ffd35c', '#ffe45c'];
+
+  let later = 0;      // 都市の正解の光を片づける予約
 
   /* ==== 結果に出す ==== */
   const LOOK = GAL ? ['leo', 'night', 'cho', 'hana', 'check', 'yume'] : ['ray', 'ring', 'beam'], HUE = ['', 'h2', 'h3'], LAND = ['land', 'drop', 'spin', 'jelly'];
@@ -172,7 +183,24 @@
       if (n > 5) { const a = 1 + t * 6; $('#quiz').animate([0, a, -a, a * .6, -a * .6, 0].map(x => ({ transform: `translate(${x}px, ${-x / 2}px)` })), 320); }      // 6問からは、画面も少しゆれる
       setTimeout(() => el.remove(), sec * 1000 + 300);
     },
-    hush() { document.querySelectorAll('.q-streak, .gm-pop.run').forEach(x => x.remove()); },
+    hush() { clearTimeout(later); document.querySelectorAll('.q-streak, .gm-pop.run, .gm-nova, .gm-plus').forEach(x => x.remove()); },
+    /* 都市あてゲームの正解。地図の上に「正解！」の帯を出し、帯が消えると、当てた都市が光ってはじけ、取った点が浮かぶ。点が高いほど派手で、満点は金色。
+     * 押すじゃまはしない。答え合わせのカードはかくさない。stage は地図、pin は当てた都市の印。x は name 都市、pt 点、max 満点、n カードの枚数、miss まちがえた数 */
+    city(stage, pin, x) {
+      this.hush(); const t = .1 + .9 * x.pt / x.max, top = x.pt === x.max, sec = 1.15 + t * .45, kit = GAL ? pick('kit', Object.keys(KIT).slice(1), 3) : 'paper', c = top ? '#ffd35c' : t > .7 ? '#c6ff4a' : t > .5 ? '#5fe3ff' : '#ff9acb';
+      const named = !GAL || /^[ァ-ヶー]+$/.test(x.name), word = pick('hit', TALK[x.miss ? 'cBack' : top ? 'cTop' : 'cHit'].filter(s => named || !s.includes('{市}')), 3).replace('{市}', () => x.name).replace('{枚}', x.n);
+      const el = document.createElement('div'), go = (from, m, move) => pop(from, m | 0, move, kit, true); el.className = 'q-streak on-map' + (top ? ' x2' : ''); el.setAttribute('aria-hidden', 'true');
+      el.style.setProperty('--t', t.toFixed(3)); el.style.setProperty('--sec', sec + 's'); el.style.setProperty('--c', c);
+      el.innerHTML = `<p>${[...(GAL ? '正解♡' : '正解！')].map((s, i) => `<b style="--i:${i}">${s}</b>`).join('')}</p><small>${lines(word)}</small>`; stage.append(el);
+      go(el, 40 + t * 80, 'burst'); go(el, 30 + t * 70, 'side'); if (t > .7) go(el, 30 + t * 50, 'works'); if (top) go(el, 80, 'rain');
+      const a = 2 + t * 7, shake = k => stage.animate([0, a, -a, a * .6, -a * .6, 0].map(v => ({ transform: `translate(${v * k}px, ${-v * k / 2}px)` })), 340); shake(1);
+      /* 帯が閉じはじめたら、都市を光らせる。時間で待つと、おそい端末では帯と重なる */
+      el.addEventListener('animationstart', e => {
+        if (e.animationName !== 'q-out') return; const lost = pin.hidden || !pin.isConnected, high = pin.getBoundingClientRect().top - stage.getBoundingClientRect().top < 110; go(lost ? stage : pin, 50 + t * 90, NOVA); if (lost) return; shake(.7);
+        pin.insertAdjacentHTML('beforeend', `<i class="gm-nova${top ? ' gold' : ''}" style="--t:${t.toFixed(3)};--c:${c}" aria-hidden="true"><i></i><i></i><i></i></i><em class="gm-plus${high ? ' dn' : ''}" style="--c:${c}" aria-hidden="true">+${x.pt.toLocaleString()}</em>`);
+        later = setTimeout(() => { el.remove(); pin.querySelectorAll('.gm-nova, .gm-plus').forEach(e => e.remove()); }, 3200);
+      });
+    },
     /* 練習の結果。ギャルモードはいつも、ふだんは最高記録か全問正解のときだけ、紙ふぶきを出す */
     done(el, res, up, still) {
       el.insertAdjacentHTML('beforeend', GAL ? `<p class="g-say">${lines(say(null, res))}</p>${TWINKLE}` : lines(say(null, res))); if (GAL) el.classList.add('on');
