@@ -5,6 +5,10 @@
 .gm-place b { min-width: 1.15em; font-size: 80px; letter-spacing: -.03em; text-align: right; color: var(--c); } .gm-place p small { font-size: 24px; } .gm-place span { margin: 0 10px 0 12px; font-size: 32px; opacity: .55; } .gm-place i { font-size: 40px; font-style: normal; } .gm-place.long b { font-size: 54px; } .gm-place.long i { font-size: 30px; }
 .gm-place .gm-say { display: block; margin-top: 10px; font-size: 16px; line-height: 1.5; white-space: normal; animation: gm-up .4s .35s cubic-bezier(.2, .8, .3, 1) backwards; } .gm .gm-place :is(.gm-say, .g-say) span { margin: 0; font-size: inherit; opacity: 1; } :is(.gm-say, .gm-cheer, .g-say) span { display: inline-block; }
 .gm-place .btn { margin-top: 8px; padding: 6px 18px; font-size: 14px; color: var(--ink); }
+/* 人数を出さない日の順位。数字の左の空きをなくして、まん中にそろえる */
+.gm-place.on.solo b { min-width: 0; }
+/* クイズの「重要」と模試の「結果を送る」。都市あてゲームでは、いちばん下の青いボタン */
+.gm-place .btn.send { display: flex; width: fit-content; min-height: 44px; margin: 14px auto 0; padding: 8px 28px; background: #fff; font-size: 16px; animation: gm-up .4s .55s cubic-bezier(.2, .8, .3, 1) backwards; }
 /* 順位が決まったとき。数字がはねて光り、後ろで光のすじが回る */
 .gm-place::before { content: ""; position: absolute; z-index: -1; left: 50%; top: 58%; width: 900px; height: 900px; margin: -450px; background: repeating-conic-gradient(var(--c) 0 9deg, transparent 9deg 20deg); -webkit-mask: radial-gradient(#000, transparent 42%); mask: radial-gradient(#000, transparent 42%); opacity: 0; } .gm-place.on::before { opacity: .3; animation: gm-ray 24s linear infinite; } .gm-place.n1::before { opacity: .5; }
 /* 光は3種類。すじ（上の行）、広がる輪、下からの光の帯 */
@@ -15,11 +19,11 @@
 @keyframes gm-ring { from { transform: scale(.05); opacity: 1; } } @keyframes gm-beam { from { transform: rotate(-16deg); } to { transform: rotate(16deg); } }
 @keyframes gm-fall { 0% { transform: translateY(-120px); } 42% { transform: none; animation-timing-function: ease-out; } 62% { transform: translateY(-26px); animation-timing-function: ease-in; } 80% { transform: none; animation-timing-function: ease-out; } 90% { transform: translateY(-7px); animation-timing-function: ease-in; } }
 @keyframes gm-spin { from { transform: perspective(500px) rotateY(900deg) scale(.5); } } @keyframes gm-jelly { 0% { transform: scale(0); } 30% { transform: scale(1.35, .7); } 48% { transform: scale(.8, 1.25); } 64% { transform: scale(1.12, .9); } 82% { transform: scale(.96, 1.05); } }
-@media (prefers-reduced-motion: reduce) { .gm-place, .gm-place::before, .gm-place::after, .gm-place :is(b, .gm-say) { animation: none !important; } }
+@media (prefers-reduced-motion: reduce) { .gm-place, .gm-place::before, .gm-place::after, .gm-place :is(b, .gm-say, .btn) { animation: none !important; } }
 .gm-pop { position: fixed; inset: 0; z-index: 60; width: 100%; height: 100%; pointer-events: none; }
 
 /* 単元のクイズの結果。もどってきたとき（still）は、動かさずに出す */
-.q-res { margin-bottom: 18px; } .q-res .gm-place { padding: 20px 12px 22px; border-radius: var(--r-l); } .q-res .gm-place b { font-size: 104px; } .q-res .gm-place p small { margin-left: 6px; } .q-res .gm-place .gm-say { font-size: 18px; } .q-res .gm-place:not(.on) { padding-bottom: 59px; }
+.q-res { margin-bottom: 18px; } .q-res .gm-place { padding: 20px 12px 22px; border-radius: var(--r-l); } .q-res .gm-place b { font-size: 104px; } .q-res .gm-place p small { margin-left: 6px; } .q-res .gm-place .gm-say { font-size: 18px; } .q-res .gm-place:not(.on) { padding-bottom: 59px; } .q-res .gm-place.to-send:not(.on) { padding-bottom: 117px; }
 .gm-place.still, .gm-place.still * , .gm-place.still::before, .gm-place.still::after { animation: none !important; }
 /* 単元のクイズの連続正解。画面を横ぎる帯。--t は、2問で0.28、15問で1。続くほど、大きく、光が強くなる。色は cheer.js の RUN */
 .q-run { margin-left: 8px; padding: 2px 9px 3px; border-radius: 10px; background: var(--ink); color: #fff; font-size: 12.5px; font-style: normal; font-weight: 600; white-space: nowrap; }

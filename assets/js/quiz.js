@@ -22,6 +22,7 @@
  *   of(q) rep nofig(q)   同じ一覧で、答えとちがう名前でまとめるときの名前、代表にする問題の種類（なければ最初の問題）、図のない問題の印
  * 番地：#quiz、#quiz/all/範囲の記号/問題の番号（問題と解説の一覧。範囲の記号が core なら、重要問題だけ）
  * 連続正解と結果の演出は cheer.js の run と quiz。1問ごとの正解・不正解は、静かなまま
+ * 「重要」を最後まで解いたときだけ、結果に「結果を送る」が出る（全員が同じ問題を解くので、友だちとくらべられる）
  * 保存するもの（この端末の localStorage）：chiri-<key>-best 最高記録、-miss 間違えた問題の印、-quiz 選んだ範囲など */
 (function () {
   'use strict';
@@ -128,14 +129,18 @@
 
     /* ---- 結果 ---- */
     function result() {
-      const N = Z.res.length, ok = Z.res.filter(Boolean).length, miss = Z.qs.slice(0, N).filter((q, i) => !Z.res[i]), end = N >= Z.qs.length, old = Z.face; if (!old && Z.record && N === 10 && ok > best()) { Z.rec = best() > 0; store.set(key('best'), ok); }
+      const N = Z.res.length, ok = Z.res.filter(Boolean).length, miss = Z.qs.slice(0, N).filter((q, i) => !Z.res[i]), end = N >= Z.qs.length, send = Z.core && !Z.redo && end, old = Z.face; if (!old && Z.record && N === 10 && ok > best()) { Z.rec = best() > 0; store.set(key('best'), ok); }
       if (!old && end) window.STATS.log('quiz_done');
       const row = q => { const tag = !isTerm(q) && u.tag ? u.tag(q) : '', head = q.p ? q.p.n + '：' : !isTerm(q) && u.head ? u.head(q) : ''; return `<li${tag ? '' : ' class="lf"'}>${tag}<span><b>${head}${qn(q, q.c)}</b><br>${q.p ? q.p.f + '。' : why(q)}${isTerm(q) ? '' : `<br><a href="${noteOf(q)}">くわしい解説</a>`}</span><a class="btn" href="${href(q)}"${rowOf(q) ? ` data-term="${rowOf(q)}"` : ''}>${see(q)}で見直す</a></li>`; };
       const again = `<button type="button" class="btn${miss.length ? '' : ' main'}" data-start>もう一度</button>`;
-      el.innerHTML = `<div class="gm q-res"><div class="gm-place"><h3 role="heading" aria-level="2">結果</h3><p><b>${ok}</b><small>/ ${N}問正解</small></p></div></div>${Z.rec ? '<p class="lead">最高記録を更新。</p>' : ''}
+      el.innerHTML = `<div class="gm q-res"><div class="gm-place${send ? ' to-send' : ''}"><h3 role="heading" aria-level="2">結果</h3><p><b>${ok}</b><small>/ ${N}問正解</small></p></div></div>${Z.rec ? '<p class="lead">最高記録を更新。</p>' : ''}
         ${miss.length ? `<ul class="q-miss">${[...new Set(miss.map(row))].join('')}</ul>` : `<p class="lead">${end ? '全問正解。' : 'ここまで、全部正解。'}</p>`}
         <div class="q-go">${miss.length ? `<button type="button" class="btn main" data-again>間違えた${miss.length}問を解き直す</button>` : ''}${pool().length ? again : ''}<button type="button" class="btn" data-setup>${BACK}</button><a class="btn" href="#quiz/all/${from()}">問題と解説の一覧</a></div>`;
-      const box = $('.gm-place', el); if (old) { old.classList.add('still'); box.replaceWith(old); } else { Z.face = box; reveal(box, { hit: ok, n: N, end, core: Z.core, fix: !!Z.redo, rec: !!Z.rec }); }      // もどってきたときは、同じ面を動かさずに出す
+      const box = $('.gm-place', el); if (old) { old.classList.add('still'); box.replaceWith(old); } else { Z.face = box; reveal(box, { hit: ok, n: N, end, core: Z.core, fix: !!Z.redo, rec: !!Z.rec, send }); }      // もどってきたときは、同じ面を動かさずに出す
+    }
+    /* 結果を送る。解いた順に、5問ずつならべる。何の問題をまちがえたかは入れない */
+    function share(b) {
+      const L = Z.res, ok = L.filter(Boolean).length; window.CHIRI.share(b, `ドパ地理　${u.name.replace('クイズ', '')}の重要${L.length}問\n${L.map((r, i) => (i && i % 5 === 0 ? '\n' : '') + (r ? '🟩' : '🟥')).join('')}\n${ok === L.length ? '全問正解！' : `${ok} / ${L.length}問正解`}`, '#quiz');
     }
     /* 正解の数を0から数え上げ、決まったら光と紙ふぶきを出す */
     function reveal(box, x) {
@@ -255,6 +260,7 @@
       if (d.redo != null) start(shuffle(missed()).slice(0, MOST), true);
       if (d.again != null) { const L = Z.qs.slice(0, Z.res.length).filter((q, i) => !Z.res[i]).map(q => all().find(x => x.id === q.id)); start(shuffle(L), true); }
       if (d.setup != null) { Z = null; render(); top(); }
+      if (d.share != null) share(b);
       if (d.ans != null) answer(d.ans);
       if (d.open != null) { Z.open = true; render(); }
       if (d.mark != null) { mark(d.mark === '1'); next(); if (Z.i < Z.qs.length) cheer(true); }      // 最後の問題は、すぐに結果が出るので、結果の演出だけにする

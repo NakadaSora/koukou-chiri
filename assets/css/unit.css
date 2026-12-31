@@ -79,6 +79,7 @@
 .p-intro h2 { font-size: 24px; font-weight: 600; margin-bottom: 7px; }
 .p-intro p { font-size: 14px; color: var(--ink2); }
 .p-sec { padding: 14px 22px 4px; font-size: 13px; font-weight: 600; color: var(--ink2); }
+.p-sec:has(+ .tours) { margin: 22px 22px 4px; padding: 0; font-size: 26px; color: var(--ink); }      /* 「見どころ」の見出し。いちばん大事な所なので、解説の題（24px）より大きく、濃くする */
 .split { margin: 6px 22px 12px; }
 .split li { display: grid; grid-template-columns: 30px 1fr; gap: 8px; padding: 7px 0; border-top: 1px solid var(--line2); font-size: 14px; line-height: 1.55; align-items: baseline; }
 /* 押せる行。右はしに「›」 */
@@ -349,4 +350,4 @@ details { margin-top: 10px; font-size: 13px; } summary { cursor: pointer; color:
 /* クイズの理由の図。たてに長い2枚は、スマホでも横にならべる。世界の地図2枚は、広く出す */
 .q-why:not(.n2, .n3) .wy-s { grid-column: 1 / -1; } .q-why.n2 .wy-s.hf { grid-column: auto; } .q-why.n2:has(> .hf) { width: min(100%, 460px); } .q-why.n2:has(> .half) { width: min(100%, 780px); } .wy-m.half .wy-c { top: auto; bottom: 6px; right: auto; left: 6px; }
 /* TikTok の動画の続きを開いたとき（videos.js）。スマホの縦では、開いた見どころを図のすぐ下に出す。ほかの所を押したら、いつもの並びにもどる */
-@media (max-width: 760px) and (orientation: portrait) { .from-video #panel .p-intro { display: none; } .from-video #panel .tours { display: flex; flex-direction: column; } .from-video #panel .tour.on { order: -1; } }
+@media (max-width: 760px) and (orientation: portrait) { .from-video #panel .p-intro { display: none; } .from-video .p-sec:has(+ .tours) { margin: 6px 22px 2px; font-size: 20px; } .from-video #panel .tours { display: flex; flex-direction: column; } .from-video #panel .tour.on { order: -1; } }

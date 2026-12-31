@@ -129,12 +129,18 @@
     const to = all && document.getElementById(`a-${e}-${n}`); if (to) to.scrollIntoView(); else scrollTo(0, 0);
   }
   const calmly = () => matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+  /* 結果を送る。問1からの正誤と点だけで、答えは入れない。6つの大問を全部採点していれば、合計もそえる */
+  function share(b) {
+    const p = score(), done = ALL.every(e => topOf(e) != null);
+    window.CHIRI.share(b, `ドパ地理模試　第${ALL.indexOf(E) + 1}問「${E.title}」\n${Q.map((q, i) => right(i) ? '🟩' : '🟥').join('')}　${p === FULL ? `満点！（${FULL}点）` : `${p} / ${FULL}点`}${done ? `\n6つの大問の合計　${sumOf()} / ${SUM}点` : ''}`, '#' + E.id);
+  }
 
   root.addEventListener('change', e => { const r = e.target; if (r.type === 'radio') answer(+r.name.slice(1), +r.value); });
   root.addEventListener('click', e => {
     const go = all && e.target.closest('.ex-why .btn'); if (go) return history.replaceState(null, '', '#answers/' + go.closest('.ex-q').id.slice(2).replace('-', '/'));      // 単元から「戻る」で、同じ問題に戻れるように
     const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
     if ('again' in d) { store.set(KEY + '-last', score()); S = fresh(E); store.set(KEY, 'null'); render(); scrollTo(0, 0); }
+    else if ('share' in d) share(b);
     else if (d.to) $('#q' + (+d.to + 1)).scrollIntoView({ behavior: calmly(), block: 'start' });
     else if (d.q) answer(+d.q, +d.n);
     else if ('end' in d) {

@@ -209,32 +209,29 @@
       <ul class="gm-list">${G.res.map(r => `<li><span><b>${r.c.id}</b><small>${!r.hit ? '不正解' : r.miss ? '2回目で正解' : `<span>正解</span><span>カード${r.n}枚</span>`}</small></span><i style="--v:${r.pt / D.max[0]}"></i><b>${num(r.pt)}</b><p>${point(r.c).text}</p></li>`).join('')}</ul></section>`;
     rewind(); drawStat(); drawAct(); toTop(); count($('#pt'), sum); if (G.day) place(); else if (C) { const el = $('#cheer'); if (party) C.dress(el); C.done(el, G.res, up && was > 0, calm.matches || document.hidden); }
   }
-  /* 人数と順位。点数を1回だけ送ってから数える。開き直すたびに、今の順位に変わる。
+  /* 今日の順位。点数を1回だけ送ってから数える。開き直すたびに、今の順位に変わる。人数は、遊んだ人が D.crowd になった日だけ出す。
    * 数えている間は数字が回り、だんだんおそくなって、自分の順位で止まる。動きをへらす設定のときは、回さずに出す */
-  const wait = ms => new Promise(r => setTimeout(r, ms));
+  const wait = ms => new Promise(r => setTimeout(r, ms)), many = r => r.all >= D.crowd;      // many は、人数も出すか
   async function place() {
     const g = G, d = g.day, el = $('#place'), pt = total(); if (!el) return;
-    el.className = 'gm-place'; if (C) C.dress(el); el.innerHTML = '<h3>今日の順位</h3><p aria-hidden="true"><b>–</b><small>位</small><span>/</span><i>–</i><small>人</small></p>';
-    const me = el.querySelector('b'), all = el.querySelector('i'), still = calm.matches || document.hidden, t0 = performance.now(), any = (max, not) => { let v; do v = 1 + Math.random() * max | 0; while (v === not); return num(v); };
-    const roll = still ? 0 : setInterval(() => { me.textContent = any(99); all.textContent = any(99); }, 55);
+    el.className = 'gm-place'; if (C) C.dress(el); el.innerHTML = '<h3>今日の順位</h3><p aria-hidden="true"><b>–</b><small>位</small></p>';
+    const p = el.querySelector('p'), me = p.querySelector('b'), still = calm.matches || document.hidden, t0 = performance.now(), any = (max, not) => { let v; do v = 1 + Math.random() * max | 0; while (v === not); return num(v); };
+    const roll = still ? 0 : setInterval(() => { me.textContent = any(99); }, 55);
     try {
       if (!d.saved) { await window.RANK.send(d.day, d.id, pt); if (G === g) keep({ saved: true }); else d.saved = true; }
       const r = g.rank = await window.RANK.place(d.day, pt); if (!still) await wait(Math.max(0, 700 - (performance.now() - t0))); clearInterval(roll); if (!el.isConnected) return;
-      all.textContent = num(r.all); el.classList.toggle('long', (num(r.n) + num(r.all)).length > 6);
+      if (many(r)) { p.insertAdjacentHTML('beforeend', `<span>/</span><i>${num(r.all)}</i><small>人</small>`); el.classList.toggle('long', (num(r.n) + num(r.all)).length > 6); } else el.classList.add('solo');
       if (!still) for (const ms of [60, 70, 85, 105, 135, 180, 250, 340]) { me.textContent = any(Math.max(9, r.all), r.n); await wait(ms); }
       if (!el.isConnected) return; me.textContent = num(r.n); el.classList.add('on', 'n' + Math.min(4, r.n));
-      el.querySelector('p').removeAttribute('aria-hidden');
+      p.removeAttribute('aria-hidden');
       if (C) C.rank(el, me, r, G.res, still);
     } catch (e) { clearInterval(roll); if (el.isConnected) el.innerHTML = '<h3>順位を読みこめなかった</h3><button type="button" class="btn" data-do="place">もう一度</button>'; }
   }
   cards.addEventListener('click', e => { if (e.target.closest('[data-do=place]')) place(); });
   const dateOf = day => { const d = new Date(day * 864e5); return `${d.getUTCMonth() + 1}月${d.getUTCDate()}日`; };
-  /* 答えの都市名は入れない。スマホでは送る先を選ぶ画面、PCではコピー */
-  async function share() {
-    const r = G.rank, text = `ドパ地理　今日の5都市　${dateOf(G.day.day)}\n${G.res.map(x => !x.hit ? '🟥' : x.miss ? '🟨' : '🟩').join('')}　${num(total())}点${r ? `\n今日の順位 ${num(r.n)}位 / ${num(r.all)}人` : ''}`, url = location.origin + location.pathname, b = act.querySelector('[data-do=share]'); window.STATS.log('share');
-    if (navigator.share && matchMedia('(pointer: coarse)').matches) { try { await navigator.share({ text, url }); } catch (e) { } return; }
-    try { await navigator.clipboard.writeText(text + '\n' + url); b.textContent = 'コピーした'; } catch (e) { b.textContent = 'コピーできなかった'; }
-    setTimeout(() => { if (b.isConnected) b.textContent = '結果を送る'; }, 1800);
+  /* 答えの都市名は入れない */
+  function share() {
+    const r = G.rank; window.CHIRI.share(act.querySelector('[data-do=share]'), `ドパ地理　今日の5都市　${dateOf(G.day.day)}\n${G.res.map(x => !x.hit ? '🟥' : x.miss ? '🟨' : '🟩').join('')}　${num(total())}点${r ? `\n今日の順位　${num(r.n)}位${many(r) ? ` / ${num(r.all)}人` : ''}` : ''}`);
   }
 
   /* ==== 上の段と、下のボタン ==== */
@@ -262,7 +259,7 @@
     <dl><dt>わからなければ</dt><dd>カードをあと${LAST - D.deal}枚まで引ける。引くほど、強いヒントになる。</dd>
     <dt>わかったら</dt><dd>地図の都市を押して選び、「この都市で答える」を押す。まちがえると、残りのカードが全部開いて、もう1回だけ選べる。</dd>
     <dt>得点</dt><dd>1回目で正解なら${num(D.max[0])}点。カードを引くと、${D.max.slice(1).map(num).join('点、')}点に下がる。2回目で正解なら${num(D.again)}点。</dd>
-    <dt>今日の5都市</dt><dd>全員が同じ問題を、1日1回だけ解く。${window.RANK ? '遊んだ人数と順位が出る。送るのは点数だけで、名前は送らない。' : ''}</dd></dl>${best() ? `<p class="gm-km">これまでの最高は${num(best())}点</p>` : ''}</section>`;
+    <dt>今日の5都市</dt><dd>全員が同じ問題を、1日1回だけ解く。${window.RANK ? '自分の順位が出る。送るのは点数だけで、名前は送らない。' : ''}</dd></dl>${best() ? `<p class="gm-km">これまでの最高は${num(best())}点</p>` : ''}</section>`;
     rewind(); drawStat(); drawAct(); toTop();
   }
   /* 上の段の「トップ」。今日の5都市は続きから始められるが、練習は途中の点が消えるので、進んでいたら、ボタンのすぐ下で先にたしかめる。

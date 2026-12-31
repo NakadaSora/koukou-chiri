@@ -79,7 +79,7 @@
 .ex-sum span { display: block; margin-top: 6px; font-size: 12px; color: var(--ink2); } .ex-sum li b { font-size: 17px; font-variant-numeric: tabular-nums; } .ex-sum .cur span { font-weight: 600; color: var(--ink); } .ex-sum .cur u { background: var(--ok); } .ex-rest { font-size: 13px; color: var(--ink2); } .ex-sum.up .ex-tot b { animation: ex-tot .8s cubic-bezier(.2, .8, .3, 1); } @keyframes ex-tot { 40% { transform: scale(1.14); color: var(--ok); } } .ex-tot b { display: inline-block; transform-origin: 0 80%; }
 .ex-all6 { margin-bottom: 14px; padding: 4px 22px 18px; } .ex-all6 .ex-sum { border: 0; }
 /* 採点の演出の間。点がわかる所を隠し、ひとことが入る高さを空けておく */
-:is(.ex-was, .ex-sum, .ex-sheet) { transition: opacity .35s; } .ex.wait :is(.ex-was, .ex-sum, .ex-sheet) { opacity: 0; transition: none; } body:has(.ex.wait) .ex-stat { visibility: hidden; } .ex-res .gm-place:not(.on) { padding-bottom: 54px; }
+:is(.ex-was, .ex-sum, .ex-sheet) { transition: opacity .35s; } .ex.wait :is(.ex-was, .ex-sum, .ex-sheet) { opacity: 0; transition: none; } body:has(.ex.wait) .ex-stat { visibility: hidden; } .ex-res .gm-place:not(.on) { padding-bottom: 112px; }
 @media (prefers-reduced-motion: reduce) { .ex-ox *, .ex-ox li, .ex-sum u { transition: none !important; } }
 .ex-why { margin-top: 24px; } .ex-why h4 { margin-bottom: 8px; font-size: 17px; } .ex-why h4 b { margin-right: 12px; } .ex-why h4 .o { color: var(--ok); } .ex-why h4 .x { color: var(--ng); }
 .ex-why dl { margin: 14px 0 18px; } .ex-why dl div { display: grid; grid-template-columns: 2em 1fr; gap: 10px; padding: 9px 0; border-top: 1px solid var(--line2); font-size: 14px; line-height: 1.65; } .ex-why dt { font-weight: 600; text-align: center; } .ex-why dd b { margin-right: 10px; }

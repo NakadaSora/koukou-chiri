@@ -164,12 +164,13 @@
       if (!still) pop(from, rank.n === 1 ? 150 : rank.n < 4 ? 110 : 80, pick('move', Object.keys(MOVE), 3), GAL ? el.dataset.look : 'paper');
     },
     /* ドパ地理模試の点が決まったとき。from は数字 */
-    exam(el, from, x, still) { this.face(el, from, mark(x), x.p === x.full, x.top || x.up, still); },
-    /* 単元のクイズの結果が決まったとき。from は数字 */
-    quiz(el, from, x, still) { this.face(el, from, pick('say', TALK[quizTone(x)], 9), x.end && x.hit === x.n, x.rec, still); },
-    face(el, from, word, all, up, still) {
+    exam(el, from, x, still) { this.face(el, from, mark(x), x.p === x.full, x.top || x.up, still, true); },
+    /* 単元のクイズの結果が決まったとき。from は数字、x.send は「結果を送る」を出すか */
+    quiz(el, from, x, still) { this.face(el, from, pick('say', TALK[quizTone(x)], 9), x.end && x.hit === x.n, x.rec, still, x.send); },
+    /* send なら、ひとことの下に「結果を送る」を出す。それまでの場所は、cheer.css の to-send と exam.css の余白で空けておく。押したときの動きは quiz.js と exam.js */
+    face(el, from, word, all, up, still, send) {
       el.classList.add('on', pick('land', LAND, 2)); if (all) el.classList.add('n1');
-      el.insertAdjacentHTML('beforeend', GAL ? `<p class="g-say">${lines(word)}</p>${all ? CROWN : ''}${TWINKLE}` : `<p class="gm-say">${lines(word)}</p>`);
+      el.insertAdjacentHTML('beforeend', GAL ? `<p class="g-say">${lines(word)}</p>${all ? CROWN : ''}${TWINKLE}` : `<p class="gm-say">${lines(word)}</p>`); if (send) el.insertAdjacentHTML('beforeend', '<button type="button" class="btn send" data-share>結果を送る</button>');
       if (!still) pop(from, all ? 150 : up ? 110 : 80, pick('move', Object.keys(MOVE), 3), GAL ? el.dataset.look : 'paper');
     },
     /* 単元のクイズの連続正解。2問目から正解するたびに、画面を横ぎる帯を短く出す。続くほど、帯・数字・光・紙ふぶきがふえ、15問でいちばん派手になる。

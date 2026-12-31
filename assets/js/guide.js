@@ -33,7 +33,7 @@
   function hole() {
     const id = G[at][0], r = e => e.getBoundingClientRect(); if (id === 'map') { const l = r(legend); return { left: l.left, top: l.top, width: l.width, height: r(mapbox).bottom - l.top }; } if (id !== 'tour') return null;
     const a = tours(), h = a.previousElementSibling || a, y = r(h).top - Math.min(8, parseFloat(getComputedStyle(h).marginTop) || 0);
-    return { left: r(a).left + 6, top: y, width: r(a).width - 12, height: r(a).bottom - 4 - y };
+    return { left: r(a).left + 6, top: y, width: r(a).width - 12, height: r(a).bottom - 12 - y };
   }
   function cut() {
     const f = hole(); spot.classList.toggle('gd-hole', !!f); spot.style.cssText = f ? `left:${f.left + scrollX}px;top:${f.top + scrollY}px;width:${f.width}px;height:${f.height}px` : ''; return f;
