@@ -97,7 +97,7 @@
 
     let Z = null;      // いま解いている問題。qs 問題、res 正誤、ans 選んだ答え、open 答えを見たか
     const ready = q0 => { const q = Object.assign({}, q0); if (!q.write && q.kind !== 'tap') q.opts = q.kind === 'term' ? four(names.filter(n => !far(q.c).includes(n)), q.c, TERMS.filter(t => t.t[2] === term(q.c).t[2]).map(t => t.n)) : u.opts(q); return q; };
-    function start(L, redo) { if (!L.length) return; Z = { i: 0, res: [], ans: null, open: false, redo, core: core(), record: !redo && !core() && whole() && set.m === 'mix' && set.n === 10, qs: L.map(ready) }; render(); top(); }
+    function start(L, redo) { if (!L.length) return; Z = { i: 0, res: [], ans: null, open: false, redo, core: core(), record: !redo && !core() && whole() && set.m === 'mix' && set.n === 10, qs: L.map(ready) }; window.STATS.log('quiz_start'); render(); top(); }
 
     const isTerm = q => q.kind === 'term', qn = (q, c) => isTerm(q) ? c : u.qn(q, c), say = q => isTerm(q) ? term(q.c).s : plain(u.say(q));
     const why = q => plain(isTerm(q) ? term(q.c).t[1] : u.why(q)), href = q => isTerm(q) ? '#list/term' : u.link(q), see = q => isTerm(q) ? '一覧表' : u.see(q), rowOf = q => isTerm(q) ? term(q.c).t[0] : u.row ? u.row(q) : '';
@@ -123,6 +123,7 @@
     /* ---- 結果 ---- */
     function result() {
       const N = Z.res.length, ok = Z.res.filter(Boolean).length, miss = Z.qs.slice(0, N).filter((q, i) => !Z.res[i]), end = N >= Z.qs.length, old = Z.face; if (!old && Z.record && N === 10 && ok > best()) { Z.rec = best() > 0; store.set(key('best'), ok); }
+      if (!old && end) window.STATS.log('quiz_done');
       const row = q => { const tag = !isTerm(q) && u.tag ? u.tag(q) : '', head = q.p ? q.p.n + '：' : !isTerm(q) && u.head ? u.head(q) : ''; return `<li${tag ? '' : ' class="lf"'}>${tag}<span><b>${head}${qn(q, q.c)}</b><br>${q.p ? q.p.f + '。' : why(q)}${isTerm(q) ? '' : `<br><a href="${noteOf(q)}">くわしい解説</a>`}</span><a class="btn" href="${href(q)}"${rowOf(q) ? ` data-term="${rowOf(q)}"` : ''}>${see(q)}で見直す</a></li>`; };
       const again = `<button type="button" class="btn${miss.length ? '' : ' main'}" data-start>もう一度</button>`;
       el.innerHTML = `<div class="gm q-res"><div class="gm-place"><h3 role="heading" aria-level="2">結果</h3><p><b>${ok}</b><small>/ ${N}問正解</small></p></div></div>${Z.rec ? '<p class="lead">最高記録を更新。</p>' : ''}

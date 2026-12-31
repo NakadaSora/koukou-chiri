@@ -137,7 +137,7 @@
   const cur = () => G.list[G.i], total = () => G.res.reduce((a, r) => a + r.pt, 0), best = () => +(store.get('chiri-game-best5') || 0);
   function start() {
     rand = seed ? seeded(+seed || 1) : Math.random;
-    G = { list: build(pickCities()), i: 0, res: [] }; open();
+    G = { list: build(pickCities()), i: 0, res: [] }; window.STATS.log('game_start'); open();
   }
   const build = L => L.map((c, i) => ({ c, deck: deal(c), opts: choices(c, L.slice(0, i).map(q => q.id)) }));
   /* 「今日の5都市」の記録。答えた都市ごとの [点, カードの枚数, まちがえた数] と、途中の都市で引いた枚数と1回目のまちがい */
@@ -149,6 +149,7 @@
   function daily() {
     const day = kept(), L = dayCities(day.day); rand = seeded(day.day);
     const list = build(L); G = { day, list, i: Math.min(day.res.length, D.per - 1), res: day.res.map(([pt, n, miss], i) => ({ c: L[i], pt, hit: pt > 0, n, miss })) };
+    if (!day.res.length && day.n === D.deal && !day.miss) window.STATS.log('game_start');      // 途中から開き直したときは数えない
     if (day.res.length < D.per) open(); else finish();
   }
   function open() {
@@ -197,7 +198,7 @@
     if (calm.matches || document.hidden) return; const t0 = performance.now();
     const step = t => { if (!el.isConnected) return; const f = Math.min(1, (t - t0) / 700); el.textContent = num(to * (1 - (1 - f) ** 3)); if (f < 1) requestAnimationFrame(step); }; requestAnimationFrame(step);
   }
-  function next() { if (G.i + 1 < D.per) { G.i++; open(); } else finish(); }
+  function next() { if (G.i + 1 < D.per) { G.i++; open(); } else { window.STATS.log('game_done'); finish(); } }
   /* ひとことと演出は cheer.js。練習の結果では、ギャルモード（party）だけ、順位と同じ大きな面に出す */
   const C = window.CHEER, party = C && C.GAL;
   function finish() {
@@ -229,7 +230,7 @@
   const dateOf = day => { const d = new Date(day * 864e5); return `${d.getUTCMonth() + 1}月${d.getUTCDate()}日`; };
   /* 答えの都市名は入れない。スマホでは送る先を選ぶ画面、PCではコピー */
   async function share() {
-    const r = G.rank, text = `ドパ地理　今日の5都市　${dateOf(G.day.day)}\n${G.res.map(x => !x.hit ? '🟥' : x.miss ? '🟨' : '🟩').join('')}　${num(total())}点${r ? `\n今日の順位 ${num(r.n)}位 / ${num(r.all)}人` : ''}`, url = location.origin + location.pathname, b = act.querySelector('[data-do=share]');
+    const r = G.rank, text = `ドパ地理　今日の5都市　${dateOf(G.day.day)}\n${G.res.map(x => !x.hit ? '🟥' : x.miss ? '🟨' : '🟩').join('')}　${num(total())}点${r ? `\n今日の順位 ${num(r.n)}位 / ${num(r.all)}人` : ''}`, url = location.origin + location.pathname, b = act.querySelector('[data-do=share]'); window.STATS.log('share');
     if (navigator.share && matchMedia('(pointer: coarse)').matches) { try { await navigator.share({ text, url }); } catch (e) { } return; }
     try { await navigator.clipboard.writeText(text + '\n' + url); b.textContent = 'コピーした'; } catch (e) { b.textContent = 'コピーできなかった'; }
     setTimeout(() => { if (b.isConnected) b.textContent = '結果を送る'; }, 1800);

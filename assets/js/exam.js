@@ -114,8 +114,9 @@
     const left = blanks(), end = $('[data-end]', root); sure = false; end.textContent = '採点する'; $('#left').textContent = left ? `あと${left}問` : '全部埋まった';
     stat.innerHTML = `<span>解答<b>${Q.length - left}</b>/ ${Q.length}</span>`;
   }
-  function answer(i, n) { if (!S || S.end) return; S.ans[i] = n; save(); const r = $(`input[name=q${i}][value="${n}"]`, root); if (r) r.checked = true; marks(); }
+  function answer(i, n) { if (!S || S.end) return; if (S.ans.every(a => a == null)) window.STATS.log('exam_start'); S.ans[i] = n; save(); const r = $(`input[name=q${i}][value="${n}"]`, root); if (r) r.checked = true; marks(); }
   function finish() {
+    window.STATS.log('exam_done');
     S.prev = lastOf(E); S.end = Date.now(); const p = score(), b = best(), still = matchMedia('(prefers-reduced-motion: reduce)').matches || document.hidden; S.top = b != null && p > b;
     if (S.prev == null && b != null) delete S.prev;      // 前回の点を残していなかったころに解いた人。「はじめて」とは出さない
     if (b == null || p > b) store.set(KEY + '-best', p); store.set(KEY + '-last', p); save(); render(!still); if (!still) show(true, b || 0); scrollTo(0, 0); const r = $('#res'); r.focus({ preventScroll: true }); say.textContent = `採点した。${FULL}点満点中${p}点。6つの合計は${sumOf()}点`;

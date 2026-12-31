@@ -6,6 +6,7 @@
 .ab h2 { font: 600 20px/1.4 var(--sans); } .ab h2 + * { margin-top: 10px; }
 .ab li { padding-left: 1em; text-indent: -1em; } .ab li::before { content: "・"; display: inline-block; width: 1em; text-indent: 0; } .ab li + li { margin-top: 6px; }
 .ab dt { margin-top: 18px; font-weight: 600; } .ab a:not(.btn) { color: var(--link); }
+.ab-off { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin-top: 12px; } .ab-off .btn { min-height: 44px; }
 .ab-go { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 26px; } .ab-go .btn { min-height: 44px; font-size: 15px; } .ab-go .main { padding: 6px 26px; }
 .page .credits { max-width: 760px; margin: 0 auto; }
 @media (max-width: 760px) {

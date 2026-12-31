@@ -21,8 +21,9 @@
 <link rel="icon" href="assets/icon-192.png?v=7c68f62c" type="image/png" sizes="192x192">
 <link rel="apple-touch-icon" href="assets/icon-180.png?v=fcbd96cd">
 <link rel="stylesheet" href="assets/css/site.css?v=0ef22d1a">
-<link rel="stylesheet" href="assets/css/about.css?v=cb417b62">
+<link rel="stylesheet" href="assets/css/about.css?v=6e5066d0">
 <script src="assets/js/gal.js?v=d1707106"></script>
+<script src="assets/js/stats.js?v=b55e9cb2"></script>
 </head>
 <body class="page" data-unit="about">
 <header class="top">
@@ -49,7 +50,7 @@
 
   <section id="privacy">
     <h2>保存する情報（プライバシー）</h2>
-    <p>名前、学校名、メールアドレスなどは集めていません。広告とアクセス解析も入れていません。</p>
+    <p>名前、学校名、メールアドレスなどは集めていません。広告も入れていません。サイトを直すときの参考にするために、アクセス解析を使っています。</p>
     <dl>
       <dt>この端末の中だけに残るもの</dt>
       <dd>ゲーム、クイズ、模試の記録（最高記録、間違えた問題、とちゅうの答えなど）と、選んだ範囲、ギャルモードの入り切りです。外には送りません。消したいときは、ブラウザの設定で、このサイトのデータを消してください。</dd>
@@ -57,8 +58,11 @@
       <dd>最後まで遊ぶと、その日の人数と順位を出すために、その日の点数だけを Google の Firestore に保存します。だれの点数かは記録しません。</dd>
       <dt>要望・まちがいの報告</dt>
       <dd>「送る」を押したときだけ、書いた内容と種類、開いているページと問題、画面の大きさ、ブラウザの種類、送った時刻を、Google の Firestore に保存します。サイトを直すときの参考にします。</dd>
+      <dt id="stats">アクセス解析</dt>
+      <dd>どのページが、どこから、どれくらい見られているかを知るために、Google アナリティクスを使っています。見たページ、前に見ていたサイト、画面の大きさ、端末とブラウザの種類、おおよその地域と、クイズ・ゲーム・模試を始めたことや終えたことが、Google に送られます。点数や答えは、アクセス解析には送りません。同じ端末からまた来たかを見分けるために、クッキーという小さな記録を、この端末に最長で2年残します。広告には使いません（<a href="https://policies.google.com/technologies/partner-sites?hl=ja">Google での情報の使われ方</a>）。</dd>
+      <dd class="ab-off"><button type="button" class="btn" id="st-off">この端末を数えない</button><span id="st-now" role="status"></span></dd>
       <dt>通信の記録</dt>
-      <dd>このサイトは GitHub Pages に置いています。GitHub は安全のために、ページを開いた人の IP アドレスを記録しています（<a href="https://docs.github.com/ja/pages/getting-started-with-github-pages/what-is-github-pages">GitHub の説明</a>）。点数や報告を送るときと、順位を出すときは、Google にも IP アドレスなどが届きます（<a href="https://policies.google.com/privacy?hl=ja">Google のプライバシーポリシー</a>）。</dd>
+      <dd>このサイトは GitHub Pages に置いています。GitHub は安全のために、ページを開いた人の IP アドレスを記録しています（<a href="https://docs.github.com/ja/pages/getting-started-with-github-pages/what-is-github-pages">GitHub の説明</a>）。アクセス解析のとき、点数や報告を送るとき、順位を出すときは、Google にも IP アドレスなどが届きます（<a href="https://policies.google.com/privacy?hl=ja">Google のプライバシーポリシー</a>）。</dd>
     </dl>
   </section>
 
@@ -74,7 +78,7 @@
 </main>
 
 <footer class="credits">
-  <p>このページを最後に直した日：2026年12月30日</p>
+  <p>このページを最後に直した日：2026年12月31日</p>
 </footer>
 
 <script src="assets/data/units.js?v=9d2c87fa"></script>
