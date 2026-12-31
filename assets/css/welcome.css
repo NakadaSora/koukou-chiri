@@ -1,0 +1,40 @@
+/* 「ようこそドパ地理へ」のカード（welcome.js）。DESIGN.md の「派手にする所（例外）」の1つ。
+ * 全面に出すと別のページに移ったように見えるので、上のタブとまわりのページが見える大きさにする（本人の希望）。
+ * --w と --h がカードの大きさ、--t は題名が出はじめるとき、--fx と --fy は広がる元（縮む先）までのずれ */
+.wl-on { overflow: hidden; scrollbar-gutter: stable; }
+.wl { --w: min(100vw - 40px, 1500px); --h: min(100dvh - 100px, 900px, var(--w) * 1.05); --d: max(var(--w), var(--h));
+  position: fixed; inset: 84px 0 16px; width: var(--w); max-width: none; height: var(--h); max-height: none; margin: auto; padding: 0; border: 0; border-radius: 24px; overflow: hidden; background: var(--sea); color: #fff; box-shadow: 0 24px 80px rgba(0, 0, 0, .45); animation: wl-open .55s cubic-bezier(.2, .9, .25, 1) backwards; transition: opacity .36s ease-in, transform .36s cubic-bezier(.5, 0, .8, .4); }
+.wl[open] { display: grid; place-items: center; }
+.wl::backdrop { background: rgba(0, 0, 0, .38); animation: wl-fade .45s backwards; transition: opacity .36s; }
+.wl.bye { opacity: 0; transform: translate(var(--fx, 0), var(--fy, 0)) scale(.08); } .wl.bye::backdrop { opacity: 0; }
+.wl-map { position: absolute; left: 50%; top: 50%; width: max(var(--w), var(--h) * 1.933); aspect-ratio: 360 / 186.2; translate: -50% -50%; animation: wl-zoom 4.5s cubic-bezier(.16, .8, .3, 1) both; }
+.wl-map::after { content: ''; position: absolute; inset: 0 0 -4px; background: linear-gradient(to top, var(--sea) 3%, transparent 18%); } .wl-map > .geomap { position: absolute; inset: 0; }      /* 南極の切り口を、海にとけこませる。地図より4px下まで出すのは、端数で塗りがはみ出して細い線に見えるため */
+.wl-shade { position: absolute; inset: 0; background: radial-gradient(ellipse at center, rgba(5, 20, 29, .68), rgba(5, 20, 29, .22) 75%); animation: wl-fade .7s var(--t) both; }
+.wl-in { position: relative; padding: 20px; text-align: center; text-shadow: 0 1px 10px rgba(5, 20, 29, .55); }
+.wl h2 { font-size: min(var(--w) * .098, var(--h) * .2); font-weight: 600; line-height: 1.16; letter-spacing: .01em; }
+.wl-l { display: inline-block; white-space: nowrap; } .wl-l i { display: inline-block; font-style: normal; animation: wl-in .8s cubic-bezier(.16, 1, .3, 1) calc(var(--t) + var(--i) * 65ms) both, wl-hue 1.5s ease-out calc(var(--t) + var(--i) * 65ms) both; }
+.wl-catch { margin-top: min(var(--h) * .045, 30px); font-size: clamp(21px, var(--w) * .032, 38px); font-weight: 600; line-height: 1.5; } .wl-text { margin-top: 10px; font-size: clamp(15px, var(--w) * .017, 20px); line-height: 1.9; color: rgba(255, 255, 255, .84); } .wl :is(.wl-catch, .wl-text) { text-wrap: balance; } .wl p span { white-space: nowrap; }
+.wl .btn { text-shadow: none; min-width: 190px; min-height: 50px; margin-top: min(var(--h) * .055, 34px); font-size: 17px; }
+.wl :is(.wl-catch, .wl-text, .btn) { animation: wl-up .8s cubic-bezier(.16, 1, .3, 1) calc(var(--t) + 950ms) both; } .wl .wl-text { animation-delay: calc(var(--t) + 1250ms); } .wl .btn { animation-delay: calc(var(--t) + 1550ms); }
+/* はじける光の粒と、広がる輪 */
+.wl-pop { position: absolute; left: 50%; top: 46%; } .wl-pop > * { position: absolute; left: 0; top: 0; border-radius: 50%; opacity: 0; }
+.wl-pop i { width: var(--s); height: var(--s); margin: calc(var(--s) / -2); background: var(--c); box-shadow: 0 0 calc(var(--s) * 1.6) var(--c); animation: wl-dot 1.7s cubic-bezier(.12, .75, .25, 1) var(--t) both; }
+.wl-pop b { width: calc(var(--d) * 1.3); height: calc(var(--d) * 1.3); margin: calc(var(--d) * -.65); border: 2px solid #fff; animation: wl-ring 1.3s cubic-bezier(.15, .7, .3, 1) var(--t) both; } .wl-pop b + b { animation-delay: calc(var(--t) + 170ms); }
+@keyframes wl-open { from { opacity: 0; transform: translate(var(--fx, 0), var(--fy, 0)) scale(.08); } 40% { opacity: 1; } }
+@keyframes wl-fade { from { opacity: 0; } }
+@keyframes wl-zoom { from { transform: scale(1.22); } }
+@keyframes wl-in { from { opacity: 0; transform: translateY(.3em) scale(1.7); filter: blur(14px); } }
+@keyframes wl-hue { 0%, 25% { color: var(--c); text-shadow: 0 0 .5em var(--c); } 100% { color: #fff; text-shadow: 0 0 .5em transparent; } }
+@keyframes wl-up { from { opacity: 0; transform: translateY(18px); } }
+@keyframes wl-dot { 0% { opacity: 0; transform: scale(.2); } 12% { opacity: 1; } 55% { opacity: 1; } 100% { opacity: 0; transform: translate(calc(var(--d) * var(--x)), calc(var(--d) * var(--y))) scale(1); } }
+@keyframes wl-ring { 0% { opacity: .9; transform: scale(0); } 100% { opacity: 0; transform: scale(1); } }
+.wl.still, .wl.still::backdrop, .wl.still * { animation: none !important; transition: none !important; }
+/* スマホ。カードは縦長になるので、題名を2行にする。上は3段のタブの下から始める */
+@media (max-width: 600px) {
+  .wl { --w: calc(100vw - 16px); --h: calc(100dvh - 126px); inset: 116px 0 10px; border-radius: 22px; }
+  .wl h2 { font-size: calc(var(--w) * .168); } .wl-l { display: block; } .wl-map { top: 48%; width: calc(var(--h) * 1.6); }
+  .wl-shade { background: radial-gradient(ellipse at 50% 46%, rgba(5, 20, 29, .64), rgba(5, 20, 29, .4) 70%); }
+}
+/* 横にしたスマホ */
+@media (max-height: 460px) { .wl { --w: calc(100vw - 32px); --h: calc(100dvh - 52px); inset: 43px 0 9px; } .wl-in { padding: 10px; } .wl-catch { margin-top: 6px; font-size: 20px; } .wl-text { margin-top: 2px; font-size: 14px; line-height: 1.7; } .wl .btn { min-height: 44px; margin-top: 12px; } }
+.gal .wl h2, .gal .wl-catch { font-family: var(--maru); }

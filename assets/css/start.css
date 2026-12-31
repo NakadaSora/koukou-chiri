@@ -73,6 +73,10 @@ ol.st > li { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1f
 /* はじめての人への、使い方の案内の吹き出し（guide.js）。上のバーの中に置くので、動かしてもタブの下から離れない */
 .gd { position: absolute; left: 12px; width: min(330px, calc(100% - 24px)); padding: 16px 18px; border-radius: var(--r-l); background: var(--paper); box-shadow: 0 10px 40px rgba(0, 0, 0, .28); line-height: 1.7; }
 .gd::before { content: ''; position: absolute; left: var(--x); top: -7px; width: 16px; height: 16px; margin-left: -8px; border-radius: 3px 0 0; background: inherit; transform: rotate(45deg); }
+.gd-d::before { top: auto; bottom: -7px; border-radius: 0 0 3px; } .gd-r::before { left: auto; right: -7px; top: var(--y); margin: -8px 0 0; border-radius: 0 3px 0 0; }      /* 見どころの一覧を指すとき。gd-d は下、gd-r は右を指す */
 .gd small { display: block; font-size: 12px; color: var(--ink2); } .gd b { display: block; font-size: 18px; line-height: 1.5; } .gd p { margin-top: 4px; font-size: 14.5px; word-break: auto-phrase; }
-.gd-go { display: flex; justify-content: flex-end; gap: 8px; margin-top: 12px; } .gd-go .btn { min-width: 84px; }
+.gd-go { display: flex; justify-content: flex-end; gap: 8px; margin-top: 12px; } .gd-go .btn { min-width: 84px; } .gd-go .gd-back { margin-right: auto; } @media (max-width: 374px) { .gd-go .btn { min-width: 70px; padding-left: 10px; padding-right: 10px; } }      /* 「戻る」は左、「とじる」「次へ」は右 */
+#v-map.gd-push { padding-top: var(--gd); } @media (min-width: 1081px) { #v-map.gd-push { padding-top: 0; } #v-map.gd-push > .left { padding-top: var(--gd); } }      /* 「地図」の案内のあいだ、帯と地図を吹き出しの下へずらす */
 .tabs a.gd-on, .top .game-btn.gd-on { background: var(--act); color: #fff; }
+/* 見どころの案内のあいだ、見出しから一覧の終わりまでを枠で囲む。--hh は見出しの上のはしまでの高さ（guide.js） */
+.tours.gd-on { position: relative; } .tours.gd-on::before { content: ''; position: absolute; inset: calc(-1 * var(--hh, 30px)) 6px 4px; border: 3px solid var(--act); border-radius: var(--r-l); pointer-events: none; } .gal .tours.gd-on::before { margin-top: -8px; }

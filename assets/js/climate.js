@@ -324,11 +324,16 @@
       <rect y="222" width="640" height="78"/><g class="go">${go(X[0], 205, X[0], 70)}${go(X[1], 70, X[1], 205)}${go(X[2], 205, X[2], 100)}${go(X[0] + 22, 46, X[1] - 22, 46)}${go(X[1] - 24, 206, X[0] + 24, 206)}${go(X[1] + 24, 206, X[2] - 24, 206)}</g>
       ${['ア', 'イ', 'ウ'].map((t, i) => `<circle cx="${X[i]}" cy="246" r="17"/><text class="k" x="${X[i]}" y="253">${t}</text>`).join('')}<text x="${X[0]}" y="289">赤道</text><text x="${X[2]}" y="289">緯度60度</text><text x="185" y="30">上空</text></svg>`;
   })();
+  /* fig が地点番号の並びなら、雨温図をかく。2つ以上なら ア・イ をつける。答えたあとは都市の名前を出す */
+  const whyFig = (w, done) => w.fig === 1 ? AIR : w.fig.map((id, i, all) => {
+    const s = S.find(x => x.id === id), slim = innerWidth < 700, two = all.length > 1;
+    return `<figure class="wy-g">${two || done ? `<figcaption>${two ? 'アイウエ'[i] : ''}${done ? `<small>${s.name}</small>` : ''}</figcaption>` : ''}${climagraph(s, two ? (slim ? { w: 158, h: 176, secret: !done } : { w: 330, h: 250, secret: !done }) : slim ? { w: 330, h: 190, secret: !done } : { w: 330, h: 260, secret: !done })}</figure>`;
+  }).join('');
   const renderQuiz = window.quiz({
     key: 'climate', name: '気候区分クイズ',
     parts: [['sys', '気候のしくみ']].concat(G.map(g => [g.id, short(g)])),
     bank: () => ['map', 'hint', 'tap'].flatMap(kind => CODES.map(c => ({ kind, c, part: groupOf(c).id }))).concat(JS.map(s => ({ kind: 'graph', c: s.k, x: s.id, s, part: groupOf(s.k).id }))),
-    reasons: window.CLIMATE.reasons, whyMap: () => ({ zones: window.CLIMATE_ZONES, colors }), whyFig: () => AIR,
+    reasons: window.CLIMATE.reasons, whyMap: (o, done) => Object.assign({ zones: window.CLIMATE_ZONES, colors }, done && o.lit ? { active: o.lit } : null), whyFig,
     core: window.CLIMATE.core, coreSay: 'なぜそこに分布するかを、図と地図で考える。',
     w: { map: 3, graph: 3, hint: 2, tap: 2, term: 3 }, text: { hint: '気候の名前' }, say: q => Z[q.c].hint,
     terms: window.CLIMATE.terms, termPart: t => t[4] || 'sys', apart: window.CLIMATE.apart,

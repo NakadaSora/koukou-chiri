@@ -223,7 +223,7 @@
   /* 理由の図。でき方の図に印をのせる。答える前は、文字と、w.hide のもの（土地の使い方、矢印）を消す */
   function whyFig(w, done) {
     return (done && w.then || w.fig).map(([k, i, cap], n) => {
-      const wide = STEPS[k].frames[i][2] || 240, r = wide > 240 ? 15 : 9, pic = done ? stepSvg(k, i) : stepSvg(k, i).replace(/aria-label="[^"]*"/, 'aria-label="地形の断面図か平面図"');
+      const wide = STEPS[k].frames[i][2] || 240, r = wide > 240 ? (innerWidth < 761 ? 14 : 9) : 6.5, pic = done ? stepSvg(k, i) : stepSvg(k, i).replace(/aria-label="[^"]*"/, 'aria-label="地形の断面図か平面図"');
       const pins = (w.pins || []).filter(p => p[0] === n).map(([, x, y, t]) => `<g class="wy-n"><circle cx="${x}" cy="${y}" r="${r}"/><text x="${x}" y="${y + r * .42}" style="font-size:${r * 1.2}px">${t}</text></g>`).join('');
       return `<div class="wy-s${wide > 240 ? ' w' : ''}${done ? '' : ' secret' + [...(w.hide || '')].map(h => ' no-' + h).join('')}">${pic.replace('</svg>', pins + '</svg>')}${cap ? `<span class="wy-c">${cap}</span>` : ''}</div>`;
     }).join('');

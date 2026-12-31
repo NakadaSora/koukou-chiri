@@ -17,7 +17,8 @@
  *   ProjMap.ways                    2つの道のおよその長さ { gc 大圏航路, rh 等角航路 }（km）
  *
  * メルカトル・サンソン・モルワイデは、緯度ごとの横幅 f と高さ g だけで決まるので、f と g を混ぜると途中の形になる。ほかの図法へは、重ねて消しながら変える。
- * 正距方位では、中心の反対側をふくむ陸は、外側の円から内側を引いた形にぬる */
+ * 正距方位と地球儀では、中心の反対側をふくむ陸は、外側の円から内側を引いた形にぬる（引かないと、陸と海の色が逆になる）。
+ * 地球儀の裏側に入った点は、ふちの上に置く。ふちの近くの点どうしは、ふちにそって近いほうへ回って結ぶ（まっすぐ結ぶと、図を横切る形が出る） */
 (function () {
   'use strict';
   const PI = Math.PI, RAD = PI / 180, KM = 6371, { sin, cos, abs, max, min } = Math;
@@ -78,6 +79,8 @@
     return { box: [2 * PI, at(GOODE.g, 90), at(GOODE.g, -90)], pieces: P, pt: (lo, la) => { const l = near(lo), p = P.find(q => (la >= 0 ? q.bottom === 0 : q.top === 0) && l - q.c >= q.a && l - q.c <= q.b) || P[0]; return [p.x + at(GOODE.f, la) * (l - p.c) * RAD, at(GOODE.g, la)]; } };
   };
   const round = (globe, [lo0, la0]) => {
+    /* 反対側がちょうど海岸線の上に重なると、陸の内か外かが決まらず、色が逆になる。見えないほど（約100m）ずらして避ける */
+    lo0 += .00137; la0 += .00071;
     const s0 = sin(la0 * RAD), c0 = cos(la0 * RAD), R = globe ? 1 : PI;
     const pt = (lo, la) => {
       const d = (lo - lo0) * RAD, p = la * RAD, cp = cos(p), sp = sin(p), z = s0 * sp + c0 * cp * cos(d), x = cp * sin(d), y = c0 * sp - s0 * cp * cos(d);
@@ -171,13 +174,24 @@
         }
         return;
       }
-      let pen = false; for (let i = 0; i < n; i += 2) { const [x, y, ok] = P.pt(d[i], d[i + 1]); if (!close && !ok) { pen = false; continue; } if (pen) c.lineTo(V.x + x * V.k, V.y - y * V.k); else c.moveTo(V.x + x * V.k, V.y - y * V.k); pen = true; }
+      let pen = false, was = null, a = 0, b = 0;
+      const put = (x, y) => {
+        const h = Math.hypot(x, y), edge = close && h > .97 * P.R ? Math.atan2(y, x) : null;
+        if (edge !== null && was !== null) { const t = near((edge - was) / RAD) * RAD, h0 = Math.hypot(a, b), m = Math.ceil(abs(t) / .06); for (let k = 1; k < m; k++) { const g = was + t * k / m, l = (h0 + (h - h0) * k / m) * V.k; c.lineTo(V.x + cos(g) * l, V.y - sin(g) * l); } } was = edge;
+        if (pen) c.lineTo(V.x + x * V.k, V.y - y * V.k); else c.moveTo(V.x + x * V.k, V.y - y * V.k); pen = true; a = x; b = y;
+      };
+      for (let j = 0; j < n + (close ? 2 : 0); j += 2) {
+        const i = j % n, [x, y, ok] = P.pt(d[i], d[i + 1]); if (!close && !ok) { pen = false; continue; }
+        /* 裏側のまん中の近くでは、となりの点が遠くへ飛ぶので、間をこまかく分けてなぞる */
+        if (close && j && Math.hypot(x - a, y - b) > .15 * P.R) { const h = (i || n) - 2; for (let k = 1; k < 40; k++) put(...P.pt(d[h] + (d[i] - d[h]) * k / 40, d[h + 1] + (d[i + 1] - d[h + 1]) * k / 40)); }
+        put(x, y);
+      }
       if (close) c.closePath();
     }
     solid(c, P, q, L) {
       L.forEach(p => {
         if (P.globe && p.c && angle(p.c, this.center) > 100 * RAD) return;
-        if (!q && !P.globe) { const [lo, la] = P.anti; if (la >= p.y0 && la <= p.y1 && [lo - 360, lo, lo + 360].some(x => x >= p.x0 && x <= p.x1 && inside(p, x, la))) { c.moveTo(this.V.x + P.R * this.V.k, this.V.y); c.arc(this.V.x, this.V.y, P.R * this.V.k, 0, 2 * PI); c.closePath(); } }
+        if (!q) { const [lo, la] = P.anti; if (la >= p.y0 && la <= p.y1 && [lo - 360, lo, lo + 360].some(x => x >= p.x0 && x <= p.x1 && inside(p, x, la))) { c.moveTo(this.V.x + P.R * this.V.k, this.V.y); c.arc(this.V.x, this.V.y, P.R * this.V.k, 0, 2 * PI); c.closePath(); } }
         this.trace(c, P, q, p, true);
       });
     }
