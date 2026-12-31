@@ -6,13 +6,19 @@
   const { $, $$, fmt, store } = window.CHIRI, FIG = window.examFig, ALL = window.EXAMS;
   const root = $('#exam'), stat = $('#stat'), say = $('#say'), phone = matchMedia('(max-width: 760px)'), M = '①②③④⑤⑥⑦⑧';
   const keyOf = e => 'chiri-exam-' + e.id, full = e => e.qs.reduce((a, q) => a + q.pt, 0), count = o => Array.isArray(o) ? o.length : o.num || (o.rows || o.figs || o.bars).length, units = e => [...new Set(e.qs.map(q => q.unit))];
-  /* 覚えた解答。{ ans [番号か null], end 採点した時刻（まだなら null） } */
-  const load = e => { let s = null; try { s = JSON.parse(store.get(keyOf(e)) || 'null'); } catch (x) { /* こわれていたら、はじめから */ } return s && Array.isArray(s.ans) && s.ans.length === e.qs.length ? s : null; };
+  /* 覚えた解答。{ ans [番号か null], end 採点した時刻（まだなら null）, rev 問題の版 }
+   * 問題を入れ替えた大問は、前の版の解答のうち、入れ替えた問（renew）の分だけ消す。前の版で採点まで済んでいたら、はじめから（最高点と前回の点は残る） */
+  const load = e => {
+    let s = null; try { s = JSON.parse(store.get(keyOf(e)) || 'null'); } catch (x) { /* こわれていたら、はじめから */ }
+    if (!s || !Array.isArray(s.ans) || s.ans.length !== e.qs.length) return null;
+    if ((s.rev || 1) !== (e.rev || 1)) { if (s.end) return null; (e.renew || []).forEach(n => { s.ans[n - 1] = null; }); s.rev = e.rev; }
+    return s;
+  };
   const topOf = e => { const b = store.get(keyOf(e) + '-best'); return b == null ? null : Math.min(+b, full(e)); };      // 最高点。前の配点で取った点は、いまの満点までにする
   /* 前回の点。S.prev は、いま出ている結果の1つ前の点。-last は、いちばん新しい採点の点 */
   const lastOf = e => { const b = store.get(keyOf(e) + '-last'), s = load(e); return b != null ? Math.min(+b, full(e)) : s && s.end ? e.qs.reduce((a, q, i) => a + (s.ans[i] === q.ans ? q.pt : 0), 0) : null; };
   const SUM = ALL.reduce((a, e) => a + full(e), 0), sumOf = () => ALL.reduce((a, e) => a + (topOf(e) || 0), 0);
-  const fresh = e => ({ ans: e.qs.map(() => null), end: null });
+  const fresh = e => ({ ans: e.qs.map(() => null), end: null, rev: e.rev });
   let E = null, Q = [], KEY = '', FULL = 0, S = null, sure = false, all = false;      // all は、解答と解説の一覧を出しているか
   const save = () => store.set(KEY, JSON.stringify(S)), best = () => topOf(E);
   const right = i => S.ans[i] === Q[i].ans, score = () => Q.reduce((a, q, i) => a + (right(i) ? q.pt : 0), 0), blanks = () => S.ans.filter(a => a == null).length;
@@ -20,18 +26,10 @@
   /* ==== 問題の部品 ==== */
   const figure = f => `<figure class="ex-fig"><figcaption>${f.cap}</figcaption>${FIG[f.type](f, f)}${f.src ? `<p class="src">${f.src}</p>` : ''}</figure>`;
   const talk = L => `<div class="ex-talk">${L.map(([n, s]) => `<p><b>${n}</b><span>${s}</span></p>`).join('')}</div>`, notes = L => `<dl class="ex-notes">${L.map(([k, s]) => `<div><dt>${k}</dt><dd>${s}</dd></div>`).join('')}</dl>`;
-  /* 地図は、枠ができてから描く。境界の種類は答えになるので、三角の印をはずして1色の線にする */
-  const PL = window.PLATES, EDGE = { q: PL.zones.q, list: PL.lines.map(l => ({ t: 'edge', a: l.a, b: l.b, s: 0, d: l.d })), colors: { edge: '#ffd35c' } };
-  const TALL = 186.1;      // geomap.js の地図の、北のはしから南のはしまでの高さ（経度の度で数えたもの）
+  /* 地図は、枠ができてから描く */
   function drawMaps(qs) {
     const L = qs.flatMap(q => q.figs).filter(f => f.type === 'map' || f.type === 'quake');
-    $$('.ex-map', root).forEach((el, i) => {
-      /* view は [中心の経度, 緯度, 必ず入れる横の幅, 必ず入れる高さ]。どの形の枠でも、両方が入る倍率にする */
-      const f = L[i], [lon, lat, span, tall = 0] = f.view, k = el.clientHeight / el.clientWidth, m = new window.GeoMap(el, { interactive: false, four: true, center: [lon, lat], zoom: 1 / Math.max(span, tall / k) / Math.max(1 / 360, k / TALL), lines: f.plates ? EDGE : null });
-      m.show('grid', !!f.grid); if (f.border) m.show('border', true);
-      if (f.type === 'quake') { m.setSymbols(window.ENV_STATS.quakes.map(q => ({ lon: q[0], lat: q[1], color: f.keys[q[2] < f.cut[0] ? 0 : q[2] < f.cut[1] ? 1 : 2][1], size: q[3] >= 7 ? .8 : .52, name: '', info: '', quiet: true })).sort((a, b) => b.size - a.size)); return; }
-      m.setMarkers(f.pins.map(([label, lon, lat]) => ({ id: label, lon, lat, label, color: '#ffffff' })));
-    });
+    $$('.ex-map', root).forEach((el, i) => FIG.draw(el, L[i]));
   }
   /* 選択肢。文、組合せの表、図、帯、番号だけの5つの形。still は解答と解説の一覧用で、押せない形にして正解だけに印をつける */
   function options(q, i, still) {

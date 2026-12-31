@@ -1,5 +1,5 @@
 /* ドパ地理模試の図（exam.html）。examFig[種類](図) で HTML の文字列を返す。数字と記号は exam-content.js
- * 地図（map・quake）は枠だけを返し、中は exam.js の drawMaps が描く */
+ * 地図（map・quake）は枠だけを返し、枠ができてから examFig.draw(枠, 図) で中を描く（exam.js と、確認用の一覧 tools/check_page.html から呼ぶ） */
 (function () {
   'use strict';
   const { sign, inkOn } = window.CHIRI, phone = matchMedia('(max-width: 760px)');
@@ -39,6 +39,14 @@
       f.pts.map(p => { const [x, y] = at(p[1], p[2]); return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="6"/>${txt(x + 11, y + 5, p[0], 'class="k halo"')}`; }).join(''));
   }
 
+  /* 川の、海からの距離と標高（模式図）。list は [記号, 長さ km, 水源の標高 m, 曲がり方]。曲がり方が大きいほど、海に近い緩やかな所が長い */
+  function slope(f) {
+    const W = phone.matches ? 320 : 520, H = phone.matches ? 260 : 300, l = 50, r = 20, t = 30, b = 44, X = v => l + v / f.x.max * (W - l - r), Y = v => t + (f.y.max - v) / f.y.max * (H - t - b), end = f.list.length - 1;
+    return svg(W, H, f.list.map(([k, L, h]) => `${k}は長さ${L}km、水源の標高${h}m`).join('、'),
+      steps(f.y).map(v => `<path d="M${l} ${Y(v)}H${W - r}" class="${v ? 'g' : 'z'}"/>${txt(l - 7, Y(v) + 4, v.toLocaleString(), 'text-anchor="end"')}`).join('') + steps(f.x).map(v => txt(X(v), H - b + 17, v.toLocaleString(), 'text-anchor="middle"')).join('') + txt(4, 14, f.y.name, 'class="n"') + txt((l + W - r) / 2, H - 6, f.x.name, 'text-anchor="middle" class="n"') +
+      f.list.map(([k, L, h, q], i) => `<path d="${Array.from({ length: 61 }, (_, j) => `${j ? 'L' : 'M'}${X(L * j / 60).toFixed(1)} ${Y(h * (j / 60) ** q).toFixed(1)}`).join('')}" class="l" style="stroke:${COL[i]}"/>${txt(X(L) + (i === end ? -10 : 9), Y(h) + 5, k, `class="k" style="fill:${COL[i]}"${i === end ? ' text-anchor="end"' : ''}`)}`).join(''));
+  }
+
   function pyramid([k, m, w]) {
     const W = phone.matches ? 160 : 270, H = phone.matches ? 210 : 260, gap = 13, t = 18, b = 22, max = 6, h = (H - t - b) / 21, half = W / 2 - gap - (phone.matches ? 11 : 8), X = v => v / max * half, c = W / 2, y = i => H - b - (i + 1) * h;
     const side = (L, s) => L.map((v, i) => `<rect x="${(s < 0 ? c - gap - X(v) : c + gap).toFixed(1)}" y="${(y(i) + .5).toFixed(1)}" width="${X(v).toFixed(1)}" height="${(h - 1).toFixed(1)}"/>`).join(''), sum = f => m.concat(w).filter((v, i) => f(i % 21)).reduce((a, v) => a + v, 0).toFixed(0);
@@ -59,7 +67,7 @@
       f.rows.map(([k, a, b], i) => { const y = t + rh * (i + .5); return `${txt(l - 12, y + 5, k, 'class="k s" text-anchor="end"')}<path d="M${X(a)} ${y}H${X(b)}" class="l" style="stroke:#86868b"/><circle cx="${X(a)}" cy="${y}" r="6.5" class="old"/><circle cx="${X(b)}" cy="${y}" r="6.5"/>`; }).join('')) + `<ul class="ex-keys mid"><li><i class="dot old"></i>${f.years[0]}年</li><li><i class="dot"></i>${f.years[1]}年</li></ul>`;
   }
 
-  const table = f => `<div class="ex-tabs"><table class="ex-tab"><thead><tr>${f.head.map((h, i) => `<th scope="col"${i ? '' : ' class="f"'}>${h}</th>`).join('')}</tr></thead><tbody>${f.rows.map(R => `<tr>${R.map((c, i) => i ? `<td>${c}</td>` : `<th scope="row">${c}</th>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+  const table = f => `<div class="ex-tabs"><table class="ex-tab${f.keep ? ' keep' : ''}"><thead><tr>${f.head.map((h, i) => `<th scope="col"${i ? '' : ' class="f"'}>${h}</th>`).join('')}</tr></thead><tbody>${f.rows.map(R => `<tr>${R.map((c, i) => i ? `<td>${c}</td>` : `<th scope="row">${c}</th>`).join('')}</tr>`).join('')}</tbody></table></div>`;
 
   /* 地点の印。スマホでは図が小さくなるので、印を大きく描く */
   const spot = ([k, x, y]) => { const q = phone.matches ? 24 : 14; return `<circle cx="${x}" cy="${y}" r="${q}" class="spot"/><text x="${x}" y="${y + q * .38}" text-anchor="middle" class="spot-t" style="font-size:${q * 1.15}px">${k}</text>`; };
@@ -87,9 +95,32 @@
       ${say(16, big ? 32 : 24, '山のふもと', 'start')}<path d="M${big ? 330 : 336} ${big ? 74 : 92}L${big ? 306 : 308} ${(G(302) - 8).toFixed(0)}" style="stroke:var(--ink);stroke-width:1.5"/>${say(352, big ? 66 : 84, '縦穴')}<path d="M352 ${big ? 224 : 214}V${(T(352) + 7).toFixed(0)}" style="stroke:var(--ink);stroke-width:1.5"/>${say(352, big ? 250 : 232, '地下の水路')}${say(24, 262, '地下水', 'start')}${say(704, big ? 146 : 152, '集落と畑', 'end')}`, 'pic');
   }
 
+  /* ==== 地図の中 ==== */
+  const TALL = 186.1;      // geomap.js の地図の、北のはしから南のはしまでの高さ（経度の度で数えたもの）
+  /* プレートの境界。種類は答えになるので、三角の印をはずして1色の線にする */
+  const edges = () => { const P = window.PLATES; return { q: P.zones.q, list: P.lines.map(l => ({ t: 'edge', a: l.a, b: l.b, s: 0, d: l.d })), colors: { edge: '#ffd35c' } }; };
+  /* 航路などの線 [色, [経度, 緯度] の列, 1 ならなめらかに] を、geomap.js の lines の形にする */
+  function ways(L) {
+    const q = 20, smooth = p => p.flatMap((b, i) => { const g = n => p[Math.max(0, Math.min(p.length - 1, n))], a = g(i - 1), c = g(i + 1), d = g(i + 2); return i === p.length - 1 ? [b] : [0, 1, 2, 3, 4, 5].map(n => { const t = n / 6; return [0, 1].map(k => .5 * (2 * b[k] + (c[k] - a[k]) * t + (2 * a[k] - 5 * b[k] + 4 * c[k] - d[k]) * t * t + (3 * b[k] - a[k] - 3 * c[k] + d[k]) * t * t * t)); }); });
+    const code = p => { let x = 0, y = 0; return p.flatMap(([a, b]) => { const u = Math.round(a * q), v = Math.round(b * q), o = [u - x, v - y]; x = u; y = v; return o; }); };
+    return { q, list: L.map(([, p, soft], i) => ({ t: 'w' + i, s: 0, d: code(soft ? smooth(p) : p) })), colors: Object.fromEntries(L.map(([c], i) => ['w' + i, c])) };
+  }
+  function draw(el, f) {
+    /* view は [中心の経度, 緯度, 必ず入れる横の幅, 必ず入れる高さ]。どの形の枠でも、両方が入る倍率にする */
+    const [lon, lat, span, tall = 0] = f.view, k = el.clientHeight / el.clientWidth, m = new window.GeoMap(el, { interactive: false, four: true, center: [lon, lat], zoom: 1 / Math.max(span, tall / k) / Math.max(1 / 360, k / TALL), lines: f.plates ? edges() : f.ways ? ways(f.ways) : null });
+    m.show('grid', !!f.grid); if (f.border) m.show('border', true);
+    if (f.type === 'quake') { m.setSymbols(window.ENV_STATS.quakes.map(q => ({ lon: q[0], lat: q[1], color: f.keys[q[2] < f.cut[0] ? 0 : q[2] < f.cut[1] ? 1 : 2][1], size: q[3] >= 7 ? .8 : .52, name: '', info: '', quiet: true })).sort((a, b) => b.size - a.size)); return; }
+    m.setMarkers(f.pins.map(([label, lon, lat]) => ({ id: label, lon, lat, label, color: '#ffffff' })));
+    f.pins.forEach((p, i) => { if (p[3] || f.flow) m.markers[i].el.classList.add(p[3] ? 'way' : 'below'); });      // 航路の名前は、点を打たずに線の上へ。矢印のある図の都市名は、矢印に重ならないように点の下へ
+    if (f.flow) {      // 矢印の先が都市の点に隠れないように、点の手前で止める（.22 は、setFlows の曲がり方のはじめの値）
+      const [from, [lon, lat], color] = f.flow, [x, y] = m.toScreen(...from), [X, Y] = m.toScreen(lon, lat), a = Math.atan2((Y - y) / 2 + (X - x) * .22, (X - x) / 2 - (Y - y) * .22), d = 10 / m.k;
+      m.setFlows([{ from, to: [lon - Math.cos(a) * d, lat + Math.sin(a) * d], color }]);
+    }
+  }
+
   window.examFig = {
     map: f => `<div class="ex-map" role="img" aria-label="${f.cap}"></div>`, quake: f => `<div class="ex-map" role="img" aria-label="${f.cap}"></div>` + keyList(f.keys),
     climate: (f, o) => window.climagraph(f, { w: phone.matches ? 158 : 300, h: phone.matches ? 176 : 230, pmax: o.pmax || 480, secret: true }),
-    pyramids: f => `<div class="ex-pyrs">${f.list.map(pyramid).join('')}</div>`, scatter, lines, tri, bars, gap, table, river, qanat, strip, keyList
+    pyramids: f => `<div class="ex-pyrs">${f.list.map(pyramid).join('')}</div>`, scatter, lines, slope, tri, bars, gap, table, river, qanat, strip, keyList, draw
   };
 })();
