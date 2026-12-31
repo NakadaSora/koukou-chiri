@@ -7,7 +7,8 @@
   /* ホーム。行を押すと、続きの見どころを開く。番地の ?see= で、アクセス解析から、どの行が押されたかがわかる */
   const home = document.getElementById('videos');
   if (home) {
-    home.querySelector('ul').innerHTML = list.map(v => { const [p, h] = v.page.split('#'); return `<li><a href="${p}?see=${v.id}#${h}">${v.q}</a></li>`; }).join('');
+    const row = v => { const [p, h] = v.page.split('#'); return `<li><a href="${p}?see=${v.id}#${h}">${v.q}</a></li>`; };
+    home.querySelector('.v-list').innerHTML = ['日本', '世界'].map(k => `<section><h2>${k}</h2><ul>${list.filter(v => v.at === k).map(row).join('')}</ul></section>`).join('');
     home.hidden = false;
     document.addEventListener('click', e => { if (home.open && !home.contains(e.target)) home.open = false; });
     home.addEventListener('keydown', e => { if (e.key === 'Escape' && home.open) { home.open = false; home.querySelector('summary').focus(); } });

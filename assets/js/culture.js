@@ -152,6 +152,7 @@
       if (mode === 'union' && !sel.length && !cur && !tour) names = [[13, 49, 'EU'], [112, 3, 'ASEAN'], [-100, 45, 'USMCA'], [-57, -17, 'MERCOSUR'], [20, 8, 'AU']].map(([lon, lat, text]) => ({ lon, lat, text }));
     }
     if (tour && tour.line === 'tord') names.push({ lon: -46.6, lat: 27, text: '1494年の線', dodge: true });
+    map.opt.four = mode === 'isles';      // 与那国島の名前は、右も左も尖閣諸島と重なるので、下にも置けるようにする
     map.setMotion([], names); map.setMarkers(pins);
   }
   function drawKey() {
