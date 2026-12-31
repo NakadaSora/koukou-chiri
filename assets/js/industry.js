@@ -422,7 +422,7 @@
     notes: q => { if (q.kind === 'mix') return []; if (q.part === 'res') { const x = R[q.k || q.c]; return [['でき方', x.cond], ['とれる国', x.trade], ['使い道', x.use], ['注意', x.trap]]; } if (q.part === 'power') { const x = P[q.c]; return [['多い国', x.where], ['場所', x.site], ['長所', x.good], ['短所', x.bad], ['注意', x.trap]]; } const x = U[q.c]; return [['見分け方', x.rule + '。'], ['理由', x.why], ['注意', x.trap]]; },
     qn: (q, c) => isLand(q) ? nm(c) : U[c] ? U[c].name : P[c] && q.part === 'power' ? P[c].name : R[c].name,
     why: q => q.kind === 'first' ? `${what(q.k, 'prod')}は、${top3(list(q.k, 'prod'))}の順。` : q.kind === 'mix' ? `いちばん多いのは${P[topSrc(q.c)].name}で、${pct(share(q.c, topSrc(q.c)))}。` : q.kind === 'power' ? `主な国では、${top3(byShare(q.c))}の順に割合が高い。` : q.kind === 'phint' ? P[q.c].catch + '。' : q.p ? `${q.p.n}：${q.p.f}。` : U[q.c] ? U[q.c].catch + '。' : q.kind === 'rhint' ? R[q.c].catch + '。' : `${what(q.c, q.m || 'prod')}は、${top3(list(q.c, q.m || 'prod'))}の順。`,
-    head: q => q.kind === 'first' ? what(q.k, 'prod') + 'の1位：' : q.kind === 'mix' ? '発電の内わけ：' : '', link: q => q.kind === 'first' ? '#res/' + q.k : q.part === 'power' ? '#power/' + q.c : (U[q.c] ? '#ind/' : '#res/') + q.c, see: () => '地図'
+    link: q => q.kind === 'first' ? '#res/' + q.k : q.part === 'power' ? '#power/' + q.c : (U[q.c] ? '#ind/' : '#res/') + q.c, see: () => '地図'
   });
 
   /* ==== 画面の切り替え（番地がなければ資源と製品。#start、#res/oil、#res/JP、#power/hydro、#power/FR、#ind/ore+port、#list、#quiz） ==== */
@@ -457,4 +457,5 @@
   }
   addEventListener('hashchange', route);
   route();
+  window.CHIRI.listSoon(() => { if (!listed) { renderList(); listed = true; } });
 })();

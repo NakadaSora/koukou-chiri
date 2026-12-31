@@ -61,7 +61,7 @@
     return Object.assign({}, u, {
       bank: () => u.bank().concat(u.reasons.map(w => ({ id: 'why:' + w.id, kind: 'why', c: w.a, w, part: w.part, tok: [w.id], txt: true }))), w: Object.assign({ why: 3 }, u.w),
       opts: or(q => q.w.opts.every(o => o.length < 3) ? q.w.opts : shuffle(q.w.opts.slice()), u.opts), title: or(q => q.w.q, u.title), body: or((q, done) => whyBody(u, q.w, done), u.body), after: or((q, done, a, answer, box) => whyDraw(u, $('.q-why', box), q.w, done), u.after),
-      qn: or((q, c) => c, u.qn), of: or(q => q.w.name, u.of), head: or(q => q.w.name + '：', u.head), why: or(q => q.w.exp, u.why), notes: or(() => [], u.notes || (() => [])), link: or(q => q.w.link, u.link), see: or(q => q.w.see || u.see(q), u.see), tag: or(() => '', u.tag), row: or(() => '', u.row), nofig: or(() => false, u.nofig)
+      qn: or((q, c) => c, u.qn), of: or(q => q.w.name, u.of), why: or(q => q.w.exp, u.why), notes: or(() => [], u.notes || (() => [])), link: or(q => q.w.link, u.link), see: or(q => q.w.see || u.see(q), u.see), row: or(() => '', u.row), nofig: or(() => false, u.nofig)
     });
   }
 
@@ -131,12 +131,15 @@
     function result() {
       const N = Z.res.length, ok = Z.res.filter(Boolean).length, miss = Z.qs.slice(0, N).filter((q, i) => !Z.res[i]), end = N >= Z.qs.length, send = Z.core && !Z.redo && end, old = Z.face; if (!old && Z.record && N === 10 && ok > best()) { Z.rec = best() > 0; store.set(key('best'), ok); }
       if (!old && end) window.STATS.log('quiz_done');
-      const row = q => { const tag = !isTerm(q) && u.tag ? u.tag(q) : '', head = q.p ? q.p.n + '：' : !isTerm(q) && u.head ? u.head(q) : ''; return `<li${tag ? '' : ' class="lf"'}>${tag}<span><b>${head}${qn(q, q.c)}</b><br>${q.p ? q.p.f + '。' : why(q)}${isTerm(q) ? '' : `<br><a href="${noteOf(q)}">くわしい解説</a>`}</span><a class="btn" href="${href(q)}"${rowOf(q) ? ` data-term="${rowOf(q)}"` : ''}>${see(q)}で見直す</a></li>`; };
+      /* 間違えた問題は、「問題と解説」と同じ形（問いの文、答えたあとの図、選択肢、答え、理由）で出す。答えが「ア」だけの問題も、その場で見直せる */
+      L = miss; const row = q => { const w = reason(q); return `<section>${ask(q)}<div class="q-exp">${picks(q)}<p class="q-an"><span class="key">${numOf(q, q.c)}${qn(q, q.c)}</span><a href="${href(q)}"${rowOf(q) ? ` data-term="${rowOf(q)}"` : ''}>${see(q)}で見る</a></p>${w ? `<p>${w}</p>` : ''}${isTerm(q) ? '' : `<p class="q-w"><a href="${noteOf(q)}">くわしい解説</a></p>`}</div></section>`; };
       const again = `<button type="button" class="btn${miss.length ? '' : ' main'}" data-start>もう一度</button>`;
       el.innerHTML = `<div class="gm q-res"><div class="gm-place${send ? ' to-send' : ''}"><h3 role="heading" aria-level="2">結果</h3><p><b>${ok}</b><small>/ ${N}問正解</small></p></div></div>${Z.rec ? '<p class="lead">最高記録を更新。</p>' : ''}
-        ${miss.length ? `<ul class="q-miss">${[...new Set(miss.map(row))].join('')}</ul>` : `<p class="lead">${end ? '全問正解。' : 'ここまで、全部正解。'}</p>`}
+        ${miss.length ? `<h3 class="q-mh">間違えた問題<small>${miss.length}問</small></h3><div class="box q-list">${miss.map(row).join('')}</div>` : `<p class="lead">${end ? '全問正解。' : 'ここまで、全部正解。'}</p>`}
         <div class="q-go">${miss.length ? `<button type="button" class="btn main" data-again>間違えた${miss.length}問を解き直す</button>` : ''}${pool().length ? again : ''}<button type="button" class="btn" data-setup>${BACK}</button><a class="btn" href="#quiz/all/${from()}">問題と解説の一覧</a></div>`;
+      if (miss.length) { dressKeys(el); sizes(); }
       const box = $('.gm-place', el); if (old) { old.classList.add('still'); box.replaceWith(old); } else { Z.face = box; window.CHEER.quiz(box, $('p > b', box), { hit: ok, n: N, end, core: Z.core, fix: !!Z.redo, rec: !!Z.rec, send }, calm.matches || document.hidden, calm.matches && !document.hidden); }      // もどってきたときは、同じ面を動かさずに出す
+      const pics = [...el.querySelectorAll('.q-pic')], show = () => { if (document.querySelector('.q-lit.fin')) setTimeout(show, 200); else pics.forEach(p => { if (p.isConnected) eye.observe(p); }); }; if (pics.length) show();      // 図は、全画面の演出が終わってから描く
     }
     /* 結果を送る。解いた順に、5問ずつならべる。何の問題をまちがえたかは入れない */
     function share(b) {

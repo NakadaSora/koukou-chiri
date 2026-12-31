@@ -356,7 +356,7 @@
     notes: q => { if (isFood(q)) return food.qnotes(q); if (isCrop(q) || q.kind === 'first') { const x = C[q.k || q.c]; return [['育つ条件', x.cond], ['生産と輸出', x.trade], ['注意', x.trap]]; } const x = U[q.c]; return [['見分け方', x.rule + '。'], ['しくみ', x.how], ['注意', x.trap]]; },
     qn: (q, c) => isFood(q) ? food.qname(q, c) : q.kind === 'first' ? nm(c) : isCrop(q) ? C[c].name : U[c].name,
     why: q => isFood(q) ? food.qwhy(q) : q.kind === 'first' ? `${item(q.k, 'exp')}の輸出は、${top3(q.k, 'exp')}の順。` : q.p ? `${q.p.n}：${q.p.f}。` : !isCrop(q) ? U[q.c].catch + '。' : q.kind === 'chint' ? C[q.c].catch + '。' : `${what(q.c, q.m)}は、${top3(q.c, q.m)}の順。`,
-    head: q => q.kind === 'first' ? item(q.k, 'exp') + 'の輸出1位：' : '', link: q => isFood(q) ? food.qlink(q) : q.kind === 'first' ? '#crop/' + q.k : (isCrop(q) ? '#crop/' : '#map/') + q.c, see: () => '地図'
+    link: q => isFood(q) ? food.qlink(q) : q.kind === 'first' ? '#crop/' + q.k : (isCrop(q) ? '#crop/' : '#map/') + q.c, see: () => '地図'
   });
 
   /* ==== 画面の切り替え（番地がなければ農業地域。#map/rice+field、#start、#crop/coffee、#crop/JP、#food/catch、#list、#quiz） ==== */
@@ -386,4 +386,5 @@
   }
   addEventListener('hashchange', route);
   route();
+  window.CHIRI.listSoon(() => { if (!listed) { renderList(); listed = true; } });
 })();

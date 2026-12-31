@@ -3,34 +3,35 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>どこの都市？ | ドパ地理</title>
-<meta name="description" content="雨温図と、少しずつ強くなるヒントのカードから、世界の都市をあてる地理のゲーム。毎日、全員が同じ5都市にいどむ。">
+<title>都市あてゲーム｜雨温図とヒントから世界の都市をあてる地理クイズ | ドパ地理</title>
+<meta name="description" content="雨温図と、人口ピラミッドや輸出品などのヒントのカードから、世界の都市をあてる無料の地理ゲーム。毎日、全員が同じ5都市にいどむ。気候区分や雨温図の見分け方の練習にもなる。">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="ドパ地理">
 <meta property="og:locale" content="ja_JP">
-<meta property="og:title" content="どこの都市？ | ドパ地理">
-<meta property="og:description" content="雨温図と、少しずつ強くなるヒントのカードから、世界の都市をあてる地理のゲーム。毎日、全員が同じ5都市にいどむ。">
+<meta property="og:title" content="都市あてゲーム｜雨温図とヒントから世界の都市をあてる地理クイズ | ドパ地理">
+<meta property="og:description" content="雨温図と、人口ピラミッドや輸出品などのヒントのカードから、世界の都市をあてる無料の地理ゲーム。毎日、全員が同じ5都市にいどむ。気候区分や雨温図の見分け方の練習にもなる。">
 <meta property="og:url" content="https://dopachiri.com/game.html">
 <meta property="og:image" content="https://dopachiri.com/assets/ogp-game.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="1月が暑く、雨は6月から8月に多い雨温図。世界地図の上に、ロンドン、東京、シンガポール、ケープタウンの4つの点。どこの都市？ ドパ地理。">
+<meta property="og:image:alt" content="1月が暑く、雨は6月から8月に多い雨温図。世界地図の上に、ロンドン、東京、シンガポール、ケープタウンの4つの点。ドパ地理の都市あてゲーム。">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="canonical" href="https://dopachiri.com/game.html">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"ドパ地理","item":"https://dopachiri.com/"},{"@type":"ListItem","position":2,"name":"都市あてゲーム","item":"https://dopachiri.com/game.html"}]}</script>
 <link rel="icon" href="favicon.ico" sizes="48x48">
 <link rel="icon" href="assets/icon-192.png?v=7c68f62c" type="image/png" sizes="192x192">
 <link rel="apple-touch-icon" href="assets/icon-180.png?v=fcbd96cd">
-<link rel="stylesheet" href="assets/css/site.css?v=0ef22d1a">
-<link rel="stylesheet" href="assets/css/unit.css?v=9f4ae164">
+<link rel="stylesheet" href="assets/css/site.css?v=24e6b908">
+<link rel="stylesheet" href="assets/css/unit.css?v=d3f0371a">
 <link rel="stylesheet" href="assets/css/cheer.css?v=6f7c87b8">
 <link rel="stylesheet" href="assets/css/game.css?v=52ed7b66">
-<script src="assets/js/gal.js?v=835d54ef"></script>
+<script src="assets/js/gal.js?v=453c917a"></script>
 <script src="assets/js/stats.js?v=b55e9cb2"></script>
 </head>
 <body data-unit="game">
 <header class="top">
   <a class="brand" href="index.html">ドパ地理</a>
-  <h1>どこの都市？</h1>
+  <h1>都市あてゲーム</h1>
   <div class="gm-stat"><button type="button" class="gm-home" id="home" aria-label="ゲームのトップへ戻る" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span>ゲームの</span>トップ</button><div id="stat" aria-live="polite"></div></div>
   <div class="top-b"><button class="gal-btn" type="button" aria-pressed="false" aria-label="ギャルモード" title="ギャルモード"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5C5 15.5 2.5 12 2.5 8.3 2.5 5.4 4.7 3.5 7.2 3.5c2 0 3.7 1.1 4.8 3 1.1-1.9 2.8-3 4.8-3 2.5 0 4.7 1.9 4.7 4.8 0 3.7-2.5 7.2-9.5 12.2z"/></svg><span>ギャル</span></button></div>
 </header>
@@ -66,15 +67,15 @@
 <script src="assets/data/world.js?v=eed103c5"></script>
 <script src="assets/data/stations.js?v=36dee54a"></script>
 <script src="assets/data/game-stats.js?v=4b7c4e3a"></script>
-<script src="assets/data/game-content.js?v=83ce7695"></script>
-<script src="assets/data/units.js?v=9d2c87fa"></script>
-<script src="assets/js/common.js?v=b883adef"></script>
+<script src="assets/data/game-content.js?v=b5cacaf9"></script>
+<script src="assets/data/units.js?v=10a024fd"></script>
+<script src="assets/js/common.js?v=b54506f0"></script>
 <script src="assets/js/geomap.js?v=11f09c0e"></script>
 <script src="assets/js/climagraph.js?v=3b010113"></script>
 <script src="assets/js/rank.js?v=0b84cdb1"></script>
 <script src="assets/js/sound.js?v=99d11de2"></script>
 <script src="assets/js/cheer.js?v=6993f0cf"></script>
-<script src="assets/js/game.js?v=c86f1b4a"></script>
+<script src="assets/js/game.js?v=2f5eabe2"></script>
 <script src="assets/js/feedback.js?v=f15b2692"></script>
 </body>
 </html>

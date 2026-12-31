@@ -410,7 +410,7 @@
     notes: q => { const t = q.kind === 'real' ? T[typeKey[PY.typeOf(q.c, NOW)]] : T[q.c], x = { ind: q.c === 'u' ? K.urb : I[q.c], place: K[q.c], zone: Z[q.c], scene: SC[q.c] }[q.kind]; return q.kind === 'year' ? [] : q.kind === 'ind' ? [['何の数字か', x.def], ['高い所', x.high], ['低い所', x.low], ['理由', x.why], ['注意', x.trap]] : q.kind === 'place' ? [['どんな都市か', x.def], ['理由', x.why], ['注意', x.trap]] : q.kind === 'zone' ? [['あるもの', x.what], ['理由', x.why], ['補足', x.note]] : q.kind === 'scene' ? [['特徴', x.lead], ['しくみ', x.rule]] : [['形', t.look], ['理由', t.why], ['注意', t.trap]]; },
     qn: (q, c) => ({ shape: () => T[c].name, hint: () => T[c].name, real: () => nm(c), year: () => c + '年', ind: () => iname(c), zone: () => Z[c].name, scene: () => SC[c].name, place: () => K[c].full })[q.kind](),
     why: q => ({ shape: () => T[q.c].catch + '。', hint: () => T[q.c].catch + '。', real: () => ({ F: '子どもがとても多い、富士山型。', B: '子どもと働きざかりが同じくらいの、釣鐘型。', T: '子どもが少ない、つぼ型。', S: '外国人労働者の男性が多く、左側がふくらむ。' })[PY.typeOf(q.c, NOW)], year: () => ({ 1950: '子どもの多い富士山型だった。', 1975: '子どもと親の世代がつりあう、釣鐘型に近い。2つのふくらみは20代後半と、その子どもの世代。', 2025: 'つぼ型。ふくらみは70代後半と50代前半にある。', 2050: 'もっともふくらむ世代が、70代後半になっている。' })[q.c], ind: () => q.c === 'u' ? '北アメリカ、南アメリカ、ヨーロッパが高く、アフリカと南アジアが低い。' : I[q.c].catch + '。', zone: () => Z[q.c].catch + '。', scene: () => SC[q.c].catch + '。', place: () => `${q.p.n}：${q.p.f}。` })[q.kind](),
-    head: q => ({ year: '日本の人口ピラミッド：', real: '人口ピラミッド：' })[q.kind] || '', link: q => ({ shape: '#pyr/' + q.c, hint: '#pyr/' + q.c, real: '#pyr/' + q.c, year: '#pyr/JP', ind: q.c === 'u' ? '#mega/urb' : '#pop/' + q.c, zone: `#city/${q.s}/${q.c}`, scene: '#city/' + q.c, place: '#mega/' + q.c })[q.kind], see: q => ['ind', 'place'].includes(q.kind) ? '地図' : '図'
+    link: q => ({ shape: '#pyr/' + q.c, hint: '#pyr/' + q.c, real: '#pyr/' + q.c, year: '#pyr/JP', ind: q.c === 'u' ? '#mega/urb' : '#pop/' + q.c, zone: `#city/${q.s}/${q.c}`, scene: '#city/' + q.c, place: '#mega/' + q.c })[q.kind], see: q => ['ind', 'place'].includes(q.kind) ? '地図' : '図'
   });
 
   /* ==== 画面の切り替え（#pyr/JP、#pyr/fuji、#pop/b、#pop/JP、#city/us/slumi、#mega/polit、#list、#quiz） ==== */
@@ -441,4 +441,5 @@
   }
   addEventListener('hashchange', route);
   route();
+  window.CHIRI.listSoon(() => { if (!listed) { renderList(); listed = true; } });
 })();

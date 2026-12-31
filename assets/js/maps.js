@@ -1,4 +1,4 @@
-/* 地図と時差のページ。時差（#map）と図法（#proj）の2つの図。文は maps-content.js、昼と夜の地図は daymap.js、図法の地図は projection.js */
+/* 地図と時差のページ。「地図」のタブ（#proj。図法の地図）と、「時差」のタブ（#map）の2つの図。「地図」が先で、ページを開いたときもこちらを出す（2027-01-01、本人の希望）。番地は、前に配ったリンクが切れないように、名前を入れかえても変えていない。文は maps-content.js、昼と夜の地図は daymap.js、図法の地図は projection.js */
 (function () {
   'use strict';
   const { $, $$, fmt, inkOn, latlon, shuffle, dressKeys, tourPath, tourList, panelTop, showFig, startSheet, litUp, groupBtn, groupUp, goRow, pickRow, PICK_NOTE } = window.CHIRI;
@@ -61,7 +61,7 @@
   const stamp = (d, now, off) => { d.map.markers.forEach(m => { const c = city(m.id), L = local(off(c), now), s = m.el.firstElementChild; s.textContent = `${c.n} ${d.map.w < 560 ? '' : dayTag(L.day)}${digi(L.m)}`; m.w = s.offsetWidth; }); d.map._place(); };
 
   /* 見どころの道すじ。タブの順に、見どころのある画面をならべる。「次の見どころ」は、この順に進む（common.js の tourPath） */
-  tourPath([['#map', '時差', M.tours], ['#proj', '図法', M.ptours]]);
+  tourPath([['#proj', '地図', M.ptours], ['#map', '時差', M.tours]]);
 
   /* ==== まずこの6つ ==== */
   let goTour = null, fresh = false;
@@ -69,10 +69,10 @@
     const F = M.first, names = [['globe', '地球儀'], ['merc', 'メルカトル'], ['moll', 'モルワイデ'], ['azim', '正距方位']];
     const row = ([k, name, text, href]) => k ? ({ href, name, text, cls: 'st-c', mark: G.some(g => g.id === k) ? `<i style="--z:${G.find(g => g.id === k).color}"></i>` : `<b class="st-num">${k}</b>` }) : { href, name, text, cls: 'st-only', mark: '' };
     startSheet($('#start'), {
-      lead: '時差は15でわるだけ、図法は「何が正しいか」だけ。計算や名前を覚える前に、6つだけ見ておく。',
+      lead: '図法は「何が正しいか」だけ、時差は15でわるだけ。名前や計算を覚える前に、6つだけ見ておく。',
       items: F.map(t => ({ title: t.title, text: t.text, world: ['day', 'date'].includes(t.map), rows: t.rows.map(row), go: { href: t.go[0], text: t.go[1], attr: t.go[2] == null ? '' : ` data-go="${t.go[2]}"` },
         lit: t.map === 'circles' ? names.map(([id, name]) => ({ id, name, color: zoneOf(id) })) : t.map === 'pair' ? names.slice(1, 3).map(([id, name]) => ({ id, name, color: zoneOf(id) })) : null })),
-      end: '時刻を動かして都市ごとの時差を見るのは「時差」に、図法ごとの正しいものとくずれるものは「図法」にある。', next: ['地図', '動いて']
+      end: '図法ごとの正しいものとくずれるものは「地図」に、時刻を動かして都市ごとの時差を見るのは「時差」にある。', next: ['地図', '動いて']
     });
     $('#start').addEventListener('click', e => { const a = e.target.closest('[data-go]'); if (a) goTour = +a.dataset.go; const l = e.target.closest('a'); fresh = !!l && !l.hash.includes('/'); });
     $$('.st-map').forEach((el, i) => {
@@ -87,7 +87,7 @@
   }
 
   /* ==== 図 ==== */
-  let mode = 'map', to = null, tour = null, day = null, t = 1260, season = 3, summer = false, raf = 0, pm = null, proj = null, group = null, ptour = null, listed = false, started = false;
+  let mode = 'proj', to = null, tour = null, day = null, t = 1260, season = 3, summer = false, raf = 0, pm = null, proj = null, group = null, ptour = null, listed = false, started = false;
   const legend = $('#legend'), panel = $('#panel'), strip = $('#strip'), slider = $('#tm-in'), pst = $('#pstage'), T = () => Math.round(t / 30) * 30;
   const mark = h => { if (location.hash !== h) history.replaceState(null, '', h); };
   const offOf = c => c.off + (summer && c.dst && c.lat > 0 ? 1 : 0);
@@ -238,7 +238,7 @@
     const head = (hs, ws) => `<colgroup>${ws.map(w => `<col style="width:${w}">`).join('')}</colgroup><thead><tr>${hs.map(h => `<th>${h}</th>`).join('')}</tr></thead>`;
     const th = (href, n, z) => `<th scope="row"><button type="button" data-open="${href}" style="${zs(z)}"><span class="nm">${n}</span></button></th>`;
     $('#list').innerHTML = `<h2>地図と時差の一覧</h2><p class="lead">赤シートで赤い語が隠れ、押すと1つずつ出る。左の名前を押すと地図で開く。</p>
-      <h3>図法</h3><div class="box list"><table>${head(['図法', '正しいもの', 'くずれるもの', '使い道', '見分け方', '間違えやすい点'], ['190px', '190px', '190px', '210px', '230px', 'auto'])}<tbody>${G.filter(g => g.id !== 'globe').map(g => `<tr class="g"><th colspan="6">${g.name}<span class="g-rule">${fmt(g.rule)}</span></th></tr>` + g.codes.map(p => `<tr>${th('proj/' + p, P[p].n, g.color)}${['right', 'bad', 'use', 'look', 'trap'].map(k => `<td>${fmt(P[p][k])}</td>`).join('')}</tr>`).join('')).join('')}</tbody></table></div>
+      <h3>地図の図法</h3><div class="box list"><table>${head(['図法', '正しいもの', 'くずれるもの', '使い道', '見分け方', '間違えやすい点'], ['190px', '190px', '190px', '210px', '230px', 'auto'])}<tbody>${G.filter(g => g.id !== 'globe').map(g => `<tr class="g"><th colspan="6">${g.name}<span class="g-rule">${fmt(g.rule)}</span></th></tr>` + g.codes.map(p => `<tr>${th('proj/' + p, P[p].n, g.color)}${['right', 'bad', 'use', 'look', 'trap'].map(k => `<td>${fmt(P[p][k])}</td>`).join('')}</tr>`).join('')).join('')}</tbody></table></div>
       <h3>都市と標準時</h3><div class="box list"><table>${head(['都市', '標準時の経線', '協定世界時との差', '日本との時差', '日本が10日の正午のとき', 'サマータイム'], ['170px', '140px', '140px', '190px', '190px', 'auto'])}<tbody>${ORDER.slice().reverse().map(c => { const L = local(c.off, 720), d = c.off - 9; return `<tr>${th('map/' + c.id, c.n, d > 0 ? '#e0913a' : d < 0 ? '#4d9be6' : '#a9b8c0')}<td>${c.std == null ? '（経度では決めていない）' : `[[${meri(c.std)}]]`}</td><td>${utc(c.off)}</td><td>${d ? `[[${span(d)}]]${d > 0 ? '進んでいる' : 'おそい'}` : 'なし'}</td><td>${10 + L.day}日 ${hm(L.m)}</td><td>${c.dst || 'なし'}</td></tr>`.replace(/\[\[(.+?)\]\]/g, '<span class="key">$1</span>'); }).join('')}</tbody></table></div>
       ${window.quiz.table(M.terms)}`;
     dressKeys($('#list'));
@@ -262,9 +262,11 @@
     if (o.gold) d.gold(o.gold === 'dst' ? TZ.dst : o.gold); if (o.mer) d.meridians([{ lon: o.mer[0], color: '#ff9a7a', text: o.mer[1] }]);
     d.map.setMarkers((o.pins || []).map(([lon, lat, a, b], i) => ({ id: 'p' + i, lon, lat, label: done ? b : a, color: '#ffffff' })));
   }
+  /* 見直す所の番地 */
+  const LINK = q => ({ calc: () => '#map/' + q.city.id, back: () => '#map/' + q.city.id, gap: () => '#start', fly: () => '#map/' + (q.f[0] === 'tokyo' ? q.f[1] : q.f[0]), sun: () => '#map', which: () => '#proj/' + q.c, hint: () => '#proj/' + q.c, right: () => '#proj/' + q.pj, path: () => '#proj/' + q.pj, far: () => '#proj/azim', fact: () => q.f[5] })[q.kind]();
   const renderQuiz = window.quiz({
     key: 'maps', name: '地図と時差クイズ',
-    parts: [['time', '時差の計算'], ['date', '時刻と日付'], ['proj', '図法']],
+    parts: [['proj', '地図の図法'], ['time', '時差の計算'], ['date', '時刻と日付']],
     bank: () => [].concat(
       [0, 1].flatMap(n => CITY.map((c, i) => { const b = Q.base[(i + n * 2 + (n && i % 2)) % 4][0] * 60, v = b + (c.off - 9) * 60; return { kind: 'calc', c: when(v), x: c.id + b / 60, city: c, base: b, v, d: c.off - 9, part: 'time' }; })),
       CITY.map((c, i) => { const b = Q.base[(i + 1) % 4][0] * 60, v = b - (c.off - 9) * 60; return { kind: 'back', c: when(v), x: c.id, city: c, base: b, v, d: 9 - c.off, part: 'time' }; }),
@@ -272,7 +274,7 @@
       [6, 12, 18, 0].map(h => ({ kind: 'sun', c: String(h), part: 'date' })),
       PJ.flatMap(p => [{ kind: 'which', c: p, part: 'proj' }, { kind: 'right', c: P[p].g, x: p, pj: p, part: 'proj' }]), Q.hints.map(([p, s], i) => ({ kind: 'hint', c: p, x: i, s, part: 'proj' })),
       ['merc', 'azim'].flatMap(p => ['gc', 'rh'].map(k => ({ kind: 'path', c: k, x: p, pj: p, part: 'proj' }))), Q.far.map(f => ({ kind: 'far', c: farBest(f), x: f[1], f, part: 'proj' })), Q.facts.map((f, i) => ({ kind: 'fact', c: f[2], x: i, s: f[1], f, part: f[0], noWrite: true }))),
-    reasons: M.reasons, whyFig, whyAfter, core: M.core, coreSay: '時差と図法が、なぜそうなるのかを、図と地図で考える。',
+    reasons: M.reasons, whyFig, whyAfter, core: M.core, coreSay: '図法と時差が、なぜそうなるのかを、地図と図で考える。',
     w: { calc: 3, back: 1, gap: 1, fly: 1, sun: 1, which: 1, right: 1, path: 1, far: 1, hint: 1, fact: 2, term: 3 }, text: { fact: '', back: '日付と時刻', gap: '時差', fly: '日付と時刻', hint: '図法の名前' },
     say: q => q.kind === 'back' ? `${q.city.n}が10日の${hm(q.base)}のとき、日本は何日の何時？　${q.city.n}の標準時の経線は、${meri(q.city.std)}。${q.city.dst ? 'サマータイムは考えない。' : ''}` : q.kind === 'gap' ? `標準時の経線が、${meri(q.g[0])}の国と${meri(q.g[1])}の国。2つの国の時刻の差は？` : q.kind === 'fly' ? q.F.say : q.s,
     terms: M.terms, termPart: t => t[2] === '図法' ? 'proj' : 'date', apart: [['正角図法', 'メルカトル図法'], ['正積図法', 'サンソン図法', 'モルワイデ図法', 'グード図法（ホモロサイン図法）'], ['標準時', '協定世界時（UTC）']],
@@ -293,13 +295,13 @@
       path: () => q.c === 'gc' ? `最短の道。${q.pj === 'merc' ? 'メルカトル図法では、北へふくらんだ曲線になる' : '中心から引いた直線になる'}。` : `羅針盤の角度を一定にたもつ道。${q.pj === 'merc' ? 'メルカトル図法で直線になる' : 'この図では曲がり、遠回りだとわかる'}。`, far: () => ({ far: '中心から外側へ行くほど遠い。', near: '中心に近いほど、東京から近い。', east: '中心から右へ進んだ先にある。ニューヨークは北北東になる。', north: '中心からまっすぐ上へ進んだ先にある。北極をこえて大西洋に出る。' })[q.f[1]] })[q.kind](),
     of: q => ({ calc: () => '日本の時刻から求める', back: () => '日本の時刻を求める', gap: () => '時差を求める', fly: () => '飛行機の時刻', sun: () => '太陽と時刻', far: () => '東京からの方位と距離', right: () => P[q.pj].n, path: () => P[q.pj].n })[q.kind]?.(),
     notes: q => q.kind === 'calc' || q.kind === 'back' ? [['求め方', M.steps.join('。') + '。'], ['この都市', q.city.f], ['サマータイム', q.city.dst ? q.city.dst + '。そのあいだは1時間変わる。' : '']] : q.kind === 'which' || q.kind === 'hint' ? [['使い道', P[q.c].use + '。'], ['注意', P[q.c].trap]] : q.kind === 'right' ? [['くずれるもの', P[q.pj].bad + '。'], ['理由', P[q.pj].why]] : q.kind === 'path' ? [['見分け方', P[q.pj].trap]] : [],
-    link: q => ({ calc: () => '#map/' + q.city.id, back: () => '#map/' + q.city.id, gap: () => '#start', fly: () => '#map/' + (q.f[0] === 'tokyo' ? q.f[1] : q.f[0]), sun: () => '#map', which: () => '#proj/' + q.c, hint: () => '#proj/' + q.c, right: () => '#proj/' + q.pj, path: () => '#proj/' + q.pj, far: () => '#proj/azim', fact: () => q.f[5] })[q.kind](), see: q => q.kind === 'gap' || (q.f && q.f[5] === '#start') ? 'まずこの6つ' : q.f && String(q.f[5]).startsWith('#list') ? '一覧表' : '地図'
+    link: LINK, see: q => { const h = q.kind === 'why' ? q.w.link : LINK(q); return h.startsWith('#start') ? 'まずこの6つ' : h.startsWith('#list') ? '一覧表' : h.startsWith('#proj') ? '地図' : '時差の地図'; }
   });
 
-  /* ==== 画面の切り替え（番地がなければ時差。#map/newyork、#map/US、#proj/merc、#start、#list、#quiz） ==== */
+  /* ==== 画面の切り替え（番地がなければ地図。#proj/merc、#map/newyork、#map/US、#start、#list、#quiz。#time は、前に使った「時差」の番地） ==== */
   let drawn = null;
   function route() {
-    const [v, arg] = location.hash.slice(1).split('/'), name = ['start', 'proj', 'list', 'quiz'].includes(v) ? v : 'map', onMap = name === 'map' || name === 'proj';
+    const [v, arg] = location.hash.slice(1).split('/'), name = v === 'time' ? 'map' : ['start', 'map', 'list', 'quiz'].includes(v) ? v : 'proj', onMap = name === 'map' || name === 'proj';
     $$('.view').forEach(x => x.classList.toggle('on', x.id === 'v-' + (onMap ? 'map' : name)));
     $$('.tabs a').forEach(a => { if (a.hash === '#' + name) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
     window.scrollTo(0, 0); if (name !== 'map' && raf) stop();
@@ -315,4 +317,5 @@
   }
   addEventListener('hashchange', route);
   route();
+  window.CHIRI.listSoon(() => { if (!listed) { renderList(); listed = true; } });
 })();

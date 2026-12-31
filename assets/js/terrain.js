@@ -289,4 +289,5 @@
   }
   addEventListener('hashchange', route);
   route();
+  window.CHIRI.listSoon(() => { if (!listed) { renderList(); listed = true; } });
 })();

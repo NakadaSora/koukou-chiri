@@ -349,7 +349,7 @@
         center: innerWidth < 700 ? [150, 12] : [155, 12], onPick: c => { if (q.kind === 'tap' && !done && c) answer(c); }, tooltip: done ? tooltip : null });
     },
     qn: (q, c) => `${c}（${Z[c].name}）`, why: q => q.kind === 'graph' ? `${q.s.name}（${q.s.country}）。${reason(q.s)}` : `${Z[q.c].catch}。`,
-    notes: q => [['見分け方', Z[q.c].rule + '。'], ['理由', Z[q.c].cause], ['注意', Z[q.c].trap]], link: q => '#map/' + q.c, see: () => '地図', tag: q => tag(q.c)
+    notes: q => [['見分け方', Z[q.c].rule + '。'], ['理由', Z[q.c].cause], ['注意', Z[q.c].trap]], link: q => '#map/' + q.c, see: () => '地図'
   });
 
   /* ==== 画面の切り替え（番地がなければ地図。#map/Cs+Cfb、#start、#judge/地点番号、#list、#quiz） ==== */
@@ -371,4 +371,5 @@
   }
   addEventListener('hashchange', route);
   route();
+  window.CHIRI.listSoon(() => { if (!listed) { renderList(); listed = true; } });
 })();

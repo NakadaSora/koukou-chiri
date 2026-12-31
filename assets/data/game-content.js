@@ -1,4 +1,4 @@
-/* 都市あてゲーム「どこの都市？」のルールと、都市ごとのカード。都市やヒントを直すときはこのファイルだけを触る（国の数字は tools/build_game.py が作る game-stats.js）
+/* 都市あてゲームのルールと、都市ごとのカード。都市やヒントを直すときはこのファイルだけを触る（国の数字は tools/build_game.py が作る game-stats.js）
  *
  * cities の1つは { id（stations.js の name）, k（国の記号）, land（国名）, why（答え合わせで出す、気候の説明）, cards }
  * cards の1枚は { lv, k, text, link }

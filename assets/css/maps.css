@@ -34,7 +34,8 @@
 main .q-map.pj-q { height: min(52vh, 440px); } main .q-pic .q-map.pj-q { height: auto; aspect-ratio: 1.45; }
 
 @media (max-width: 760px) {
-  .legend.lf.tz .lc { flex: 0 0 62px; height: 54px; } .legend.tz > .lg-cells { flex: none; width: auto; min-width: 0; } .legend.tz .lg-tools button { height: 54px; } .legend.lf.pj .lg { flex: 0 0 auto; } .legend.lf.pj .lc { flex: 1 0 92px; width: auto; } #v-map .strip h2 small { display: block; margin: 0; }
+  .legend.lf.tz .lc { flex: 0 0 62px; height: 54px; } .legend.tz > .lg-cells { flex: none; width: auto; min-width: 0; } .legend.tz .lg-tools button { height: 54px; } .legend.lf.pj .lg { flex: 0 0 auto; } .legend.lf.pj .lc { flex: 1 0 auto; width: 92px; }      /* 幅は width で決める。flex の幅だけだと、Safari がまとまりの幅をせまく数え、となりと重なる */
+  #v-map .strip h2 small { display: block; margin: 0; }
   #v-map .stage { height: 330px; } .nl-box { margin: 0 12px; padding: 8px 6px 2px; } .st-map.st-axis { aspect-ratio: auto; min-height: 0; gap: 14px; padding: 16px 8px; } .fig.pm { flex: 0 0 158px; }
   .tz-two b { font-size: 20px; }
 }

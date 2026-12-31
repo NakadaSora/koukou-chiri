@@ -11,7 +11,7 @@ window.VIDEOS = [
   { id: 'river', at: '日本', q: '日本の川は、まるで滝', page: 'environment.html#dis', tour: '日本の川は、滝のよう' },
   { id: 'steel', at: '日本', q: '日本の製鉄所は、なぜ海のそば？', page: 'industry.html#ind', tour: '鉄は、なぜ内陸から海へ？' },
   { id: 'fan', at: '日本', q: '扇状地のまんなかに果樹園が多いのは？', page: 'terrain.html#river', tour: '扇状地のまんなかに果樹園が多いのは' },
-  { id: 'flight', at: '世界', q: '11時に出て、10時に着く飛行機', page: 'maps.html#time', tour: '飛行機が、出た時刻より前に着く' },
+  { id: 'flight', at: '世界', q: '11時に出て、10時に着く飛行機', page: 'maps.html#map', tour: '飛行機が、出た時刻より前に着く' },
   { id: 'london', at: '世界', q: '札幌より北なのに、冬は東京なみ', page: 'climate.html#map', tour: 'ヨーロッパの冬が暖かい理由' },
   { id: 'meat', at: '世界', q: '豚肉や牛肉を、食べない人が多い国', page: 'culture.html#faith', tour: '宗教が変わると、農業も変わる' },
   { id: 'greenland', at: '世界', q: '日本を北へ動かすと、7倍に見える', page: 'maps.html#proj', tour: 'グリーンランドは、そんなに大きくない' },
