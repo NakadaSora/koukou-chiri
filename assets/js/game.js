@@ -77,7 +77,6 @@
     rain: () => { const s = at(c), sum = a => a.reduce((x, y) => x + y, 0); return `<dl class="gm-year"><div><dt>年平均気温</dt><dd>${(sum(s.t) / 12).toFixed(1).replace('-', '−')}℃</dd></div><div><dt>年降水量</dt><dd>${num(sum(s.p))}mm</dd></div></dl>` + window.climagraph(s, { w: 340, h: 188, secret: !G.done }); },
     pyr: () => pyramid(c.k),
     power: () => bars(Object.entries(ST[c.k].power).slice(0, 4).map(([k, v]) => [D.power[k][0], v, D.power[k][1]])),
-    jobs: () => bars(ST[c.k].jobs.map((v, i) => [D.jobs[i][0], v, D.jobs[i][1]])),
     top: () => bars(ST[c.k].top.map(([k, v]) => [D.goods[k][0], v, D.goods[k][1]])),
     rank: () => `<ul class="gm-rank">${x.items.map(i => { const [n, v] = ST[c.k].rank[i]; return `<li><span>${D.rank[i]}</span><b>世界${n}位</b><small>${Math.round(v)}%</small></li>`; }).join('')}</ul>`
   }[x.k]();
@@ -85,32 +84,63 @@
   const card = (c, x, i, cls) => `<article class="gm-card ${cls || ''}" data-k="${x.k}"><h3><b>${i + 1}</b>${D.kinds[x.k].name}</h3>${body(c, x)}${G.done && link(c, x) ? `<a class="gm-more" href="${link(c, x)}" target="_blank" rel="noopener">単元でくわしく見る</a>` : ''}</article>`;
 
   /* ==== まちがえた都市との見くらべ ====
-   * 雨温図のちがいがいちばん大きい所を1つだけ選び、1行の文と、しるしを付ける月（0〜11。[b の月, a の月]）にする。a が正解、b がまちがえた都市。文は値から作るので、都市を足しても書かなくてよい
+   * a が正解、b がまちがえた都市。雨温図のちがいがいちばん大きい所を1つだけ選ぶ。文は値から作るので、都市を足しても書かなくてよい
    *   1 南半球と北半球（どちらも、暑い月と寒い月の差が6℃以上のとき）
    *   2 夏か冬の、気温か降水量。どちらとも言えないとき（1年じゅう暑い都市や、差が春か秋にいちばん大きいとき）は、気温はいちばん寒い月か暑い月、降水量は差がいちばん大きい月
-   *   3 どちらの差も小さければ、雨温図では見分けにくいと伝える */
+   *   3 見た目が近ければ like: true。細かい数字のちがいは言わず、ほかのカードでの見分け方（clue）を出す
+   * 返すもの: text 1行の文、m しるしを付ける月（0〜11。[b の月, a の月]）、L 気温（t）か降水量（p）か、w 夏か冬か（[b, a]）、up まちがえた都市のほうが大きいか */
+  const hotOf = s => s.t.indexOf(Math.max(...s.t)), coldOf = s => s.t.indexOf(Math.min(...s.t)), south = s => s.lat < 0;
+  /* 雨温図は似ているのに気候区分の記号がちがうとき、どこで分かれるか。k の特徴を、相手の記号 q とちがう所で1文にする */
+  const trait = (k, q) => k[0] !== 'B' && q[0] === 'B' ? '' : `${k}は、${k[0] === 'B' ? q[0] === 'B' ? `${q}より降水量が${k === 'BW' ? '少ない' : '多い'}` : '一年の降水量が少ない' : k[0] !== q[0] ? `最も寒い月が−3℃より${k[0] === 'D' ? '低い' : '高い'}` : { s: '夏に雨が少ない', w: '冬に雨が少ない', f: '一年を通して雨がふる' }[k[1]]}。`;
   function differ(a, b) {
-    const hotOf = s => s.t.indexOf(Math.max(...s.t)), coldOf = s => s.t.indexOf(Math.min(...s.t)), swing = s => s.t[hotOf(s)] - s.t[coldOf(s)], side = s => s.lat < 0 ? '南' : '北';
-    const deg = v => `${String(Math.round(v)).replace('-', '−')}℃`, mm = v => `${num(v)}mm`, mean = (L, M) => M.reduce((x, m) => x + L[m], 0) / M.length;
+    const swing = s => s.t[hotOf(s)] - s.t[coldOf(s)], side = s => south(s) ? '南' : '北', mean = (L, M) => M.reduce((x, m) => x + L[m], 0) / M.length;
     const real = Math.min(swing(a), swing(b)) >= 6;
-    if (real && side(a) !== side(b)) return { m: [hotOf(b), hotOf(a)], text: `${b.name}は${hotOf(b) + 1}月がいちばん暑い${side(b)}半球、${a.name}は${hotOf(a) + 1}月がいちばん暑い${side(a)}半球。` };
+    if (real && side(a) !== side(b)) return { L: 't', turn: true, m: [hotOf(b), hotOf(a)], text: `${b.name}は${hotOf(b) + 1}月がいちばん暑い${side(b)}半球、${a.name}は${hotOf(a) + 1}月がいちばん暑い${side(a)}半球。` };
     const S = side(a) === '北' ? [['夏', [5, 6, 7]], ['冬', [11, 0, 1]]] : [['夏', [11, 0, 1]], ['冬', [5, 6, 7]]], seasons = real && side(a) === side(b);
     const root = s => s.p.map(Math.sqrt), T = a.t.map((t, m) => (b.t[m] - t) / 3), P = root(b).map((v, m) => (v - root(a)[m]) / 2), far = L => L.reduce((x, v, m) => Math.abs(v) > Math.abs(L[x]) ? m : x, 0);
     const t = far(T), p = far(P), rain = Math.abs(P[p]) > Math.abs(T[t]), m = rain ? p : t, big = rain ? P : T, L = rain ? 'p' : 't', up = big[m] > 0;
-    if (Math.abs(big[m]) < 1.4) return { m: [-1, -1], text: `${b.name}と${a.name}は、雨温図がよく似ている。${a.country === b.country ? '国も同じなので、決め手で見分ける。' : 'ほかのカードで見分ける。'}` };
-    const at3 = seasons && S.find(([, M]) => M.includes(m) && (mean(b[L], M) > mean(a[L], M)) === up), f = rain ? mm : deg;
+    const at3 = seasons && S.find(([, M]) => M.includes(m) && (mean(b[L], M) > mean(a[L], M)) === up);
+    /* 見た目が近い: どの月も、気温の差が6℃まで、降水量の差が80mmまで。気候区分がちがって、夏か冬にはっきりした差があるときは入れない */
+    const wide = K => Math.max(...a[K].map((v, i) => Math.abs(v - b[K][i]))), lo = Math.min(a[L][m], b[L][m]), hi = Math.max(a[L][m], b[L][m]);
+    if (wide('t') <= 6 && wide('p') <= 80 && !(a.k !== b.k && at3 && (rain ? hi - lo >= 40 && hi >= lo * 3 : hi - lo >= 5))) return { like: true, m: [-1, -1], text: `${b.name}と${a.name}は、雨温図がよく似ている。${a.k === b.k ? '' : trait(b.k, a.k) + trait(a.k, b.k)}` };
+    const cool = s => mean(s.t, s.t.map((x, i) => i)) < 10 ? '寒い' : 'すずしい', warm = s => mean(s.t, s.t.map((x, i) => i)) >= 20 ? '暑い' : 'あたたかい';
     if (!rain && !at3) {
-      const [say, of] = Math.abs(b.t[coldOf(b)] - a.t[coldOf(a)]) >= Math.abs(b.t[hotOf(b)] - a.t[hotOf(a)]) ? ['寒い', coldOf] : ['暑い', hotOf];
-      return { m: [of(b), of(a)], text: `いちばん${say}月の平均気温は、${b.name}が${deg(b.t[of(b)])}、${a.name}が${deg(a.t[of(a)])}。` };
+      const cold = Math.abs(b.t[coldOf(b)] - a.t[coldOf(a)]) >= Math.abs(b.t[hotOf(b)] - a.t[hotOf(a)]), of = cold ? coldOf : hotOf, more = b.t[of(b)] > a.t[of(a)], all = T.every(v => more ? v > .6 : v < -.6) && Math.min(...T.map(Math.abs)) >= Math.max(...T.map(Math.abs)) * .35;      // 「一年じゅう」は、差がどの月も同じくらいのときだけ
+      return { L, up: more, w: cold ? ['冬', '冬'] : ['夏', '夏'], m: [of(b), of(a)], text: all ? `${b.name}は、${a.name}より一年じゅう${more ? warm(b) : cool(b)}。` : `${b.name}は、いちばん${cold ? '寒い' : '暑い'}月の気温が、${a.name}より${more ? '高い' : '低い'}。` };
     }
-    const what = rain ? `${at3 ? at3[0] : `${m + 1}月`}の降水量が${up ? '多い' : '少ない'}` : `${at3[0]}が${at3[0] === '夏' ? up ? '暑い' : 'すずしい' : up ? 'あたたかい' : '寒い'}`;
-    return { m: [m, m], text: `${b.name}は、${a.name}より${what}。${at3 ? `${m + 1}月は、` : ''}${b.name}が${f(b[L][m])}、${a.name}が${f(a[L][m])}。` };
+    const word = rain ? `${at3 ? at3[0] : `${m + 1}月`}の降水量が${up ? '多い' : '少ない'}` : `${at3[0]}が${at3[0] === '夏' ? up ? '暑い' : 'すずしい' : up ? 'あたたかい' : '寒い'}`;
+    return { L, up, w: [b, a].map(s => at3 ? at3[0] : (m > 3 && m < 10) !== south(s) ? '夏' : '冬'), m: [m, m], text: `${b.name}は、${a.name}より${word}。` };
   }
-  /* まちがえた都市（左）と正解（右）の雨温図を並べる。月をくらべやすいように、目盛りをそろえる。
+  /* そのちがいの「なぜ」。気温は、標高 → 海流や風、内陸かどうか（because）→ 緯度 の順に、差の大きさに合うものを1つ。降水量は because から。どれも合わなければ、まちがえた都市の説明を出す */
+  const cityOf = s => D.cities.find(c => c.id === s.name), lat = s => `${south(s) ? '南' : '北'}緯${Math.round(Math.abs(s.lat))}度`;
+  function reason(a, b, d) {
+    const plain = () => [b.name, fmt(cityOf(b).why.replace(/気候\]\]/, `$&（${b.k}）`)).replace(/class="key"/g, 'class="gm-key"')], say = (s, w) => { const r = D.because.find(r => r[0].split(' ').includes(w) && r[1].split(' ').includes(s.name)); return r && ['なぜ', `${s.name}は、${south(s) ? r[2].replace('夏に', '夏（1月ごろ）に').replace('冬に', '冬（7月ごろ）に') : r[2]}`]; };      // 南半球は、月と季節を結びつけやすいように書きそえる
+    if (d.turn) return ['なぜ', '北半球と南半球では、季節が逆になる。'];
+    const hi = d.up ? 0 : 1, more = [b, a][hi], less = [b, a][1 - hi], w = d.w;      // more は、気温が高い（雨が多い）ほうの都市
+    if (d.L === 'p') { const dry = say(less, w[1 - hi] + '乾'), wet = say(more, w[hi] + '雨'); return (less.p[d.m[1 - hi]] < 30 ? dry || wet : wet || dry) || plain(); }
+    const s = w[0], gap = more.t[d.m[hi]] - less.t[d.m[1 - hi]], usual = c => s === '夏' ? 28 - .35 * Math.max(0, Math.abs(c.lat) - 20) : 25 - .95 * Math.max(0, Math.abs(c.lat) - 20);      // usual は、その緯度でふつうの気温の目安（夏と冬）
+    const high = c => D.high[c.name] ? +D.high[c.name].match(/\d+/)[0] * .0065 : 0, by = usual(more) - usual(less), lift = high(less) - high(more);
+    const L = [[say(more, s === '夏' ? '夏暑' : '冬暖'), more.t[d.m[hi]] - usual(more)], [say(less, s === '夏' ? '夏涼' : '冬寒'), usual(less) - less.t[d.m[1 - hi]]]].filter(x => x[0]).sort((x, y) => y[1] - x[1]);
+    if (lift >= gap * .4 && lift >= by && (!L.length || lift >= L[0][1])) return ['なぜ', `${less.name}は${Math.abs(less.lat) < 20 ? '赤道に近いけれど、' : '、'}標高が${D.high[less.name]}と高いので、気温が低い。`];
+    if (by >= gap * .6 || (!L.length && by >= gap * .4)) return ['なぜ', `${more.name}は${lat(more)}、${less.name}は${lat(less)}。赤道に近いほうが、太陽の熱を強く受ける。`];
+    return L.length ? L[0][0] : plain();
+  }
+  /* 雨温図が似ているときの見分け方。まちがえたときに開いているカード（deck）から、国のちがいが数字か言葉ではっきり出るものを1つ選ぶ。なければ、まちがえた都市の決め手 */
+  function clue(a, b, deck) {
+    const A = cityOf(a), B = cityOf(b), p = ST[A.k], q = ST[B.k], has = k => deck.findIndex(x => x.k === k), top = (o, k) => (k === 'power' ? Object.entries(o.power) : o.top).reduce((x, y) => y[1] > x[1] ? y : x), pct = v => `${Math.round(v)}%`;
+    const two = (k, T) => { const x = top(p, k), y = top(q, k); return x[0] !== y[0] && `${B.land}で最も多いのは${T[y[0]][0]}（${pct(y[1])}）、${A.land}は${T[x[0]][0]}（${pct(x[1])}）。`; };
+    const words = k => { const x = deck.find(c => c.k === k), y = B.cards.find(c => c.k === k); return x && y && x.text !== y.text && /語派/.test(x.text) === /語派/.test(y.text) && /が多い。$/.test(x.text) && /が多い。$/.test(y.text) && `${B.land}は${y.text}${A.land}は${x.text}`; };
+    const L = A.k === B.k ? [] : [['power', () => two('power', D.power)], ['pyr', () => Math.abs(p.age[1] - q.age[1]) >= 5 && `65歳以上の割合は、${B.land}が${pct(q.age[1])}、${A.land}が${pct(p.age[1])}。`], ['pyr', () => Math.abs(p.age[0] - q.age[0]) >= 5 && `15歳未満の割合は、${B.land}が${pct(q.age[0])}、${A.land}が${pct(p.age[0])}。`],
+      ['top', () => two('top', D.goods)], ['lang', () => words('lang')], ['faith', () => words('faith')]];
+    for (const [k, f] of L) { const i = has(k), t = i > 0 && f(); if (t) return ['見分け方', `${i + 1}枚目の「${D.kinds[k].name}」を見る。${t}`]; }
+    return ['見分け方', `${b.name}の決め手は、「${point(B).text}」`];
+  }
+  /* まちがえた都市（左）と正解（右）の雨温図を並べる。月をくらべやすいように、目盛りをそろえる。くらべる月の値は、名前の下に出す（雨温図の中では、10℃くらいの差が小さく見えるため）。
    * まちがえたときは、決め手のカードがもう開いているので、決め手より上に置く（スマホで、グラフが下のボタンにかくれないように） */
-  function versus(a, b, name) {
-    const d = differ(a, b), pmax = Math.max(...a.p, ...b.p) > 400 ? 800 : 400, fig = (s, who, m) => `<figure><figcaption><small>${who}・${s.country}</small>${s.name}</figcaption>${window.climagraph(s, { w: 158, h: 144, pmax, marks: m < 0 ? [] : [m] })}</figure>`;
-    return `<p class="gm-tip"><b>ちがい</b>${d.text}</p><div class="gm-vs">${fig(b, name, d.m[0])}${fig(a, '正解', d.m[1])}</div>`;
+  function versus(a, b, name, deck) {
+    const d = differ(a, b), [head, so] = d.like ? clue(a, b, deck) : reason(a, b, d), pmax = Math.max(...a.p, ...b.p) > 400 ? 800 : 400, val = (s, m) => m < 0 ? '' : `<em class="${d.L}">${m + 1}月 ${d.L === 'p' ? `${num(s.p[m])}mm` : `${String(Math.round(s.t[m])).replace('-', '−')}℃`}</em>`;
+    const fig = (s, who, m) => `<figure><figcaption><small>${who}・${s.country}</small>${s.name}<span class="v"><i>${s.k}</i>${val(s, m)}</span></figcaption>${window.climagraph(s, { w: 158, h: 144, pmax, marks: m < 0 ? [] : [m] })}</figure>`;
+    return `<p class="gm-tip"><b>ちがい</b>${d.text}</p><p class="gm-so"><b>${head}</b>${so}</p><div class="gm-vs">${fig(b, name, d.m[0])}${fig(a, '正解', d.m[1])}</div>`;
   }
 
   /* ==== 地図 ==== */
@@ -183,8 +213,10 @@
     if (day.res.length < D.per) open(); else finish();
   }
   function open() {
+    /* 1回目のまちがいを残して閉じた人の続き。日の途中でカードを直して公開すると候補も変わるので、その都市が候補にないときは、選ぶところから始める */
+    const g = G.day && G.day.miss && cur().opts.find(s => s.name === G.day.miss);
     if (C) C.hush(); Object.assign(G, { n: G.day ? G.day.n : D.deal, guess: null, miss: null, done: false }); pins(cur().opts.map(s => [s, ME])); map.setFlows([]); map.view(null);
-    cards.className = 'gm-cards'; cards.innerHTML = cur().deck.slice(0, G.n).map((x, i) => card(cur().c, x, i, 'new')).join(''); rewind(); drawStat(); if (G.day && G.day.miss) fail(cur().opts.find(s => s.name === G.day.miss)); else drawAct(); toTop(); if (S) S.cards(G.n);
+    cards.className = 'gm-cards'; cards.innerHTML = cur().deck.slice(0, G.n).map((x, i) => card(cur().c, x, i, 'new')).join(''); rewind(); drawStat(); if (g) fail(g); else drawAct(); toTop(); if (S) S.cards(G.n);
   }
   function draw() {
     if (G.done || G.miss || G.n >= LAST) return;
@@ -220,7 +252,7 @@
     pins([[s, GOAL], ...bad.map((q, i) => [q, ME, `${i + 1}回目：${q.name}`])]); mark(s.name, 'goal'); map.setFlows(bad.map(q => line([q.lon, q.lat], [s.lon, s.lat]))); frame([s, ...bad]);
     const tip = point(c), sure = G.miss ? '2回目で正解' : `カード${G.n}枚`;
     cards.innerHTML = `<section class="gm-res"><h2>${c.id}<small>${c.land}</small></h2><p class="gm-pt${hit ? ' win' : ''}"><strong class="${hit ? 'o' : 'x'}">${hit ? '正解' : '不正解'}</strong><b id="pt">${num(pt)}</b>点${hit ? `<small>${sure}</small>` : ''}</p>
-        ${bad.map((q, i) => versus(s, q, `${i + 1}回目`)).join('')}<p class="gm-tip"><b>決め手</b>${tip.text}</p><p>${fmt(c.why.replace(/気候\]\]/, `$&（${s.k}）`)).replace(/class="key"/g, 'class="gm-key"')}</p>${tip.link ? `<a class="gm-more" href="${tip.link}" target="_blank" rel="noopener">決め手を単元でくわしく見る</a>` : ''}</section>`
+        ${bad.map((q, i) => versus(s, q, `${i + 1}回目`, deck)).join('')}<p class="gm-tip"><b>決め手</b>${tip.text}</p><p>${fmt(c.why.replace(/気候\]\]/, `$&（${s.k}）`)).replace(/class="key"/g, 'class="gm-key"')}</p>${tip.link ? `<a class="gm-more" href="${tip.link}" target="_blank" rel="noopener">決め手を単元でくわしく見る</a>` : ''}</section>`
       + (rest.length ? `<p class="gm-rest">引かなかったカード</p>${rest.join('')}<p class="gm-rest">引いたカード</p>` : '') + old.join('');
     cards.className = 'gm-cards done'; rewind(); drawStat(); drawAct(); toTop(); count($('#pt'), pt);
     if (hit && C && !document.hidden) C.city(stage, map.markers[0].el, { name: s.name, pt, max: D.max[0], n: G.n, miss: bad.length }, calm.matches);      // 正解の演出。まちがいのときは静かなまま
