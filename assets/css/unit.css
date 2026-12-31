@@ -95,6 +95,12 @@
 .tour.on h4 button { padding: 12px 14px 8px; border-radius: 0; background: none; font-size: 16px; } .tour.on h4 button > i { margin-top: 5px; transform: rotate(225deg); }
 .tour-b.p-body { padding: 2px 14px 18px; } .tour-b :is(.p-rule, .btn:not(.main)) { background: #fff; } .tour-b .btn:not(.main):hover { background: var(--fill); } .tour-b > p:first-child { margin-bottom: 14px; } .tour-b > :last-child { margin-bottom: 0; } .tour-b .cmp { padding: 0; } .tour-b .cmp h3:first-child { margin-top: 0; } .tour-b .p-fig { margin-bottom: 14px; }
 .tour-up { display: none; }
+/* 30秒の動画（videos.js）。見どころの題名のすぐ下のボタンと、押すと開く縦長の画面 */
+.tour-v { gap: 6px; margin: 0 0 12px; padding: 6px 16px 6px 12px; font-weight: 600; } .tour-v svg { flex: none; width: 18px; height: 18px; fill: var(--act); } .tour-v + p { margin-bottom: 14px; }
+.vid { width: min(calc(100vw - 28px), calc((100vh - 110px) * .5625)); width: min(calc(100vw - 28px), calc((100dvh - 110px) * .5625)); max-width: 450px; padding: 0; border: 0; border-radius: var(--r-l); background: #0a1e29; color: #fff; overflow: hidden; box-shadow: 0 12px 48px rgba(0, 0, 0, .4); } .vid::backdrop { background: rgba(0, 0, 0, .6); }
+.vid video { display: block; width: 100%; aspect-ratio: 9 / 16; background: #0a1e29; } .vid video:focus-visible { outline: 0; }
+.vid-b { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 8px 10px 8px 14px; } .vid-b small { font-size: 11px; line-height: 1.5; word-break: keep-all; color: rgba(255, 255, 255, .75); } .vid-b .btn { min-height: 44px; background: rgba(255, 255, 255, .16); color: #fff; } .vid-b .btn:hover { background: rgba(255, 255, 255, .26); } .vid-e { margin: 0; padding: 10px 14px 0; font-size: 13px; line-height: 1.6; } .vid-e:empty { display: none; }
+@media (orientation: landscape) and (max-height: 500px) { .vid { width: max-content; max-width: calc(100vw - 28px); } .vid[open] { display: flex; } .vid video { width: auto; height: calc(100vh - 28px); height: calc(100dvh - 28px); } .vid-b { flex-direction: column-reverse; justify-content: space-between; width: 108px; padding: 10px; text-align: center; } .vid-e { width: 150px; } }      /* スマホの横。ボタンを動画の右に置いて、動画を高さいっぱいにする */
 .dots { display: flex; gap: 3px; } .dots .sw { margin: 0; width: 13px; height: 13px; }
 .cmp { padding: 4px 22px 26px; }
 .cmp h3 { margin: 16px 0 6px; font-size: 12.5px; font-weight: 600; color: var(--ink2); }
@@ -337,3 +343,5 @@ details { margin-top: 10px; font-size: 13px; } summary { cursor: pointer; color:
 .q-opts.txt .opt { text-wrap: balance; }
 /* クイズの理由の図。たてに長い2枚は、スマホでも横にならべる。世界の地図2枚は、広く出す */
 .q-why:not(.n2, .n3) .wy-s { grid-column: 1 / -1; } .q-why.n2 .wy-s.hf { grid-column: auto; } .q-why.n2:has(> .hf) { width: min(100%, 460px); } .q-why.n2:has(> .half) { width: min(100%, 780px); } .wy-m.half .wy-c { top: auto; bottom: 6px; right: auto; left: 6px; }
+/* TikTok の動画の続きを開いたとき（videos.js）。スマホの縦では、開いた見どころを図のすぐ下に出す。ほかの所を押したら、いつもの並びにもどる */
+@media (max-width: 760px) and (orientation: portrait) { .from-video #panel .p-intro { display: none; } .from-video #panel .tours { display: flex; flex-direction: column; } .from-video #panel .tour.on { order: -1; } }
