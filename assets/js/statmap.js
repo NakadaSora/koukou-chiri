@@ -154,6 +154,6 @@
     hide() { if (this.tip) this.tip.hidden = true; }
   }
   StatMap.P = P; StatMap.CODES = CODES; StatMap.total = S.total;
-  StatMap.key = (kind, sub) => { const s = subOf(kind, sub); return kind === 'choro' ? { cap: CUT[s].cap, L: AMBER.map((z, i) => [z, CUT[s].t[i]]) } : kind === 'mesh' ? { cap: '10km四方のますの中の人口', L: MESH.map((z, i) => [z, MTEXT[i]]) } : kind === 'carto' ? { cap: '', L: REGION.map(([n, z]) => [z, n]) } : { cap: '', L: [] }; };
+  StatMap.key = (kind, sub) => { const s = subOf(kind, sub); return kind === 'choro' ? { cap: CUT[s].cap, L: AMBER.map((z, i) => [z, CUT[s].t[i]]) } : kind === 'mesh' ? { cap: '10km四方のます目の中の人口', L: MESH.map((z, i) => [z, MTEXT[i]]) } : kind === 'carto' ? { cap: '', L: REGION.map(([n, z]) => [z, n]) } : { cap: '', L: [] }; };
   window.StatMap = StatMap;
 })();

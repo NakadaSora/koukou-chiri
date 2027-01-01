@@ -237,7 +237,7 @@
     bank: () => [].concat(FLAT_OK.map(c => ({ kind: 'flat', c })), ['tap', 'lit', 'hint'].flatMap(kind => CODES.map(c => ({ kind, c }))), PICS.map(f => ({ kind: 'pic', c: f[2], x: f[0] + f[1], f })), T.places.filter(p => p.quiz !== 0).map(p => ({ kind: 'place', c: ansOf(p), x: p.id, p }))).map(q => Object.assign(q, { part: U[codesOf(q.c)[0]].scene, tok: codesOf(q.c) })),
     reasons: T.reasons, whyFig, core: T.core, first: T.firstQuiz, coreSay: 'その地形ができる理由と、土地の使い方の理由を、図で考える。',
     w: { flat: 1, tap: 2, lit: 2, hint: 2, pic: 1, place: 2, term: 3 }, text: { hint: '地形の名前' }, say: q => U[q.c].hint,
-    terms: T.terms, termPart: t => ({ '河川': 'river', '海岸': 'coast', '氷河': 'glacier', 'カルスト': 'karst' })[t[2]],
+    terms: T.terms, like: T.like, termPart: t => ({ '河川': 'river', '海岸': 'coast', '氷河': 'glacier', 'カルスト': 'karst' })[t[2]],
     opts: q => q.kind === 'pic' && q.f[3] ? shuffle(q.f[3].concat(q.c)) : q.kind === 'place' ? four(q.c, ks(q.p)) : four(q.c),
     title: q => ({ tap: `${nm(q.c)}を図の中で押す`, lit: '光っている地形はどれ？', flat: '地形図で光っている地形はどれ？', hint: 'この特徴に合うのはどれ？', pic: 'この図が表す地形はどれ？', place: `${q.p && q.p.n}（${q.p && q.p.c}）の地形はどれ？` })[q.kind],
     body(q, done) {

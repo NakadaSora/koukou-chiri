@@ -314,6 +314,8 @@
   const four = window.quiz.four;
   const NEAR = [['cane', 'beet'], ['coffee', 'cocoa', 'tea'], ['palm', 'rubber'], ['rice', 'jute', 'tea'], ['wheat', 'beet', 'potato'], ['maize', 'soy', 'cattle'], ['grape', 'olive', 'date'], ['sheep', 'cattle', 'milk'], ['potato', 'cassava'], ['cotton', 'wheat', 'rice']];
   const cropNear = c => NEAR.filter(g => g.includes(c)).flat(), isFood = q => ['food', 'fhint', 'sea'].includes(q.kind), isCrop = q => ['crop', 'bars', 'chint'].includes(q.kind), EXPS = CROPS.filter(c => stat(c, 'exp'));
+  /* 説明の文の問題で、答えとならべる3つ。「〜の穀物」「〜の家畜」の言葉だけでは選べないように、同じ種類か、使い道や育つ所の似たものにする */
+  const LIKE = { rice: 'wheat maize soy', wheat: 'rice maize soy', maize: 'rice wheat soy', soy: 'rice wheat maize', potato: 'cassava maize beet', cassava: 'potato rice banana', coffee: 'cocoa tea cane', cocoa: 'coffee tea palm', tea: 'coffee cocoa jute', cotton: 'jute rubber cane', jute: 'cotton rice rubber', rubber: 'palm cocoa jute', palm: 'olive rubber cocoa', cane: 'beet maize palm', beet: 'cane potato wheat', grape: 'olive date banana', olive: 'palm grape date', banana: 'date cocoa grape', date: 'olive banana grape', cattle: 'pig sheep milk', pig: 'cattle sheep milk', sheep: 'cattle pig milk', milk: 'cattle pig sheep' };
   const top3 = (c, m) => list(c, m).slice(0, 3).map(([k, v]) => `${nm(k)} ${pct(v)}`).join('、');
   /* 色の見方。1位の国の問題は、答えるまで候補の国を同じ色で出すので、答えたあとだけ */
   const cropScale = (q, done) => { const m = q.m || 'exp', c = q.kind === 'first' ? q.k : q.c; return window.quiz.scale([[NONE, STEP[0] + '%未満']].concat(STEP.map((s, i) => [RAMP[m][i], s + '%〜'])), '少ない', '多い', `世界の${met(c, m)}に占める割合`, done); };
@@ -332,8 +334,8 @@
     reasons: A.reasons, whyFig, whyMap, core: A.core, first: A.firstQuiz, coreSay: 'その農業がなぜそこで行われるのかを、図と地図で考える。',
     w: { zone: 2, zhint: 1, place: 1, crop: 2, bars: .5, chint: .5, first: 1, food: 1, sea: .5, fhint: .5, term: 3 }, text: { zhint: '農業の名前', chint: '作物や家畜の名前', fhint: '', sea: '漁場の名前' },
     say: q => q.kind === 'zhint' ? U[q.c].hint : q.kind === 'chint' ? C[q.c].hint : q.kind === 'fhint' ? FD.items[q.c].hint : food.ground(q.c).hint,
-    terms: A.terms.concat(FD.terms), termPart: t => ({ '考え方': 'zone', '仕組み': 'zone', '社会': 'zone crop' })[t[2]] || 'food',
-    opts: q => isFood(q) ? food.opts(q) : q.kind === 'first' ? shuffle([q.c].concat(shuffle(list(q.k, 'exp').slice(1, 7).map(x => x[0])).slice(0, 3))) : isCrop(q) ? four(CROPS, q.c, cropNear(q.c)) : four(CODES.filter(c => !(q.p && q.p.ng || []).includes(c)), q.c, groupOf(q.c).codes),      // 米（rice）は農業の記号と作物の記号が同じなので、問題の種類で見分ける
+    terms: A.terms.concat(FD.terms), like: Object.assign({}, A.like, FD.like), termPart: t => ({ '考え方': 'zone', '仕組み': 'zone', '社会': 'zone crop' })[t[2]] || 'food',
+    opts: q => isFood(q) ? food.opts(q) : q.kind === 'first' ? shuffle([q.c].concat(shuffle(list(q.k, 'exp').slice(1, 7).map(x => x[0])).slice(0, 3))) : q.kind === 'chint' ? four(CROPS, q.c, LIKE[q.c].split(' '), 3) : isCrop(q) ? four(CROPS, q.c, cropNear(q.c)) : four(CODES.filter(c => !(q.p && q.p.ng || []).includes(c)), q.c, groupOf(q.c).codes),      // 米（rice）は農業の記号と作物の記号が同じなので、問題の種類で見分ける
     title: q => ({ zone: '光っている農業地域はどれ？', zhint: 'この特徴に合う農業はどれ？', place: `${q.p && q.p.n}の農業はどれ？`, crop: q.m === 'exp' ? '明るい国ほど輸出が多い。どの作物・家畜の産物？' : '明るい国ほど多い。どの作物・家畜？', bars: 'この割合になる作物・家畜はどれ？', chint: 'この特徴に合うのはどれ？', food: '国の色は、何の数字を表している？', fhint: 'この説明に合う数字はどれ？', sea: 'この特徴に合う漁場は？', first: `${q.k && item(q.k, 'exp')}の輸出が1位の国は？` })[q.kind],
     body: (q, done) => q.kind === 'bars' ? `<div class="q-bars"><h4>世界の${met(q.c, 'prod')}に占める割合（${stat(q.c, 'prod').y}年）</h4>${list(q.c, 'prod').slice(0, 5).map(([k, v], i, s) => bar('disabled', nm(k), v, Math.max(s[0][1], 12), BAR.prod, pct(v))).join('')}</div>` : '<div class="q-map" id="q-map"></div>' + (q.kind === 'food' ? food.scale(q.c, done) : q.kind === 'crop' || (q.kind === 'first' && done) ? cropScale(q, done) : ''),
     after(q, done) {

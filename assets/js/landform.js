@@ -290,7 +290,7 @@
       PLACES.filter(p => p.quiz !== 0).map(p => U[p.k].line ? { kind: 'where', c: p.k, x: p.id, p, part: 'edge' } : { kind: 'range', c: rangeOf(p.k), x: p.id, p, part: 'zone' })),
     reasons: L.reasons, whyMap, whyFig, core: L.core, first: L.firstQuiz, coreSay: '地形・地震・資源がそこにある理由を、図と地図で考える。',
     w: { zone: 1, edge: 1, sec: 1, where: 1, hint: 1, plate: 1, tap: 1, range: 3, term: 3 }, text: { hint: '大地や境界の名前' }, say: q => U[q.c].hint,
-    terms: L.terms, termPart: t => ({ '大地の古さと形': 'zone', 'プレート': 'edge plate', '火山と日本列島': 'edge' })[t[2]],
+    terms: L.terms, like: L.like, termPart: t => ({ '大地の古さと形': 'zone', 'プレート': 'edge plate', '火山と日本列島': 'edge' })[t[2]],
     opts: q => { const f = { zone: () => some(ZONES, q.c, 4), hint: () => some(U[q.c].line ? EDGES : ZONES, q.c, 4), plate: () => some(BIG, q.c, 4), range: () => Object.keys(RANGE) }[q.kind]; return f ? f() : EDGES; },
     title: q => ({ zone: '光っている大地はどれ？', edge: '光っている境界はどれ？', sec: 'この断面図の境界はどれ？', where: `${q.p && q.p.n}は、どの種類の境界？`, hint: 'この特徴に合うのはどれ？', plate: '光っているプレートはどれ？', tap: `${P[q.c] && P[q.c].name}を地図で押す`, range: `${q.p && q.p.n}はどれに入る？` })[q.kind],
     body: (q, done) => q.kind === 'sec' ? `<div class="q-sec">${section(q.c, { secret: !done })}</div>` : '<div class="q-map" id="q-map"></div>',

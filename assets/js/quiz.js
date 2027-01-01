@@ -7,7 +7,8 @@
  *   text              文を読んで答える種類と、書くときの聞き方 { kind: '気候の名前' }。空にすると、選ぶ問題だけに使う。ここにない種類は「図と地図」
  *   say(q)            その文
  *   terms, termPart   用語の表 [[名前, 説明, 分類, 問い], …] と、範囲を返す関数。問いは [[名前, 説明], …] で、表の1行を2つ以上の問題に分けるときや、説明に答えが入っているときに書く
- *   apart             同じ問題の選択肢にならべない用語 [[名前, 名前], …]
+ *   like              用語ごとの、答えとならべる用語 { 名前: '名前 名前 名前 …' }（3つ以上。表にない言葉も書ける）。書いていない用語は、表の中で近いものを自動でならべる
+ *   apart             自動でならべるとき、同じ問題に入れない用語 [[名前, 名前], …]
  *   writeOnly(名前)   「用語を書く」だけで出す用語
  *   opts(q)           選択肢。押して答える問題（tap）では使わない
  *   title(q) body(q, done) after(q, done, 答え, 答える関数, 図の入った枠)   問題の文、図、図を描いたあとの仕上げ
@@ -28,10 +29,12 @@
 (function () {
   'use strict';
   const { $, shuffle, store, fmt, soft, dressKeys } = window.CHIRI;
+  /* 用語の選択肢の折り返し。「（…）」はひとかたまりで次の行へ送り、長いカタカナは言葉の切れ目で折る（せまいスマホで「（熱帯収束／帯）」のように切れるのを防ぐ） */
+  const fold = s => soft(s).replace(/[ァ-ヴー]{3}(?=[一-龠]|マップ|システム|セクター|センシング|フィケーション)|[一-龠]{2}(?=[ァ-ヴ]{3})|[・／]/g, '$&<wbr>').replace(/（[^（）]+）/g, '<span class="opt-p">$&</span>');
   const MODES = [['mix', '混ぜて', '図、地図、文の問題を混ぜて出す。'], ['fig', '図と地図', '図、地図、グラフを見て答える。'], ['word', '用語を選ぶ', '説明を読んで、合う用語や名前を選ぶ。'], ['write', '用語を書く', '説明を読んで、用語や名前を紙に書く。答えを見て、書けたかどうかを自分で付ける。']];
   const NUMS = [10, 20, 30], MOST = 30, plain = s => String(s).replace(/\[\[|\]\]/g, ''), eq = (a, b) => String(a) === String(b), calm = matchMedia('(prefers-reduced-motion: reduce)');
-  /* 似たもの（near）を2つまで入れて、4つの選択肢をつくる。並びは all の順 */
-  const four = (all, c, near) => { const n = shuffle((near || []).filter(x => x !== c && all.includes(x))).filter((x, i, a) => a.indexOf(x) === i).slice(0, 2), o = n.concat(shuffle(all.filter(x => x !== c && !n.includes(x)))).slice(0, 3).concat(c); return all.filter(x => o.includes(x)); };
+  /* 似たもの（near）を k 個まで（書かなければ2つ）入れて、4つの選択肢をつくる。並びは all の順。用語の問題と、説明に「〜の家畜」のような種類の言葉が入る問題は、k を3にして、同じ種類だけをならべる */
+  const four = (all, c, near, k = 2) => { const n = shuffle((near || []).filter(x => x !== c && all.includes(x))).filter((x, i, a) => a.indexOf(x) === i).slice(0, k), o = n.concat(shuffle(all.filter(x => x !== c && !n.includes(x)))).slice(0, 3).concat(c); return all.filter(x => o.includes(x)); };
 
   /* 理由の図。答える前は、答えにつながる名前を出さない */
   const SQ = 'M1 1H13V13H1Z', KEY = { warm: ['#ff8f78', '暖流'], cold: ['#4db4e6', '寒流'], wind: ['#fff', '風'], move: ['#fff', 'プレートの動き'], volcano: ['#ff5a3c', '火山', 'M7 1.5L12.5 12H1.5Z'], quake: ['#e0147a', '大地震', 'M7 2a5 5 0 1 0 .01 0Z'], shal: ['#ff5a3c', '深さ30kmまで', 'M7 2a5 5 0 1 0 .01 0Z'], mid: ['#ffb03a', '30〜100km', 'M7 2a5 5 0 1 0 .01 0Z'], low: ['#5fd0c4', '100〜300km', 'M7 2a5 5 0 1 0 .01 0Z'], deep: ['#5aa2ff', '300kmより深い', 'M7 2a5 5 0 1 0 .01 0Z'],
@@ -56,12 +59,14 @@
     if (done && w.notes) w.notes.forEach(([i, x, y, t, z]) => { const s = box.querySelectorAll('.wy-s')[i], e = document.createElement('span'), c = z || '#ffffff'; e.className = 'wy-b'; e.textContent = t; e.style.cssText = `--z:${c};--zi:${window.CHIRI.inkOn(c)};left:${x}%;top:${y}%;transform:translate(-50%,-50%)`; s.append(e); });
     if (u.whyAfter) u.whyAfter(w, done, box);      // geomap.js のほかの地図を使う単元は、ここでかく
   }
+  /* 「ア。理由」の形の選択肢は、記号の順にならべる（同じ記号の中の順は、毎回変わる） */
+  const abc = L => L.every(o => /^[ア-エ](と[ア-エ])?[。で]/.test(o)) ? L.sort((a, b) => a[0] === b[0] ? 0 : a[0] < b[0] ? -1 : 1) : L;
   /* 単元の設定に、理由の図の問題を足す。どの単元でも同じ形なので、ここで受けもつ */
   function withReasons(u) {
     const or = (f, g) => (q, ...a) => q.kind === 'why' ? f(q, ...a) : g ? g(q, ...a) : '';
     return Object.assign({}, u, {
       bank: () => u.bank().concat(u.reasons.map(w => ({ id: 'why:' + w.id, kind: 'why', c: w.a, w, part: w.part, tok: [w.id], txt: true }))), w: Object.assign({ why: 3 }, u.w),
-      opts: or(q => q.w.opts.every(o => o.length < 3) ? q.w.opts : shuffle(q.w.opts.slice()), u.opts), title: or(q => q.w.q, u.title), body: or((q, done) => whyBody(u, q.w, done), u.body), after: or((q, done, a, answer, box) => whyDraw(u, $('.q-why', box), q.w, done), u.after),
+      opts: or(q => q.w.opts.every(o => o.length < 3) ? q.w.opts : abc(shuffle(q.w.opts.slice())), u.opts), title: or(q => q.w.q, u.title), body: or((q, done) => whyBody(u, q.w, done), u.body), after: or((q, done, a, answer, box) => whyDraw(u, $('.q-why', box), q.w, done), u.after),
       qn: or((q, c) => c, u.qn), of: or(q => q.w.name, u.of), why: or(q => q.w.exp, u.why), notes: or(() => [], u.notes || (() => [])), link: or(q => q.w.link, u.link), see: or(q => q.w.see || u.see(q), u.see), row: or(() => '', u.row), nofig: or(() => false, u.nofig)
     });
   }
@@ -72,6 +77,9 @@
     const read = (n, d) => { try { return JSON.parse(store.get(key(n))) || d; } catch (e) { return d; } }, save = (n, v) => store.set(key(n), JSON.stringify(v));
     const TERMS = (u.terms || []).flatMap(t => (t[3] || [[t[0], t[1]]]).map(([n, s]) => ({ n, s: plain(s), t, part: u.termPart(t, n) }))), names = TERMS.map(t => t.n), term = n => TERMS.find(t => t.n === n);
     const far = n => (u.apart || []).filter(L => L.includes(n)).flat().filter(x => x !== n);
+    /* 用語の問題で、答えとならべる用語の候補（like に書いていないとき）。同じ分類の中で、表のならびが近い5つ（表は、意味の近い順に書いてある）。3つに足りないときだけ、となりの分類から足す */
+    const kin = n => { const i = names.indexOf(n), no = far(n), gap = x => Math.abs(names.indexOf(x) - i), same = x => term(x).t[2] === TERMS[i].t[2], L = names.filter(x => x !== n && !no.includes(x)).sort((a, b) => gap(a) - gap(b)), S = L.filter(same).slice(0, 5); return S.length < 3 ? S.concat(L.filter(x => !same(x))).slice(0, 3) : S; };
+    const termOpts = n => u.like && u.like[n] ? shuffle(shuffle(u.like[n].split(' ')).slice(0, 3).concat(n)) : four(names.filter(x => !far(n).includes(x)), n, kin(n), 3);
 
     /* 問題の一覧。文の問題は「書く」の形でも入れる */
     let ALL = null;
@@ -103,7 +111,7 @@
     }
 
     let Z = null;      // いま解いている問題。qs 問題、res 正誤、ans 選んだ答え、open 答えを見たか
-    const ready = q0 => { const q = Object.assign({}, q0); if (!q.write && q.kind !== 'tap') q.opts = q.kind === 'term' ? four(names.filter(n => !far(q.c).includes(n)), q.c, TERMS.filter(t => t.t[2] === term(q.c).t[2]).map(t => t.n)) : u.opts(q); return q; };
+    const ready = q0 => { const q = Object.assign({}, q0); if (!q.write && q.kind !== 'tap') q.opts = q.kind === 'term' ? termOpts(q.c) : u.opts(q); return q; };
     const shown = new Map();      // 一覧に出す選択肢。解いた問題は、そのとき出た選択肢と順番のまま
     function start(L, redo) { if (!L.length) return; Z = { i: 0, res: [], ans: null, open: false, redo, core: core(), full: core() && L.length === pool().length, record: !redo && !core() && whole() && set.m === 'mix' && set.n === 10, qs: L.map(ready) }; Z.qs.forEach(q => { if (q.opts) shown.set(q.id, q.opts); }); window.STATS.log('quiz_start'); render(); top(); }
 
@@ -223,10 +231,12 @@
     function paper(q, a, no, foot) {
       const done = a != null, words = q.kind in text, txt = q.opts && (q.txt || !(u.opt && !isTerm(q)));
       return `<div class="box q-card">${window.SOUND ? window.SOUND.button() : ''}<h3><small>${no}</small>${soft(title(q))}</h3>${words ? `<p class="q-hint">${say(q)}</p>` : u.body(q, done)}
-        ${q.opts ? `<div class="q-opts${txt ? ' txt' : ''}${q.opts.length === 3 ? ' three' + (q.opts.every(o => String(o).length < 4) ? ' abc' : '') : ''}">${q.opts.map(c => `<button type="button" class="opt${done && eq(c, q.c) ? ' good' : done && eq(c, a) ? ' bad' : ''}" data-ans="${c}"${done ? ' disabled' : ''}>${txt ? soft(qn(q, c)) : u.opt(q, c)}</button>`).join('')}</div>` : ''}
+        ${q.opts ? `<div class="q-opts${txt ? ' txt' : ''}${q.opts.length === 3 ? ' three' + (q.opts.every(o => String(o).length < 4) ? ' abc' : '') : ''}">${q.opts.map(c => `<button type="button" class="opt${done && eq(c, q.c) ? ' good' : done && eq(c, a) ? ' bad' : ''}" data-ans="${c}"${done ? ' disabled' : ''}>${txt ? (isTerm(q) ? fold(qn(q, c)) : soft(qn(q, c))) : u.opt(q, c)}</button>`).join('')}</div>` : ''}
         <div aria-live="polite">${foot}</div></div>`;
     }
-    const verdict = (q, a, n, go) => { const right = eq(a, q.c); return `<div class="q-next"><p class="say"><b class="${right ? 'o' : 'x'}">${right ? '正解' : '不正解'}</b>${right ? hits(n) : ''}　${right ? '' : q.kind === 'tap' ? `押した所は${qn(q, a)}。` : `正しくは${qn(q, q.c)}。`}${why(q)}</p><button type="button" class="btn main" data-next>${go}</button></div>`; };
+    /* 正しい答えが文のときは、かぎかっこで囲んで、続く理由と分ける */
+    const quote = q => { const s = String(qn(q, q.c)); return /から$|。/.test(s) ? `「${s}」` : s; };
+    const verdict = (q, a, n, go) => { const right = eq(a, q.c); return `<div class="q-next"><p class="say"><b class="${right ? 'o' : 'x'}">${right ? '正解' : '不正解'}</b>${right ? hits(n) : ''}　${right ? '' : q.kind === 'tap' ? `押した所は${qn(q, a)}。` : `正しくは${quote(q)}。`}${why(q)}</p><button type="button" class="btn main" data-next>${go}</button></div>`; };
     function card() {
       const N = Z.qs.length, q = Z.qs[Z.i], a = Z.ans, done = a != null, words = q.kind in text;
       const reply = q.write
@@ -237,7 +247,7 @@
         ${paper(q, a, `${Z.i + 1} / ${N}${done ? '' : hits(run(), '中')}`, reply)}
         <p class="q-quit"><button type="button" data-quit>${Z.res.length ? 'ここでやめて、結果を見る' : BACK}</button></p>`;
       if (!words && u.after) u.after(q, done, a, answer, el);
-      const n = done ? $('[data-next]', el) : Z.open ? $('.q-a', el) : null, end = done ? n : Z.open ? $('.q-opts', el) : null;
+      const n = done ? $('[data-next]', el) : Z.open ? $('.q-a', el) : null, end = done ? n.parentNode : Z.open ? $('.q-opts', el) : null;      // 答えたあとは、「次へ」だけでなく、解説の終わりまで見せる
       if (n) { n.focus({ preventScroll: true }); if (end.getBoundingClientRect().bottom > innerHeight) end.scrollIntoView({ block: 'end', behavior: calm.matches ? 'auto' : 'smooth' }); }
     }
 
@@ -260,7 +270,7 @@
       function art() { const q = now(); if (live && q && !(q.kind in text) && u.after) u.after(q, F.a != null, F.a, pick, root); root.querySelectorAll('[id^="q-"]').forEach(x => x.removeAttribute('id')); }
       function pick(c) {
         if (F.a != null) return; const q = now(), ok = eq(c, q.c); if (!F.res.length) window.STATS.log('first_start'); F.a = c; F.res.push(ok); hit = ok ? hit + 1 : 0; const back = note(q, ok); draw();
-        const n = $('[data-next]', root); n.focus({ preventScroll: true }); if (n.getBoundingClientRect().bottom > innerHeight) n.scrollIntoView({ block: 'end', behavior: calm.matches ? 'auto' : 'smooth' }); if (ok) party(root, hit, back);
+        const n = $('[data-next]', root), end = n.parentNode; n.focus({ preventScroll: true }); if (end.getBoundingClientRect().bottom > innerHeight) end.scrollIntoView({ block: 'end', behavior: calm.matches ? 'auto' : 'smooth' }); if (ok) party(root, hit, back);
       }
       /* 次の問題や結果を、上のバーのすぐ下から見せる */
       const show = () => { const y = $('.q-card, .q-res', root).getBoundingClientRect().top; if (y < bar() || y > innerHeight * .4) scrollBy({ top: y - bar() - 12, behavior: 'instant' }); };

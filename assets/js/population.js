@@ -391,7 +391,7 @@
       ZQ.map(([s, c]) => ({ kind: 'zone', c, s, x: s, part: 'city' })), VILLAGE.concat(MODELS, TOWNS).map(c => ({ kind: 'scene', c, part: 'city' })), D.places.filter(x => KQ.includes(x.k) && x.quiz !== 0).map(p => ({ kind: 'place', c: p.k, x: p.id, p, part: 'mega' }))),
     reasons: D.reasons, whyFig, whyMap, core: D.core, first: D.firstQuiz, coreSay: '人がなぜ増え、移り、集まるのかを、図と地図で考える。',
     w: { shape: .5, hint: .5, real: 1, year: 1, ind: 2, zone: 1, scene: 1, place: 2, term: 3 }, text: { hint: '人口ピラミッドの型' }, say: q => T[q.c].hint,
-    terms: D.terms, termPart: (t, n) => t[2] === '村落' ? 'city' : t[2] === '都市' ? 'city mega' : /爆発|転換|ボーナス|オーナス|高齢/.test(n) ? 'pyr pop' : 'pop',
+    terms: D.terms, like: D.like, termPart: (t, n) => t[2] === '村落' ? 'city' : t[2] === '都市' ? 'city mega' : /爆発|転換|ボーナス|オーナス|高齢/.test(n) ? 'pyr pop' : 'pop',
     opts: q => ({ shape: () => some(D.typeOrder, q.c), hint: () => some(D.typeOrder, q.c), real: () => shuffle([q.c].concat(Object.values(REAL).filter(L => !L.includes(q.c)).map(one))), year: () => YEARS,
       ind: () => shuffle(INDQ.filter(x => !(q.c === 'd' && x === 'o') && !(q.c !== 'd' && x === 'd'))), zone: () => some(ZQ.map(x => x[1]).concat('cbd').filter(x => !(q.c === 'slum' && x === 'slumi') && !(q.c === 'slumi' && x === 'slum')), q.c),
       scene: () => VILLAGE.includes(q.c) ? some(VILLAGE, q.c) : MODELS.includes(q.c) ? MODELS : TOWNS, place: () => some(KQ.filter(c => !(q.p.ng || []).includes(c)), q.c) })[q.kind](),

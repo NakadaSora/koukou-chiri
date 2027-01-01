@@ -380,6 +380,10 @@
 
   /* ==== クイズ（枠は quiz.js） ==== */
   const four = window.quiz.four, HINTED = D.places.filter(p => p.hint).map(p => p.id), SPOT = placesOf('strait').map(p => p.id), RANK = D.ranks.map(r => r.id), rankOf = i => D.ranks.find(r => r.id === i);
+  /* 品目の問題で、答えとならべる3つ。「〜の穀物」「〜の燃料」の言葉だけでは選べないように、同じ種類か、売る国や運び方の似たものにする */
+  const LIKE = { oil: 'gas coal iron', gas: 'oil coal iron', coal: 'oil gas iron', iron: 'cuore coal diamond', cuore: 'iron coal diamond', diamond: 'iron cuore coal', wheat: 'corn soy cotton', corn: 'wheat soy cotton', soy: 'corn coffee cacao', coffee: 'cacao soy cotton', cacao: 'coffee soy flower', flower: 'coffee cacao cotton', cotton: 'soy corn coffee', meat: 'fish wheat corn', fish: 'meat corn coffee', chip: 'phone pharma plane', phone: 'chip car clothes', car: 'plane chip pharma', clothes: 'phone chip car', pharma: 'chip plane phone', plane: 'car chip pharma' };
+  /* 場所の問題も同じ。書いていない場所は、同じ種類から選ぶ */
+  const ALIKE = { suez: 'panama main bosp', panama: 'suez main stlaw', cape: 'panama malacca gib', rhine: 'danube missi yangtze', danube: 'rhine missi yangtze', stlaw: 'missi main rhine', shanghai: 'ningbo shenzhen busan', singp: 'busan jebel tangier' };
   const inGroup = (L, c) => L.find(g => g.codes.includes(c)).codes, shopQ = q => ['shop', 'shint', 'tri'].includes(q.kind);
   /* 理由の図。答えたあとに、国や場所の名前を足す */
   const whyFig = (w, done) => w.fig === 'flow' ? `<div class="wy-s w"><div class="q-fig q-flow">${FF.country(T.y[2024][w.land], { by: 'g', name: nm(w.land), look: looker(T.y[2024][w.land]), small: small(), still: true })}</div></div>` : `<div class="wy-s w">${fig(w.fig, !done)}</div>`;
@@ -395,10 +399,10 @@
     bank: () => [].concat(LC.map(c => ({ kind: 'land', c, part: 'trade' })), ['good', 'ghint'].flatMap(kind => GC.map(c => ({ kind, c, part: 'goods' }))), D.famOrder.map(c => ({ kind: 'fam', c, part: 'trade goods' })), SPOT.map(c => ({ kind: 'spot', c, part: 'move', txt: true })), HINTED.map(c => ({ kind: 'phint', c, part: 'move', noWrite: !['strait', 'port', 'river'].includes(place(c).g) })), RANK.map(c => ({ kind: 'rank', c, part: rankOf(c).href.startsWith('#net') ? 'net' : 'move' })), shop.quiz.bank()),
     reasons: D.reasons, whyFig, whyMap, core: D.core, first: D.firstQuiz, coreSay: '物や人がなぜそう動くのかを、図と地図で考える。',
     w: { land: 1, shop: .5, shint: .5, good: 1, ghint: 1, fam: 1, spot: 1, phint: 1, tri: .5, rank: .5, term: 3 }, text: { ghint: '', phint: '場所の名前', shint: '店の種類' }, say: q => q.kind === 'shint' ? shop.quiz.say(q) : (q.kind === 'ghint' ? D.goods[q.c] : place(q.c)).hint,
-    terms: D.terms, termPart: t => ({ '交通': 'move', '通信と観光': 'net', '商業・サービス業': 'shop' })[t[2]] || 'trade goods', apart: D.apart,
+    terms: D.terms, like: Object.assign({}, D.like, SH.like), termPart: t => ({ '交通': 'move', '通信と観光': 'net', '商業・サービス業': 'shop' })[t[2]] || 'trade goods', apart: D.apart,
     writeOnly: n => /^[A-Z]+$/.test(n) || n === 'デジタルデバイド',      // 頭文字だけの用語と、説明から選ぶのがやさしすぎる用語
-    opts: q => shopQ(q) ? shop.quiz.opts(q) : ({ land: () => four(LC, q.c, inGroup(D.types, q.c)), good: () => four(GC, q.c, inGroup(D.goodsGroups, q.c)), ghint: () => four(GC, q.c, inGroup(D.goodsGroups, q.c)), fam: () => four(D.famOrder, q.c), spot: () => four(SPOT, q.c),
-      phint: () => four(D.places.filter((p, i, a) => p.id === q.c || (p.n !== place(q.c).n && a.findIndex(x => x.n === p.n) === i)).map(p => p.id), q.c, placesOf(place(q.c).g).map(p => p.id)), rank: () => four(/国$/.test(rankOf(q.c).n) ? RANK.filter(x => /国$/.test(rankOf(x).n)) : RANK, q.c, ['port', 'air']) })[q.kind](),
+    opts: q => shopQ(q) ? shop.quiz.opts(q) : ({ land: () => four(LC, q.c, inGroup(D.types, q.c)), good: () => four(GC, q.c, LIKE[q.c].split(' '), 3), ghint: () => four(GC, q.c, LIKE[q.c].split(' '), 3), fam: () => four(D.famOrder, q.c), spot: () => four(SPOT, q.c),
+      phint: () => four(D.places.filter((p, i, a) => p.id === q.c || (p.n !== place(q.c).n && a.findIndex(x => x.n === p.n) === i)).map(p => p.id), q.c, ALIKE[q.c] ? ALIKE[q.c].split(' ') : placesOf(place(q.c).g).map(p => p.id), 3), rank: () => four(/国$/.test(rankOf(q.c).n) ? RANK.filter(x => /国$/.test(rankOf(x).n)) : RANK, q.c, ['port', 'air']) })[q.kind](),
     title: q => shopQ(q) ? shop.quiz.title(q) : ({ land: 'この貿易をしている国は？', good: 'この流れは、何の貿易？', ghint: 'この説明に合う品目は？', fam: '光っている国々が、最も多く輸出しているのは？', spot: '地図の「ここ」は、船にとってどんな所？', phint: 'この説明に合う場所は？', rank: '何の順位？' })[q.kind],
     body: (q, done) => shopQ(q) ? shop.quiz.body(q)
       : q.kind === 'land' ? `<div class="q-fig q-flow">${FF.country(T.y[2024][q.c], { by: 'g', name: nm(q.c), look: looker(T.y[2024][q.c]), small: small(), ask: !done, still: true })}</div>`
