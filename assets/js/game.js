@@ -45,6 +45,7 @@
 
   /* ==== 候補の都市 ====
    * 正解のほかに、雨温図が似た都市を3つ、近くの都市を2つ、残りを世界から選ぶ。雨温図だけでは決まらず、ほかのカードが決め手になるようにするため。
+   * 同じ国で、雨温図でも見分けにくい都市（D.never）は、いっしょに出さない。day は「今日の5都市」の日で、練習では渡さない。
    * スマホのどの幅（SIZES）でも、印が重ならず、名前が全部読める組み合わせだけを使う。見つからなければ、似た都市と近くの都市を1つずつへらす（MIX）。
    * 画面の大きさでは変えないので、同じ seed なら誰でも同じ候補になる */
   const ALL = window.STATIONS.filter(s => s.p), SIZES = [360, 368, 375, 384, 390, 393, 402, 412, 414, 428, 430], MIX = [[3, 2], [2, 2], [2, 1], [1, 1], [0, 0]], TRY = 150;
@@ -52,10 +53,11 @@
   const apart = (a, b) => { const p = spot(a, 360), q = spot(b, 360); return Math.hypot(p.x - q.x, p.y - q.y) >= 17; };
   const legible = L => SIZES.every(w => window.GeoMap.tags(L.map(s => spot(s, w)), w, w * .517, true).every(Boolean));
   const unlike = (a, b) => a.t.reduce((x, t, i) => x + ((t - b.t[i]) / 3) ** 2 + ((Math.sqrt(a.p[i]) - Math.sqrt(b.p[i])) / 2) ** 2, 0);
-  function choices(c, past) {
+  function choices(c, past, day) {
+    const sets = D.never && (!day || day >= D.never.from) ? D.never.sets.map(t => t.split(' ')) : [], alike = (a, b) => sets.some(t => t.includes(a.name) && t.includes(b.name));
     const me = at(c), L = ALL.filter(s => s !== me && !past.includes(s.name)), by = f => L.slice().sort((a, b) => f(a) - f(b)), like = by(s => unlike(me, s)).slice(0, 12), near = by(s => gap([me.lon, me.lat], [s.lon, s.lat])).slice(0, 12); let out;
     for (const [a, b] of MIX) for (let t = 0; t < TRY; t++) {
-      out = [me]; const add = (from, n) => mix(from).forEach(s => { if (n > 0 && !out.includes(s) && out.every(o => apart(o, s))) { out.push(s); n--; } });
+      out = [me]; const add = (from, n) => mix(from).forEach(s => { if (n > 0 && !out.includes(s) && out.every(o => apart(o, s) && !alike(o, s))) { out.push(s); n--; } });
       add(like, a); add(near, b); add(L, D.choices - out.length); out = mix(out);
       if (out.length === D.choices && legible(out)) return out;
     }
@@ -201,7 +203,7 @@
     R = ruleOf(today()); rand = seed ? seeded(+seed || 1) : Math.random;
     G = { list: build(pickCities()), i: 0, res: [] }; window.STATS.log('game_start'); open();
   }
-  const build = L => L.map((c, i) => ({ c, deck: deal(c), opts: choices(c, L.slice(0, i).map(q => q.id)) }));
+  const build = (L, day) => L.map((c, i) => ({ c, deck: deal(c), opts: choices(c, L.slice(0, i).map(q => q.id), day) }));
   /* 「今日の5都市」の記録。答えた都市ごとの [点, カードの枚数, まちがえた数] と、途中の都市のカードの枚数と1回目のまちがい */
   function kept() {
     let d; try { d = JSON.parse(store.get('chiri-daily')); } catch (e) { }
@@ -210,7 +212,7 @@
   const keep = o => { if (G.day) store.set('chiri-daily', JSON.stringify(Object.assign(G.day, o))); };
   function daily() {
     const day = kept(), L = dayCities(day.day); R = ruleOf(day.day); rand = seeded(day.day);
-    const list = build(L); G = { day, list, i: Math.min(day.res.length, D.per - 1), res: day.res.map(([pt, n, miss], i) => ({ c: L[i], pt, hit: pt > 0, n, miss })) };
+    const list = build(L, day.day); G = { day, list, i: Math.min(day.res.length, D.per - 1), res: day.res.map(([pt, n, miss], i) => ({ c: L[i], pt, hit: pt > 0, n, miss })) };
     if (!day.res.length && day.n === R.deal && !day.miss) window.STATS.log('game_start');      // 途中から開き直したときは数えない
     if (day.res.length < D.per) open(); else finish();
   }
