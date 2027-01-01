@@ -105,8 +105,25 @@
     }
   }
 
+  /* 重要ポイント「雨温図の読み方」の図。見る所を3つに分け、くらべる町を横にならべる。見る月は黄色。気温は0〜32℃、降水量は0〜240mm に、どの図もそろえる */
+  const READ = [
+    ['気温の山は、何月？', [['東京', '[[7〜8月]]ごろ', '北半球', { hot: [6, 7] }], ['シドニー', '[[1〜2月]]ごろ', '南半球', { hot: [0, 1] }], ['シンガポール', 'ほとんどない', '赤道の近く', {}]], '南半球の線は、7月ごろが谷になる。サバナは、雨季の月でもわかる。7月ごろなら北半球、1月ごろなら南半球。'],
+    ['温帯なら、ほとんど降らないのはいつ？', [['リスボン', '夏に降らない', 'Cs', { rain: 1, hot: [5, 6, 7] }], ['クンミン', '冬に降らない', 'Cw', { rain: 1, hot: [11, 0, 1] }], ['パリ', '一年中降る', 'Cf', { rain: 1 }]]],
+    ['Cf なら、いちばん暑い月は何℃？', [['東京', '[[22℃以上]]', 'Cfa', { line: 22, hot: [7] }], ['パリ', '[[22℃未満]]', 'Cfb', { line: 22, hot: [6] }]]]
+  ];
+  function readMini(s, o, W) {
+    const H = 84, B = 66, x = i => 4 + (W - 8) * (i + .5) / 12, y = t => B - 58 * t / 32, w = (W - 8) / 12, top = s.t.indexOf(Math.max(...s.t));
+    return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${s.name}の${o.rain ? '降水量と気温' : '気温'}のグラフ">${(o.hot || []).map(i => `<rect class="cg-mark" x="${x(i) - w / 2}" y="0" width="${w + .3}" height="${B}"/>`).join('')}<line class="cg-zero" x1="4" x2="${W - 4}" y1="${B}" y2="${B}"/>
+      ${o.rain ? s.p.map((p, i) => `<rect class="cg-bar" x="${x(i) - w * .34}" y="${B - 58 * p / 240}" width="${w * .68}" height="${58 * p / 240}"/>`).join('') : ''}${o.line ? `<line class="cg-ref" x1="4" x2="${W - 4}" y1="${y(o.line)}" y2="${y(o.line)}"/><text class="cg-ref-t" x="5" y="${y(o.line) - 4}">${o.line}℃</text>` : ''}
+      <polyline class="cg-line${o.rain ? ' dim' : ''}" points="${s.t.map((t, i) => x(i).toFixed(1) + ',' + y(t).toFixed(1)).join(' ')}"/>${o.hot && !o.rain ? `<circle class="cg-dot" cx="${x(top)}" cy="${y(s.t[top])}" r="4"/>` : ''}
+      ${[0, 6, 11].map(i => `<text class="cg-t" x="${i ? i > 6 ? W - 2 : x(i) : 2}" y="${H - 5}" text-anchor="${i ? i > 6 ? 'end' : 'middle' : 'start'}">${i + 1}月</text>`).join('')}</svg>`;
+  }
+  const readFig = () => `<div class="p-fig rd">${READ.map(([q, L, more], n) => `<section><h5><b>${n + 1}</b>${q}</h5><div class="rd-g">${L.map(([name, say, is, o]) => `<figure>${readMini(S.find(s => s.name === name), o, L.length > 2 ? 104 : 160)}<figcaption>${fmt(say)}<b>${is}</b><small>${name}</small></figcaption></figure>`).join('')}</div>${more ? `<p>${more}</p>` : ''}</section>`).join('')}</div>`;
+  /* 1問の図。答えるまでは、都市の名前をかくす */
+  window.POINTS.fig = (id, done) => { const s = S.find(x => x.id === id); return climagraph(s, { w: 340, h: 210, secret: !done }) + (done ? `<p>${s.name}（${s.country}）</p>` : ''); };
+
   const introPanel = () => `<div class="p-intro"><h2>見たい気候を選ぶ</h2><p>上の帯か地図を押すと、その気候だけが光る。A〜E の文字を押せば、気候帯ごとまとめて選べる。</p></div>
-    ${tourList(tours, tour, t => `<div class="cmp">${memberRules(t.codes)}</div>`, { mark: t => `<span class="dots">${t.codes.map(c => `<b class="sw" style="${zs(c)}"></b>`).join('')}</span>` })}
+    ${tourList(tours, tour, t => `${t.read ? readFig() : ''}<div class="cmp">${memberRules(t.codes)}</div>`, { mark: t => `<span class="dots">${t.codes.map(c => `<b class="sw" style="${zs(c)}"></b>`).join('')}</span>` })}
     <h3 class="p-sec">5つの気候帯の分かれ目</h3>
     <ul class="split">${G.map(g => goRow(`data-grp="${g.id}"`, `<span class="code" style="${zs(g.id)}">${g.id}</span>`, `<b>${g.name}</b>　${fmt(g.rule)}`)).join('')}</ul>`;
 

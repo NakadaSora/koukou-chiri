@@ -1,5 +1,6 @@
 /* 重要ポイントの明かりと1問、進みぐあい。10単元のページだけで、common.js の次に読む。
  *   1問         問題は各単元の *-content.js の、重要ポイント1つずつの ask = { q 問い, a 答え, ng [ちがう選択肢3つ], see 答えが書いてある所（text の中の、ひと続きの文。[[ ]] は書かない） }。
+ *               see は、2か所に分かれるときは配列で書く。fig（なくてもよい）を書くと、問いの下に図を出す。図は、各ページが POINTS.fig = (fig, 解いたか) => HTML でわたす（いまは気候区分の雨温図だけ）
  *               まちがえたら、その選択肢だけを消して、see の文を見せ、説明の同じ所に色をつける。正解するまで、何度でも選べる
  *   明かり      正解した重要ポイントに、金色の明かりがともる。1度ついたら消えない
  *   進みぐあい  「まずこの◯つ」「重要ポイント」「クイズの重要」の3段。「まずこの◯つ」と重要ポイントのいちばん下、クイズの画面に出す
@@ -55,19 +56,21 @@ window.POINTS = (function () {
   /* ==== 1問 ==== */
   let cur = null, run = 0;      // cur は、いま開いている重要ポイントの問題。run は、1回で正解した数（続けて何問か）
   const open = t => cur && cur.t === t ? cur : (cur = { t, opts: shuffle([t.ask.a, ...t.ask.ng]), bad: [], done: false });
-  /* 説明を、答えが書いてある所（see）の前、その所、後ろ の3つに分ける。[[ ]] の途中では切らない */
+  /* 説明を、答えが書いてある所（see）と、そのほかに分けて、[文, 答えが書いてある所か] をならべる。[[ ]] の途中では切らない */
   function cut({ text: s, ask }) {
-    const at = []; let plain = ''; for (let i = 0; i < s.length; i++) if (s.startsWith('[[', i) || s.startsWith(']]', i)) i++; else { at.push(i); plain += s[i]; }
-    const a = plain.indexOf(ask.see); if (a < 0) return [s, '', ''];
-    let i = at[a], j = at[a + ask.see.length - 1] + 1; if (s.slice(i - 2, i) === '[[') i -= 2; if (s.slice(j, j + 2) === ']]') j += 2; return [s.slice(0, i), s.slice(i, j), s.slice(j)];
+    const at = []; let plain = '', from = 0; for (let i = 0; i < s.length; i++) if (s.startsWith('[[', i) || s.startsWith(']]', i)) i++; else { at.push(i); plain += s[i]; }
+    const L = []; [].concat(ask.see).map(x => [plain.indexOf(x), x.length]).filter(([a]) => a >= 0).sort((x, y) => x[0] - y[0]).forEach(([a, n]) => {
+      let i = at[a], j = at[a + n - 1] + 1; if (s.slice(i - 2, i) === '[[') i -= 2; if (s.slice(j, j + 2) === ']]') j += 2; L.push([s.slice(from, i), false], [s.slice(i, j), true]); from = j;
+    });
+    return L.concat([[s.slice(from), false]]);
   }
-  const text = t => { const C = t.ask && cur && cur.t === t && cur.bad.length && !cur.done ? cut(t) : [t.text, '', '']; return fmt(C[0]) + (C[1] ? `<mark>${fmt(C[1])}</mark>` : '') + fmt(C[2]); };
+  const mark = s => `<mark>${fmt(s)}</mark>`, text = t => (t.ask && cur && cur.t === t && cur.bad.length && !cur.done ? cut(t) : [[t.text, false]]).map(([s, hit]) => hit ? mark(s) : fmt(s)).join('');
   const reply = s => s.done ? `<p class="ask-r">${lamp(s.t.title)}<b>正解</b>${run > 1 ? `<i class="q-run" style="--c:${window.CHEER.hue(run)}">${run}問連続</i>` : ''}</p>`
-    : s.bad.length ? `<p class="ask-r">おしい。説明に、答えが書いてある。</p><p class="ask-s"><mark>${fmt(cut(s.t)[1])}</mark></p>` : '';
+    : s.bad.length ? `<p class="ask-r">おしい。説明に、答えが書いてある。</p><p class="ask-s">${cut(s.t).filter(x => x[1]).map(x => mark(x[0])).join('<br>')}</p>` : '';
   /* next は、次へ進む行（common.js の tourNext）。解いたあとに出す。前に解いた所なら、はじめから出す */
   function ask(t, next) {
     if (!t.ask) { cur = null; return `<div class="ask">${next()}</div>`; } const s = open(t); s.next = next;
-    return `<div class="ask"><h5>読んだら、1問</h5>${window.SOUND ? window.SOUND.button() : ''}<p class="ask-q">${soft(t.ask.q)}</p>
+    return `<div class="ask"><h5>読んだら、1問</h5>${window.SOUND ? window.SOUND.button() : ''}<p class="ask-q">${soft(t.ask.q)}</p>${t.ask.fig && P.fig ? `<div class="ask-f">${P.fig(t.ask.fig, s.done)}</div>` : ''}
       <div class="ask-o">${s.opts.map((o, i) => `<button type="button" class="ask-b${s.done && o === t.ask.a ? ' good' : s.bad.includes(i) ? ' bad' : ''}" data-reply="${i}"${s.done || s.bad.includes(i) ? ' disabled' : ''}>${soft(o)}</button>`).join('')}</div>
       <div aria-live="polite">${reply(s)}</div>${s.done || has(t.title) ? next() : ''}</div>`;
   }
@@ -93,5 +96,6 @@ window.POINTS = (function () {
     if (b && !b.disabled && cur) answer(b, at);
   });
 
-  return { has, count, know, add, lamp, way, head, refresh, text, ask, cut, showEnd, get points() { return points(); }, get now() { return cur; } };
+  const P = { has, count, know, add, lamp, way, head, refresh, text, ask, cut, showEnd, fig: null, get points() { return points(); }, get now() { return cur; } };
+  return P;
 })();

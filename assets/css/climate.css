@@ -2,6 +2,11 @@
 .lg { min-width: min-content; }      /* せまい画面で、記号が枠からはみ出して「すべて表示」にかくれないように */
 /* 乾燥限界の3つの式（B 乾燥帯の解説） */
 .r-calc { width: 100%; margin: 8px 0 9px; border-collapse: collapse; } .r-calc :is(th, td) { padding: 7px 0; border-top: 1px solid var(--line2); text-align: left; font-weight: 400; } .r-calc tr:last-child > * { border-bottom: 1px solid var(--line2); } .r-calc td { font-size: 16px; white-space: nowrap; }
+/* 重要ポイント「雨温図の読み方」の図（climate.js の readFig）と、1問の雨温図 */
+.rd { padding: 4px 14px 16px; border-radius: var(--r-m); background: #fff; } .rd section { padding-top: 14px; } .rd section + section { margin-top: 14px; border-top: 1px solid var(--line2); }
+.rd h5 { display: flex; gap: 9px; margin: 0 0 9px; font-size: 16px; font-weight: 600; line-height: 1.5; } .rd-g { display: flex; gap: 12px; max-width: 460px; } .rd figure { flex: 1 1 0; min-width: 0; margin: 0; } .rd svg { display: block; width: 100%; height: auto; } .rd svg text { font-size: 11px; }
+.rd figcaption { margin-top: 2px; font-size: 13.5px; line-height: 1.5; } .rd figcaption > b { display: block; font-size: 16px; font-weight: 600; } .rd figcaption > small { font-size: 12px; color: var(--ink2); } .rd section > p { margin: 9px 0 0; font-size: 14px; line-height: 1.7; } .rd .cg-line.dim { opacity: .45; }
+.ask-f { max-width: 460px; margin: 0 0 12px; padding: 10px 8px 6px; border-radius: var(--r-m); background: #fff; color: var(--ink); } .ask-f p { margin: 2px 0 4px; font-size: 14px; font-weight: 600; text-align: center; }
 /* クイズの「理由の図」（climate.js の whyBody） */
 .wy-a { display: block; width: 100%; border-radius: var(--r-m); background: var(--sea); } .wy-a rect { fill: #8a7a62; } .wy-a circle { fill: #fff; } .wy-a text { fill: #fff; font-size: 18px; font-weight: 600; text-anchor: middle; } .wy-a text.k { fill: var(--ink); font-size: 20px; } .wy-a marker path { fill: #fff; } .wy-a .go { fill: none; stroke: #fff; stroke-width: 6; }
 /* 中くらいの幅で、「すべて表示」まで1画面におさめる */

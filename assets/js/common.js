@@ -5,9 +5,9 @@ window.CHIRI = (function () {
   const sum = a => a.reduce((x, y) => x + y, 0), sign = n => String(n).replace('-', '−');
   /* [[語]] を、赤シートで隠せる赤い文字にする */
   const fmt = s => s.replace(/\[\[(.+?)\]\]/g, '<span class="key">$1</span>');
-  /* 題名や選択肢のような短い文を、言葉の途中で折り返さない。折り返してよい所（ひらがなや「、。」のあとの、漢字・カタカナ・数字の前）に <wbr> を入れる。「お茶」「ご飯」の「お」「ご」のあとには入れない。
+  /* 題名や選択肢のような短い文を、言葉の途中で折り返さない。折り返してよい所（ひらがなや「、。」のあとの、漢字・カタカナ・数字の前）に <wbr> を入れる。「お茶」「ご飯」の「お」「ご」のあとと、「読み方」「使い方」の「方」の前には入れない。
    * Chrome は CSS の word-break: auto-phrase が同じことをするので、そのまま。iPhone の Safari は使えないので、keep-all と、この <wbr> で同じ見え方にする */
-  const soft = CSS.supports('word-break', 'auto-phrase') ? s => s : s => String(s).replace(/<[^>]*>|[ぁ-ぉか-こさ-ん、。？！）」』](?=[一-龠々ァ-ヴA-Za-z0-9「『（])/g, m => m[0] === '<' ? m : m + '<wbr>');
+  const soft = CSS.supports('word-break', 'auto-phrase') ? s => s : s => String(s).replace(/<[^>]*>|[ぁ-ぉか-こさ-ん、。？！）」』](?!方(?![向角面言]))(?=[一-龠々ァ-ヴA-Za-z0-9「『（])/g, m => m[0] === '<' ? m : m + '<wbr>');
   /* 塗りの上の文字は、明るさを見て黒か白にする */
   const inkOn = h => {
     const v = [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255).map(x => x <= .04045 ? x / 12.92 : ((x + .055) / 1.055) ** 2.4);
@@ -237,8 +237,8 @@ window.CHIRI = (function () {
       if (r.classList.contains('on')) {
         if (!own && document.documentElement.classList.contains('tour-first')) return seeTour();
         const p = panelBox.getBoundingClientRect(), a = r.getBoundingClientRect(), top = own ? p.top : $('.top').getBoundingClientRect().bottom, end = own ? Math.min(p.bottom, innerHeight) : innerHeight;
-        /* スマホの縦では、開いた重要ポイントの図を先に見せる。図が縦に長く、説明が画面のずっと下になるときは動かさない（「上の図を見る」で行ける） */
-        const fig = upright.matches && $$('.stage').find(x => x.offsetParent), far = fig ? r.getBoundingClientRect().top - (fig.closest('.mapbox') || fig).getBoundingClientRect().top + $('.top').offsetHeight : 1e4;
+        /* スマホの縦では、開いた重要ポイントの図を先に見せる。図が縦に長く、説明が画面のずっと下になるときと、説明の中の図（.rd。気候区分の「雨温図の読み方」）が主役のときは動かさない（「上の図を見る」で行ける） */
+        const fig = upright.matches && !$('.rd', r) && $$('.stage').find(x => x.offsetParent), far = fig ? r.getBoundingClientRect().top - (fig.closest('.mapbox') || fig).getBoundingClientRect().top + $('.top').offsetHeight : 1e4;
         if (far < innerHeight + 130) { showFig(fig); return; }
         by(Math.max(Math.min(a.bottom + 12 - end, a.top - top), Math.min(0, a.top - top)), calmly());
       }
