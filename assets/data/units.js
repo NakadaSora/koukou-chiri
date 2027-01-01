@@ -9,6 +9,6 @@ window.UNITS = [
   { title: '貿易と交通', short: '貿易', sub: '国の相手と品目を、太さでわかる流れの図で。海峡や航路、通信と観光、商業も', href: 'trade.html' },
   { title: '人口と都市', short: '人口', sub: '人口ピラミッド、都市と村落のつくり、大都市を、動かせる図と光る地図で', href: 'population.html' },
   { title: '民族・宗教・国家', short: '民族', sub: '宗教と言葉の分布、国境、国家群、領土と海を、光る地図と系統図・断面図で', href: 'culture.html' },
-  { title: '地図と時差', short: '地図', sub: '図法と、経度と時差、日付変更線を、形の変わる地図と、昼と夜が動く地図で', href: 'maps.html' },
+  { title: '地図と時差', short: '地図', sub: '図法、経度と時差、日付変更線、統計地図、GISを、形の変わる地図と、昼と夜が動く地図で', href: 'maps.html' },
   { title: '地誌', sub: '州ごとに、自然と産業を重ねて見る' }
 ];

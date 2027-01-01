@@ -1,8 +1,8 @@
-/* 地図と時差のページ。「地図」のタブ（#proj。図法の地図）と、「時差」のタブ（#map）の2つの図。「地図」が先で、ページを開いたときもこちらを出す（2027-01-01、本人の希望）。番地は、前に配ったリンクが切れないように、名前を入れかえても変えていない。文は maps-content.js、昼と夜の地図は daymap.js、図法の地図は projection.js */
+/* 地図と時差のページ。「地図」（#proj。図法の地図）、「時差」（#map）、「統計地図」（#stat）、「GIS」（#gis）の4つの図。「地図」が先で、ページを開いたときもこちらを出す（2027-01-01、本人の希望）。番地は、前に配ったリンクが切れないように、名前を入れかえても変えていない。文は maps-content.js、昼と夜の地図は daymap.js、図法の地図は projection.js、日本の統計地図は statmap.js、重ねて見る町は gistown.js */
 (function () {
   'use strict';
   const { $, $$, fmt, inkOn, latlon, shuffle, dressKeys, tourPath, tourList, panelTop, showFig, startSheet, litUp, groupBtn, groupUp, goRow, pickRow, PICK_NOTE } = window.CHIRI;
-  const M = window.MAPS, C = M.cities, TZ = window.TIME_ZONES, NAMES = window.COUNTRIES.names, G = M.groups, P = M.projs, PJ = Object.keys(P).filter(k => k !== 'globe');
+  const M = window.MAPS, SM = M.stat, K = SM.kinds, GM = M.gis, V = GM.views, C = M.cities, TZ = window.TIME_ZONES, NAMES = window.COUNTRIES.names, G = M.groups, P = M.projs, PJ = Object.keys(P).filter(k => k !== 'globe');
   const zs = h => `--z:${h};--zi:${inkOn(h)}`, mod = (v, n) => ((v % n) + n) % n, city = id => C.find(c => c.id === id), groupOf = p => G.find(g => g.id === P[p].g), zoneOf = p => groupOf(p).color;
   const JP_C = '#ffd76a', TO_C = '#8fd8ff', phone = () => innerWidth < 760;
 
@@ -61,18 +61,18 @@
   const stamp = (d, now, off) => { d.map.markers.forEach(m => { const c = city(m.id), L = local(off(c), now), s = m.el.firstElementChild; s.textContent = `${c.n} ${d.map.w < 560 ? '' : dayTag(L.day)}${digi(L.m)}`; m.w = s.offsetWidth; }); d.map._place(); };
 
   /* 見どころの道すじ。タブの順に、見どころのある画面をならべる。「次の見どころ」は、この順に進む（common.js の tourPath） */
-  tourPath([['#proj', '地図', M.ptours], ['#map', '時差', M.tours]]);
+  tourPath([['#proj', '地図', M.ptours], ['#map', '時差', M.tours], ['#stat', '統計地図', SM.tours], ['#gis', 'GIS', GM.tours]]);
 
-  /* ==== まずこの6つ ==== */
+  /* ==== まずこの8つ ==== */
   let goTour = null, fresh = false;
   function renderStart() {
-    const F = M.first, names = [['globe', '地球儀'], ['merc', 'メルカトル'], ['moll', 'モルワイデ'], ['azim', '正距方位']];
-    const row = ([k, name, text, href]) => k ? ({ href, name, text, cls: 'st-c', mark: G.some(g => g.id === k) ? `<i style="--z:${G.find(g => g.id === k).color}"></i>` : `<b class="st-num">${k}</b>` }) : { href, name, text, cls: 'st-only', mark: '' };
+    const F = M.first, GG = G.concat(SM.groups, GM.groups), names = [['globe', '地球儀'], ['merc', 'メルカトル'], ['moll', 'モルワイデ'], ['azim', '正距方位']];
+    const row = ([k, name, text, href]) => k ? ({ href, name, text, cls: 'st-c', mark: GG.some(g => g.id === k) ? `<i style="--z:${GG.find(g => g.id === k).color}"></i>` : `<b class="st-num">${k}</b>` }) : { href, name, text, cls: 'st-only', mark: '' };
     startSheet($('#start'), {
-      lead: '図法は「何が正しいか」だけ、時差は15でわるだけ。名前や計算を覚える前に、6つだけ見ておく。',
+      lead: '図法は「何が正しいか」だけ、時差は15でわるだけ、統計地図は「わった数か、合計か」だけ。名前や計算を覚える前に、8つだけ見ておく。',
       items: F.map(t => ({ title: t.title, text: t.text, world: ['day', 'date'].includes(t.map), rows: t.rows.map(row), go: { href: t.go[0], text: t.go[1], attr: t.go[2] == null ? '' : ` data-go="${t.go[2]}"` },
-        lit: t.map === 'circles' ? names.map(([id, name]) => ({ id, name, color: zoneOf(id) })) : t.map === 'pair' ? names.slice(1, 3).map(([id, name]) => ({ id, name, color: zoneOf(id) })) : null })),
-      end: '図法ごとの正しいものとくずれるものは「地図」に、時刻を動かして都市ごとの時差を見るのは「時差」にある。', next: ['地図', '動いて']
+        lit: t.map === 'circles' ? names.map(([id, name]) => ({ id, name, color: zoneOf(id) })) : t.map === 'pair' ? names.slice(1, 3).map(([id, name]) => ({ id, name, color: zoneOf(id) })) : t.map === 'stat' ? [['pop', '人口の合計を塗る', '#c3ced3'], ['dens', '人口密度を塗る', SM.groups[0].color], ['circle', '人口の合計を円で', SM.groups[1].color]].map(([id, name, color]) => ({ id, name, color })) : null })),
+      end: '図法ごとの正しいものとくずれるものは「地図」に、時刻を動かして都市ごとの時差を見るのは「時差」にある。7つの描き方は「統計地図」に、町の地図を重ねて調べるのは「GIS」にある。', next: ['地図', '動いて']
     });
     $('#start').addEventListener('click', e => { const a = e.target.closest('[data-go]'); if (a) goTour = +a.dataset.go; const l = e.target.closest('a'); fresh = !!l && !l.hash.includes('/'); });
     $$('.st-map').forEach((el, i) => {
@@ -82,13 +82,16 @@
       if (k === 'date') { const d = new DayMap(el, { t: 1080, hours: false, sun: false, geo: { interactive: false, center: [182, 8], zoom: 1.5 } }); d.map.setMarkers(['tokyo', 'honolulu', 'auckland', 'losangeles'].map(id => { const c = city(id); return { id, lon: c.lon, lat: c.lat, label: c.n, color: '#ffffff' }; })); }
       if (k === 'line') { el.classList.add('st-axis'); const draw = () => { el.innerHTML = axis(place('newyork'), el.clientWidth < 560 ? 420 : 700, { dark: true, t: 1260 }) + axis(place('delhi'), el.clientWidth < 560 ? 420 : 700, { dark: true, t: 1260 }); }; draw(); new ResizeObserver(() => { if (el.clientWidth) draw(); }).observe(el); }
       if (k === 'circles' || k === 'pair') { const m = new ProjMap(el, { proj: k === 'pair' ? 'merc' : 'globe', layers: [k], names: true, center: [120, 25], lon0: k === 'pair' ? 45 : 150 }), base = k === 'pair' ? 'merc' : 'globe'; litUp(el, { play: k === 'circles' ? ['merc', 'moll', 'azim'] : ['moll', 'merc'], light: id => { m.set(id || base); }, hit: () => null }); }
+      if (k === 'stat') { el.classList.add('st-jp'); const m = new StatMap(el, { kind: 'choro', sub: 'pop' }), key = el.appendChild(document.createElement('div')), say = id => { const q = StatMap.key('choro', id === 'dens' ? 'dens' : 'pop'); key.innerHTML = id === 'circle' ? '<span><i class="sq rd" style="--z:#f5b94a"></i>円の面積が、人口の合計</span>' : `<span class="cap">${id === 'dens' ? '人口密度' : '人口の合計'}</span><span class="st-bar">${id === 'dens' ? '低い' : '少ない'}<i>${q.L.map(x => `<b style="background:${x[0]}"></b>`).join('')}</i>${id === 'dens' ? '高い' : '多い'}</span>`; };
+        key.className = 'map-key'; say(); litUp(el, { play: ['dens', 'circle'], light: id => { if (id === 'circle') m.set('circle'); else m.set('choro', id || 'pop'); say(id); }, hit: () => null }); }
+      if (k === 'gis') { el.classList.add('st-town'); new GisTown(el, { view: 'flood', t: matchMedia('(prefers-reduced-motion: reduce)').matches ? 1 : 0, loop: true }); }
       if (k === 'east') new ProjMap(el, { proj: 'azim', layers: ['rings', 'east'], names: true, small: false, points: [{ n: 'ニューヨーク', lon: -74, lat: 40.7 }, { n: 'サンティアゴ', lon: -70.7, lat: -33.4, under: true }] });
     });
   }
 
   /* ==== 図 ==== */
-  let mode = 'proj', to = null, tour = null, day = null, t = 1260, season = 3, summer = false, raf = 0, pm = null, proj = null, group = null, ptour = null, listed = false, started = false;
-  const legend = $('#legend'), panel = $('#panel'), strip = $('#strip'), slider = $('#tm-in'), pst = $('#pstage'), T = () => Math.round(t / 30) * 30;
+  let mode = 'proj', sm = null, kind = null, drawnKind = 'choro', drawnView = 'flood', sub = '', sgroup = null, stour = null, gm = null, gview = null, ggroup = null, gtour = null, to = null, tour = null, day = null, t = 1260, season = 3, summer = false, raf = 0, pm = null, proj = null, group = null, ptour = null, listed = false, started = false;
+  const legend = $('#legend'), panel = $('#panel'), strip = $('#strip'), slider = $('#tm-in'), pst = $('#pstage'), sst = $('#sstage'), gst = $('#gstage'), T = () => Math.round(t / 30) * 30;
   const mark = h => { if (location.hash !== h) history.replaceState(null, '', h); };
   const offOf = c => c.off + (summer && c.dst && c.lat > 0 ? 1 : 0);
 
@@ -96,7 +99,10 @@
   const ORDER = C.slice().sort((a, b) => a.off - b.off);
   const mixc = (a, b, k) => '#' + [1, 3, 5].map(i => Math.round(parseInt(a.slice(i, i + 2), 16) * (1 - k) + parseInt(b.slice(i, i + 2), 16) * k).toString(16).padStart(2, '0')).join('');
   const sky = c => { const h = DayMap.height([c.lon, c.lat], t, season); return h > .12 ? '#ffe08a' : h > 0 ? mixc('#f0a35e', '#ffe08a', h / .12) : h > -.18 ? mixc('#1c3a50', '#f0a35e', (h + .18) / .18) : '#1c3a50'; };
+  const groupOn = (L, attr, name) => L.map(g => `<div class="lg" style="--s:${g.codes.length}">${groupBtn(g, g.color, name(g))}<div class="lg-cells">${g.codes.map(c => `<button type="button" class="lc" data-${attr}="${c}" title="${(attr === 'kind' ? K : V)[c].n}" style="--s:1;${zs(g.color)}">${(attr === 'kind' ? K : V)[c].s}</button>`).join('')}</div></div>`).join('');
   function drawLegend() {
+    if (mode === 'stat') { legend.className = 'legend lf pj sg'; legend.innerHTML = groupOn(SM.groups, 'kind', g => `${g.name}（${g.term}）`); return; }
+    if (mode === 'gis') { legend.className = 'legend lf pj gg'; legend.innerHTML = groupOn(GM.groups, 'view', g => g.id === 'over' ? `${g.name}（${g.term}）` : g.name); return; }
     if (mode === 'map') { legend.className = 'legend lf tz'; legend.innerHTML = `<div class="lg-cells">${ORDER.map(c => `<button type="button" class="lc" data-city="${c.id}" title="${c.n}"><span>${c.br}</span><b class="code"></b></button>`).join('')}</div><div class="lg-tools"><button type="button" id="clear">すべて<wbr>表示</button></div>`; return; }
     legend.className = 'legend lf pj';
     legend.innerHTML = G.map(g => `<div class="lg" style="--s:${g.codes.length}">${groupBtn(g, g.color, g.id === 'dist' ? '中心からの距離と方位' : g.name)}<div class="lg-cells">${g.codes.map(p => `<button type="button" class="lc" data-proj="${p}" title="${P[p].n}" style="--s:1;${zs(g.color)}">${P[p].s}</button>`).join('')}</div></div>`).join('');
@@ -118,7 +124,10 @@
   new MutationObserver(() => { if (hid === sheet()) return; hid = sheet(); shown = ''; if (day && mode === 'map') tick(); }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
   function drawStrip(p) {
     if (mode === 'map') { const small = phone(); strip.innerHTML = `<h2>${p ? `日本と${p.n}` : '経度で見る時差'}<small>色は、午前6時から午後6時までの明るい時間</small></h2><div class="nl-box">${axis(p || null, small ? 420 : Math.max(560, Math.min(900, strip.clientWidth - 60)), { t: T() % 1440, ask: sheet() })}</div>`; return; }
-    if (strip.dataset.pj) return; strip.dataset.pj = 1; strip.innerHTML = `<h2>同じ円が、どう変わるか<small>押すと、上の図が変わる</small></h2><div class="cards figs-row">${['globe'].concat(PJ).map(p => `<button type="button" class="fig pm" data-proj="${p}"><h3><i class="box-k" style="${zs(zoneOf(p))}"></i>${P[p].s}</h3><div class="pm-m"></div><p>${p === 'globe' ? '全部が正しい' : `正しいのは、${{ merc: '角度', azim: '中心からの距離と方位' }[p] || '面積'}`}</p></button>`).join('')}</div>`;
+    if (strip.dataset.pj) return; strip.dataset.pj = 1;
+    if (mode === 'stat') { strip.innerHTML = `<h2>同じ日本を、7つの描き方で<small>押すと、上の図が変わる</small></h2><div class="cards figs-row">${Object.keys(K).map(k => `<button type="button" class="fig pm sm" data-kind="${k}"><h3><i class="box-k" style="${zs(sgOf(k).color)}"></i>${K[k].s}</h3><div class="pm-m"></div><p>${FOR[k]}</p></button>`).join('')}</div>`; $$('.sm', strip).forEach(b => new StatMap($('.pm-m', b), { kind: b.dataset.kind, small: true })); return; }
+    if (mode === 'gis') { strip.innerHTML = `<h2>ここで見られるもの<small>押すと、上の図が変わる</small></h2><div class="cards figs-row">${Object.keys(V).map(k => `<button type="button" class="fig pm gs" data-view="${k}"><h3><i class="box-k" style="${zs(ggOf(k).color)}"></i>${V[k].s}</h3><div class="pm-m"></div></button>`).join('')}</div>`; $$('.gs', strip).forEach(b => new GisTown($('.pm-m', b), { view: b.dataset.view, band: 'nir', small: true })); return; }
+    strip.innerHTML = `<h2>同じ円が、どう変わるか<small>押すと、上の図が変わる</small></h2><div class="cards figs-row">${['globe'].concat(PJ).map(p => `<button type="button" class="fig pm" data-proj="${p}"><h3><i class="box-k" style="${zs(zoneOf(p))}"></i>${P[p].s}</h3><div class="pm-m"></div><p>${p === 'globe' ? '全部が正しい' : `正しいのは、${{ merc: '角度', azim: '中心からの距離と方位' }[p] || '面積'}`}</p></button>`).join('')}</div>`;
     $$('.pm', strip).forEach(b => new ProjMap($('.pm-m', b), { proj: b.dataset.proj, layers: ['circles'], small: true }));
   }
 
@@ -168,19 +177,64 @@
   $('#players').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const n = b.dataset.pl, on = !lay.includes(n); setLay(on ? lay.filter(x => !(n === 'circles' || n === 'pair' || n === 'route') || x === 'rings').concat(n) : lay.filter(x => x !== n && !(n === 'rings' && x === 'east'))); });
   $('#center').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { setMid(b.dataset.mid); render(); } });
 
+  /* ---- 統計地図。kind は描き方、sub は見せ方（人口密度・人口の合計など） ---- */
+  const sgOf = k => SM.groups.find(g => g.id === K[k].g), ggOf = k => GM.groups.find(g => g.id === V[k].g), man = v => (v / 1e4 >= 100 ? Math.round(v / 1e4) : (v / 1e4).toFixed(1)).toLocaleString();
+  const SUBS = { choro: [['dens', '人口密度'], ['pop', '人口の合計'], ['wide', '区切りを変える']], carto: [['carto', '人口に合わせた形'], ['real', 'もとの形']] }, FOR = { choro: '割合や密度をくらべる', mesh: '県の境と関係なく、細かく見る', circle: '合計の量をくらべる', dot: '散らばり方を見る', iso: '少しずつ変わるものを見る', flow: '動きと、その量を見る', carto: '多い少ないを、広さで見る' };
+  const tipOf = k => { const p = StatMap.P[k], s = drawnKind; return s === 'iso' || s === 'dot' || s === 'mesh' ? `<b>${p.n}</b>` : s === 'flow' ? (p.m ? `<b>${p.n}</b><small>東京圏へ出た人のほうが、${p.m.toLocaleString()}人多い</small>` : `<b>${p.n}</b><small>東京圏</small>`) : `<b>${p.n}</b><small>人口 約${man(p.p)}万人<br>1km²あたり 約${Math.round(p.d).toLocaleString()}人</small>`; };
+  const swatch = L => L.filter(x => x[1]).map(([z, t]) => `<span><i class="sq" style="--z:${z}"></i>${t}</span>`).join('');
+  const statKey = (k, s) => { const q = StatMap.key(k, s), dot = (z, d) => `<i class="sq ${d || 'rd'}" style="--z:${z}"></i>`; return k === 'circle' ? `<span>${dot('#f0b24e')}円の面積が、人口の合計</span>` : k === 'dot' ? `<span>${dot('#ffe08a', 'rd s')}1点が、人口10万人</span>` : k === 'iso' ? `<span class="cap">桜の咲く日（30年間の平均）</span><span>${dot('#ffffff', 'rd s')}調べた所</span>` : k === 'flow' ? '<span class="cap">東京圏へ移った人の数（出た人を引いた数、2025年）</span>' : k === 'carto' ? swatch(q.L) : `<span class="cap">${q.cap}</span>${swatch(q.L)}`; };
+  function initStat() { sm = new StatMap(sst, { kind: 'choro', tooltip: tipOf }); }
+  function setKind(k, s) { kind = k; drawnKind = k || 'choro'; sub = s || (SUBS[k] ? SUBS[k][0][0] : ''); sm.set(k || 'choro', sub || 'dens'); statUi(); }
+  function statUi() { const k = drawnKind, L = SUBS[k]; $('#ssub').hidden = !L; $('#ssub').innerHTML = L ? L.map(([s, n]) => `<button type="button" data-sub="${s}" aria-pressed="${s === (sub || L[0][0])}">${n}</button>`).join('') : ''; const h = statKey(k, sub || (L ? L[0][0] : '')); $('#skey').innerHTML = h; $('#skey').hidden = !h; }
+  function pickKind(k) { stour = null; sgroup = null; setKind(k); mark('#stat' + (k ? '/' + k : '')); render(); }
+  function pickSgroup(id) { const off = sgroup === id; stour = null; kind = null; sgroup = off ? null : id; setKind(sgroup ? SM.groups.find(g => g.id === id).codes[0] : null); kind = null; mark('#stat'); render(); }
+  function openStour(i) { stour = SM.tours[i]; sgroup = null; setKind(stour.kind, stour.sub); mark('#stat'); render(); }
+  $('#ssub').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; sub = b.dataset.sub; sm.set(drawnKind, sub); statUi(); if (stour) render(); });
+
+  /* ---- GIS。町の地図。数えた家の数を、解説の〈 〉に入れる ---- */
+  const count = s => s.replace(/〈(\w+)〉/g, (m, k) => GisTown.info[k]), BANDS = [['rgb', '目で見える光'], ['nir', '近赤外線'], ['tir', '熱'] ], RED = '#ff6b57';
+  const GKEY = { flood: [['#56a6f0', '大雨で川があふれたとき、水につかる範囲'], [RED, '水につかる避難所']], far: [['#9be8b9', '避難所から500mの円'], [RED, '500mより遠い家']], old: [['#f0a868', '昔の川の跡'], [RED, 'その上に建っている家']], add: [['#56a6f0', '水につかる範囲'], [RED, '500mより遠い家：']], rgb: [['#26463a', '森'], ['#a8a096', '町'], ['#264e68', '川']], nir: [['#eb343e', '植物（強くはね返す）'], ['#5c545c', '町'], ['#080c14', '水（ほとんどはね返さない）']], tir: [['#fa7830', '温度が高い'], ['#d6be60', ''], ['#407ab2', ''], ['#2c3ea8', '温度が低い']] };
+  let gt = 0, gstep = 4, gband = 'rgb';
+  function initGis() {
+    gm = new GisTown(gst, { view: 'flood', t: 0, foot: () => { const L = $('#glayers'); return !L.hidden && getComputedStyle(L).position === 'absolute' ? 50 : 0; }, onTime: v => { gt = v; $('#g-in').value = Math.round(v * 100); }, onAdd: addSay });
+    $('#glayers').innerHTML = Object.entries(GisTown.LAYERS).map(([id, [n]]) => `<button type="button" data-glayer="${id}" aria-pressed="false">${n.replace(/（.*/, '')}</button>`).join('');
+  }
+  /* 避難所を置いた結果 */
+  let left = '';
+  function addSay(r) { const n = GisTown.info, was = left; left = !r || !r.on || r.wet ? `${n.rest}戸` : `${r.before}戸から${r.after}戸にへった`; if (was !== left && drawnView === 'add') gisUi(); const el = $('#gis-say'); if (!el) return; el.innerHTML = !r || !r.on ? `<p>水につかる${n.flooded}つの避難所をのぞくと、500mより遠い家は<b>${n.rest}戸</b>。上の地図を押して、避難所を1つ置いてみる。</p>` : r.wet ? '<p><b>ここも、水につかる所。</b>ほかの所を選ぶ。</p>' : `<p>遠い家が、${r.before}戸から<b>${r.after}戸</b>にへった。${r.hill ? 'ただし、ここは坂の上。お年寄りには、のぼるのが大変かもしれない。' : r.before - r.after >= 18 ? '遠い家が多い所に置けている。' : 'もっとへらせる所もある。'}</p><div class="p-btns"><button type="button" class="btn" data-again>置きなおす</button></div>`; }
+  function gisUi() {
+    const k = drawnView, flat = k === 'gnss' || k === 'remote', L = k === 'gnss' ? [1, 2, 3, 4].map(n => [n, `衛星${n}機`, n === gstep]) : k === 'remote' ? BANDS.map(([b, n]) => [b, n, b === gband]) : null;
+    $('#gsub').hidden = !L; $('#gsub').innerHTML = L ? L.map(([v, n, on]) => `<button type="button" data-gsub="${v}" aria-pressed="${on}">${n}</button>`).join('') : ''; $('#gtime').hidden = flat; if ($('#glayers').hidden !== flat) { $('#glayers').hidden = flat; gm.draw(); } $$('#glayers button').forEach(b => b.setAttribute('aria-pressed', gm.on.has(b.dataset.glayer)));
+    const key = GKEY[k === 'remote' ? gband : k], show = key && (flat || gt > .98); $('#gkey').hidden = !show; $('#gkey').innerHTML = show ? swatch(key).replace('遠い家：', '$&' + left) : ''; $('#g-play').setAttribute('aria-label', gt > .5 ? 'ばらばらにもどす' : '重ねる'); gst.classList.toggle('pick', k === 'add' && gt > .98);
+  }
+  /* 見るものを変える。重ねる図は、ばらばらの形から始めて、自分で重なる */
+  let gwait = 0;
+  function setView(k, o = {}) { gview = k; drawnView = k || 'flood'; clearTimeout(gwait); gm.view(k || 'flood'); if (k === 'gnss') gm.step(gstep = o.step || 4); else if (k === 'remote') gm.band(gband = o.band || 'rgb'); else { gt = 0; gm.set(0); $('#g-in').value = 0; if (k) gwait = setTimeout(() => { if (mode === 'gis') gm.play(1, gisUi); }, calm.matches ? 0 : 900); } gisUi(); }
+  function pickView(k) { gtour = null; ggroup = null; setView(k); mark('#gis' + (k ? '/' + k : '')); render(); }
+  function pickGgroup(id) { const off = ggroup === id; gtour = null; ggroup = off ? null : id; setView(ggroup ? GM.groups.find(g => g.id === id).codes[0] : null); gview = null; mark('#gis'); render(); }
+  function openGtour(i) { gtour = GM.tours[i]; ggroup = null; setView(gtour.view, gtour); mark('#gis'); render(); }
+  const OPEN = { proj: i => openPtour(i), map: i => openTour(i), stat: openStour, gis: openGtour };
+  $('#g-play').onclick = () => { clearTimeout(gwait); gm.play(gt > .5 ? 0 : 1, gisUi); $('#gkey').hidden = true; };
+  $('#g-in').oninput = e => { clearTimeout(gwait); gt = e.target.value / 100; gm.set(gt); gisUi(); };
+  $('#gsub').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (drawnView === 'gnss') gm.step(gstep = +b.dataset.gsub); else gm.band(gband = b.dataset.gsub); gisUi(); });
+  $('#glayers').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; gm.toggle(b.dataset.glayer, b.getAttribute('aria-pressed') !== 'true'); gisUi(); });
+
   /* ---- 押したとき ---- */
   legend.addEventListener('click', e => {
-    const c = e.target.closest('[data-city]'), p = e.target.closest('[data-proj]'), g = e.target.closest('[data-group]');
+    const c = e.target.closest('[data-city]'), p = e.target.closest('[data-proj]'), g = e.target.closest('[data-group]'), s = e.target.closest('[data-kind]'), v = e.target.closest('[data-view]');
+    if (s) pickKind(kind === s.dataset.kind && !stour ? null : s.dataset.kind); if (v) pickView(gview === v.dataset.view && !gtour ? null : v.dataset.view); if (g && mode === 'stat') return pickSgroup(g.dataset.group); if (g && mode === 'gis') return pickGgroup(g.dataset.group);
     if (c) choose(to === c.dataset.city ? null : c.dataset.city); if (e.target.closest('#clear')) { choose(null); day.map.view(null); }
     if (p) pickProj(proj === p.dataset.proj && !ptour ? null : p.dataset.proj); if (g) pickGroup(g.dataset.group);
   });
   function pickGroup(id) { const g = G.find(x => x.id === id); if (g.codes.length === 1) return pickProj(proj === g.codes[0] && !ptour ? null : g.codes[0]); const off = group === id; pickProj(null); group = off ? null : id; if (group) pm.set(g.codes[1] || g.codes[0]); render(); }
-  strip.addEventListener('click', e => { const p = e.target.closest('[data-proj]'); if (p) { pickProj(p.dataset.proj); if (innerWidth <= 1080) showFig(pst); } });
+  strip.addEventListener('click', e => { const p = e.target.closest('[data-proj]'), s = e.target.closest('[data-kind]'), v = e.target.closest('[data-view]'); if (p) pickProj(p.dataset.proj); if (s) pickKind(s.dataset.kind); if (v) pickView(v.dataset.view); if ((p || s || v) && innerWidth <= 1080) showFig(p ? pst : s ? sst : gst); });
   panel.addEventListener('click', e => {
     const at = k => { const x = e.target.closest(`[data-${k}]`); return x ? x.dataset[k] : null; }; let v;
     const see = f => { if (innerWidth <= 1080) showFig(f); };
-    if ((v = at('tour')) != null) { if (mode === 'map') openTour(+v); else openPtour(+v); }
-    if (at('home') != null) { if (mode === 'map') { choose(null); day.map.view(null); } else { setLay(['circles']); pickProj(null); } }
+    if ((v = at('tour')) != null) OPEN[mode](+v);
+    if (at('home') != null) { if (mode === 'map') { choose(null); day.map.view(null); } else if (mode === 'stat') pickKind(null); else if (mode === 'gis') pickView(null); else { setLay(['circles']); pickProj(null); } }
+    if ((v = at('kind')) != null) pickKind(v); if ((v = at('view')) != null) pickView(v); if ((v = at('to')) != null) { const [k, s] = v.split(':'); setKind(k, s); render(); see(sst); } if (at('again') != null) { gm.add(null); addSay(null); }
+    if (mode === 'stat' && (v = at('pick')) != null) return pickKind(v); if (mode === 'gis' && (v = at('pick')) != null) return pickView(v); if (mode === 'stat' && (v = at('grp')) != null) return pickSgroup(v); if (mode === 'gis' && (v = at('grp')) != null) return pickGgroup(v);
     if ((v = at('go')) != null) { choose(v); see($('#stage')); }
     if ((v = at('pick')) != null) pickProj(v); if ((v = at('grp')) != null) pickGroup(v);
     if ((v = at('swap')) != null) { pickProj(v, true); mark('#proj'); if (v === 'azim') setMid('tokyo'); setLay(ptour ? ptour.layers.concat(v === 'azim' ? 'rings' : []) : lay); render(); see(pst); }
@@ -218,9 +272,32 @@
   const projPanel = p => { const x = P[p], g = groupOf(p); return `${groupUp(g, g.color)}<div class="lf-head" style="${zs(g.color)}"><h2>${x.n}</h2><p>${p === 'globe' ? '平らにする前の、本当の形' : g.name}</p></div><div class="p-body"><p class="p-catch">${x.catch}</p><p class="p-rule">${fmt('正しいもの：' + x.right)}</p><dl>${ROWS.slice(1).filter(r => x[r[0]]).map(([k, n]) => `<dt>${n}</dt><dd>${fmt(x[k])}</dd>`).join('')}<dt>なぜこうなるか</dt><dd>${fmt(x.why)}</dd>${x.points ? `<dt>かけない所</dt><dd>${fmt(x.points)}</dd>` : ''}${p === 'azim' ? `<dt>いまの中心</dt><dd id="c-at">${mid ? M.centers.find(c => c[0] === mid)[1] : latlon(pm.center)}</dd>` : ''}</dl><p class="p-trap"><b>間違えやすい点</b>${fmt(x.trap)}</p></div>`; };
   const groupPanel = g => `<div class="lf-head" style="${zs(g.color)}"><h2>${g.name}</h2><p>正積図法</p></div><div class="p-body" style="padding-bottom:4px"><p class="p-rule">${fmt(g.rule)}</p></div><div class="cmp wd" style="padding-top:0">${ROWS.map(([k, n], i) => `<h3>${n}${i ? '' : PICK_NOTE}</h3><ul>${g.codes.map(p => pickRow(p, chip(p), fmt(P[p][k]), !i)).join('')}</ul>`).join('')}</div>`;
 
+  /* ---- 統計地図と GIS の解説 ---- */
+  const dls = L => `<dl>${L.filter(x => x[1]).map(([t, s]) => `<dt>${t}</dt><dd>${fmt(count(s))}</dd>`).join('')}</dl>`, tagOf = (g, s, n) => `<span class="tag" style="${zs(g.color)}">${n}</span>`;
+  const statIntro = () => `<div class="p-intro"><h2>描き方を選ぶ</h2><p>統計の数字を地図に表したものを、統計地図という。まず、表したい数が「わった数」か「もとの数」かを見る。</p></div>
+    ${tourList(SM.tours, stour, x => x.next ? (() => { const back = kind === x.next[0] && (sub || '') === (x.next[1] || (SUBS[x.next[0]] || [['']])[0][0]), [k, s] = back ? [x.kind, x.sub || ''] : x.next; return `<div class="p-btns"><button type="button" class="btn" data-to="${k}:${s}">${back ? 'もとの図にもどす' : x.next[2]}</button></div>`; })() : '')}
+    <h3 class="p-sec">何を表したいかで選ぶ</h3><ul class="split wide-k">${SM.pick.map(([k, n, s]) => goRow(`data-kind="${k}"`, `<i class="box-k" style="${zs(sgOf(k).color)}"></i>`, `<b>${n}</b><br>${s}`)).join('')}</ul>`;
+  const SROWS = [['how', '表し方'], ['use', '向いているもの'], ['bad', '向かないもの'], ['why', '理由']], GROWS = [['catch', 'わかること'], ['use', '使われ方'], ['trap', '注意']];
+  const headOf = (g, x, up) => `${groupUp(g, g.color, g.up)}<div class="lf-head" style="${zs(g.color)}"><h2>${x.n}</h2><p>${x.also ? x.also + '。' : ''}${up}</p></div>`;
+  const statPanel = k => { const x = K[k], g = sgOf(k); return `${headOf(g, x, `${g.term}。${g.name}`)}<div class="p-body"><p class="p-catch">${x.catch}</p><p class="p-rule">${fmt('表し方：' + x.how)}</p>${dls([['向いているもの', x.use], ['向かないもの', x.bad], ['なぜこの描き方か', x.why], ['この地図の数', x.data]])}<p class="p-trap"><b>間違えやすい点</b>${fmt(x.trap)}</p></div>`; };
+  const gisIntro = () => `<div class="p-intro"><h2>見るものを選ぶ</h2><p>GIS（地理情報システム）は、位置の情報を持つデータを、コンピューターの地図に重ねて、見たり調べたりするしくみ。ここでは、架空の町で試せる。</p></div>
+    ${tourList(GM.tours.map(t => Object.assign(t, { text: count(t.text) })), gtour, x => x.view === 'add' ? '<div class="gis-say" id="gis-say"></div>' : '')}
+    <h3 class="p-sec">3つのちがい</h3><ul class="split wide-k">${[['gnss', 'GNSS', 'いまいる場所を知る'], ['remote', 'リモートセンシング', 'はなれた所から、地表のようすを調べる'], ['flood', 'GIS', '集めたデータを重ねて、考える']].map(([k, n, s]) => goRow(`data-view="${k}"`, `<i class="box-k" style="${zs(ggOf(k).color)}"></i>`, `<b>${n}</b><br>${s}`)).join('')}</ul>
+    <h3 class="p-sec">自分で使える地図</h3><ul class="g-tools">${GM.tools.map(([n, href, by, s]) => `<li><a href="${href}" target="_blank" rel="noopener"><b>${n}</b><small>${by}</small><span>${s}</span></a></li>`).join('')}</ul>`;
+  const gisPanel = k => { const x = V[k], g = ggOf(k); return `${headOf(g, x, g.id === 'over' ? 'GIS（地理情報システム）でできること' : '衛星を使って調べる')}<div class="p-body"><p class="p-catch">${x.catch}</p><p class="p-rule">${fmt(`${x.how[0]}：${x.how[1]}`)}</p>${k === 'add' ? '<div class="gis-say" id="gis-say"></div>' : ''}${dls([['わかること', x.find], ['なぜできるか', x.why], ['仲間', x.names], ['使われ方', x.use]])}<p class="p-trap"><b>注意</b>${fmt(x.trap)}</p></div>`; };
+  const cmpPanel = (g, X, rows, attr) => `<div class="lf-head" style="${zs(g.color)}"><h2>${g.term}</h2><p>${g.name}</p></div><div class="p-body" style="padding-bottom:4px"><p class="p-rule">${fmt(g.rule)}</p></div><div class="cmp wd" style="padding-top:0">${rows.map(([k, n], i) => `<h3>${n}${i ? '' : PICK_NOTE}</h3><ul>${g.codes.map(c => pickRow(c, tagOf(g, c, X[c].s), fmt(X[c][k]), !i)).join('')}</ul>`).join('')}</div>`;
+
+  /* 上の帯で、いま選んでいるものを黒い線で囲む */
+  const press = (attr, cur, g, group) => { legend.classList.toggle('has', !!(cur || g)); $$(`[data-${attr}]`, legend).forEach(b => b.setAttribute('aria-pressed', g ? g.codes.includes(b.dataset[attr]) : cur === b.dataset[attr])); $$('[data-group]', legend).forEach(b => b.setAttribute('aria-pressed', group === b.dataset.group)); };
+  /* どの図を出すか */
+  const stages = () => { $('#stage').hidden = $('#time').hidden = mode !== 'map'; pst.hidden = mode !== 'proj'; sst.hidden = mode !== 'stat'; gst.hidden = mode !== 'gis'; if (mode !== 'gis') $('#gtime').hidden = true; };
   function render() {
-    const isMap = mode === 'map'; $('#stage').hidden = !isMap; $('#time').hidden = !isMap; pst.hidden = isMap;
-    if (isMap) {
+    const isMap = mode === 'map'; stages();
+    if (mode === 'stat') {
+      const g = sgroup && SM.groups.find(x => x.id === sgroup); press('kind', kind, g, sgroup); statUi(); panel.innerHTML = g ? cmpPanel(g, K, SROWS) : stour || !kind ? statIntro() : statPanel(kind); drawStrip(); $$('.sm', strip).forEach(b => b.classList.toggle('on', b.dataset.kind === kind));
+    } else if (mode === 'gis') {
+      const g = ggroup && GM.groups.find(x => x.id === ggroup); press('view', gview, g, ggroup); gisUi(); panel.innerHTML = g ? cmpPanel(g, V, GROWS) : gtour || !gview ? gisIntro() : gisPanel(gview); addSay(null); drawStrip(); $$('.gs', strip).forEach(b => b.classList.toggle('on', b.dataset.view === gview));
+    } else if (isMap) {
       const p = to && place(to); legend.classList.toggle('has', !!to); $$('.lc', legend).forEach(b => b.setAttribute('aria-pressed', to === b.dataset.city)); $('#clear').disabled = !to && !tour;
       const x = p && p.std != null && p.id !== 'tokyo' && p.id !== 'JP' ? p : null; day.meridians(x ? [{ lon: 135, color: JP_C, text: '東経135度' }].concat(x.std === 135 ? [] : { lon: x.std, color: TO_C, text: meri(x.std) }) : p && (p.id === 'tokyo' || p.id === 'JP') ? [{ lon: 135, color: JP_C, text: '東経135度' }] : []);
       day.gold(tour && tour.codes ? tour.codes : p ? [p.k] : []); day.map.markers.forEach(m => m.el.classList.toggle('on', m.id === to));
@@ -230,7 +307,7 @@
       $('[data-pl="rings"]').hidden = proj !== 'azim'; centers(); key(); panel.innerHTML = g ? groupPanel(g) : ptour || !proj ? projIntro() : projPanel(proj); drawStrip(); $$('.pm', strip).forEach(b => b.classList.toggle('on', b.dataset.proj === proj));
     }
     const on = $('[aria-pressed=true].lc', legend); if (on && legend.scrollWidth > legend.clientWidth) { const b = on.getBoundingClientRect(), r = legend.getBoundingClientRect(), tools = $('.lg-tools', legend); if (b.left < r.left + 8 || b.right > (tools ? tools.getBoundingClientRect().left : r.right) - 8) legend.scrollBy({ left: b.left - r.left - r.width / 2 + b.width / 2, behavior: calm.matches ? 'auto' : 'smooth' }); }
-    panelTop(isMap ? !tour && to && ['home', 'すべて表示'] : !ptour && (proj || group) && ['home', '図法の一覧へ']); dressKeys(panel);
+    panelTop(mode === 'stat' ? !stour && (kind || sgroup) && ['home', '描き方の一覧へ'] : mode === 'gis' ? !gtour && (gview || ggroup) && ['home', 'GISの一覧へ'] : isMap ? !tour && to && ['home', 'すべて表示'] : !ptour && (proj || group) && ['home', '図法の一覧へ']); dressKeys(panel);
   }
 
   /* ==== 一覧表 ==== */
@@ -240,6 +317,8 @@
     $('#list').innerHTML = `<h2>地図と時差の一覧</h2><p class="lead">赤シートで赤い語が隠れ、押すと1つずつ出る。左の名前を押すと地図で開く。</p>
       <h3>地図の図法</h3><div class="box list"><table>${head(['図法', '正しいもの', 'くずれるもの', '使い道', '見分け方', '間違えやすい点'], ['190px', '190px', '190px', '210px', '230px', 'auto'])}<tbody>${G.filter(g => g.id !== 'globe').map(g => `<tr class="g"><th colspan="6">${g.name}<span class="g-rule">${fmt(g.rule)}</span></th></tr>` + g.codes.map(p => `<tr>${th('proj/' + p, P[p].n, g.color)}${['right', 'bad', 'use', 'look', 'trap'].map(k => `<td>${fmt(P[p][k])}</td>`).join('')}</tr>`).join('')).join('')}</tbody></table></div>
       <h3>都市と標準時</h3><div class="box list"><table>${head(['都市', '標準時の経線', '協定世界時との差', '日本との時差', '日本が10日の正午のとき', 'サマータイム'], ['170px', '140px', '140px', '190px', '190px', 'auto'])}<tbody>${ORDER.slice().reverse().map(c => { const L = local(c.off, 720), d = c.off - 9; return `<tr>${th('map/' + c.id, c.n, d > 0 ? '#e0913a' : d < 0 ? '#4d9be6' : '#a9b8c0')}<td>${c.std == null ? '（経度では決めていない）' : `[[${meri(c.std)}]]`}</td><td>${utc(c.off)}</td><td>${d ? `[[${span(d)}]]${d > 0 ? '進んでいる' : 'おそい'}` : 'なし'}</td><td>${10 + L.day}日 ${hm(L.m)}</td><td>${c.dst || 'なし'}</td></tr>`.replace(/\[\[(.+?)\]\]/g, '<span class="key">$1</span>'); }).join('')}</tbody></table></div>
+      <h3>統計地図の描き方</h3><div class="box list"><table>${head(['描き方', '表し方', '向いているもの', '向かないもの', 'なぜこの描き方か', '間違えやすい点'], ['150px', '190px', '190px', '160px', '280px', 'auto'])}<tbody>${SM.groups.map(g => `<tr class="g"><th colspan="6">${g.term}（${g.name}）<span class="g-rule">${fmt(g.rule)}</span></th></tr>` + g.codes.map(k => `<tr>${th('stat/' + k, K[k].n, g.color)}${['how', 'use', 'bad', 'why', 'trap'].map(x => `<td>${fmt(K[k][x])}</td>`).join('')}</tr>`).join('')).join('')}</tbody></table></div>
+      <h3>GISでできること</h3><div class="box list"><table>${head(['見るもの', 'わかること', 'なぜできるか', '使われ方', '注意'], ['210px', '230px', '330px', '250px', 'auto'])}<tbody>${GM.groups.map(g => `<tr class="g"><th colspan="5">${g.name}<span class="g-rule">${fmt(g.rule)}</span></th></tr>` + g.codes.map(k => `<tr>${th('gis/' + k, V[k].n, g.color)}${['catch', 'why', 'use', 'trap'].map(x => `<td>${fmt(V[k][x])}</td>`).join('')}</tr>`).join('')).join('')}</tbody></table></div>
       ${window.quiz.table(M.terms)}`;
     dressKeys($('#list'));
     $('#list').onclick = e => { const b = e.target.closest('[data-open]'); if (b) location.hash = '#' + b.dataset.open; };
@@ -253,10 +332,15 @@
   const flight = ([a, b, h, n]) => { const A = city(a), B = city(b), v = h * 60 + n * 60 + (B.off - A.off) * 60; return { v, d: B.off - A.off, say: `${A.n}を10日の${h}時に出た飛行機が、${n}時間飛んで${B.n}に着く。着いたときの、${B.n}の日付と時刻は？　${B.n}は${A.n}より、${span(B.off - A.off)}${B.off > A.off ? '進んでいる' : 'おそい'}。${A.dst || B.dst ? 'サマータイムは考えない。' : ''}` }; };
   const gapOf = ([a, b]) => Math.abs(a - b) / 15;
   /* 理由の図。問題文は maps-content.js の reasons、出し方は quiz.js */
-  const whyFig = (w, done) => w.fig === 'table' ? `<div class="wy-s wy-t${done ? '' : ' ask'}">${FIGS[w.table]()}</div>` : w.fig === 'day' ? '<div class="wy-s w"><div class="q-map wy-d"></div></div>'
+  /* 統計地図の色の見方。塗り分けた地図は、答える前は「少ない・多い」だけを出す */
+  const qKey = (o, done) => o.kind === 'choro' ? (q => window.quiz.scale(q.L, o.sub === 'pop' ? '少ない' : '低い', o.sub === 'pop' ? '多い' : '高い', q.cap.replace(/（.*/, ''), done))(StatMap.key(o.kind, o.sub)) : '';
+  const whyFig = (w, done) => w.figs ? `<div class="wy-s w${w.figs.length > 1 ? ' wy-2' : ''}">${w.figs.map(o => `<div class="wy-g"><div class="q-map wy-d ${w.fig === 'stat' ? 'st-q' : 'gs-q'}">${o.cap ? `<span class="wy-c">${o.cap}${done && o.when ? `<small>${o.when}</small>` : ''}</span>` : ''}</div>${w.fig === 'stat' ? qKey(o, done) : ''}</div>`).join('')}</div>`
+    : w.fig === 'table' ? `<div class="wy-s wy-t${done ? '' : ' ask'}">${FIGS[w.table]()}</div>` : w.fig === 'day' ? '<div class="wy-s w"><div class="q-map wy-d"></div></div>'
     : `<div class="wy-s w${w.projs.length > 1 ? ' wy-2' : ''}">${w.projs.map(o => `<div class="q-map pj-q wy-d">${o.cap ? `<span class="wy-c">${o.cap}${done ? `<small>${o.when}</small>` : ''}</span>` : ''}</div>`).join('')}</div>`;
   function whyAfter(w, done, box) {
     const els = $$('.wy-d', box); if (w.fig === 'proj') w.projs.forEach((o, i) => new ProjMap(els[i], { proj: o.proj, layers: o.layers, lon0: o.lon0 == null ? 150 : o.lon0, names: true, points: o.points || [] }));
+    if (w.fig === 'stat') w.figs.forEach((o, i) => new StatMap(els[i], { kind: o.kind, sub: o.sub, small: true, names: o.names || (done && !w.figs[1]) }));
+    if (w.fig === 'gis') w.figs.forEach((o, i) => new GisTown(els[i], { view: o.view, band: o.band, step: done && o.then || o.step, small: true, names: !w.figs[1] && (done || !o.ask), ask: o.ask && !done }));
     if (w.fig !== 'day') return;
     const o = w.day, d = new DayMap(els[0], { t: o.t, season: o.season || 3, hours: !!o.sun && done, sun: !!o.sun, line: !!o.line, dates: done, geo: { interactive: false, center: o.center || [10, 12], zoom: o.zoom || 1 } });
     if (o.gold) d.gold(o.gold === 'dst' ? TZ.dst : o.gold); if (o.mer) d.meridians([{ lon: o.mer[0], color: '#ff9a7a', text: o.mer[1] }]);
@@ -266,7 +350,7 @@
   const LINK = q => ({ calc: () => '#map/' + q.city.id, back: () => '#map/' + q.city.id, gap: () => '#start', fly: () => '#map/' + (q.f[0] === 'tokyo' ? q.f[1] : q.f[0]), sun: () => '#map', which: () => '#proj/' + q.c, hint: () => '#proj/' + q.c, right: () => '#proj/' + q.pj, path: () => '#proj/' + q.pj, far: () => '#proj/azim', fact: () => q.f[5] })[q.kind]();
   const renderQuiz = window.quiz({
     key: 'maps', name: '地図と時差クイズ',
-    parts: [['proj', '地図の図法'], ['time', '時差の計算'], ['date', '時刻と日付']],
+    parts: [['proj', '地図の図法'], ['time', '時差の計算'], ['date', '時刻と日付'], ['stat', '統計地図'], ['gis', 'GIS']],
     bank: () => [].concat(
       [0, 1].flatMap(n => CITY.map((c, i) => { const b = Q.base[(i + n * 2 + (n && i % 2)) % 4][0] * 60, v = b + (c.off - 9) * 60; return { kind: 'calc', c: when(v), x: c.id + b / 60, city: c, base: b, v, d: c.off - 9, part: 'time' }; })),
       CITY.map((c, i) => { const b = Q.base[(i + 1) % 4][0] * 60, v = b - (c.off - 9) * 60; return { kind: 'back', c: when(v), x: c.id, city: c, base: b, v, d: 9 - c.off, part: 'time' }; }),
@@ -274,10 +358,10 @@
       [6, 12, 18, 0].map(h => ({ kind: 'sun', c: String(h), part: 'date' })),
       PJ.flatMap(p => [{ kind: 'which', c: p, part: 'proj' }, { kind: 'right', c: P[p].g, x: p, pj: p, part: 'proj' }]), Q.hints.map(([p, s], i) => ({ kind: 'hint', c: p, x: i, s, part: 'proj' })),
       ['merc', 'azim'].flatMap(p => ['gc', 'rh'].map(k => ({ kind: 'path', c: k, x: p, pj: p, part: 'proj' }))), Q.far.map(f => ({ kind: 'far', c: farBest(f), x: f[1], f, part: 'proj' })), Q.facts.map((f, i) => ({ kind: 'fact', c: f[2], x: i, s: f[1], f, part: f[0], noWrite: true }))),
-    reasons: M.reasons, whyFig, whyAfter, core: M.core, coreSay: '図法と時差が、なぜそうなるのかを、地図と図で考える。',
+    reasons: M.reasons, whyFig, whyAfter, core: M.core, coreSay: '図法、時差、統計地図、GISの「なぜ」を、地図と図で考える。',
     w: { calc: 3, back: 1, gap: 1, fly: 1, sun: 1, which: 1, right: 1, path: 1, far: 1, hint: 1, fact: 2, term: 3 }, text: { fact: '', back: '日付と時刻', gap: '時差', fly: '日付と時刻', hint: '図法の名前' },
     say: q => q.kind === 'back' ? `${q.city.n}が10日の${hm(q.base)}のとき、日本は何日の何時？　${q.city.n}の標準時の経線は、${meri(q.city.std)}。${q.city.dst ? 'サマータイムは考えない。' : ''}` : q.kind === 'gap' ? `標準時の経線が、${meri(q.g[0])}の国と${meri(q.g[1])}の国。2つの国の時刻の差は？` : q.kind === 'fly' ? q.F.say : q.s,
-    terms: M.terms, termPart: t => t[2] === '図法' ? 'proj' : 'date', apart: [['正角図法', 'メルカトル図法'], ['正積図法', 'サンソン図法', 'モルワイデ図法', 'グード図法（ホモロサイン図法）'], ['標準時', '協定世界時（UTC）']],
+    terms: M.terms, termPart: t => ({ 図法: 'proj', 統計地図: 'stat', GIS: 'gis' })[t[2]] || 'date', apart: [['統計地図', '主題図', '地理院地図'], ['絶対分布図', 'ドットマップ', '図形表現図', '等値線図', '流線図', 'カルトグラム（変形地図）'], ['相対分布図', '階級区分図（コロプレスマップ）', 'メッシュマップ'], ['GNSS（全球測位衛星システム）', 'GPS', '準天頂衛星システム（みちびき）'], ['正角図法', 'メルカトル図法'], ['正積図法', 'サンソン図法', 'モルワイデ図法', 'グード図法（ホモロサイン図法）'], ['標準時', '協定世界時（UTC）']],
     opts: q => q.kind === 'gap' ? four(q.c, [Math.abs(Math.abs(q.g[0]) - Math.abs(q.g[1])) / 15, (Math.abs(q.g[0]) + Math.abs(q.g[1])) / 15, gapOf(q.g) + 1, gapOf(q.g) - 1, gapOf(q.g) + 2].map(v => v > 0 && span(v)), (a, b) => parseFloat(a) - parseFloat(b)) : ['calc', 'back', 'fly'].includes(q.kind) ? four(q.c, q.kind === 'fly' ? nearTimes(q.F.v, q.F.d) : nearTimes(q.v, q.d))
       : { sun: () => ['0', '6', '12', '18'], which: () => window.quiz.four(PJ, q.c), hint: () => window.quiz.four(PJ, q.c), right: () => Object.keys(RIGHT), path: () => Object.keys(PATH), far: () => q.f.slice(2).map(x => x[0]), fact: () => shuffle([q.c].concat(q.f[3])) }[q.kind](),
     title: q => ({ calc: () => `日本が10日の${hm(q.base)}のとき、${q.city.n}は何日の何時？`, back: () => '日本の日付と時刻を求める', gap: () => '時差を求める', fly: () => '着いたときの日付と時刻を求める', fact: () => '正しいものを選ぶ', sun: () => 'この図のとき、日本は何時ごろ？', which: () => 'この図法はどれ？', right: () => 'この図法で、正しくあらわされるのはどれ？', hint: () => 'この特徴に合う図法はどれ？', path: () => q.c === 'gc' ? '黄色い実線の道はどれ？' : '赤い点線の道はどれ？', far: () => `東京から見て、${q.f[0]}のはどれ？` })[q.kind](),
@@ -295,19 +379,21 @@
       path: () => q.c === 'gc' ? `最短の道。${q.pj === 'merc' ? 'メルカトル図法では、北へふくらんだ曲線になる' : '中心から引いた直線になる'}。` : `羅針盤の角度を一定にたもつ道。${q.pj === 'merc' ? 'メルカトル図法で直線になる' : 'この図では曲がり、遠回りだとわかる'}。`, far: () => ({ far: '中心から外側へ行くほど遠い。', near: '中心に近いほど、東京から近い。', east: '中心から右へ進んだ先にある。ニューヨークは北北東になる。', north: '中心からまっすぐ上へ進んだ先にある。北極をこえて大西洋に出る。' })[q.f[1]] })[q.kind](),
     of: q => ({ calc: () => '日本の時刻から求める', back: () => '日本の時刻を求める', gap: () => '時差を求める', fly: () => '飛行機の時刻', sun: () => '太陽と時刻', far: () => '東京からの方位と距離', right: () => P[q.pj].n, path: () => P[q.pj].n })[q.kind]?.(),
     notes: q => q.kind === 'calc' || q.kind === 'back' ? [['求め方', M.steps.join('。') + '。'], ['この都市', q.city.f], ['サマータイム', q.city.dst ? q.city.dst + '。そのあいだは1時間変わる。' : '']] : q.kind === 'which' || q.kind === 'hint' ? [['使い道', P[q.c].use + '。'], ['注意', P[q.c].trap]] : q.kind === 'right' ? [['くずれるもの', P[q.pj].bad + '。'], ['理由', P[q.pj].why]] : q.kind === 'path' ? [['見分け方', P[q.pj].trap]] : [],
-    link: LINK, see: q => { const h = q.kind === 'why' ? q.w.link : LINK(q); return h.startsWith('#start') ? 'まずこの6つ' : h.startsWith('#list') ? '一覧表' : h.startsWith('#proj') ? '地図' : '時差の地図'; }
+    link: LINK, see: q => { const h = q.kind === 'why' ? q.w.link : LINK(q); return h.startsWith('#start') ? 'まずこの8つ' : h.startsWith('#list') ? '一覧表' : h.startsWith('#proj') ? '地図' : h.startsWith('#stat') ? '統計地図' : h.startsWith('#gis') ? 'GIS' : '時差の地図'; }
   });
 
-  /* ==== 画面の切り替え（番地がなければ地図。#proj/merc、#map/newyork、#map/US、#start、#list、#quiz。#time は、前に使った「時差」の番地） ==== */
+  /* ==== 画面の切り替え（番地がなければ地図。#proj/merc、#map/newyork、#map/US、#stat/dot、#gis/flood、#start、#list、#quiz。#time は、前に使った「時差」の番地） ==== */
   let drawn = null;
   function route() {
-    const [v, arg] = location.hash.slice(1).split('/'), name = v === 'time' ? 'map' : ['start', 'map', 'list', 'quiz'].includes(v) ? v : 'proj', onMap = name === 'map' || name === 'proj';
+    const [v, arg] = location.hash.slice(1).split('/'), name = v === 'time' ? 'map' : ['start', 'map', 'stat', 'gis', 'list', 'quiz'].includes(v) ? v : 'proj', onMap = ['map', 'proj', 'stat', 'gis'].includes(name);
     $$('.view').forEach(x => x.classList.toggle('on', x.id === 'v-' + (onMap ? 'map' : name)));
     $$('.tabs a').forEach(a => { if (a.hash === '#' + name) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
     window.scrollTo(0, 0); if (name !== 'map' && raf) stop();
     if (onMap) {
-      mode = name; $('#stage').hidden = name !== 'map'; $('#time').hidden = name !== 'map'; pst.hidden = name === 'map'; if (drawn !== name) { drawn = name; drawLegend(); delete strip.dataset.pj; }
+      mode = name; stages(); if (drawn !== name) { drawn = name; drawLegend(); delete strip.dataset.pj; }
       if (name === 'map') { if (!day) initDay(); else day.map._resize(); if (fresh || arg) { endTour(); if (fresh) day.map.view(null); } if (fresh) to = null; if (arg) { to = place(arg) ? arg : null; home(to); } render(); if (goTour != null) openTour(goTour); }
+      else if (name === 'stat') { if (!sm) initStat(); else sm.resize(); if (fresh) { stour = null; sgroup = null; setKind(null); } if (arg) pickKind(K[arg] ? arg : null); else render(); if (goTour != null) openStour(goTour); }
+      else if (name === 'gis') { if (!gm) initGis(); else gm.resize(); if (fresh || (!gview && !gtour && !arg && goTour == null)) { gtour = null; ggroup = null; setView(null); gwait = setTimeout(() => { if (mode === 'gis' && !gview && !ggroup) gm.play(1, gisUi); }, calm.matches ? 0 : 1100); } if (arg) pickView(V[arg] ? arg : null); else render(); if (goTour != null) openGtour(goTour); }
       else { if (!pm) initProj(); else pm.resize(); if (fresh) { proj = null; ptour = null; group = null; setLay(['circles']); } if (arg) pickProj(P[arg] ? arg : null); else render(); if (goTour != null) openPtour(goTour); }
       fresh = false; goTour = null;
     }
