@@ -68,13 +68,13 @@ window.foodView = function (o) {
     if (land) { title = `${nm(land)}の位置<small>国を押すと、その国に変わる</small>`; html = MAPS.filter(x => val(x, land) != null && x !== 'fuel').map(x => bars(x, land)).join(''); }
     else if (isSea()) { title = '主な漁場<small>押すと地図が動く</small>'; html = GR.map(spotCard).join(''); }
     else if (item) { title = `${I[c].name}の${I[c].share ? '多い' : '高い'}国<small>押すと、その国の数字</small>`; html = bars(c, 'JP') + (tour ? I[c].fig.filter(k => k !== tour.fig) : I[c].fig.slice(1)).map(figCard).join(''); }
-    else { title = 'しくみを図で見る'; html = ['fields', 'raise', 'usewood', 'forests'].map(figCard).join(''); }
+    else { title = '仕組みを図で見る'; html = ['fields', 'raise', 'usewood', 'forests'].map(figCard).join(''); }
     strip.innerHTML = `<h2>${title}</h2><div class="cards figs-row">${html}</div>`; dressKeys(strip);
   }
 
   /* ==== 解説 ==== */
   const pFig = k => `<figure class="p-fig">${fig(k)}<figcaption>${fig.title(k)}</figcaption></figure>`, dl = L => `<dl>${L.map(([a, b]) => `<dt>${a}</dt><dd>${fmt(b)}</dd>`).join('')}</dl>`;
-  const intro = () => `<div class="p-intro"><h2>見たい数字か、国を選ぶ</h2><p>上の帯で選ぶと、国が数字に応じて光る。地図で国を押すと、その国の食料・漁業・林業の数字がならぶ。</p></div>
+  const intro = () => `<div class="p-intro"><h2>見たい数字か、国を選ぶ</h2><p>上の帯で選ぶと、国が数字に応じて光る。地図で国を押すと、その国の食料・漁業・林業の数字が並ぶ。</p></div>
     ${tourList(D.tours, tour, t => `${pFig(t.fig)}<div class="p-btns"><button type="button" class="btn" data-food="${t.item}">${I[t.item].name}の説明を見る</button></div>`, { key: 'ftour', home: 'fhome' })}
     ${D.groups.map(g => `<h3 class="p-sec">${g.name}</h3><ul class="split one-k">${g.codes.map(c => goRow(`data-food="${c}"`, '', `<b>${I[c].name}</b><br>${I[c].catch}`)).join('')}</ul>`).join('')}<div style="height:12px"></div>`;
   const itemPanel = c => `<div class="cr-head"><h2>${I[c].name}</h2><p>${groupOf(c).name}</p></div>

@@ -74,7 +74,7 @@
     const last = at === G.length - 1;
     light(at); spot.innerHTML = '<i></i>'; lid = 0; wid = innerWidth;
     box.innerHTML = `<small>使い方の案内　${at + 1} / ${G.length}</small><b>${nameOf(at)}</b><p>${G[at][1]}</p>
-      <div class="gd-go">${at ? '<button type="button" class="btn gd-back" data-back>戻る</button>' : ''}${last ? '' : '<button type="button" class="btn" data-end>とじる</button>'}<button type="button" class="btn main"${last ? ' data-end' : ''}>${last ? '完了' : '次へ'}</button></div>`;
+      <div class="gd-go">${at ? '<button type="button" class="btn gd-back" data-back>戻る</button>' : ''}${last ? '' : '<button type="button" class="btn" data-end>閉じる</button>'}<button type="button" class="btn main"${last ? ' data-end' : ''}>${last ? '完了' : '次へ'}</button></div>`;
     room(); place(); reveal(); if (G[at][2]) show(G[at][2]);
     (step < 0 && box.querySelector('[data-back]') || box.querySelector('.main')).focus({ preventScroll: true });
   }

@@ -29,7 +29,7 @@
   function renderStart() {
     const F = D.first, key = i => `<div class="map-key low"><span class="cap">${I[i].key}</span>${keyText(i).map((s, n) => `<span><i class="sq" style="--z:${RAMP[rampOf(i)][n]}"></i>${s}</span>`).join('')}</div>`;
     startSheet($('#start'), {
-      pic: '図', lead: `人口の指標、都市の種類と用語は、どれも「増える、移る、集まる」のどれかの話。1つずつ覚える前に、そのしくみを${F.length}つだけ見ておく。`,
+      pic: '図', lead: `人口の指標、都市の種類と用語は、どれも「増える、移る、集まる」のどれかの話。1つずつ覚える前に、その仕組みを${F.length}つだけ見ておく。`,
       items: F.map(t => ({
         title: t.title, text: t.text, world: t.map === 'ind', over: t.map === 'ind' ? key(t.ind) : '', lit: t.map === 'town' ? t.labels.map(c => ({ id: c, name: zname(t.scene, c), color: Z[c].color })) : null,
         rows: t.rows.map(([href, name, text], _, all) => { const col = h => { const [, a, b] = h.split('/'); return b ? Z[b].color : T[a] ? T[a].color : ''; }, c = all.every(r => col(r[0])) && col(href); return c ? { href, cls: 'st-c', mark: `<i style="--z:${c}"></i>`, name, text } : { href, cls: 'st-only', name, text }; }),
@@ -102,7 +102,7 @@
     $('#time').hidden = !timed(); if (!timed()) return;
     const [a, b] = range(), city = mode === 'city', L = city ? SC.jp.slider.map((s, i) => [i, s]) : (b - a > 110 ? innerWidth < 760 ? [1950, 2000, 2050, 2100] : [1950, 1975, 2000, 2025, 2050, 2075, 2100] : a === 1975 ? [1975, 2000, 2025, 2050] : [1950, 1975, 2000, 2025, 2050]).map(y => [y, y]);
     slider.min = a; slider.max = b; slider.step = city ? .01 : 1; $('#tm-name').textContent = city ? '時代' : '年';
-    $('#tm-ticks').innerHTML = L.map(([v, s]) => `<i style="left:${100 * (v - a) / (b - a)}%">${city && innerWidth < 760 ? String(s).replace('ころ', '') : s}</i>`).join('');
+    $('#tm-ticks').innerHTML = L.map(([v, s]) => `<i style="left:${100 * (v - a) / (b - a)}%">${city && innerWidth < 760 ? String(s).replace('頃', '') : s}</i>`).join('');
     $('#tm-now').textContent = city ? '今へ' : NOW + '年へ'; moved();
   }
   function moved() {
@@ -146,7 +146,7 @@
       <div class="ps-r"><h2>${name}<small>${year}年</small></h2><p class="ps-type" style="${zs(x.color)}">${x === T.star ? '働き手の転入が多い' : x.name}</p>
       <dl class="ps-n">${ages(d).map(([, n, v]) => `<div><dt>${n}</dt><dd>${v.toFixed(1)}<small>%</small></dd></div>`).join('')}</dl>
       <dl class="ps-n">${[['人口', people(PY.val(k, 'p', year)).replace(/(億人|万人)$/, '<small>$1</small>')], ['合計特殊出生率', PY.val(k, 'f', year).toFixed(2)], ['人口密度', show('n', PY.val(k, 'n', year)) + '<small>人/km²</small>']].map(([n, v]) => `<div><dt>${n}</dt><dd>${v}</dd></div>`).join('')}</dl>
-      <div class="late"><h3>出生率と死亡率（人口1000人あたり）。緑は増える、赤はへる</h3>${PY.trans(k, year, { h: 190 })}</div>
+      <div class="late"><h3>出生率と死亡率（人口1000人当たり）。緑は増える、赤は減る</h3>${PY.trans(k, year, { h: 190 })}</div>
       <div class="ps-g"><span>重ねる線</span>${[['1950', '1950年'], ['2025', NOW + '年']].concat(k === 'WORLD' ? [] : [['WORLD', '世界']], alt).filter(q => q[0] !== k).map(([v, s]) => `<button type="button" data-ghost="${v}" aria-pressed="${ghost === v}">${s}</button>`).join('')}</div></div>`;
   }
   pst.addEventListener('click', e => {
@@ -251,12 +251,12 @@
   const SFIG = { jp: ['rent', 'donut', 'daynight', 'sprawl'], ring: ['models', 'rent'], sector: ['models', 'rent'], multi: ['models', 'rent'], eu: ['greenbelt', 'park'], us: ['slumpos', 'gentri'], dev: ['slumpos', 'pushpull', 'primate'], kai: ['vsite', 'vgather', 'vjp'], ro: ['vjp', 'vsite'], gai: ['vgather', 'vjp'], en: ['vgather', 'vsite'], san: ['vgather', 'vsite'], tship: ['vgather', 'vjp'] };
   function drawStrip() {
     let title, html;
-    if (mode === 'pyr') { title = 'ほかの国とくらべる<small>つまみを動かすと、一緒に形が変わる。押すと大きく見られる</small>'; html = miniCards(MINI) + ['stages', 'transition', 'aging'].map(figCard).join(''); }
+    if (mode === 'pyr') { title = 'ほかの国と比べる<small>つまみを動かすと、一緒に形が変わる。押すと大きく見られる</small>'; html = miniCards(MINI) + ['stages', 'transition', 'aging'].map(figCard).join(''); }
     else if (mode === 'pop') {
       const m = curInd();
       if (m === 't') { title = '主な国の形<small>押すと、大きなピラミッドで見られる</small>'; html = miniCards(MINI) + figCard('stages'); }
       else { title = `${m === 'm' ? '社会増加率' : I[m].name}の高い国と低い国<small>人口300万人以上の国。押すと、その国の数字</small>`; html = indBars(m) + [...new Set([I[m].fig].concat({ inc: ['transition'], b: ['stages'], d: ['aging'], f: ['transition'], y: ['transition'], o: ['stages'], p: ['transition'], n: [], m: ['natural'] }[m]))].map(figCard).join(''); }
-    } else if (mode === 'city') { title = 'しくみを図で見る'; html = [...new Set((tour && tour.fig ? [tour.fig] : []).concat(SFIG[scene]))].map(figCard).join(''); }
+    } else if (mode === 'city') { title = '仕組みを図で見る'; html = [...new Set((tour && tour.fig ? [tour.fig] : []).concat(SFIG[scene]))].map(figCard).join(''); }
     else {
       const k = curKind();
       if (k === 'size') { title = '大都市の順位<small>押すと地図が動く</small>'; html = cityBars() + figCard('urban') + figCard('primate'); }
@@ -295,18 +295,18 @@
   const LIST = () => ({ pyr: D.pyrTours, pop: D.popTours, city: D.cityTours, mega: D.megaTours })[mode];
 
   const pyrIntro = () => lead('国を選んで、年を動かす', '横の長さは、その年齢の人の割合。下のつまみを動かすと、1950年から2100年までの形が見られる。選ぶ前は、日本の形。') + tours(D.pyrTours) + sec('5つの型') + rowsOf(D.typeOrder.map(k => [k, T[k].color, T[k].name, T[k].catch]), 'type') +
-    `<p class="note"><b>読み方</b>${fmt('まず[[すそ]]を見る。広ければ子どもが多い。次に[[20〜40代]]を見る。左右にはりだせば人が入り、くびれていれば人が出ている。')}</p>`;
+    `<p class="note"><b>読み方</b>${fmt('まず[[裾]]を見る。広ければ子どもが多い。次に[[20〜40代]]を見る。左右に張り出せば人が入り、くびれていれば人が出ている。')}</p>`;
   const typePanel = k => `${back('型の一覧へ')}<div class="lf-head" style="${zs(T[k].color)};margin-top:12px"><h2>${T[k].name}</h2><p>${T[k].full}ともいう</p></div><div class="p-body"><p class="p-catch">${T[k].catch}</p>${dl([['形', T[k].look], ['この形になる理由', T[k].why], ['見られる所', T[k].where]])}${trap(T[k].trap)}
     ${k === 'star' || k === 'gourd' ? `<div class="p-btns"><button type="button" class="btn" data-type="${k === 'star' ? 'gourd' : 'star'}">${k === 'star' ? T.gourd.name : T.star.name}を見る</button></div>` : pFig('stages')}</div>`;
   function landPanel(k) {
     const x = D.lands[k], t = T[typeKey[PY.typeOf(k, NOW)]], name = k === 'WORLD' ? '世界全体' : nm(k), a = PY.val(k, 'p', 1975), b = PY.val(k, 'p', NOW), c = PY.val(k, 'p', 2075), chg = (p, q) => q >= p ? `${(q / p).toFixed(1)}倍` : `${Math.round((1 - q / p) * 100)}%減`;
-    return `${back('国と型の一覧へ')}<div style="height:12px"></div>${head(name, `今（${NOW}年）の形は、${t === T.star ? '働き手の転入が多い形' : t.name}`)}<div class="p-body">${x ? `<p style="margin-bottom:14px">${fmt(x.t)}</p>${x.p ? `<p style="margin-bottom:14px">${fmt(x.p)}</p>` : ''}` : `<p style="margin-bottom:14px">${t === T.star ? '働きざかりの男性が多い。仕事を求めて、よその国から人が来る国に見られる形。' : fmt(t.why)}</p>`}
+    return `${back('国と型の一覧へ')}<div style="height:12px"></div>${head(name, `今（${NOW}年）の形は、${t === T.star ? '働き手の転入が多い形' : t.name}`)}<div class="p-body">${x ? `<p style="margin-bottom:14px">${fmt(x.t)}</p>${x.p ? `<p style="margin-bottom:14px">${fmt(x.p)}</p>` : ''}` : `<p style="margin-bottom:14px">${t === T.star ? '働き盛りの男性が多い。仕事を求めて、よその国から人が来る国に見られる形。' : fmt(t.why)}</p>`}
       <h3 style="font-size:12.5px;color:var(--ink2);margin-bottom:4px">人口の変化</h3><table class="st-n"><tbody>${[[1950], [1975], [2000], [NOW], [2050], [2100]].map(([y]) => `<tr><th scope="row">${y}年${y > NOW ? '（予測）' : ''}</th><td>${people(PY.val(k, 'p', y))}</td></tr>`).join('')}</tbody></table><p style="margin-bottom:14px;font-size:14px">この50年で${chg(a, b)}。これからの50年は${chg(b, c)}の予測。</p>
       <div class="p-btns"><button type="button" class="btn" data-type="${typeKey[PY.typeOf(k, NOW)]}">${t.name}の説明を見る</button>${k === 'WORLD' ? '' : `<button type="button" class="btn" data-go="#pop/${k}">世界地図で見る</button>`}</div></div>`;
   }
 
   const popIntro = () => lead('地図にするものを選ぶ', '上の帯で選ぶと、数字の大きい国ほど明るくなる。国を押すと、その国の数字がまとめて出る。選ぶ前は、自然増加率の地図。') + tours(D.popTours) + sec('世界の人口は、どう増えた？') + `<div style="padding:0 22px"><table class="st-n"><tbody>${[1950, 1975, 2000, NOW, 2050, 2085, 2100].map(y => `<tr><th scope="row">${y}年${y > NOW ? '（予測）' : ''}</th><td>${people(PY.val('WORLD', 'p', y))}</td></tr>`).join('')}</tbody></table></div>
-    <p class="note"><b>これから</b>${fmt('世界の人口は2080年代に約103億人でもっとも多くなり、そのあとへると予測されている。[[アフリカ]]は、2100年まで増え続ける。')}</p>`;
+    <p class="note"><b>これから</b>${fmt('世界の人口は2080年代に約103億人で最も多くなり、その後、減ると予測されている。[[アフリカ]]は、2100年まで増え続ける。')}</p>`;
   const indPanel = i => `${head(i === 'm' ? '人の移動' : I[i].name, i === 'm' ? '社会増加率' : '')}<div class="p-body"><p class="p-catch">${I[i].catch}</p><p class="p-rule">${fmt(I[i].def)}</p>${pFig(I[i].fig)}${dl([['高い所', I[i].high], [i === 'p' ? '' : '低い所', I[i].low]])}${trap(I[i].trap)}
     ${i === 'm' ? `<h3 style="font-size:12.5px;color:var(--ink2)">代表的な移動（矢印）</h3><ul class="nb">${D.flows.map(f => `<li style="grid-template-columns:1fr"><span><b>${f.n}</b><br>${fmt(f.f)}</span></li>`).join('')}</ul>` : ''}${i === 't' ? `<div class="p-btns"><button type="button" class="btn" data-go="#pyr">ピラミッドを動かして見る</button></div>` : ''}</div>`;
   const popLand = k => `${ind ? back((ind === 'm' ? '人の移動' : I[ind].name) + 'の地図へ', 'unland') : ''}<div style="height:12px"></div>${head(nm(k), '<span id="ln-y"></span>')}<div class="p-body"><div class="p-fig"><div class="shape" id="ln-p"></div></div><table class="st-n"><tbody id="ln-t"></tbody></table>${D.lands[k] ? `<p style="margin-bottom:14px">${fmt(D.lands[k].t)}</p>` : ''}
@@ -316,8 +316,8 @@
     $('#ln-t').innerHTML = ['p', 'n', 'inc', 'b', 'd', 'f', 'y', 'o', 'm'].map(i => `<tr><th scope="row"><button type="button" data-ind="${i}">${i === 'm' ? '社会増加率' : I[i].name}</button></th><td>${val(i, k, year) == null ? '—' : show(i, val(i, k, year)) + (i === 'n' ? '人/km²' : '')}</td></tr>`).join('');
   }
 
-  const cityIntro = () => lead('都市か村落の形を選ぶ', '模型や名札を押すと、その地区だけに色が残る。「日本の大都市」は、下のつまみで時代が動く。') + tours(D.cityTours) + sec('世界の都市をくらべる') + rowsOf(['eu', 'us', 'dev', 'ring', 'sector', 'multi'].map(k => [k, '', SC[k].name, SC[k].catch]), 'scene') + sec('村落の形をくらべる') + rowsOf(VILLAGE.map(k => [k, '', SC[k].name, SC[k].catch]), 'scene') + '<div style="height:12px"></div>';
-  const scenePanel = k => `${head(SC[k].name, SC[k].village ? { 集村: '集村：家が集まる村', 散村: '散村：家がはなれる村' }[SC[k].village] : SC[k].group === '3つのモデル' ? '都市の内部構造モデル' : SC[k].group === '世界の都市' ? 'その地域の、代表的なつくり' : '時代で変わる、都市のつくり')}<div class="p-body" style="padding-bottom:6px"><p class="p-catch">${SC[k].catch}</p><p style="margin-bottom:12px">${fmt(SC[k].lead)}</p>${SC[k].rule ? `<p class="p-rule">${fmt(SC[k].rule)}</p>` : ''}</div>${sec(SC[k].village ? '家や農地。押すと、模型で光る' : '地区。押すと、模型で光る')}${rowsOf(zonesOf(k).map(c => [c, Z[c].color, zname(k, c), Z[c].catch]), 'zone')}
+  const cityIntro = () => lead('都市か村落の形を選ぶ', '模型や名札を押すと、その地区だけに色が残る。「日本の大都市」は、下のつまみで時代が動く。') + tours(D.cityTours) + sec('世界の都市を比べる') + rowsOf(['eu', 'us', 'dev', 'ring', 'sector', 'multi'].map(k => [k, '', SC[k].name, SC[k].catch]), 'scene') + sec('村落の形を比べる') + rowsOf(VILLAGE.map(k => [k, '', SC[k].name, SC[k].catch]), 'scene') + '<div style="height:12px"></div>';
+  const scenePanel = k => `${head(SC[k].name, SC[k].village ? { 集村: '集村：家が集まる村', 散村: '散村：家が離れる村' }[SC[k].village] : SC[k].group === '3つのモデル' ? '都市の内部構造モデル' : SC[k].group === '世界の都市' ? 'その地域の、代表的なつくり' : '時代で変わる、都市のつくり')}<div class="p-body" style="padding-bottom:6px"><p class="p-catch">${SC[k].catch}</p><p style="margin-bottom:12px">${fmt(SC[k].lead)}</p>${SC[k].rule ? `<p class="p-rule">${fmt(SC[k].rule)}</p>` : ''}</div>${sec(SC[k].village ? '家や農地。押すと、模型で光る' : '地区。押すと、模型で光る')}${rowsOf(zonesOf(k).map(c => [c, Z[c].color, zname(k, c), Z[c].catch]), 'zone')}
     ${SC[k].group === '3つのモデル' ? `<div style="padding:0 22px 10px">${pFig('models')}</div>` : ''}`;
   const zonePanel = c => `${back(SC[scene].name + 'の説明へ', 'unzone')}<div class="lf-head" style="${zs(Z[c].color)};margin-top:12px"><h2>${zname(scene, c)}</h2><p>${SC[scene].name}</p></div><div class="p-body"><p class="p-catch">${Z[c].catch}</p>${dl([['あるもの', Z[c].what], ['この場所にある理由', Z[c].why], ['ほかに知っておくこと', Z[c].note]])}</div>`;
 
@@ -326,7 +326,7 @@
     ${places(k).length ? `<h3 style="font-size:12.5px;color:var(--ink2)">代表的な例</h3><ul class="nb">${places(k).map(p => `<li style="grid-template-columns:1fr"><span><b><span class="key">${p.n}</span></b>（${p.c}）<br>${fmt(p.f)}</span></li>`).join('')}</ul>` : ''}</div>`;
 
   function tourBody(t) {
-    const more = mode === 'pyr' ? [`#pyr/${t.land}`, `${nm(t.land)}をくわしく見る`] : mode === 'pop' ? [`#pop/${t.ind}`, `${t.ind === 'm' ? '人の移動' : I[t.ind].name}の説明を見る`] : mode === 'mega' ? [`#mega/${t.kind}`, `${K[t.kind].name}の説明を見る`] : t.also ? null : [`#city/${t.scene}`, `${SC[t.scene].name}の説明を見る`];
+    const more = mode === 'pyr' ? [`#pyr/${t.land}`, `${nm(t.land)}を詳しく見る`] : mode === 'pop' ? [`#pop/${t.ind}`, `${t.ind === 'm' ? '人の移動' : I[t.ind].name}の説明を見る`] : mode === 'mega' ? [`#mega/${t.kind}`, `${K[t.kind].name}の説明を見る`] : t.also ? null : [`#city/${t.scene}`, `${SC[t.scene].name}の説明を見る`];
     const f = t.fig || (mode === 'pop' ? I[t.ind].fig : mode === 'mega' ? K[t.kind].fig : mode === 'pyr' ? 'stages' : null);
     return `${f ? pFig(f) : ''}${mode === 'city' && t.zone.length ? rowsOf(t.zone.map(c => [c, Z[c].color, zname(scene, c), Z[c].catch]), 'zone').replace('class="zl"', 'class="zl" style="margin:0 0 14px"') : ''}
       <div class="p-btns">${t.also ? `<button type="button" class="btn" data-also>${SC[scene === t.scene ? t.also : t.scene].name}の模型に変える</button>` : ''}${more ? `<button type="button" class="btn" data-go="${more[0]}">${more[1]}</button>` : ''}</div>`;
@@ -395,7 +395,7 @@
     opts: q => ({ shape: () => some(D.typeOrder, q.c), hint: () => some(D.typeOrder, q.c), real: () => shuffle([q.c].concat(Object.values(REAL).filter(L => !L.includes(q.c)).map(one))), year: () => YEARS,
       ind: () => shuffle(INDQ.filter(x => !(q.c === 'd' && x === 'o') && !(q.c !== 'd' && x === 'd'))), zone: () => some(ZQ.map(x => x[1]).concat('cbd').filter(x => !(q.c === 'slum' && x === 'slumi') && !(q.c === 'slumi' && x === 'slum')), q.c),
       scene: () => VILLAGE.includes(q.c) ? some(VILLAGE, q.c) : MODELS.includes(q.c) ? MODELS : TOWNS, place: () => some(KQ.filter(c => !(q.p.ng || []).includes(c)), q.c) })[q.kind](),
-    title: q => ({ shape: 'この人口ピラミッドは、何型？', hint: 'この特徴に合う人口ピラミッドは？', real: `この人口ピラミッド（${NOW}年）の国は？`, year: '日本の人口ピラミッド。何年の形？', ind: '明るい国ほど、数字が大きい。何の地図？', zone: '色のついた地区は？', scene: q.kind === 'scene' && SC[q.c].village ? 'この村落の形は？' : q.kind === 'scene' && SC[q.c].group === '3つのモデル' ? 'この都市のモデルは？' : 'この都市のつくりが見られるのは？', place: `${q.p && q.p.n}は、どの種類の都市？` })[q.kind],
+    title: q => ({ shape: 'この人口ピラミッドは、何型？', hint: 'この特徴に合う人口ピラミッドは？', real: `この人口ピラミッド（${NOW}年）の国は？`, year: '日本の人口ピラミッド。何年の形？', ind: '明るい国ほど、数字が大きい。何の地図？', zone: '色の付いた地区は？', scene: q.kind === 'scene' && SC[q.c].village ? 'この村落の形は？' : q.kind === 'scene' && SC[q.c].group === '3つのモデル' ? 'この都市のモデルは？' : 'この都市のつくりが見られるのは？', place: `${q.p && q.p.n}は、どの種類の都市？` })[q.kind],
     body: (q, done) => q.kind === 'shape' ? `<div class="q-pyr sm">${PY.svg(PY.shape(q.c), { max: q.c === 'fuji' ? 9 : 6 })}</div>${pyKey}` : q.kind === 'real' ? `<div class="q-pyr">${PY.svg(PY.get(q.c, NOW), { big: true, max: scale(q.c) })}</div>${pyKey}` : q.kind === 'year' ? `<div class="q-pyr">${PY.svg(PY.get('JP', q.c), { big: true, max: scale('JP') })}</div>${pyKey}` : q.kind === 'zone' || q.kind === 'scene' ? `<div class="q-map tw-q" id="q-town"></div>${q.kind === 'zone' ? `<p class="say" style="font-weight:600">手がかり：${Z[q.c].catch}</p>` : ''}` : '<div class="q-map" id="q-map"></div>' + (q.kind === 'ind' ? colorScale(q.c === 'u' ? 'urb' : q.c, done) : ''),
     after(q) {
       if ($('#q-map')) {
@@ -407,9 +407,9 @@
       if ($('#q-town')) { const s = q.s || q.c, t = new Town($('#q-town'), { colors: Object.fromEntries(Object.entries(Z).map(([k, v]) => [k, v.color])) }); t.setScene(s, s === 'jp' ? 3 : 0); t.setActive(q.kind === 'zone' ? [q.c] : []); const b = $('#q-town'); b.scrollLeft = (b.scrollWidth - b.clientWidth) / 2; }
     },
     of: q => q.kind === 'real' ? T[typeKey[PY.typeOf(q.c, NOW)]].name : q.kind === 'year' ? '日本の人口ピラミッド' : null,
-    notes: q => { const t = q.kind === 'real' ? T[typeKey[PY.typeOf(q.c, NOW)]] : T[q.c], x = { ind: q.c === 'u' ? K.urb : I[q.c], place: K[q.c], zone: Z[q.c], scene: SC[q.c] }[q.kind]; return q.kind === 'year' ? [] : q.kind === 'ind' ? [['何の数字か', x.def], ['高い所', x.high], ['低い所', x.low], ['理由', x.why], ['注意', x.trap]] : q.kind === 'place' ? [['どんな都市か', x.def], ['理由', x.why], ['注意', x.trap]] : q.kind === 'zone' ? [['あるもの', x.what], ['理由', x.why], ['補足', x.note]] : q.kind === 'scene' ? [['特徴', x.lead], ['しくみ', x.rule]] : [['形', t.look], ['理由', t.why], ['注意', t.trap]]; },
+    notes: q => { const t = q.kind === 'real' ? T[typeKey[PY.typeOf(q.c, NOW)]] : T[q.c], x = { ind: q.c === 'u' ? K.urb : I[q.c], place: K[q.c], zone: Z[q.c], scene: SC[q.c] }[q.kind]; return q.kind === 'year' ? [] : q.kind === 'ind' ? [['何の数字か', x.def], ['高い所', x.high], ['低い所', x.low], ['理由', x.why], ['注意', x.trap]] : q.kind === 'place' ? [['どんな都市か', x.def], ['理由', x.why], ['注意', x.trap]] : q.kind === 'zone' ? [['あるもの', x.what], ['理由', x.why], ['補足', x.note]] : q.kind === 'scene' ? [['特徴', x.lead], ['仕組み', x.rule]] : [['形', t.look], ['理由', t.why], ['注意', t.trap]]; },
     qn: (q, c) => ({ shape: () => T[c].name, hint: () => T[c].name, real: () => nm(c), year: () => c + '年', ind: () => iname(c), zone: () => Z[c].name, scene: () => SC[c].name, place: () => K[c].full })[q.kind](),
-    why: q => ({ shape: () => T[q.c].catch + '。', hint: () => T[q.c].catch + '。', real: () => ({ F: '子どもがとても多い、富士山型。', B: '子どもと働きざかりが同じくらいの、釣鐘型。', T: '子どもが少ない、つぼ型。', S: '外国人労働者の男性が多く、左側がふくらむ。' })[PY.typeOf(q.c, NOW)], year: () => ({ 1950: '子どもの多い富士山型だった。', 1975: '子どもと親の世代がつりあう、釣鐘型に近い。2つのふくらみは20代後半と、その子どもの世代。', 2025: 'つぼ型。ふくらみは70代後半と50代前半にある。', 2050: 'もっともふくらむ世代が、70代後半になっている。' })[q.c], ind: () => q.c === 'u' ? '北アメリカ、南アメリカ、ヨーロッパが高く、アフリカと南アジアが低い。' : I[q.c].catch + '。', zone: () => Z[q.c].catch + '。', scene: () => SC[q.c].catch + '。', place: () => `${q.p.n}：${q.p.f}。` })[q.kind](),
+    why: q => ({ shape: () => T[q.c].catch + '。', hint: () => T[q.c].catch + '。', real: () => ({ F: '子どもがとても多い、富士山型。', B: '子どもと働き盛りが同じくらいの、釣鐘型。', T: '子どもが少ない、つぼ型。', S: '外国人労働者の男性が多く、左側が膨らむ。' })[PY.typeOf(q.c, NOW)], year: () => ({ 1950: '子どもの多い富士山型だった。', 1975: '子どもと親の世代が釣り合う、釣鐘型に近い。2つの膨らみは20代後半と、その子どもの世代。', 2025: 'つぼ型。膨らみは70代後半と50代前半にある。', 2050: '最も膨らむ世代が、70代後半になっている。' })[q.c], ind: () => q.c === 'u' ? '北アメリカ、南アメリカ、ヨーロッパが高く、アフリカと南アジアが低い。' : I[q.c].catch + '。', zone: () => Z[q.c].catch + '。', scene: () => SC[q.c].catch + '。', place: () => `${q.p.n}：${q.p.f}。` })[q.kind](),
     link: q => ({ shape: '#pyr/' + q.c, hint: '#pyr/' + q.c, real: '#pyr/' + q.c, year: '#pyr/JP', ind: q.c === 'u' ? '#mega/urb' : '#pop/' + q.c, zone: `#city/${q.s}/${q.c}`, scene: '#city/' + q.c, place: '#mega/' + q.c })[q.kind], see: q => ['ind', 'place'].includes(q.kind) ? '地図' : '図'
   });
 

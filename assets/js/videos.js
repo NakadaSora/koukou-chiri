@@ -25,7 +25,7 @@
       const el = box.querySelector('video');
       box.addEventListener('click', e => { if (e.target === box || e.target.closest('button')) box.close(); });      // 外側を押しても閉じる
       box.addEventListener('close', () => { el.pause(); el.removeAttribute('src'); el.load(); });
-      el.addEventListener('error', () => { if (el.getAttribute('src')) box.querySelector('.vid-e').textContent = '動画を読みこめませんでした。電波のよい所で、もう一度開いてください。'; });
+      el.addEventListener('error', () => { if (el.getAttribute('src')) box.querySelector('.vid-e').textContent = '動画を読み込めませんでした。電波のよい所で、もう一度開いてください。'; });
     }
     const el = box.querySelector('video'); box.querySelector('.vid-e').textContent = '';
     el.poster = `assets/video/${v.id}.jpg`; el.src = `assets/video/${v.id}.mp4`; box.showModal();

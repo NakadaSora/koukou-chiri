@@ -96,7 +96,7 @@
     map.setActive(sel);
     if (!tour && sel.length === 1 && sel[0] === 'EF') map.view({ lon: (map.goal || map).lon, lat: -70, zoom: 1 });   // 南極が見える位置へ
     map.setMarkers(sel.length ? st.map(s => ({ id: s.id, lon: s.lon, lat: s.lat, label: s.name, color: colors[s.k] })) : []);
-    strip.innerHTML = `<h2>${!sel.length ? '5つの気候帯の雨温図<small>赤い線が気温、青い棒が降水量</small>' : sel.length === 1 ? `${sel[0]} の雨温図${st.length > 1 ? '<small>共通する形をさがす</small>' : ''}` : '雨温図をくらべる'}</h2><div class="cards">${st.map(card).join('')}</div>`;
+    strip.innerHTML = `<h2>${!sel.length ? '5つの気候帯の雨温図<small>赤い線が気温、青い棒が降水量</small>' : sel.length === 1 ? `${sel[0]} の雨温図${st.length > 1 ? '<small>共通する形を探す</small>' : ''}` : '雨温図を比べる'}</h2><div class="cards">${st.map(card).join('')}</div>`;
     panel.innerHTML = tour || !sel.length ? introPanel() : group ? groupPanel(group) : sel.length === 1 ? zonePanel(sel[0]) : comparePanel();
     panelTop(!tour && sel.length && ['home', 'すべて表示']); dressKeys(panel);
     if (sel.length === 1 && legend.scrollWidth > legend.clientWidth) {   // 狭い画面では、選んだ記号を帯の見える所へ。下を書きかえる前に動かすと、最初の1回だけ取り消される
@@ -107,9 +107,9 @@
 
   /* 重要ポイント「雨温図の読み方」の図。見る所を3つに分け、くらべる町を横にならべる。見る月は黄色。気温は0〜32℃、降水量は0〜240mm に、どの図もそろえる */
   const READ = [
-    ['気温の山は、何月？', [['東京', '[[7〜8月]]ごろ', '北半球', { hot: [6, 7] }], ['シドニー', '[[1〜2月]]ごろ', '南半球', { hot: [0, 1] }], ['シンガポール', 'ほとんどない', '赤道の近く', {}]], '南半球の線は、7月ごろが谷になる。サバナは、雨季の月でもわかる。7月ごろなら北半球、1月ごろなら南半球。'],
+    ['気温の山は、何月？', [['東京', '[[7〜8月]]頃', '北半球', { hot: [6, 7] }], ['シドニー', '[[1〜2月]]頃', '南半球', { hot: [0, 1] }], ['シンガポール', 'ほとんどない', '赤道の近く', {}]], '南半球の線は、7月頃が谷になる。サバナは、雨季の月でも分かる。7月頃なら北半球、1月頃なら南半球。'],
     ['温帯なら、ほとんど降らないのはいつ？', [['リスボン', '夏に降らない', 'Cs', { rain: 1, hot: [5, 6, 7] }], ['クンミン', '冬に降らない', 'Cw', { rain: 1, hot: [11, 0, 1] }], ['パリ', '一年中降る', 'Cf', { rain: 1 }]]],
-    ['Cf なら、いちばん暑い月は何℃？', [['東京', '[[22℃以上]]', 'Cfa', { line: 22, hot: [7] }], ['パリ', '[[22℃未満]]', 'Cfb', { line: 22, hot: [6] }]]]
+    ['Cf なら、最も暑い月は何℃？', [['東京', '[[22℃以上]]', 'Cfa', { line: 22, hot: [7] }], ['パリ', '[[22℃未満]]', 'Cfb', { line: 22, hot: [6] }]]]
   ];
   function readMini(s, o, W) {
     const H = 84, B = 66, x = i => 4 + (W - 8) * (i + .5) / 12, y = t => B - 58 * t / 32, w = (W - 8) / 12, top = s.t.indexOf(Math.max(...s.t));
@@ -127,7 +127,7 @@
     <h3 class="p-sec">5つの気候帯の分かれ目</h3>
     <ul class="split">${G.map(g => goRow(`data-grp="${g.id}"`, `<span class="code" style="${zs(g.id)}">${g.id}</span>`, `<b>${g.name}</b>　${fmt(g.rule)}`)).join('')}</ul>`;
 
-  const ROWS = [['climate', '気温と降水'], ['cause', 'なぜそこに分布するか'], ['veg', '植生'], ['soil', '土壌'], ['life', '農業とくらし'], ['where', '分布']];
+  const ROWS = [['climate', '気温と降水'], ['cause', 'なぜそこに分布するか'], ['veg', '植生'], ['soil', '土壌'], ['life', '農業と暮らし'], ['where', '分布']];
   function zonePanel(c) {
     const z = Z[c], has = S.some(s => s.k === c && s.p);
     return `${groupUp(groupOf(c), groupOf(c).color, `${groupOf(c).id} ${short(groupOf(c))}`)}<div class="p-head" style="${zs(c)}"><div class="code">${c}</div><h2>${z.name}</h2><p>${z.alias ? '別名　' + z.alias + '<br>' : ''}${groupOf(c).name}　陸地の${share[c]}%</p></div>
@@ -140,7 +140,7 @@
   const limitRows = l => `<dt>乾燥限界 r（mm）の求め方</dt><dd>${fmt(l.text)}<table class="r-calc">${l.rows.map(([a, b]) => `<tr><th scope="row">${a}</th><td>${fmt(b)}</td></tr>`).join('')}</table>${fmt(l.eg)}</dd><dt>なぜ季節で式が変わるか</dt><dd>${fmt(l.why)}</dd>`;
   function groupPanel(g) {
     return `<div class="p-head" style="${zs(g.id)}"><div class="code">${g.id}</div><h2>${g.name}</h2><p>陸地の${sum(g.codes.map(c => share[c])).toFixed(1)}%</p></div>
-      <div class="p-body"><p class="p-rule">${fmt(g.rule)}</p><dl>${g.limit ? limitRows(g.limit) : ''}<dt>なかの分け方</dt><dd>${fmt(g.split)}</dd><dt>並び方</dt><dd>${fmt(g.order)}</dd></dl></div><div class="cmp" style="padding-top:0"><h3>${g.codes.length}つの気候${PICK_NOTE}</h3>${memberRules(g.codes)}</div>`;
+      <div class="p-body"><p class="p-rule">${fmt(g.rule)}</p><dl>${g.limit ? limitRows(g.limit) : ''}<dt>中の分け方</dt><dd>${fmt(g.split)}</dd><dt>並び方</dt><dd>${fmt(g.order)}</dd></dl></div><div class="cmp" style="padding-top:0"><h3>${g.codes.length}つの気候${PICK_NOTE}</h3>${memberRules(g.codes)}</div>`;
   }
   function comparePanel() {
     return `<div class="p-intro"><h2>${sel.join(' と ')}</h2></div><div class="cmp">
@@ -208,7 +208,7 @@
     const F = window.CLIMATE.first, byGroup = Object.fromEntries(CODES.map(c => [c, groupOf(c).color]));
     const row = (href, id, name, text) => ({ href, mark: `<span class="tag" style="${zs(id)}">${id}</span>`, name, text });
     startSheet($('#start'), {
-      lead: `気候区分は全部で${CODES.length}。1つずつ覚える前に、並び方のしくみを${F.length}つだけ見ておく。`,
+      lead: `気候区分は全部で${CODES.length}。1つずつ覚える前に、並び方の仕組みを${F.length}つだけ見ておく。`,
       items: F.map(t => ({
         title: t.title, text: t.text, world: !t.zoom, one: !t.codes.length,
         over: t.season ? '<div class="map-ui ui-season"><button type="button" data-st="-1" aria-pressed="false">1月</button><button type="button" data-st="1" aria-pressed="true">7月</button></div>' : '',
@@ -240,7 +240,7 @@
     push({ q: '最も暖かい月は10℃以上？', why: '10℃に届かないと樹木が育たない。', opts: [['10℃以上', '樹木が育つ'], ['10℃未満', 'E 寒帯']], ans: hot >= 10 ? 0 : 1,
       fact: `最暖月は${hm + 1}月の<b>${nf(hot)}</b>。`, lines: [{ v: 10, label: '10℃' }], marks: [hm] });
     if (hot < 10) {
-      push({ q: '最も暖かい月は0℃以上？', why: '夏に地面の氷がとけるかどうか。', opts: [['0℃以上', 'ET'], ['0℃未満', 'EF']], ans: hot >= 0 ? 0 : 1, fact: `最暖月は<b>${nf(hot)}</b>。`, lines: [{ v: 0, label: '0℃' }], marks: [hm] });
+      push({ q: '最も暖かい月は0℃以上？', why: '夏に地面の氷が溶けるかどうか。', opts: [['0℃以上', 'ET'], ['0℃未満', 'EF']], ans: hot >= 0 ? 0 : 1, fact: `最暖月は<b>${nf(hot)}</b>。`, lines: [{ v: 0, label: '0℃' }], marks: [hm] });
       return { steps, code: hot >= 0 ? 'ET' : 'EF' };
     }
     const R = sum(p), tm = sum(t) / 12, N = s.lat >= 0, summer = N ? [3, 4, 5, 6, 7, 8] : [9, 10, 11, 0, 1, 2], winter = [...Array(12).keys()].filter(i => !summer.includes(i));
@@ -283,9 +283,9 @@
   function nextRandom() { let s; do { s = JS[Math.random() * JS.length | 0]; } while (J && s === J.s); startJudge(s.id, true); }
   function renderJudge(scroll) {
     const { s, steps, code, at } = J, end = at >= steps.length, hide = J.secret && !end, cur = steps[Math.min(at, steps.length - 1)];
-    $('#judge').innerHTML = `<h2>雨温図から気候を決める</h2><p class="lead">上から順に答えていくと、13区分のどれかにたどり着く。間違えたら、その場で読み取る場所がわかる。</p>
+    $('#judge').innerHTML = `<h2>雨温図から気候を決める</h2><p class="lead">上から順に答えていくと、13区分のどれかにたどり着く。間違えたら、その場で読み取る場所が分かる。</p>
       <div class="j-pick"><button type="button" class="btn main" data-rand>別の雨温図を出す</button><label for="j-sel">地点を選ぶ</label>
-        <select id="j-sel"><option value="">${hide ? '（地点名は最後にわかる）' : '選んでください'}</option>${G.map(g => `<optgroup label="${g.id} ${g.name}">${S.filter(x => g.codes.includes(x.k)).map(x => `<option value="${x.id}"${!hide && x === s ? ' selected' : ''}>${x.name}（${x.country}）</option>`).join('')}</optgroup>`).join('')}</select></div>
+        <select id="j-sel"><option value="">${hide ? '（地点名は最後に分かる）' : '選んでください'}</option>${G.map(g => `<optgroup label="${g.id} ${g.name}">${S.filter(x => g.codes.includes(x.k)).map(x => `<option value="${x.id}"${!hide && x === s ? ' selected' : ''}>${x.name}（${x.country}）</option>`).join('')}</optgroup>`).join('')}</select></div>
       <div class="judge"><div class="box j-chart"><header><h3>${hide ? 'この地点はどの気候？' : s.name + `<small>${s.country}${s.note ? '・' + s.note : ''}</small>`}</h3>
         <div class="j-sum"><span>年平均<b>${sign((sum(s.t) / 12).toFixed(1))}℃</b></span>${s.p ? `<span>年降水量<b>${Math.round(sum(s.p)).toLocaleString()}mm</b></span>` : '<span>降水量の観測なし</span>'}</div></header>
         ${climagraph(s, { w: 560, h: 430, lines: end ? [] : cur.lines || [], marks: end ? [] : (J.wrong ? cur.marks || [] : []), secret: hide })}
@@ -296,7 +296,7 @@
           <div class="opts">${x.opts.map((o, k) => `<button type="button" class="opt${done && k === x.ans ? ' good' : !done && J.wrong === k + 1 ? ' bad' : ''}" data-opt="${k}"${done || J.wrong === k + 1 ? ' disabled' : ''}>${o[0]}${done ? `<small>${o[1]}</small>` : ''}</button>`).join('')}</div>
           ${done ? `<p class="say"><b class="o">正解</b>　${x.fact}</p>` : J.wrong ? `<p class="say"><b class="x">もう一度</b>　${x.marks ? '雨温図の黄色い月を見てみよう。' : ''}${x.fact}</p>` : ''}</div>`;
       }).join('')}
-      ${end ? `<div class="answer" style="${zs(code)}"><span class="code">${code}</span><div><h3>${Z[code].name}</h3><p>${s.name}（${s.country}${s.alt > 500 ? '、標高' + s.alt.toLocaleString() + 'm' : ''}）<br>${J.miss ? `まちがい${J.miss}回でたどり着いた` : 'ノーミスで正解'}</p></div></div>
+      ${end ? `<div class="answer" style="${zs(code)}"><span class="code">${code}</span><div><h3>${Z[code].name}</h3><p>${s.name}（${s.country}${s.alt > 500 ? '、標高' + s.alt.toLocaleString() + 'm' : ''}）<br>${J.miss ? `間違い${J.miss}回でたどり着いた` : 'ノーミスで正解'}</p></div></div>
         <div class="p-btns"><button type="button" class="btn main" data-rand>次の雨温図へ</button><a class="btn" href="#map/${code}">${code} を地図で見る</a></div>` : ''}</div></div>`;
     if (scroll) { const l = $('#judge .steps').lastElementChild; if (l.getBoundingClientRect().bottom > innerHeight) l.scrollIntoView({ behavior: 'smooth', block: 'end' }); }
   }
@@ -312,7 +312,7 @@
   /* ==== 一覧表 ==== */
   function renderList() {
     $('#list').innerHTML = `<h2>13区分の一覧</h2><p class="lead">赤シートをかけると、赤い語が隠れる。隠れた所を押せば1つずつ確かめられる。記号を押すと地図で開く。</p>
-      <div class="box list"><table><colgroup><col style="width:170px"><col style="width:15%"><col style="width:17%"><col style="width:22%"><col style="width:20%"><col></colgroup><thead><tr><th>気候区</th><th>判定の条件</th><th>気温と降水</th><th>植生と土壌</th><th>農業とくらし</th><th>分布</th></tr></thead><tbody>
+      <div class="box list"><table><colgroup><col style="width:170px"><col style="width:15%"><col style="width:17%"><col style="width:22%"><col style="width:20%"><col></colgroup><thead><tr><th>気候区</th><th>判定の条件</th><th>気温と降水</th><th>植生と土壌</th><th>農業と暮らし</th><th>分布</th></tr></thead><tbody>
       ${G.map(g => `<tr class="g"><th colspan="6"><b class="code">${g.id}</b>${g.name}<span class="g-rule">${fmt(g.rule)}</span></th></tr>` + g.codes.map(c => {
         const z = Z[c];
         return `<tr><th scope="row"><button type="button" data-open="${c}" style="${zs(c)}"><span class="code">${c}</span>${z.name}</button></th><td>${fmt(z.rule)}</td><td>${fmt(z.climate)}</td><td>${fmt(z.veg)}<br>${fmt(z.soil)}</td><td>${fmt(z.life)}</td><td>${fmt(z.where)}</td></tr>`;
@@ -351,14 +351,14 @@
   }).join('');
   const renderQuiz = window.quiz({
     key: 'climate', name: '気候区分クイズ',
-    parts: [['sys', '気候のしくみ']].concat(G.map(g => [g.id, short(g)])),
+    parts: [['sys', '気候の仕組み']].concat(G.map(g => [g.id, short(g)])),
     bank: () => ['map', 'hint', 'tap'].flatMap(kind => CODES.map(c => ({ kind, c, part: groupOf(c).id }))).concat(JS.map(s => ({ kind: 'graph', c: s.k, x: s.id, s, part: groupOf(s.k).id }))),
     reasons: window.CLIMATE.reasons, whyMap: (o, done) => Object.assign({ zones: window.CLIMATE_ZONES, colors }, done && o.lit ? { active: o.lit } : null), whyFig,
     core: window.CLIMATE.core, first: window.CLIMATE.firstQuiz, coreSay: 'なぜそこに分布するかを、図と地図で考える。',
     w: { map: 3, graph: 3, hint: 2, tap: 2, term: 3 }, text: { hint: '気候の名前' }, say: q => Z[q.c].hint,
     terms: window.CLIMATE.terms, termPart: t => t[4] || 'sys', apart: window.CLIMATE.apart,
     opts: q => choices(q.c), opt: (q, c) => `<span class="code">${c}</span>${Z[c].name}`,
-    title: q => ({ map: '光っている気候はどれ？', graph: 'この雨温図の気候はどれ？', hint: 'この特徴をもつ気候はどれ？', tap: `${q.c}（${Z[q.c].name}）の地域を地図で押す` })[q.kind],
+    title: q => ({ map: '光っている気候はどれ？', graph: 'この雨温図の気候はどれ？', hint: 'この特徴を持つ気候はどれ？', tap: `${q.c}（${Z[q.c].name}）の地域を地図で押す` })[q.kind],
     body: (q, done) => q.kind === 'graph' ? `<div class="q-chart">${climagraph(q.s, { w: 560, h: 380, secret: !done })}</div>` : '<div class="q-map" id="q-map"></div>',
     after(q, done, a, answer) {
       if (q.kind === 'graph') return;

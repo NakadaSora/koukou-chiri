@@ -32,7 +32,7 @@
     const why = w => ({ title: w.title, lead: w.lead, rows: w.rows, fig: w.fig === 'rain' ? `<div class="st-fig">${fig.rain()}</div>` : `<figure class="st-paper"><figcaption>${fig.title(w.fig)}</figcaption>${fig(w.fig)}</figure>` });
     const lit = t => t.groups ? G : t.codes && t.codes.length > 2 ? t.codes.map(c => ({ id: c, name: U[c].name, color: U[c].color, codes: [c] })) : null;
     startSheet($('#start'), {
-      lead: `農業地域は全部で${CODES.length}。1つずつ覚える前に、どこで何をつくるかが決まるしくみを、${F.length}つだけ見ておく。`,
+      lead: `農業地域は全部で${CODES.length}。1つずつ覚える前に、どこで何を作るかが決まる仕組みを、${F.length}つだけ見ておく。`,
       items: F.map(t => ({
         title: t.title, text: t.text, world: !t.view, lit: lit(t), why: t.why && why(t.why),
         over: t.crop ? `<div class="map-ui ui-season"><button type="button" data-sm="prod" aria-pressed="true">生産</button><button type="button" data-sm="exp" aria-pressed="false">輸出</button></div>` : t.lines ? `<div class="map-key">${t.lines.map(lineKey).join('')}</div>` : '',
@@ -105,7 +105,7 @@
     if (mode === 'food') return;      // food.js が書く
     const k = [];
     if (mode === 'map') Object.keys(A.lines).filter(n => layers[n]).forEach(n => k.push(`<i class="ln" style="--z:${A.lines[n].color}"></i>${A.lines[n].name}`));
-    else if (crop && !land) { const r = RAMP[metric]; k.push(`世界の${met(crop, metric)}にしめる割合`); ['1%〜', '5%〜', '10%〜', '20%〜'].forEach((t, i) => k.push(`<i class="sq" style="--z:${r[i]}"></i>${t}`)); }
+    else if (crop && !land) { const r = RAMP[metric]; k.push(`世界の${met(crop, metric)}に占める割合`); ['1%〜', '5%〜', '10%〜', '20%〜'].forEach((t, i) => k.push(`<i class="sq" style="--z:${r[i]}"></i>${t}`)); }
     $('#key').hidden = !k.length; $('#key').innerHTML = k.map(t => `<span${t.startsWith('<') ? '' : ' class="cap"'}>${t}</span>`).join('');
     const b = $('#metric'); b.hidden = mode !== 'crop' || !crop || !!land || !stat(crop, 'exp');
     $$('button', b).forEach(x => { x.setAttribute('aria-pressed', x.dataset.metric === metric); if (crop) x.textContent = met(crop, x.dataset.metric); });
@@ -165,7 +165,7 @@
   const bar = (attr, name, v, max, color, text, cls) => `<button type="button" class="bar${cls || ''}" ${attr}><span>${name}</span><span class="tr"><i style="--v:${v / max};--z:${color}"></i><b>${text}</b></span></button>`;
   function cropBars(c) {
     const col = m => {
-      const s = stat(c, m); if (!s) return `<div><h4>${MET[m]}</h4><p style="font-size:12.5px;color:var(--ink2)">${{ beet: '砂糖になってから貿易される。輸出は「さとうきび」の砂糖を見る。', potato: '生のまま運ぶ量は少ない。', cassava: '生では日もちせず、ほとんど貿易されない。' }[c]}</p></div>`;
+      const s = stat(c, m); if (!s) return `<div><h4>${MET[m]}</h4><p style="font-size:12.5px;color:var(--ink2)">${{ beet: '砂糖になってから貿易される。輸出は「さとうきび」の砂糖を見る。', potato: '生のまま運ぶ量は少ない。', cassava: '生では日持ちせず、ほとんど貿易されない。' }[c]}</p></div>`;
       const j = rankOf(c, m, 'JP'), rows = s.s.slice(0, j > 7 ? 6 : 7).map(([k, v]) => bar(`data-land="${k}"`, nm(k), v, Math.max(s.s[0][1], 12), BAR[m], pct(v), k === 'JP' ? ' jp' : ''));
       if (j > 7) rows.push(bar('data-land="JP"', `日本（${j}位）`, s.s[j - 1][1], Math.max(s.s[0][1], 12), BAR[m], pct(s.s[j - 1][1]), ' jp'));
       return `<div><h4>${what(c, m)}（${s.y}年）</h4>${rows.join('')}</div>`;
@@ -174,7 +174,7 @@
   }
   const firsts = () => `<div class="bars top1"><h3>生産が1位の国<small>押すと、その作物の地図に変わる</small></h3><div class="bars-cols">${[0, 8, 16].map(i => `<div>${CROPS.slice(i, i + 8).map(c => { const [k, v] = list(c, 'prod')[0]; return bar(`data-crop="${c}"`, C[c].name, v, 60, BAR.prod, `${nm(k).replace('アメリカ合衆国', 'アメリカ')} ${pct(v)}`); }).join('')}</div>`).join('')}</div></div>`;
   function landBars(k) {
-    const col = m => { const r = CROPS.map(c => [c, rankOf(c, m, k)]).filter(x => x[1]).map(([c, i]) => [c, i, list(c, m)[i - 1][1]]).sort((a, b) => b[2] - a[2]).slice(0, 7); return `<div><h4>世界の${MET[m]}にしめる割合</h4>${r.length ? r.map(([c, i, v]) => bar(`data-crop="${c}" data-m="${m}"`, item(c, m).replace('の頭数', ''), v, Math.max(r[0][2], 12), BAR[m], pct(v))).join('') : '<p style="font-size:12.5px;color:var(--ink2)">0.1%をこえるものがない。</p>'}</div>`; };
+    const col = m => { const r = CROPS.map(c => [c, rankOf(c, m, k)]).filter(x => x[1]).map(([c, i]) => [c, i, list(c, m)[i - 1][1]]).sort((a, b) => b[2] - a[2]).slice(0, 7); return `<div><h4>世界の${MET[m]}に占める割合</h4>${r.length ? r.map(([c, i, v]) => bar(`data-crop="${c}" data-m="${m}"`, item(c, m).replace('の頭数', ''), v, Math.max(r[0][2], 12), BAR[m], pct(v))).join('') : '<p style="font-size:12.5px;color:var(--ink2)">0.1%を超えるものがない。</p>'}</div>`; };
     return `<div class="bars cr2"><div class="bars-cols">${col('prod')}${col('exp')}</div></div>`;
   }
   function drawStrip() {
@@ -184,10 +184,10 @@
       else if (crop) { title = `${C[crop].name}の産地<small>国を押すと、その国の作物。場所を押すと地図が動く</small>`; html = cropBars(crop) + (crop === 'wheat' ? figCard('wheatcal') + figCard('yield') : '') + cropPins().map(spotCard).join(''); }
       else { title = '世界1位の国'; html = firsts(); }
     } else if (tour) { title = 'この話に出てくる場所<small>押すと地図が動く</small>'; html = tour.spots.map(id => spotCard(PLACES.find(p => p.id === id))).join(''); }
-    else if (!sel.length) { title = '農業のちがいを図で見る'; html = ['thunen', 'yield', 'double', 'rotate'].map(k => figCard(k)).join(''); }
+    else if (!sel.length) { title = '農業の違いを図で見る'; html = ['thunen', 'yield', 'double', 'rotate'].map(k => figCard(k)).join(''); }
     else {
       const one = sel.length === 1, figs = one ? U[sel[0]].fig.slice(1) : [...new Set(sel.map(c => U[c].fig[0]))].slice(0, 4);
-      title = one ? `${U[sel[0]].name}の代表的な場所<small>押すと地図が動く</small>` : 'くらべる'; html = figs.map(k => figCard(k)).join('') + (sel.length > 3 ? '' : PLACES.filter(p => sel.includes(p.k)).map(spotCard).join(''));
+      title = one ? `${U[sel[0]].name}の代表的な場所<small>押すと地図が動く</small>` : '比べる'; html = figs.map(k => figCard(k)).join('') + (sel.length > 3 ? '' : PLACES.filter(p => sel.includes(p.k)).map(spotCard).join(''));
     }
     strip.innerHTML = `<h2>${title}</h2><div class="cards figs-row">${html}</div>`;
   }
@@ -225,10 +225,10 @@
 
   /* ---- 解説：農業地域 ---- */
   const box = c => `<i class="box-k" style="${zs(U[c].color)}"></i>`;
-  const introPanel = () => `<div class="p-intro"><h2>農業地域を選ぶ</h2><p>上の帯か地図を押すと、そこだけが光る。何のためにつくるかで、大きく3つに分かれる。</p></div>
+  const introPanel = () => `<div class="p-intro"><h2>農業地域を選ぶ</h2><p>上の帯か地図を押すと、そこだけが光る。何のために作るかで、大きく3つに分かれる。</p></div>
     ${tourList(A.tours, tour, tourBody)}
     ${G.map(g => `${groupHead(g, g.color)}<ul class="split wide-k">${g.codes.map(c => goRow(`data-pick="${c}"`, box(c), `<b>${U[c].name}</b><br>${U[c].catch}`)).join('')}</ul>`).join('')}
-    <p class="note"><b>だれが分けたのか</b>${fmt('アメリカの地理学者[[ホイットルセー]]が、作物と家畜の組み合わせや、栽培の方法、労働や資本のかけ方などをもとに分けた。教科書によって、区分の数や名前が少しちがう。')}</p>`;
+    <p class="note"><b>誰が分けたのか</b>${fmt('アメリカの地理学者[[ホイットルセー]]が、作物と家畜の組み合わせや、栽培の方法、労働や資本のかけ方などを基に分けた。教科書によって、区分の数や名前が少し違う。')}</p>`;
   /* 解説の下のボタン。重ねると理由がわかる相手か、似ていて間違えやすい相手 */
   const WITH = { nomad: ['nomad+oasis', 'オアシスと重ねる'], shift: ['shift+plant', 'プランテーションと重ねる'], oasis: ['nomad+oasis', '遊牧と重ねる'], rice: ['field', '畑作を見る'], field: ['rice', '稲作を見る'], mixed: ['dairy', '酪農を見る'], dairy: ['mixed', '混合農業を見る'], grain: ['ranch', '牧畜を見る'], ranch: ['grain', '穀物農業を見る'], plant: ['shift+plant', '焼畑と重ねる'] };
   const ROWS = [['how', 'やり方'], ['make', '作物と家畜'], ['where', '代表的な地域']];
@@ -248,17 +248,17 @@
   const tourBody = t => `<figure class="p-fig" style="margin:0">${fig(t.fig)}<figcaption>${fig.title(t.fig)}</figcaption></figure>${compareRows(sel, [['rule', '地図で光っている農業']])}`;
 
   /* ---- 解説：作物と国 ---- */
-  const cropIntro = () => `<div class="p-intro"><h2>作物か、国を選ぶ</h2><p>上の帯で作物を選ぶと、つくっている国が割合に応じて光る。地図で国を押すと、その国の得意な作物がわかる。選ぶ前は、どれかの作物で生産が1位の国が光る。</p></div>
+  const cropIntro = () => `<div class="p-intro"><h2>作物か、国を選ぶ</h2><p>上の帯で作物を選ぶと、作っている国が割合に応じて光る。地図で国を押すと、その国の得意な作物が分かる。選ぶ前は、どれかの作物で生産が1位の国が光る。</p></div>
     ${tourList(A.cropTours, cropTour, t => `<div class="p-btns"><button type="button" class="btn" data-crop="${t.crop}">${C[t.crop].name}の説明を見る</button></div>`, { key: 'ctour', home: 'chome' })}
-    <h3 class="p-sec">まぎらわしい組</h3><ul class="split">${[['cane', 'beet', '砂糖の原料。暑い所と、涼しい所'], ['coffee', 'cocoa', '高原と、湿った低地'], ['palm', 'date', '湿った熱帯と、砂漠のオアシス'], ['cotton', 'jute', '収穫期に乾く所と、水びたしの低地'], ['potato', 'cassava', '冷涼な所と、熱帯']].map(([a, b, x]) => `<li style="grid-template-columns:1fr"><span><b><button type="button" data-crop="${a}" style="font-weight:700;text-decoration:underline;text-underline-offset:3px">${C[a].name}</button> と <button type="button" data-crop="${b}" style="font-weight:700;text-decoration:underline;text-underline-offset:3px">${C[b].name}</button></b><br>${x}</span></li>`).join('')}</ul>
-    <p class="note"><b>生産と輸出を分けて覚える</b>人口の多い国は、たくさんつくっても国内で食べるので、輸出は少ない。米の中国、バナナのインド、茶の中国がその例。</p>`;
+    <h3 class="p-sec">紛らわしい組</h3><ul class="split">${[['cane', 'beet', '砂糖の原料。暑い所と、涼しい所'], ['coffee', 'cocoa', '高原と、湿った低地'], ['palm', 'date', '湿った熱帯と、砂漠のオアシス'], ['cotton', 'jute', '収穫期に乾く所と、水浸しの低地'], ['potato', 'cassava', '冷涼な所と、熱帯']].map(([a, b, x]) => `<li style="grid-template-columns:1fr"><span><b><button type="button" data-crop="${a}" style="font-weight:700;text-decoration:underline;text-underline-offset:3px">${C[a].name}</button> と <button type="button" data-crop="${b}" style="font-weight:700;text-decoration:underline;text-underline-offset:3px">${C[b].name}</button></b><br>${x}</span></li>`).join('')}</ul>
+    <p class="note"><b>生産と輸出を分けて覚える</b>人口の多い国は、たくさん作っても国内で食べるので、輸出は少ない。米の中国、バナナのインド、茶の中国がその例。</p>`;
   function cropPanel(c) {
     const k = C[c], g = A.cropGroups.find(x => x.codes.includes(c)), hasExp = !!stat(c, 'exp');
     return `<div class="cr-head"><h2>${k.name}</h2><p>${g.name}</p></div>
       <div class="p-body"><p class="p-catch">${k.catch}</p><dl><dt>育つ条件</dt><dd>${fmt(k.cond)}</dd></dl>
       <figure class="p-fig" style="margin:0 0 16px">${fig('climate', c)}<figcaption>${k.name}の主な産地の、気温と雨。灰色はほかの作物の産地</figcaption></figure>
-      <dl><dt>生産と輸出</dt><dd>${fmt(k.trade)}</dd><dt>使いみち</dt><dd>${fmt(k.use)}</dd>${k.origin === '—' ? '' : `<dt>ふるさと</dt><dd>${fmt(k.origin)}</dd>`}</dl>
-      <h3 style="font-size:12.5px;color:var(--ink2);margin-bottom:6px">この作物をつくる農業</h3><div class="chips">${ZONE[c].map(z => `<button type="button" data-zone="${z}" style="--z:${U[z].color}"><i></i>${U[z].name}</button>`).join('')}</div>
+      <dl><dt>生産と輸出</dt><dd>${fmt(k.trade)}</dd><dt>使い道</dt><dd>${fmt(k.use)}</dd>${k.origin === '—' ? '' : `<dt>ふるさと</dt><dd>${fmt(k.origin)}</dd>`}</dl>
+      <h3 style="font-size:12.5px;color:var(--ink2);margin-bottom:6px">この作物を作る農業</h3><div class="chips">${ZONE[c].map(z => `<button type="button" data-zone="${z}" style="--z:${U[z].color}"><i></i>${U[z].name}</button>`).join('')}</div>
       <p class="p-trap"><b>間違えやすい点</b>${fmt(k.trap)}</p>
       <div class="p-btns">${hasExp ? `<button type="button" class="btn" data-metric="${metric === 'prod' ? 'exp' : 'prod'}">${metric === 'prod' ? '輸出' : met(c, 'prod')}の地図にする</button>` : ''}<button type="button" class="btn" data-pins>${layers.pins ? '産地の名前を消す' : '産地の名前を出す'}</button></div></div>`;
   }
@@ -303,7 +303,7 @@
     const top = (c, m) => stat(c, m) ? `<ol>${list(c, m).slice(0, 4).map(([k, v], i) => `<li>${i + 1} ${i < 3 ? `<span class="key">${nm(k)}</span>` : nm(k)} <small>${pct(v)}</small></li>`).join('')}</ol>` : '—';
     $('#list').innerHTML = `<h2>農業の一覧</h2><p class="lead">赤シートで赤い語が隠れ、押すと1つずつ出る。左の名前を押すと地図で開く。</p>
       <h3>農業地域区分</h3><div class="box list lf-t"><table>${head(['区分', '決め手', 'やり方', '作物と家畜', '重なる気候', '代表的な地域'], ['170px', '18%', '24%', '18%', '12%', 'auto'])}<tbody>${G.map(g => `<tr class="g"><th colspan="6">${g.name}<span class="g-rule">${fmt(g.rule)}</span></th></tr>` + g.codes.map(c => `<tr><th scope="row"><button type="button" data-open="#map/${c}" style="${zs(U[c].color)}"><span class="nm">${U[c].name}</span></button></th><td>${fmt(U[c].rule)}</td><td>${fmt(U[c].how)}</td><td>${fmt(U[c].make)}</td><td>${U[c].clim.join('・')}<br>${U[c].climT}</td><td>${fmt(U[c].where)}</td></tr>`).join('')).join('')}</tbody></table></div>
-      <h3>作物の生産国と輸出国</h3><div class="box list lf-t cr-t"><table>${head(['作物', '生産の上位', '輸出の上位', '育つ条件', '使いみちとふるさと', '間違えやすい点'], ['150px', '190px', '190px', '23%', '17%', 'auto'])}<tbody>${A.cropGroups.map(g => `<tr class="g"><th colspan="6">${g.name}</th></tr>` + g.codes.map(c => `<tr><th scope="row"><button type="button" class="cn" data-open="#crop/${c}"><span class="nm">${C[c].name}</span></button></th><td>${top(c, 'prod')}</td><td>${stat(c, 'exp') && !C[c].item.slice(0, 1).concat(C[c].name).includes(C[c].item[1]) ? `<small style="color:var(--ink2)">${C[c].item[1]}</small>` : ''}${top(c, 'exp')}</td><td>${fmt(C[c].cond)}</td><td>${fmt(C[c].use)}${C[c].origin === '—' ? '' : `<br>ふるさと：${fmt(C[c].origin)}`}</td><td>${fmt(C[c].trap)}</td></tr>`).join('')).join('')}</tbody></table></div>
+      <h3>作物の生産国と輸出国</h3><div class="box list lf-t cr-t"><table>${head(['作物', '生産の上位', '輸出の上位', '育つ条件', '使い道とふるさと', '間違えやすい点'], ['150px', '190px', '190px', '23%', '17%', 'auto'])}<tbody>${A.cropGroups.map(g => `<tr class="g"><th colspan="6">${g.name}</th></tr>` + g.codes.map(c => `<tr><th scope="row"><button type="button" class="cn" data-open="#crop/${c}"><span class="nm">${C[c].name}</span></button></th><td>${top(c, 'prod')}</td><td>${stat(c, 'exp') && !C[c].item.slice(0, 1).concat(C[c].name).includes(C[c].item[1]) ? `<small style="color:var(--ink2)">${C[c].item[1]}</small>` : ''}${top(c, 'exp')}</td><td>${fmt(C[c].cond)}</td><td>${fmt(C[c].use)}${C[c].origin === '—' ? '' : `<br>ふるさと：${fmt(C[c].origin)}`}</td><td>${fmt(C[c].trap)}</td></tr>`).join('')).join('')}</tbody></table></div>
       ${food.list(head)}
       ${window.quiz.table(A.terms.concat(FD.terms))}`;
     dressKeys($('#list'));
@@ -316,7 +316,7 @@
   const cropNear = c => NEAR.filter(g => g.includes(c)).flat(), isFood = q => ['food', 'fhint', 'sea'].includes(q.kind), isCrop = q => ['crop', 'bars', 'chint'].includes(q.kind), EXPS = CROPS.filter(c => stat(c, 'exp'));
   const top3 = (c, m) => list(c, m).slice(0, 3).map(([k, v]) => `${nm(k)} ${pct(v)}`).join('、');
   /* 色の見方。1位の国の問題は、答えるまで候補の国を同じ色で出すので、答えたあとだけ */
-  const cropScale = (q, done) => { const m = q.m || 'exp', c = q.kind === 'first' ? q.k : q.c; return window.quiz.scale([[NONE, STEP[0] + '%未満']].concat(STEP.map((s, i) => [RAMP[m][i], s + '%〜'])), '少ない', '多い', `世界の${met(c, m)}にしめる割合`, done); };
+  const cropScale = (q, done) => { const m = q.m || 'exp', c = q.kind === 'first' ? q.k : q.c; return window.quiz.scale([[NONE, STEP[0] + '%未満']].concat(STEP.map((s, i) => [RAMP[m][i], s + '%〜'])), '少ない', '多い', `世界の${met(c, m)}に占める割合`, done); };
   /* 理由の図。答えたあとに、光る地域や地名を足す */
   const whyFig = (w, done) => `<div class="wy-s w">${w.fig === 'rain' ? `<div class="st-fig">${fig.rain()}</div>` : fig(w.fig, !done)}</div>`;
   function whyMap(o, done) {
@@ -329,13 +329,13 @@
     parts: [['zone', '農業地域'], ['crop', '作物の産地'], ['food', '食料・水産・林業']],
     bank: () => [].concat(['zone', 'zhint'].flatMap(kind => CODES.map(c => ({ kind, c, part: 'zone' }))), PLACES.filter(p => p.quiz !== 0).map(p => ({ kind: 'place', c: p.k, x: p.id, p, part: 'zone' })),
       CROPS.map(c => ({ kind: 'crop', c, m: 'prod', x: 'prod', part: 'crop' })), EXPS.map(c => ({ kind: 'crop', c, m: 'exp', x: 'exp', part: 'crop' })), ['bars', 'chint'].flatMap(kind => CROPS.map(c => ({ kind, c, m: 'prod', part: 'crop' }))), EXPS.map(k => ({ kind: 'first', c: list(k, 'exp')[0][0], k, x: k, tok: [k], part: 'crop' })), food.bank()),
-    reasons: A.reasons, whyFig, whyMap, core: A.core, first: A.firstQuiz, coreSay: 'その農業がなぜそこでおこなわれるのかを、図と地図で考える。',
+    reasons: A.reasons, whyFig, whyMap, core: A.core, first: A.firstQuiz, coreSay: 'その農業がなぜそこで行われるのかを、図と地図で考える。',
     w: { zone: 2, zhint: 1, place: 1, crop: 2, bars: .5, chint: .5, first: 1, food: 1, sea: .5, fhint: .5, term: 3 }, text: { zhint: '農業の名前', chint: '作物や家畜の名前', fhint: '', sea: '漁場の名前' },
     say: q => q.kind === 'zhint' ? U[q.c].hint : q.kind === 'chint' ? C[q.c].hint : q.kind === 'fhint' ? FD.items[q.c].hint : food.ground(q.c).hint,
-    terms: A.terms.concat(FD.terms), termPart: t => ({ '考え方': 'zone', 'しくみ': 'zone', '社会': 'zone crop' })[t[2]] || 'food',
+    terms: A.terms.concat(FD.terms), termPart: t => ({ '考え方': 'zone', '仕組み': 'zone', '社会': 'zone crop' })[t[2]] || 'food',
     opts: q => isFood(q) ? food.opts(q) : q.kind === 'first' ? shuffle([q.c].concat(shuffle(list(q.k, 'exp').slice(1, 7).map(x => x[0])).slice(0, 3))) : isCrop(q) ? four(CROPS, q.c, cropNear(q.c)) : four(CODES.filter(c => !(q.p && q.p.ng || []).includes(c)), q.c, groupOf(q.c).codes),      // 米（rice）は農業の記号と作物の記号が同じなので、問題の種類で見分ける
     title: q => ({ zone: '光っている農業地域はどれ？', zhint: 'この特徴に合う農業はどれ？', place: `${q.p && q.p.n}の農業はどれ？`, crop: q.m === 'exp' ? '明るい国ほど輸出が多い。どの作物・家畜の産物？' : '明るい国ほど多い。どの作物・家畜？', bars: 'この割合になる作物・家畜はどれ？', chint: 'この特徴に合うのはどれ？', food: '国の色は、何の数字を表している？', fhint: 'この説明に合う数字はどれ？', sea: 'この特徴に合う漁場は？', first: `${q.k && item(q.k, 'exp')}の輸出が1位の国は？` })[q.kind],
-    body: (q, done) => q.kind === 'bars' ? `<div class="q-bars"><h4>世界の${met(q.c, 'prod')}にしめる割合（${stat(q.c, 'prod').y}年）</h4>${list(q.c, 'prod').slice(0, 5).map(([k, v], i, s) => bar('disabled', nm(k), v, Math.max(s[0][1], 12), BAR.prod, pct(v))).join('')}</div>` : '<div class="q-map" id="q-map"></div>' + (q.kind === 'food' ? food.scale(q.c, done) : q.kind === 'crop' || (q.kind === 'first' && done) ? cropScale(q, done) : ''),
+    body: (q, done) => q.kind === 'bars' ? `<div class="q-bars"><h4>世界の${met(q.c, 'prod')}に占める割合（${stat(q.c, 'prod').y}年）</h4>${list(q.c, 'prod').slice(0, 5).map(([k, v], i, s) => bar('disabled', nm(k), v, Math.max(s[0][1], 12), BAR.prod, pct(v))).join('')}</div>` : '<div class="q-map" id="q-map"></div>' + (q.kind === 'food' ? food.scale(q.c, done) : q.kind === 'crop' || (q.kind === 'first' && done) ? cropScale(q, done) : ''),
     after(q, done) {
       if (q.kind === 'bars') return;
       const home = innerWidth < 700 ? [150, 10] : [155, 10], base = { center: home, tint: 0, interactive: true };
@@ -353,7 +353,7 @@
       m.show('grid', false);
     },
     of: q => q.kind === 'first' ? C[q.k].name : null,
-    notes: q => { if (isFood(q)) return food.qnotes(q); if (isCrop(q) || q.kind === 'first') { const x = C[q.k || q.c]; return [['育つ条件', x.cond], ['生産と輸出', x.trade], ['注意', x.trap]]; } const x = U[q.c]; return [['見分け方', x.rule + '。'], ['しくみ', x.how], ['注意', x.trap]]; },
+    notes: q => { if (isFood(q)) return food.qnotes(q); if (isCrop(q) || q.kind === 'first') { const x = C[q.k || q.c]; return [['育つ条件', x.cond], ['生産と輸出', x.trade], ['注意', x.trap]]; } const x = U[q.c]; return [['見分け方', x.rule + '。'], ['仕組み', x.how], ['注意', x.trap]]; },
     qn: (q, c) => isFood(q) ? food.qname(q, c) : q.kind === 'first' ? nm(c) : isCrop(q) ? C[c].name : U[c].name,
     why: q => isFood(q) ? food.qwhy(q) : q.kind === 'first' ? `${item(q.k, 'exp')}の輸出は、${top3(q.k, 'exp')}の順。` : q.p ? `${q.p.n}：${q.p.f}。` : !isCrop(q) ? U[q.c].catch + '。' : q.kind === 'chint' ? C[q.c].catch + '。' : `${what(q.c, q.m)}は、${top3(q.c, q.m)}の順。`,
     link: q => isFood(q) ? food.qlink(q) : q.kind === 'first' ? '#crop/' + q.k : (isCrop(q) ? '#crop/' : '#map/') + q.c, see: () => '地図'

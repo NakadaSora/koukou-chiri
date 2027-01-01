@@ -5,20 +5,20 @@
   'use strict';
   const PROJECT = 'dopa-chiri', MOST = 1000, docs = `projects/${PROJECT}/databases/(default)/documents`;
   const KINDS = [      // 保存する名前、ボタンの名前、書き方の例
-    ['まちがい', '内容のまちがい', 'どこが、どうちがうか。\n例：ドパ地理模試の第2問の問3は、正解が2つあるように見える。'],
-    ['不具合', '表示や動き', '何をしたら、どうなったか。\n例：スマホで地図を広げたら、もとの大きさに戻せなくなった。'],
-    ['要望', '要望', 'ほしい機能や、変えてほしい所。']
+    ['間違い', '内容の間違い', 'どこが、どう違うか。\n例：ドパ地理模試の第2問の問3は、正解が2つあるように見える。'],
+    ['不具合', '表示や動き', '何をしたら、どうなったか。\n例：スマホで地図を広げたら、元の大きさに戻せなくなった。'],
+    ['要望', '要望', '欲しい機能や、変えてほしい所。']
   ];
   const foot = document.querySelector('.credits'); if (!foot) return;
   const home = !!document.querySelector('main > .hero');
 
   const way = document.createElement(home ? 'span' : 'p'); way.className = 'fb-way';
   const cls = home ? '' : ' class="btn"', about = document.body.dataset.unit === 'about' ? '' : `<a href="about.html"${cls}>このサイトについて</a>`;
-  way.innerHTML = `<button type="button"${cls}>要望・まちがいの報告</button>${about}`;
+  way.innerHTML = `<button type="button"${cls}>要望・間違いの報告</button>${about}`;
   if (home) { foot.querySelector('p').append(way); way.append(...foot.querySelectorAll('a[href="teachers.html"], .copy-r')); } else foot.prepend(way);      // ホームでは、先生へのリンクと著作権の表示も同じ行にならべる
 
   const box = document.createElement('dialog'); box.className = 'fb'; box.setAttribute('aria-labelledby', 'fb-t');
-  box.innerHTML = `<form novalidate><h2 id="fb-t">要望・まちがいの報告</h2>
+  box.innerHTML = `<form novalidate><h2 id="fb-t">要望・間違いの報告</h2>
       <fieldset class="fb-kind"><legend>種類</legend>${KINDS.map(([v, name], i) => `<label><input type="radio" name="kind" value="${i}"${i ? '' : ' checked'}><span>${name}</span></label>`).join('')}</fieldset>
       <label class="fb-l" for="fb-x">内容<small id="fb-n"></small></label><textarea id="fb-x" rows="6" maxlength="${MOST}" aria-describedby="fb-w"></textarea>
       <p class="fb-w" id="fb-w">名前や学校名、連絡先は書かないでください。返事はできません。開いているページと問題、画面の大きさ、ブラウザの種類も一緒に送り、Google の Firestore に保存します。</p>
@@ -55,7 +55,7 @@
     e.preventDefault(); if (busy || !text.value.trim()) return;
     busy = true; err.textContent = ''; send.textContent = '送っています'; draw();
     try { await post(); text.value = ''; form.hidden = true; ok.hidden = false; ok.focus(); }
-    catch (x) { err.textContent = '送れませんでした。書いた文は残っています。時間をおいて、もう一度「送る」を押してください。'; }
+    catch (x) { err.textContent = '送れませんでした。書いた文は残っています。時間を置いて、もう一度「送る」を押してください。'; }
     busy = false; send.textContent = '送る'; draw();
   });
 })();

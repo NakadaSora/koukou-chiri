@@ -73,7 +73,7 @@ window.CHIRI = (function () {
   /* 上の帯。1つしかないグループは、押すとその1つの解説になるので「›」を付けない */
   const groupBtn = (g, color, label, cls) => `<button type="button" class="${cls || 'lg-name'} grp-b${g.codes.length > 1 ? '' : ' solo'}" data-group="${g.id}" title="${g.name}" style="${tint(color)}"><span>${label || g.name}</span></button>`;
   /* 1つの解説の上 */
-  const groupUp = (g, color, name) => g.codes.length > 1 ? `<button type="button" class="p-up" data-grp="${g.id}" style="${tint(color)}"><span>${name || g.name}${/る$/.test(g.name) ? '' : 'の'}${g.codes.length}つを見くらべる</span></button>` : '';
+  const groupUp = (g, color, name) => g.codes.length > 1 ? `<button type="button" class="p-up" data-grp="${g.id}" style="${tint(color)}"><span>${name || g.name}${/る$/.test(g.name) ? '' : 'の'}${g.codes.length}つを見比べる</span></button>` : '';
   /* 最初の一覧。グループの見出しと、1つずつの行 */
   const groupHead = (g, color) => `<h3 class="p-gh"><button type="button" class="p-up" data-grp="${g.id}" style="${tint(color)}"><span>${g.name}<small>${fmt(g.rule)}</small></span></button></h3>`;
   /* 見くらべの行。main なら行ごと押せて、そうでなければ札（tag）だけが押せる。どちらも、その1つの解説へ行く（data-pick） */
@@ -142,7 +142,7 @@ window.CHIRI = (function () {
    * PATH は、重要ポイントのある画面の並び。各単元の js が tourPath([[番地, 名前, 重要ポイントの配列], …]) でわたす */
   const pairs = L => L.map((x, i) => Array.isArray(x) ? x : [x, i]);
   let PATH = [];
-  const tourPath = P => { PATH = P.map(([href, name, L]) => ({ href, name, list: pairs(L) })); };
+  const tourPath = P => { PATH = P.map(([href, name, L]) => ({ href, name, list: pairs(L) })); if (window.POINTS) window.POINTS.carry(); };
   const path = () => PATH, seeks = p => { const i = p.list.findIndex(([t]) => !window.POINTS.has(t.title)); return p.list[Math.max(0, i)][1]; };      // seeks は、その画面で次に読む行の番号
   /* 解いたあとに出す、次へ進む行。まだ解いていないものを、すぐ下から順にさがす。この画面を全部解いたら次の画面へ、重要ポイントを全部解いたらクイズへ */
   const tourNext = (L, open, key) => {

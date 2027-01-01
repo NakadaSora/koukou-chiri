@@ -46,7 +46,7 @@
         over: t.map === 'lang' ? '<div class="map-ui ui-season"><button type="button" data-sm="lang" aria-pressed="true">語族</button><button type="button" data-sm="off" aria-pressed="false">公用語</button></div>' : '',
         lit: lit(t, t.map), why: t.why && Object.assign({}, t.why, { fig: figs(t.why.figs) })
       })),
-      end: '宗派や語族、24の民族問題、国家群の加盟国、日本のまわりの海は、それぞれのタブにある。'
+      end: '宗派や語族、24の民族問題、国家群の加盟国、日本の周りの海は、それぞれのタブにある。'
     });
     $('#start').addEventListener('click', e => { const l = e.target.closest('a'); if (l) goTour = l.dataset.go || null; });
     $$('.st-map').forEach((el, i) => {
@@ -71,7 +71,7 @@
   function drawLegend() {
     legend.className = 'legend po';
     const sg = SEG.find(s => s.includes(mode)), h = sel.length ? '/' + sel.join('+') : '';
-    const seg = sg ? `<div class="seg" role="group" aria-label="見かた">${[[sg[0], sg[1]], [sg[2], sg[3]]].map(([m, n]) => `<a href="#${m}${TAB[m] === 'faith' ? h : ''}"${m === mode ? ' aria-current="true"' : ''}>${n}</a>`).join('')}</div>` : '';
+    const seg = sg ? `<div class="seg" role="group" aria-label="見方">${[[sg[0], sg[1]], [sg[2], sg[3]]].map(([m, n]) => `<a href="#${m}${TAB[m] === 'faith' ? h : ''}"${m === mode ? ' aria-current="true"' : ''}>${n}</a>`).join('')}</div>` : '';
     const chip = (c, x, k) => `<button type="button" class="cb" data-code="${c}"><i class="${k || ''}" style="--z:${x.color}"></i>${x.name}</button>`;
     const grp = (G, X, k) => G.map(g => `<div class="cg" style="--g:${g.codes.length}">${g.id ? groupBtn(g, F[g.codes[0]].color, '', 'gn') : `<span>${g.name}</span>`}${g.codes.map(c => chip(c, X[c], k && k(c))).join('')}</div>`).join('');
     legend.innerHTML = seg + (mode === 'faith' || mode === 'tree' ? grp(D.faithGroups, F) : mode === 'lang' ? grp(D.langGroups, L) : mode === 'off' ? grp([{ name: '公用語', codes: D.offOrder }], O) :
@@ -111,7 +111,7 @@
     if (l) { const b = D.borders.find(x => x.id === l.t); return b ? `<b>${b.n}</b><small>${b.c}</small>` : '<b>トルデシリャス条約の線</b><small>1494年。西経46度あたり</small>'; }
     if (mode === 'faith') return `<b>${F[c].name}</b><small>${D.faithGroups.find(g => g.codes.includes(c)).name}</small>`;
     if (mode === 'lang') return `<b>${L[c].name}</b><small>${L[c].full}</small>`;
-    if (mode === 'isles') return `<b>${J[c].name}</b><small>まわりの海　約${ZN.sea.area[c][0]}万km²</small>`;
+    if (mode === 'isles') return `<b>${J[c].name}</b><small>周りの海　約${ZN.sea.area[c][0]}万km²</small>`;
     if (mode === 'nation') { const i = item(c); return `<b>${i.n}</b><small>${NA[i.g].name}</small>`; }
     if (mode === 'off') { const l2 = langsOf(c); return `<b>${nm(c)}</b><small>${l2.length ? l2.map(o => O[o].name).join('、') + 'が公用語' : 'この5つの言葉は、公用語ではない'}</small>`; }
     const u = unionsOf(c); return `<b>${nm(c)}</b><small>${u.length ? u.map(x => U[x].name).join('、') : '10の国家群には入っていない'}</small>`;
@@ -212,9 +212,9 @@
   const bar = (attr, n, v, max, color, text, off) => `<button type="button" class="bar" ${attr}${off ? ' disabled' : ''}><span>${n}</span><span class="tr"><i style="--v:${v / max};--z:${color}"></i><b>${text}</b></span></button>`;
   const barCard = (title, rows) => `<div class="bars solo pop"><h3>${title}</h3>${rows}</div>`;
   const FN = [['chr', 23, '約23億人', '#3f7fd6'], ['isl', 20, '約20億人', '#2f9d68'], [null, 19, '約19億人', '#a9b4b8', '特定の宗教なし'], ['hindu', 12, '約12億人', '#e24f7f'], ['bud', 3.2, '約3億人', '#f0912c'], ['jew', .15, '約1500万人', '#8ea1aa']];
-  const believers = () => barCard('信者の数をくらべる（2020年）', FN.map(([id, v, t, c, n]) => bar(id ? `data-fg="${id}"` : '', n || (F[id] ? F[id].name : D.faithGroups.find(g => g.id === id).name), v, 23, c, t, !id)).join(''));
+  const believers = () => barCard('信者の数を比べる（2020年）', FN.map(([id, v, t, c, n]) => bar(id ? `data-fg="${id}"` : '', n || (F[id] ? F[id].name : D.faithGroups.find(g => g.id === id).name), v, 23, c, t, !id)).join(''));
   const POP = { eu: 4.5, asean: 7, usmca: 5.2, mercosur: 2.8, au: 15.5, al: 5, opec: 5.1, nato: 9.9, oecd: 14, brics: 39.5 };
-  const people = () => barCard('加盟国の人口をくらべる（2025年）', UC.slice().sort((a, b) => POP[b] - POP[a]).map(u => bar(`data-code="${u}"`, U[u].name, POP[u], 39.5, U[u].color, `${POP[u]}億人`)).join(''));
+  const people = () => barCard('加盟国の人口を比べる（2025年）', UC.slice().sort((a, b) => POP[b] - POP[a]).map(u => bar(`data-code="${u}"`, U[u].name, POP[u], 39.5, U[u].color, `${POP[u]}億人`)).join(''));
   const speakers = () => barCard('公用語にしている国や地域の数', D.offOrder.map(o => [o, speak(o).filter(k => k !== 'PR').length]).sort((a, b) => b[1] - a[1]).map(([o, v]) => bar(`data-code="${o}"`, O[o].name, v, 56, O[o].color, v)).join(''));
   function drawStrip() {
     let title, html; const c = one();
@@ -222,16 +222,16 @@
       const g = c && D.faithGroups.find(x => x.codes.includes(c)), isl = sel.length && sel.every(x => D.faithGroups[1].codes.includes(x));
       const figs = tour && tour.fig ? [tour.fig, 'build'] : isl ? ['five', 'food'] : ['hindu', 'jew'].includes(c) ? ['food', 'build'] : ['build', 'food'];
       const sp = mode === 'faith' ? spots() : [];
-      title = sp.length ? `${c ? F[c].name : '選んだ宗教'}の聖地としくみ<small>場所を押すと、地図が動く</small>` : '宗教と暮らし'; html = sp.map(s => spotCard(s)).join('') + figs.map(figCard).join('') + (g ? '' : believers()) + (sel.length ? '' : figCard('five'));
+      title = sp.length ? `${c ? F[c].name : '選んだ宗教'}の聖地と仕組み<small>場所を押すと、地図が動く</small>` : '宗教と暮らし'; html = sp.map(s => spotCard(s)).join('') + figs.map(figCard).join('') + (g ? '' : believers()) + (sel.length ? '' : figCard('five'));
     } else if (mode === 'lang') {
       const ie = D.langGroups[0].codes, f = tour ? (tour.fig ? [tour.fig] : ['three', 'lima']) : c === 'austro' ? ['lima'] : ie.includes(c) || c === 'ural' || c === 'altai' ? ['three'] : c ? [] : ['three', 'lima'];
-      title = c && !tour ? `${L[c].name}の言葉で、目立つ所<small>押すと、地図が動く</small>` : '似ている言葉をくらべる'; html = spots().map(s => spotCard(s)).join('') + f.map(figCard).join('');
-    } else if (mode === 'off') { title = '公用語をくらべる<small>押すと、その言葉の地図になる</small>'; html = speakers() + figCard('berlin'); }
+      title = c && !tour ? `${L[c].name}の言葉で、目立つ所<small>押すと、地図が動く</small>` : '似ている言葉を比べる'; html = spots().map(s => spotCard(s)).join('') + f.map(figCard).join('');
+    } else if (mode === 'off') { title = '公用語を比べる<small>押すと、その言葉の地図になる</small>'; html = speakers() + figCard('berlin'); }
     else if (mode === 'nation') {
       const t = c && itemsOf(c), f = c ? (c === 'line' ? ['kinds', 'berlin'] : ['mount', 'river'].includes(c) ? ['kinds'] : c === 'colony' ? ['berlin'] : c === 'jpland' ? ['state'] : []) : ['state', 'kinds', 'berlin'];
-      title = c ? `${NA[c].name}の例<small>押すと、地図が動いて説明が出る</small>` : '国と国境のしくみ'; html = (t ? t.map(s => spotCard(s)).join('') : '') + f.map(figCard).join('');
-    } else if (mode === 'union') { title = '国家群をくらべる<small>押すと、その地図になる</small>'; html = (c === 'eu' ? figCard('eu') : '') + people() + (c === 'eu' ? '' : figCard('eu')); }
-    else { title = '海の広さをくらべる'; const f = tour ? [tour.fig].concat(['miles', 'twelve', 'okino'].filter(k => k !== tour.fig)) : mode === 'sea' ? ['miles', 'twelve', 'fish'] : c === 'okino' ? ['okino', 'twelve'] : ['twelve', 'okino', 'miles']; html = f.map(figCard).join(''); }
+      title = c ? `${NA[c].name}の例<small>押すと、地図が動いて説明が出る</small>` : '国と国境の仕組み'; html = (t ? t.map(s => spotCard(s)).join('') : '') + f.map(figCard).join('');
+    } else if (mode === 'union') { title = '国家群を比べる<small>押すと、その地図になる</small>'; html = (c === 'eu' ? figCard('eu') : '') + people() + (c === 'eu' ? '' : figCard('eu')); }
+    else { title = '海の広さを比べる'; const f = tour ? [tour.fig].concat(['miles', 'twelve', 'okino'].filter(k => k !== tour.fig)) : mode === 'sea' ? ['miles', 'twelve', 'fish'] : c === 'okino' ? ['okino', 'twelve'] : ['twelve', 'okino', 'miles']; html = f.map(figCard).join(''); }
     strip.innerHTML = `<h2>${title}</h2><div class="cards figs-row">${html}</div>`;
   }
   strip.addEventListener('click', e => {
@@ -253,32 +253,32 @@
   const splits = (t, R) => `<h3 class="p-sec">${t}</h3><ul class="split">${R.map(([a, b]) => `<li style="grid-template-columns:1fr"><span><b>${a}</b><br>${fmt(b)}</span></li>`).join('')}</ul>`;
   const faithRows = () => `<h3 class="p-sec">宗教のまとまり</h3><ul class="split wide-k">${D.faithGroups.map(g => goRow(`data-grp="${g.id}"`, `<i class="box-k" style="${zs(F[g.codes[0]].color)}"></i>`, `<b>${g.name}</b><br>${g.num}`)).join('')}</ul>`;
   const INTRO = {
-    faith: () => intro('宗教を選ぶ', '上の帯か地図を押すと、その宗教の地域だけが光り、広まった道と聖地が出る。「キリスト教」などの名前を押すと、まとめて光る。', faithRows() + splits('2つに分けて覚える', [['世界宗教', '[[キリスト教]]・[[イスラム教]]・[[仏教]]。民族をこえて広まった。'], ['民族宗教', '[[ヒンドゥー教]]・[[ユダヤ教]]・[[神道]]など。1つの民族の暮らしと結びついている。']])),
-    tree: () => intro('宗教のつながりを見る', '右の名札を押すと、その宗教が、どこから分かれてきたのかが光る。上の3つの宗教は、同じ神を信じるなかま。下の宗教は、インドでうまれたなかま。', faithRows() + `<p class="note"><b>図の見かた</b>${D.treeNote}点線は、教えを受けついだという関係を表す。</p>`),
-    lang: () => intro('語族を選ぶ', '語族は、もとが同じ言葉のまとまり。はなれた国が同じ色になっている所には、人の移動の歴史がある。', splits('文字も手がかりになる', [['ラテン文字', '西ヨーロッパ、アメリカ、アフリカの多くの国、[[トルコ]]、[[ベトナム]]'], ['キリル文字', '[[ロシア]]、ブルガリア、セルビア、モンゴルなど'], ['アラビア文字', 'アラブの国ぐに、イラン、パキスタン'], ['そのほか', '漢字、ハングル、デーヴァナーガリー文字（ヒンディー語）など']])),
+    faith: () => intro('宗教を選ぶ', '上の帯か地図を押すと、その宗教の地域だけが光り、広まった道と聖地が出る。「キリスト教」などの名前を押すと、まとめて光る。', faithRows() + splits('2つに分けて覚える', [['世界宗教', '[[キリスト教]]・[[イスラム教]]・[[仏教]]。民族を超えて広まった。'], ['民族宗教', '[[ヒンドゥー教]]・[[ユダヤ教]]・[[神道]]など。1つの民族の暮らしと結びついている。']])),
+    tree: () => intro('宗教のつながりを見る', '右の名札を押すと、その宗教が、どこから分かれてきたのかが光る。上の3つの宗教は、同じ神を信じる仲間。下の宗教は、インドで生まれた仲間。', faithRows() + `<p class="note"><b>図の見方</b>${D.treeNote}点線は、教えを受け継いだという関係を表す。</p>`),
+    lang: () => intro('語族を選ぶ', '語族は、元が同じ言葉のまとまり。離れた国が同じ色になっている所には、人の移動の歴史がある。', splits('文字も手がかりになる', [['ラテン文字', '西ヨーロッパ、アメリカ、アフリカの多くの国、[[トルコ]]、[[ベトナム]]'], ['キリル文字', '[[ロシア]]、ブルガリア、セルビア、モンゴルなど'], ['アラビア文字', 'アラブの国々、イラン、パキスタン'], ['そのほか', '漢字、ハングル、デーヴァナーガリー文字（ヒンディー語）など']])),
     off: () => intro('公用語を選ぶ', '公用語は、国が役所や学校で使うと決めた言葉。ヨーロッパの言葉が遠くの国で使われるのは、[[植民地]]だった歴史があるから。'.replace(/\[\[|\]\]/g, ''), ''),
-    nation: () => intro('問題の原因か、国境の種類を選ぶ', '地図の色は、対立のおもなもとを表す。じっさいには、いくつもの原因が重なっている。', `<p class="note"><b>民族と国家</b>${fmt('世界の民族は数千といわれ、国は200ほど。だから、ほとんどの国が[[多民族国家]]になる。')}</p>`),
-    union: () => intro('国家群か、国を選ぶ', '国家群を選ぶと、加盟国だけが光る。地図で国を押すと、その国が入っている国家群がわかる。', splits('結びつきの強さで分ける', [['いちばん強い', '[[EU]]。人も物もお金も、自由に動く。'], ['貿易を自由にする', '[[USMCA]]、MERCOSUR、ASEAN'], ['話し合う・協力する', '[[OPEC]]、アラブ連盟、AU、OECD、BRICS'], ['軍事で助け合う', '[[NATO]]']])),
-    sea: () => intro('範囲を選ぶか、船を動かす', '下のつまみで外国の船を動かすと、岸からの距離によって、できることが変わる。横の長さは、見やすいように縮めてある。', splits('数字で覚える', [['12海里', '[[領海]]。国の主権がおよぶ。'], ['24海里', '[[接続水域]]。取りしまりができる。'], ['200海里', '[[排他的経済水域]]。資源は沿岸の国のもの。']])),
-    isles: () => intro('島を選ぶ', '島のまわり200海里までの海が、その島の色で塗ってある。小さな島が、広い海をもたらしていることがわかる。', splits('日本の東西南北のはし', [['東', '[[南鳥島]]（東京都）'], ['西', '[[与那国島]]（沖縄県）'], ['南', '[[沖ノ鳥島]]（東京都）'], ['北', '[[択捉島]]（北海道）']]))
+    nation: () => intro('問題の原因か、国境の種類を選ぶ', '地図の色は、対立の主な元を表す。実際には、いくつもの原因が重なっている。', `<p class="note"><b>民族と国家</b>${fmt('世界の民族は数千といわれ、国は200ほど。だから、ほとんどの国が[[多民族国家]]になる。')}</p>`),
+    union: () => intro('国家群か、国を選ぶ', '国家群を選ぶと、加盟国だけが光る。地図で国を押すと、その国が入っている国家群が分かる。', splits('結びつきの強さで分ける', [['最も強い', '[[EU]]。人も物もお金も、自由に動く。'], ['貿易を自由にする', '[[USMCA]]、MERCOSUR、ASEAN'], ['話し合う・協力する', '[[OPEC]]、アラブ連盟、AU、OECD、BRICS'], ['軍事で助け合う', '[[NATO]]']])),
+    sea: () => intro('範囲を選ぶか、船を動かす', '下のつまみで外国の船を動かすと、岸からの距離によって、できることが変わる。横の長さは、見やすいように縮めてある。', splits('数字で覚える', [['12海里', '[[領海]]。国の主権が及ぶ。'], ['24海里', '[[接続水域]]。取り締まりができる。'], ['200海里', '[[排他的経済水域]]。資源は沿岸の国のもの。']])),
+    isles: () => intro('島を選ぶ', '島の周り200海里までの海が、その島の色で塗ってある。小さな島が、広い海をもたらしていることが分かる。', splits('日本の東西南北の端', [['東', '[[南鳥島]]（東京都）'], ['西', '[[与那国島]]（沖縄県）'], ['南', '[[沖ノ鳥島]]（東京都）'], ['北', '[[択捉島]]（北海道）']]))
   };
   const other = c => mode === 'faith' ? `<div class="p-btns"><button type="button" class="btn" data-look="${c}">地図を寄せる</button><button type="button" class="btn" data-go="#tree/${c}">系統図で見る</button></div>` : `<div class="p-btns"><button type="button" class="btn" data-go="#faith/${c}">地図で見る</button></div>`;
   const faithPanel = c => { const f = F[c], g = D.faithGroups.find(x => x.codes.includes(c)); return groupUp(g, F[g.codes[0]].color) + head(f.name, g.name, f.color) + `<div class="p-body"><p class="p-catch">${f.catch}</p>${dl([['教え', f.belief], ['暮らし', f.life], ['多い所', f.where], ['広まった理由', f.why]])}${trap(f.trap)}${other(c)}</div>`; };
-  const groupPanel = g => head(g.name, g.num, F[g.codes[0]].color) + `<div class="p-body"><p style="margin-bottom:12px">${fmt(g.text)}</p><ul class="facts">${g.facts.map(x => `<li>${fmt(x)}</li>`).join('')}</ul><h3 style="font-size:12.5px;color:var(--ink2);margin-bottom:4px">中のちがい</h3><div class="iss">${g.codes.map(c => `<button type="button" data-code="${c}"><span>${F[c].name}<br><small style="text-align:left;display:block">${F[c].catch}</small></span></button>`).join('')}</div><div class="p-btns"><button type="button" class="btn" data-go="#${mode === 'faith' ? 'tree' : 'faith'}/${g.codes.join('+')}">${mode === 'faith' ? '系統図で見る' : '地図で見る'}</button></div></div>`;
-  const langPanel = c => { const l = L[c]; return head(l.name, l.full, l.color) + `<div class="p-body"><p class="p-catch">${l.catch}</p>${dl([['おもな言葉', l.words], ['話されている所', l.where], ['覚えておくこと', l.note]])}${trap(l.trap)}</div>`; };
-  const offPanel = c => { const o = O[c]; return head(o.name, `${speak(c).filter(k => k !== 'PR').length}の国や地域の公用語`, o.color) + `<div class="p-body"><p class="p-catch">${o.catch}</p>${dl([['広まった理由', o.why], ['おもな国', o.note]])}${trap(o.trap)}<p style="font-size:12.5px;color:var(--ink2)">法律で定めていなくても、事実上の公用語になっている国（アメリカ、イギリス、オーストラリアなど）をふくめた。</p></div>`; };
+  const groupPanel = g => head(g.name, g.num, F[g.codes[0]].color) + `<div class="p-body"><p style="margin-bottom:12px">${fmt(g.text)}</p><ul class="facts">${g.facts.map(x => `<li>${fmt(x)}</li>`).join('')}</ul><h3 style="font-size:12.5px;color:var(--ink2);margin-bottom:4px">中の違い</h3><div class="iss">${g.codes.map(c => `<button type="button" data-code="${c}"><span>${F[c].name}<br><small style="text-align:left;display:block">${F[c].catch}</small></span></button>`).join('')}</div><div class="p-btns"><button type="button" class="btn" data-go="#${mode === 'faith' ? 'tree' : 'faith'}/${g.codes.join('+')}">${mode === 'faith' ? '系統図で見る' : '地図で見る'}</button></div></div>`;
+  const langPanel = c => { const l = L[c]; return head(l.name, l.full, l.color) + `<div class="p-body"><p class="p-catch">${l.catch}</p>${dl([['主な言葉', l.words], ['話されている所', l.where], ['覚えておくこと', l.note]])}${trap(l.trap)}</div>`; };
+  const offPanel = c => { const o = O[c]; return head(o.name, `${speak(c).filter(k => k !== 'PR').length}の国や地域の公用語`, o.color) + `<div class="p-body"><p class="p-catch">${o.catch}</p>${dl([['広まった理由', o.why], ['主な国', o.note]])}${trap(o.trap)}<p style="font-size:12.5px;color:var(--ink2)">法律で定めていなくても、事実上の公用語になっている国（アメリカ、イギリス、オーストラリアなど）を含めた。</p></div>`; };
   const list = L2 => `<div class="iss">${L2.map(i => `<button type="button" data-item="${i.id}"><span>${i.n}</span><small>${i.c}</small></button>`).join('')}</div>`;
   const nationPanel = c => { const n = NA[c]; return head(n.name, n.kind || '', n.color) + `<div class="p-body"><p class="p-catch">${n.catch}</p><p style="margin-bottom:14px">${fmt(n.text)}</p>${trap(n.trap)}<h3 style="font-size:12.5px;color:var(--ink2)">例を押すと、地図が動く</h3>${list(itemsOf(c))}</div>`; };
-  const itemPanel = i => `<button type="button" class="back" data-up>${NA[i.g].name}の一覧へ</button>` + `<div style="margin-top:12px">${head(i.n, i.c, NA[i.g].color)}</div><div class="p-body">${i.kind === 'issue' ? dl([['だれの問題か', i.f], ['なぜおきたか', i.why], ['いま', i.now]]) : i.kind === 'land' ? `<p class="p-rule">${fmt(i.f)}</p>${dl([['これまで', i.why], ['いま', i.now]])}` : `<p class="p-rule">${NA[i.g].kind}</p><p style="margin-bottom:14px">${i.f}。</p>`}${i.t === 'jpland' ? '<p style="font-size:12.5px;color:var(--ink2)">日本政府（外務省）の立場をまとめた。</p>' : ''}</div>`;
+  const itemPanel = i => `<button type="button" class="back" data-up>${NA[i.g].name}の一覧へ</button>` + `<div style="margin-top:12px">${head(i.n, i.c, NA[i.g].color)}</div><div class="p-body">${i.kind === 'issue' ? dl([['誰の問題か', i.f], ['なぜ起きたか', i.why], ['今', i.now]]) : i.kind === 'land' ? `<p class="p-rule">${fmt(i.f)}</p>${dl([['これまで', i.why], ['今', i.now]])}` : `<p class="p-rule">${NA[i.g].kind}</p><p style="margin-bottom:14px">${i.f}。</p>`}${i.t === 'jpland' ? '<p style="font-size:12.5px;color:var(--ink2)">日本政府（外務省）の立場をまとめた。</p>' : ''}</div>`;
   const mem = u => `<div class="mem">${members(u).map(k => `<button type="button" data-land="${k}"${second(u).includes(k) ? ' class="m2"' : ''}>${nm(k)}</button>`).join('')}</div>`;
-  const unionPanel = c => { const u = U[c]; return head(u.name, `${u.full}　${u.y}`, u.color) + `<div class="p-body"><p class="p-catch">${u.catch}</p>${dl([['目的', u.aim], ['いま', u.now], ['本部', u.hq]])}${trap(u.trap)}${link(u.link)}<h3 style="font-size:12.5px;color:var(--ink2)">加盟国${c === 'eu' ? '（点線はユーロを使わない国）' : ''}</h3>${mem(c)}</div>`; };
+  const unionPanel = c => { const u = U[c]; return head(u.name, `${u.full}　${u.y}`, u.color) + `<div class="p-body"><p class="p-catch">${u.catch}</p>${dl([['目的', u.aim], ['今', u.now], ['本部', u.hq]])}${trap(u.trap)}${link(u.link)}<h3 style="font-size:12.5px;color:var(--ink2)">加盟国${c === 'eu' ? '（点線はユーロを使わない国）' : ''}</h3>${mem(c)}</div>`; };
   const landPanel = k => { const u = unionsOf(k), l = langsOf(k); return `<button type="button" class="back" data-home>国家群の地図へ</button><div class="cr-head" style="margin-top:12px"><h2>${nm(k)}</h2><p>${u.length ? `${u.length}の国家群に入っている` : 'ここで扱う10の国家群には、入っていない'}</p></div><div class="p-body"><div class="iss">${u.map(x => `<button type="button" data-code="${x}"><span>${U[x].name}</span><small>${U[x].full}</small></button>`).join('')}</div>${l.length ? dl([['公用語', l.map(o => O[o].name).join('、') + '（英・仏・西・葡・アラビア語のうち）']]) : ''}</div>`; };
   const seaPanel = c => { const s = S[c]; return head(s.name, s.range, s.color) + `<div class="p-body"><p class="p-catch">${s.catch}</p>${dl([[c === 'high' ? 'どの国も' : '沿岸の国は', s.right], ['ほかの国は', s.other]])}${trap(s.trap)}</div>`; };
   const islePanel = c => { const s = J[c]; return head(s.name, s.full, s.color) + `<div class="p-body"><p class="p-catch">${s.catch}</p><p style="margin-bottom:14px">${fmt(s.text)}</p><p class="p-rule">この島${c === 'main' ? 'じま' : ''}に近い海　約${c === 'okino' ? 40 : ZN.sea.area[c][0]}万km²<br><span style="font-weight:500;font-size:13px;color:var(--ink2)">日本の国土は約38万km²${c === 'okino' ? '' : '。海の広さは、この地図で計算した目安'}</span></p>${c === 'north' ? '<div class="p-btns"><button type="button" class="btn" data-go="#nation/jpland/hoppo">領土の問題として見る</button></div>' : ''}</div>`; };
   function tourBody(t) {
     let more = '';
     if (mode === 'faith' || mode === 'tree') more = `<ul class="facts">${sel.map(c => `<li><b>${F[c].name}</b>　${F[c].catch}</li>`).join('')}</ul>${t.tree ? `<div class="p-btns"><button type="button" class="btn" data-go="#${mode === 'tree' ? 'faith' : 'tree'}/${sel.join('+')}">${mode === 'tree' ? '地図で見る' : '3つの宗教のつながりを見る'}</button></div>` : ''}`;
-    else if (mode === 'nation' && cur) { const i = item(cur); more = dl([['だれの問題か', i.f], ['いま', i.now]]); }
+    else if (mode === 'nation' && cur) { const i = item(cur); more = dl([['誰の問題か', i.f], ['今', i.now]]); }
     else if (mode === 'nation') more = list(itemsOf(sel[0]));
     else if (mode === 'lang' || mode === 'off') more = `<ul class="facts">${sel.map(c => `<li><b>${DICT[mode][c].name}</b>　${DICT[mode][c].catch}</li>`).join('')}</ul>`;
     else if (mode === 'union') { const [a, b] = t.codes, A = members(a), B = members(b), li = (h, K) => `<dt>${h}（${K.length}）</dt><dd>${K.map(nm).join('、')}</dd>`; more = `<dl>${li('両方に入る', A.filter(k => B.includes(k)))}${li(U[a].name + 'だけ', A.filter(k => !B.includes(k)))}${li(U[b].name + 'だけ', B.filter(k => !A.includes(k)))}</dl>`; }
@@ -332,11 +332,11 @@
     const tbl = (hs, ws, body) => `<div class="box list lf-t"><table>${h(hs, ws)}<tbody>${body}</tbody></table></div>`, sec = (n, k, t) => `<tr class="g"><th colspan="${k}">${n}${t ? `<span class="g-rule">${fmt(t)}</span>` : ''}</th></tr>`;
     $('#list').innerHTML = `<h2>民族・宗教・国家の一覧</h2><p class="lead">赤シートで赤い語が隠れ、押すと1つずつ出る。左の名前を押すと、地図や図で開く。</p>
       <h3>宗教</h3>${tbl(['宗教', '教え', '暮らし', '多い所', '広まった理由', '間違えやすい点'], ['160px', '19%', '19%', '15%', '18%', 'auto'], D.faithGroups.map(g => sec(g.name, 6, g.num) + g.codes.map(c => row('#faith/' + c, F[c].name, F[c].color, [F[c].belief, F[c].life, F[c].where, F[c].why, F[c].trap])).join('')).join(''))}
-      <h3>語族</h3>${tbl(['語族', 'おもな言葉', '話されている所', '覚えておくこと', '間違えやすい点'], ['190px', '25%', '20%', '22%', 'auto'], D.langGroups.map(g => sec(g.name, 5) + g.codes.map(c => row('#lang/' + c, L[c].name, L[c].color, [L[c].words, L[c].where, L[c].note, L[c].trap])).join('')).join(''))}
-      <h3>公用語</h3>${tbl(['言葉', '広まった理由', 'おもな国', '間違えやすい点'], ['160px', '30%', '32%', 'auto'], D.offOrder.map(c => row('#off/' + c, O[c].name, O[c].color, [O[c].why, O[c].note, O[c].trap])).join(''))}
-      <h3>民族問題</h3>${tbl(['場所', '国', 'だれの問題か', 'なぜおきたか', 'いま'], ['190px', '14%', '20%', '28%', 'auto'], D.nationGroups[0].codes.map(g => sec(NA[g].name, 5, NA[g].catch) + D.issues.filter(i => i.g === g).map(i => row(`#nation/${g}/${i.id}`, i.n, NA[g].color, [i.c, i.f, i.why, i.now])).join('')).join(''))}
+      <h3>語族</h3>${tbl(['語族', '主な言葉', '話されている所', '覚えておくこと', '間違えやすい点'], ['190px', '25%', '20%', '22%', 'auto'], D.langGroups.map(g => sec(g.name, 5) + g.codes.map(c => row('#lang/' + c, L[c].name, L[c].color, [L[c].words, L[c].where, L[c].note, L[c].trap])).join('')).join(''))}
+      <h3>公用語</h3>${tbl(['言葉', '広まった理由', '主な国', '間違えやすい点'], ['160px', '30%', '32%', 'auto'], D.offOrder.map(c => row('#off/' + c, O[c].name, O[c].color, [O[c].why, O[c].note, O[c].trap])).join(''))}
+      <h3>民族問題</h3>${tbl(['場所', '国', '誰の問題か', 'なぜ起きたか', '今'], ['190px', '14%', '20%', '28%', 'auto'], D.nationGroups[0].codes.map(g => sec(NA[g].name, 5, NA[g].catch) + D.issues.filter(i => i.g === g).map(i => row(`#nation/${g}/${i.id}`, i.n, NA[g].color, [i.c, i.f, i.why, i.now])).join('')).join(''))}
       <h3>国境と領土</h3>${tbl(['名前', '国・場所', '特徴'], ['240px', '32%', 'auto'], D.nationGroups.slice(1).flatMap(g => g.codes).map(g => sec(NA[g].name, 3, NA[g].kind || NA[g].catch) + itemsOf(g).map(i => row(`#nation/${g}/${i.id}`, i.n, NA[g].color, [i.c, i.f + '。' + (i.why || '')])).join('')).join(''))}
-      <h3>国家群</h3>${tbl(['国家群', '正式な名前と本部', '目的', 'いま', '間違えやすい点'], ['150px', '18%', '23%', '23%', 'auto'], D.unionGroups.map(g => sec(g.name, 5) + g.codes.map(c => row('#union/' + c, U[c].name, U[c].color, [`${U[c].full}<br>${U[c].y}<br>${U[c].hq}`, U[c].aim, U[c].now, U[c].trap])).join('')).join(''))}
+      <h3>国家群</h3>${tbl(['国家群', '正式な名前と本部', '目的', '今', '間違えやすい点'], ['150px', '18%', '23%', '23%', 'auto'], D.unionGroups.map(g => sec(g.name, 5) + g.codes.map(c => row('#union/' + c, U[c].name, U[c].color, [`${U[c].full}<br>${U[c].y}<br>${U[c].hq}`, U[c].aim, U[c].now, U[c].trap])).join('')).join(''))}
       <h3>領土と海</h3>${tbl(['範囲', 'どこまで', '沿岸の国は', 'ほかの国は', '間違えやすい点'], ['180px', '20%', '20%', '22%', 'auto'], D.seaOrder.map(c => row('#sea/' + c, S[c].name, S[c].color, [S[c].range.replace(/(\d+海里)/, '[[$1]]'), S[c].right, S[c].other, S[c].trap])).join(''))}
       <h3>用語</h3><div class="box list tm"><table>${h(['用語', '意味'], ['250px', 'auto'])}<tbody>${[...new Set(D.terms.map(t => t[2]))].map(k => sec(k, 2) + D.terms.filter(t => t[2] === k).map(t => `<tr><th scope="row" class="pl">${t[0]}</th><td>${fmt(t[1])}</td></tr>`).join('')).join('')}</tbody></table></div>`;
     dressKeys($('#list'));
@@ -368,14 +368,14 @@
     parts: [['faith', '宗教'], ['lang', '言語'], ['nation', '民族と国境'], ['union', '国家群'], ['sea', '領土と海']],
     bank: () => { const of = (part, o) => Object.entries(o).flatMap(([kind, cs]) => cs.map(c => ({ kind, c, part }))); return [].concat(of('faith', { fmap: FC.filter(c => c !== 'jew' && c !== 'sikh'), fhint: FC, tree: FC }), of('lang', { lmap: LC.filter(c => ZN.lang.share[c] >= .4), omap: D.offOrder }), LC.map(c => ({ kind: 'lhint', c, part: 'lang', noWrite: ['iso', 'ieo', 'indig'].includes(c) })), of('nation', { imap: ISS, who: WHO, border: BD }), of('union', { umap: UC, uhint: UC }), of('sea', { ship: SHIP, shint: D.seaOrder })); },
     reasons: D.reasons, whyFig, whyMap, core: D.core, first: D.firstQuiz, coreSay: '宗教や言葉、国境がなぜそうなったのかを、図と地図で考える。',
-    w: { fmap: 1, fhint: .5, tree: .5, lmap: 1, lhint: .5, omap: .5, imap: 1, who: .5, border: .5, umap: 1, uhint: 1, ship: 1, shint: 1, term: 3 }, text: { fhint: '宗教の名前', lhint: '語族や言葉のなかまの名前', uhint: '国家群の名前', shint: '範囲の名前', who: '' }, say: q => q.kind === 'who' ? item(q.c).f + '。' : QD[q.kind][q.c].hint,
+    w: { fmap: 1, fhint: .5, tree: .5, lmap: 1, lhint: .5, omap: .5, imap: 1, who: .5, border: .5, umap: 1, uhint: 1, ship: 1, shint: 1, term: 3 }, text: { fhint: '宗教の名前', lhint: '語族や言葉の仲間の名前', uhint: '国家群の名前', shint: '範囲の名前', who: '' }, say: q => q.kind === 'who' ? item(q.c).f + '。' : QD[q.kind][q.c].hint,
     terms: D.terms, termPart: (t, n) => ({ '国家と国境': 'nation', '国家群': 'union', '領土と海': 'sea' })[t[2]] || (/語/.test(n) ? 'lang' : /宗教|神教|ハラール|ラマダーン/.test(n) ? 'faith' : 'nation'), apart: D.apart,
     opts(q) {
       if (q.kind === 'ship') { const [a, b] = MILE[q.c]; q.nm = a + Math.random() * (b - a); return SHIP; }
       return ({ fmap: () => four(FC, q.c, NEAR[q.c]), fhint: () => four(FC, q.c, NEAR[q.c]), tree: () => four(FC.filter(x => x === q.c || !CLOSE.includes(q.c) || kin(x) !== kin(q.c)), q.c, NEAR[q.c]), lmap: () => four(LC, q.c, NEAR[q.c]), lhint: () => four(LC, q.c, NEAR[q.c]), omap: () => four(D.offOrder, q.c),
         imap: () => four(ISS, q.c, group(ISS, q.c)), who: () => four(WHO, q.c, group(WHO, q.c)), border: () => four(BD, q.c, BD.filter(x => item(x).t === item(q.c).t)), umap: () => four(UC, q.c), uhint: () => four(UC, q.c), shint: () => four(D.seaOrder, q.c) })[q.kind]();
     },
-    title: q => ({ fmap: '光っている地域に多い宗教は？', fhint: 'この特徴に合う宗教は？', tree: '「？」に入る宗教は？', lmap: '光っている地域の言葉は、どのなかま？', lhint: 'この特徴に合う言葉のなかまは？', omap: '光っている国ぐにの公用語は？', imap: '光っている所に関係するのはどれ？', who: 'この人びとが関係する問題は？', border: '線で示した国境は？', umap: '光っている国ぐにのまとまりは？', uhint: 'この説明に合う国家群は？', ship: '外国の船がいる所は？', shint: 'この説明に合う範囲は？' })[q.kind],
+    title: q => ({ fmap: '光っている地域に多い宗教は？', fhint: 'この特徴に合う宗教は？', tree: '「？」に入る宗教は？', lmap: '光っている地域の言葉は、どの仲間？', lhint: 'この特徴に合う言葉の仲間は？', omap: '光っている国々の公用語は？', imap: '光っている所に関係するのはどれ？', who: 'この人々が関係する問題は？', border: '線で示した国境は？', umap: '光っている国々のまとまりは？', uhint: 'この説明に合う国家群は？', ship: '外国の船がいる所は？', shint: 'この説明に合う範囲は？' })[q.kind],
     body: (q, done) => figure(q) ? `<div class="q-fig" id="q-fig">${q.kind === 'tree' ? faithTree(TREE, { on: [q.c], ask: done ? null : q.c, hide: q.opts, small: upright.matches }) : seaSection(S, { nm: q.nm, on: done ? q.c : null, ask: !done, small: upright.matches })}</div>` : '<div class="q-map" id="q-map"></div>',
     after(q, done) {
       if (figure(q)) { const b = $('#q-fig'), x = q.kind === 'tree' ? 1 : SS.X(q.nm) / 1100; b.scrollLeft = x * b.scrollWidth - b.clientWidth * (q.kind === 'tree' ? 1 : .5); return; }
@@ -387,7 +387,7 @@
       else { const c = {}, on = q.kind === 'omap' ? speak(q.c) : U[q.c].m.split(' ').concat(q.c === 'eu' ? second('eu') : []); Object.keys(W.rings).forEach(k => { c[k] = NONE; }); on.forEach(k => { c[k] = PICK; }); m = new GeoMap(box, Object.assign(o, { zones: W, colors: c, active: on })); }
       m.show('grid', false); if (q.kind !== 'fmap' && q.kind !== 'lmap') m.show('border', true);
     },
-    notes: q => { const x = QD[q.kind] ? QD[q.kind][q.c] : item(q.c); return ({ f: () => [['教え', x.belief], ['くらし', x.life], ['広まり方', x.why], ['注意', x.trap]], l: () => [['言葉', x.words + '。'], ['地域', x.where], ['補足', x.note], ['注意', x.trap]], o: () => [['理由', x.why], ['補足', x.note], ['注意', x.trap]], u: () => [['目的', x.aim], ['いま', x.now], ['注意', x.trap]], s: () => [['できること', x.right], ['ほかの国', x.other], ['注意', x.trap]], i: () => [['人びと', x.f + '。'], ['いま', x.now]], b: () => [] })[{ fmap: 'f', fhint: 'f', tree: 'f', lmap: 'l', lhint: 'l', omap: 'o', umap: 'u', uhint: 'u', ship: 's', shint: 's', imap: 'i', who: 'i', border: 'b' }[q.kind]](); },
+    notes: q => { const x = QD[q.kind] ? QD[q.kind][q.c] : item(q.c); return ({ f: () => [['教え', x.belief], ['暮らし', x.life], ['広まり方', x.why], ['注意', x.trap]], l: () => [['言葉', x.words + '。'], ['地域', x.where], ['補足', x.note], ['注意', x.trap]], o: () => [['理由', x.why], ['補足', x.note], ['注意', x.trap]], u: () => [['目的', x.aim], ['今', x.now], ['注意', x.trap]], s: () => [['できること', x.right], ['ほかの国', x.other], ['注意', x.trap]], i: () => [['人々', x.f + '。'], ['今', x.now]], b: () => [] })[{ fmap: 'f', fhint: 'f', tree: 'f', lmap: 'l', lhint: 'l', omap: 'o', umap: 'u', uhint: 'u', ship: 's', shint: 's', imap: 'i', who: 'i', border: 'b' }[q.kind]](); },
     qn: (q, c) => QD[q.kind] ? QD[q.kind][c].name : item(c).n, why: q => QD[q.kind] ? `${QD[q.kind][q.c].catch}。` : item(q.c).kind === 'issue' ? plain(item(q.c).why) : `${item(q.c).c}の国境。${item(q.c).f}。`,
     link: q => HREF[q.kind] ? HREF[q.kind] + q.c : `#nation/${item(q.c).g}/${q.c}`, see: q => ['tree', 'ship', 'shint'].includes(q.kind) ? '図' : '地図'
   });

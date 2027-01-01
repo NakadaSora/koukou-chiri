@@ -20,7 +20,11 @@ window.POINTS = (function () {
     const A = [...new Set([...quiz.first, ...points(), ...quiz.core])], W = json('chiri-way', {}); W[UNIT] = [count(A), A.length]; store.set('chiri-way', JSON.stringify(W)); refresh();      // 「まずこの◯つ」と「重要」の両方に出る問題は、1つと数える
   }
 
-  const lamp = id => `<b class="lamp${has(id) ? ' on" role="img" aria-label="正解ずみ' : ''}"></b>`;
+  /* 題名を直した重要ポイントには、項目に was: '前の題名' を書く（2回目からは、古い順の配列）。明かりは題名で覚えているので、書かないと、前に正解した人の明かりが消える。
+   * 前の題名で正解していたら、今の題名にも明かりをつける。common.js の tourPath が、項目の一覧を受け取ったときに呼ぶ */
+  const carry = () => path().forEach(p => p.list.forEach(([t]) => { if (t.was && [].concat(t.was).some(has)) ok.add(t.title); }));
+
+  const lamp = id => `<b class="lamp${has(id) ? ' on" role="img" aria-label="正解済み' : ''}"></b>`;
 
   /* ==== 進みぐあい ====
    * at は、いまいる所（#start まずこの◯つ、#quiz クイズ、ほかは重要ポイントの画面の番地）。「次はここ」は、多くても1つ。
@@ -31,7 +35,7 @@ window.POINTS = (function () {
     const num = L => `<span class="prog-n"><b>${count(L)}</b> / ${L.length}</span>`, bar = L => `<i class="prog-b" style="--p:${Math.round(count(L) / L.length * 100)}%"></i>`;
     const row = (k, name, href, seek, L) => `<a class="prog-r${now === k ? ' now' : ''}${rest(L) ? '' : ' all'}" href="${href}"${seek == null ? '' : ` data-seek="${seek}"`}><span class="prog-t"><b>${name}</b>${now === k ? '<em>次はここ</em>' : ''}</span>${num(L)}${bar(L)}</a>`;
     const unit = (window.UNITS || []).find(u => u.href === UNIT + '.html'), all = ![quiz.first, pts, quiz.core].some(rest);
-    return `<nav class="prog" aria-label="進みぐあい"><h3>${unit ? unit.title + 'の' : ''}進みぐあい${all ? '<em>全部クリア</em>' : ''}</h3>
+    return `<nav class="prog" aria-label="進み具合"><h3>${unit ? unit.title + 'の' : ''}進み具合${all ? '<em>全部クリア</em>' : ''}</h3>
       ${quiz.first.length ? row('first', $('.tabs a[href="#start"]').textContent.trim(), '#start/quiz', null, quiz.first) : ''}${row('pt', '重要ポイント', go.href, seeks(go), pts)}
       ${P.length > 1 ? `<div class="prog-s">${P.map(p => `<a href="${p.href}" data-seek="${seeks(p)}"${left(p) ? '' : ' class="all"'}${p.href === at ? ' aria-current="true"' : ''}>${p.name}<small>${count(titles(p))} / ${p.list.length}</small></a>`).join('')}</div>` : ''}
       ${quiz.core.length ? row('core', 'クイズ「重要」', '#quiz/core', null, quiz.core) : ''}</nav>`;
@@ -42,7 +46,7 @@ window.POINTS = (function () {
   const TITLE = window.GAL && window.GAL.on ? '<em>ココ</em>だいじ' : '<em>重要</em>ポイント';      // ギャルモードのほかの所は、gal.js が「ココだいじ」にかえる
   const head = L => {
     shown = L.map(([t]) => t.title); const n = count(shown), N = shown.length;
-    return `<h3>${TITLE}</h3><p class="kp-n"><b>${n}</b> / ${N}</p><p class="kp-s">${n < N ? 'ここが、いちばん大事。1つ読むごとに、クイズを1問。' : 'この画面の明かりが、全部ついた。'}</p>`;
+    return `<h3>${TITLE}</h3><p class="kp-n"><b>${n}</b> / ${N}</p><p class="kp-s">${n < N ? 'ここが、最も大事。1つ読むごとに、クイズを1問。' : 'この画面の明かりが、全部ついた。'}</p>`;
   };
   /* 正解したあと、出ている明かりと数を直す */
   function refresh() {
@@ -96,6 +100,6 @@ window.POINTS = (function () {
     if (b && !b.disabled && cur) answer(b, at);
   });
 
-  const P = { has, count, know, add, lamp, way, head, refresh, text, ask, cut, showEnd, fig: null, get points() { return points(); }, get now() { return cur; } };
+  const P = { has, count, know, add, carry, lamp, way, head, refresh, text, ask, cut, showEnd, fig: null, get points() { return points(); }, get now() { return cur; } };
   return P;
 })();

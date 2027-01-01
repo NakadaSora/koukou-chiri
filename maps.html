@@ -48,7 +48,7 @@
     <div class="left">
       <div class="legend" id="legend" role="group" aria-label="見るものを選ぶ"></div>
       <div class="mapbox">
-        <div class="stage" id="stage" aria-label="昼と夜がわかる世界地図" hidden></div>
+        <div class="stage" id="stage" aria-label="昼と夜が分かる世界地図" hidden></div>
         <div class="map-ui ui-layers" id="layers">
           <div class="ui-season" id="season" role="group" aria-label="季節"><button type="button" data-season="6" aria-pressed="false">6月</button><button type="button" data-season="3" aria-pressed="true">3・9月</button><button type="button" data-season="12" aria-pressed="false">12月</button></div>
           <button type="button" data-layer="hours" aria-pressed="true">15度ごとの帯</button>
@@ -64,7 +64,7 @@
         <div class="ag-top"><div class="map-ui ui-season" id="center" role="group" aria-label="中心にする場所" hidden></div><div class="map-key" id="pkey" hidden></div></div>
         <div class="map-ui ui-layers" id="players">
           <button type="button" data-pl="circles" aria-pressed="true">同じ大きさの円</button>
-          <button type="button" data-pl="pair" aria-pressed="false">大きさくらべ</button>
+          <button type="button" data-pl="pair" aria-pressed="false">大きさ比べ</button>
           <button type="button" data-pl="route" aria-pressed="false">東京からの2つの道</button>
           <button type="button" data-pl="rings" aria-pressed="false">距離と方位</button>
         </div>
@@ -86,7 +86,7 @@
       </div>
       <div class="time gtime" id="gtime" hidden>
         <button type="button" class="play" id="g-play" aria-label="重ねる"></button>
-        <label class="tm"><span class="tm-n">層を重ねるぐあい</span><input type="range" id="g-in" min="0" max="100" step="1" value="0"><span class="tm-t" aria-hidden="true"><i style="left:0">ばらばら</i><i style="left:100%">重ねる</i></span></label>
+        <label class="tm"><span class="tm-n">層を重ねる具合</span><input type="range" id="g-in" min="0" max="100" step="1" value="0"><span class="tm-t" aria-hidden="true"><i style="left:0">ばらばら</i><i style="left:100%">重ねる</i></span></label>
       </div>
       <div class="strip" id="strip"></div>
     </div>
@@ -109,15 +109,15 @@
 <footer class="credits">
   <h2>データと地図について</h2>
   <ul>
-    <li>国ごとの標準時とサマータイムは、時刻帯データベース <a href="https://www.iana.org/time-zones">IANA Time Zone Database</a>（パブリックドメイン）の2027年の決まりによります。国の都合で変わることがあり、教科書と数がちがう国があります。海外の領土は、本国に入れていません。</li>
+    <li>国ごとの標準時とサマータイムは、時刻帯データベース <a href="https://www.iana.org/time-zones">IANA Time Zone Database</a>（パブリックドメイン）の2027年の決まりによります。国の都合で変わることがあり、教科書と数が違う国があります。海外の領土は、本国に入れていません。</li>
     <li>昼と夜の境は、時刻と季節から計算した目安です。15分ほどずれることがあります。日付変更線は、およその位置です。</li>
     <li>夜の明かりは、大都市の場所を示したものです。都市は、国際連合の <a href="https://population.un.org/wup/">World Urbanization Prospects 2025</a>（<a href="https://creativecommons.org/licenses/by/3.0/igo/">CC BY 3.0 IGO</a>）によります。</li>
-    <li>図法ごとの地図は、海岸線のデータから計算してかいています。グリーンランドとオーストラリアの大きさの比と、東京からニューヨークまでの距離も、計算した値です。</li>
-    <li>海岸線と国境は Natural Earth によります。国境は実効支配にもとづく線で、日本の教科書の表記と異なる所があります。</li>
-    <li>統計地図の人口と面積は、総務省統計局の<a href="https://www.stat.go.jp/data/kokusei/2025/kekka.html">令和7年国勢調査</a>によります。10km四方の人口と、点の図は、<a href="https://www.e-stat.go.jp/gis">令和2年国勢調査の地域メッシュ統計</a>を足し合わせて作りました。東京圏への人の移動は、<a href="https://www.stat.go.jp/data/idou/index.html">住民基本台帳人口移動報告</a>の2025年の数で、外国人をふくみます。</li>
+    <li>図法ごとの地図は、海岸線のデータから計算して描いています。グリーンランドとオーストラリアの大きさの比と、東京からニューヨークまでの距離も、計算した値です。</li>
+    <li>海岸線と国境は Natural Earth によります。国境は実効支配に基づく線で、日本の教科書の表記と異なる所があります。</li>
+    <li>統計地図の人口と面積は、総務省統計局の<a href="https://www.stat.go.jp/data/kokusei/2025/kekka.html">令和7年国勢調査</a>によります。10km四方の人口と、点の図は、<a href="https://www.e-stat.go.jp/gis">令和2年国勢調査の地域メッシュ統計</a>を足し合わせて作りました。東京圏への人の移動は、<a href="https://www.stat.go.jp/data/idou/index.html">住民基本台帳人口移動報告</a>の2025年の数で、外国人を含みます。</li>
     <li>桜の開花日は、<a href="https://www.data.jma.go.jp/sakura/data/index.html">気象庁</a>の平年値（1991〜2020年の平均）です。線は、平年値からこのサイトが計算して引いたもので、気象庁の図ではありません。標高は考えに入れていません。</li>
-    <li>統計地図では、見やすくするために、沖縄県と奄美群島を南東へ動かし、小笠原諸島と大東諸島ははぶいています。北方領土は、人口のデータがないので灰色にしています。北海道の人口密度は、公表の数と同じく、北方領土の面積をのぞいて計算したものです。</li>
-    <li>GISの町は、しくみを見せるための、実際にはない町です。</li>
+    <li>統計地図では、見やすくするために、沖縄県と奄美群島を南東へ動かし、小笠原諸島と大東諸島は省いています。北方領土は、人口のデータがないので灰色にしています。北海道の人口密度は、公表の数と同じく、北方領土の面積を除いて計算したものです。</li>
+    <li>GISの町は、仕組みを見せるための、実際にはない町です。</li>
   </ul>
   <p class="copy-r">© 2026 ドパ地理<a href="about.html#rights">無断転載はお断りします</a></p>
 </footer>
@@ -126,25 +126,25 @@
 <script src="assets/data/countries.js?v=f192a0bc"></script>
 <script src="assets/data/cities.js?v=b1eec264"></script>
 <script src="assets/data/time-zones.js?v=82b5ce8b"></script>
-<script src="assets/data/maps-content.js?v=3f023bd7"></script>
-<script src="assets/data/units.js?v=3bfe4af2"></script>
-<script src="assets/data/videos.js?v=8d01cfc3"></script>
-<script src="assets/js/common.js?v=29cb189e"></script>
-<script src="assets/js/points.js?v=b0a872fd"></script>
+<script src="assets/data/maps-content.js?v=da382ad3"></script>
+<script src="assets/data/units.js?v=98fc8353"></script>
+<script src="assets/data/videos.js?v=acd0e040"></script>
+<script src="assets/js/common.js?v=0a1a9387"></script>
+<script src="assets/js/points.js?v=ae80e04a"></script>
 <script src="assets/js/sound.js?v=99d11de2"></script>
-<script src="assets/js/cheer.js?v=eed657f7"></script>
-<script src="assets/js/quiz.js?v=49cf547d"></script>
+<script src="assets/js/cheer.js?v=951fd1e6"></script>
+<script src="assets/js/quiz.js?v=ba4f2882"></script>
 <script src="assets/js/geomap.js?v=11f09c0e"></script>
 <script src="assets/js/daymap.js?v=10c31956"></script>
 <script src="assets/data/japan.js?v=104145e4"></script>
 <script src="assets/data/stat-japan.js?v=b06c0574"></script>
 <script src="assets/js/projection.js?v=1bc3b982"></script>
-<script src="assets/js/statmap.js?v=511dba8f"></script>
-<script src="assets/js/gistown.js?v=8c4add2f"></script>
-<script src="assets/js/maps.js?v=7f4aa5ad"></script>
-<script src="assets/data/links.js?v=53ddbca2"></script>
+<script src="assets/js/statmap.js?v=376d7ac7"></script>
+<script src="assets/js/gistown.js?v=8730cefd"></script>
+<script src="assets/js/maps.js?v=52e6cbd2"></script>
+<script src="assets/data/links.js?v=cd51e258"></script>
 <script src="assets/js/links.js?v=c5358894"></script>
-<script src="assets/js/videos.js?v=ea421ba7"></script>
-<script src="assets/js/feedback.js?v=1648407a"></script>
+<script src="assets/js/videos.js?v=2002bc94"></script>
+<script src="assets/js/feedback.js?v=86a97c85"></script>
 </body>
 </html>

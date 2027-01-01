@@ -27,7 +27,7 @@
     /* 押すと光る地形。横の一覧と同じまとまりにする。図にない地形が一覧にあるときは、光っている地形を1つずつ */
     const lit = t => { const L = t.rows.map(([k]) => { const g = G.find(x => x.id === k), codes = (g ? g.codes : [k]).filter(c => t.on.includes(c)); return { id: k, name: g ? g.name : U[k].name, color: codes[0] && U[codes[0]].color, codes }; }); return L.every(x => x.codes.length) ? L : t.on.map(c => ({ id: c, name: U[c].name, color: U[c].color, codes: [c] })); };
     startSheet($('#start'), {
-      pic: '図', lead: `小地形は全部で${CODES.length}。1つずつ覚える前に、水・海・氷がどうやって地形をつくるかを、${F.length}つだけ見ておく。`,
+      pic: '図', lead: `小地形は全部で${CODES.length}。1つずつ覚える前に、水・海・氷がどうやって地形を作るかを、${F.length}つだけ見ておく。`,
       items: F.map(t => ({
         title: t.title, text: t.text, lit: lit(t), rows: t.rows.map(row), go: { href: t.go[0], text: t.go[1], attr: t.go[2] == null ? '' : ` data-go="${t.go[2]}"` },
         why: t.why && Object.assign({}, t.why, { fig: `<div class="st-figs">${t.why.figs.map(([k, i, cap]) => `<figure${STEPS[k].frames[i][2] ? ' class="wide"' : ''}><figcaption>${cap}</figcaption>${stepSvg(k, i)}</figure>`).join('')}</div>` })
@@ -52,7 +52,7 @@
   /* 土地の計算には少し時間がかかるので、はじめての図では先に「つくっています」を出す */
   function withScene(k, fn) {
     if (ready.has(k)) { fn(window.RELIEF_SCENES[k]()); return; }
-    if (!$('.tr-wait', stage)) { const p = document.createElement('p'); p.className = 'tr-wait'; p.textContent = '図をつくっています'; stage.append(p); }
+    if (!$('.tr-wait', stage)) { const p = document.createElement('p'); p.className = 'tr-wait'; p.textContent = '図を作っています'; stage.append(p); }
     setTimeout(() => { const s = window.RELIEF_SCENES[k](); ready.add(k); const w = $('.tr-wait', stage); if (w) w.remove(); fn(s); }, 40);
   }
   const labelsOf = k => inScene(k).map(c => { const [x, y, z] = U[c].at; return { code: c, text: U[c].name, x, y: y == null ? 0 : y, z, side: U[c].side }; });
@@ -102,7 +102,7 @@
     const s = S[scene].slider; $('#lv').hidden = !s; if (!s) return;
     $('#lv-name').textContent = s.name; $('#lv-from').textContent = s.from; $('#lv-to').textContent = s.to; slide.value = level; valueText();
   }
-  function valueText() { const s = S[scene].slider; slide.setAttribute('aria-valuetext', level < .15 ? s.from : level > .85 ? s.to : s.mid && Math.abs(level - .5) < .06 ? s.mid : s.from + 'と' + s.to + 'のあいだ'); }
+  function valueText() { const s = S[scene].slider; slide.setAttribute('aria-valuetext', level < .15 ? s.from : level > .85 ? s.to : s.mid && Math.abs(level - .5) < .06 ? s.mid : s.from + 'と' + s.to + 'の間'); }
   function setFlat(on, now) { flat = on; if (R) R.setMap(on, now); syncBar(); }
   function setLevel(v) { if (!S[scene].slider || v === level) return; level = v; if (R) R.glide(v, t => { slide.value = t; }); valueText(); }
   slide.addEventListener('input', () => { level = +slide.value; if (S[scene].level && Math.abs(level - S[scene].level) < .035) { level = S[scene].level; slide.value = level; } if (R) { R.run = (R.run || 0) + 1; R.setLevel(level); } valueText(); });
@@ -166,7 +166,7 @@
   }
 
   /* ---- 解説 ---- */
-  const ROWS = [['how', 'でき方'], ['look', '形と地形図での見え方'], ['use', '人のくらし']];
+  const ROWS = [['how', 'でき方'], ['look', '形と地形図での見え方'], ['use', '人の暮らし']];
   const introPanel = () => {
     const kinds = [...new Set(inScene(scene).map(c => U[c].kind))].filter(k => K[k]), tours = T.tours.map((t, i) => [t, i]).filter(([t]) => t.scene === scene);
     return `<div class="p-intro"><h2>${S[scene].title}</h2><p>${S[scene].lead}</p></div>
@@ -186,7 +186,7 @@
   }
   const compareRows = codes => `<div class="cmp wd" style="padding-top:0">${[['rule', '決め手']].concat(ROWS, [['where', '代表例']]).map(([k, n], i) => `<h3>${n}${i ? '' : PICK_NOTE}</h3><ul>${codes.map(c => pickRow(c, tag(c), fmt(U[c][k]), !i)).join('')}</ul>`).join('')}</div>`;
   const groupPanel = g => `<div class="lf-head" style="${zs(U[g.codes[0]].color)}"><h2>${g.name}</h2><p>${g.codes.map(c => U[c].name).join('、')}</p></div><div class="p-body" style="padding-bottom:4px"><p class="p-rule">${fmt(g.rule)}</p></div>${compareRows(g.codes)}`;
-  const comparePanel = () => `<div class="p-intro"><h2>${sel.length > 3 ? sel.length + 'つをくらべる' : sel.map(c => U[c].name).join(' と ')}</h2></div>${compareRows(sel)}`;
+  const comparePanel = () => `<div class="p-intro"><h2>${sel.length > 3 ? sel.length + 'つを比べる' : sel.map(c => U[c].name).join(' と ')}</h2></div>${compareRows(sel)}`;
   const toPanel = () => { if (innerWidth <= 1080) panel.scrollIntoView({ block: 'start' }); };      // 解説が地図の下にある画面では、解説の先頭を見せる
   function openTour(i) {
     tour = T.tours[i]; if (!!tour.map !== flat) setFlat(!!tour.map, true); pick(tour.codes, true);
@@ -207,7 +207,7 @@
 
   /* ==== 一覧表 ==== */
   function renderList() {
-    const cols = [['rule', '決め手'], ['how', 'でき方'], ['look', '形と地形図での見え方'], ['use', '人のくらし'], ['where', '代表例']], ws = ['172px', '17%', '21%', '20%', '17%', 'auto'];
+    const cols = [['rule', '決め手'], ['how', 'でき方'], ['look', '形と地形図での見え方'], ['use', '人の暮らし'], ['where', '代表例']], ws = ['172px', '17%', '21%', '20%', '17%', 'auto'];
     $('#list').innerHTML = `<h2>小地形の一覧</h2><p class="lead">赤シートで赤い語が隠れ、押すと1つずつ出る。左の名前を押すと図で開く。</p>` + KEYS.map(k => `<h3>${S[k].title}</h3><div class="box list lf-t tr-t"><table>
       <colgroup>${ws.map(w => `<col style="width:${w}">`).join('')}</colgroup><thead><tr><th>地形</th>${cols.map(c => `<th>${c[1]}</th>`).join('')}</tr></thead>
       <tbody>${G.filter(g => g.scene === k).map(g => `<tr class="g"><th colspan="6">${g.name}<span class="g-rule">${fmt(g.rule)}</span></th></tr>` + g.codes.map(c => `<tr><th scope="row"><button type="button" data-open="${c}" style="${zs(U[c].color)}"><span class="nm">${full(c)}</span></button></th>${cols.map(([f]) => `<td>${fmt(U[c][f])}</td>`).join('')}</tr>`).join('')).join('')}</tbody></table></div>`).join('') + window.quiz.table(T.terms);
@@ -241,7 +241,7 @@
     opts: q => q.kind === 'pic' && q.f[3] ? shuffle(q.f[3].concat(q.c)) : q.kind === 'place' ? four(q.c, ks(q.p)) : four(q.c),
     title: q => ({ tap: `${nm(q.c)}を図の中で押す`, lit: '光っている地形はどれ？', flat: '地形図で光っている地形はどれ？', hint: 'この特徴に合うのはどれ？', pic: 'この図が表す地形はどれ？', place: `${q.p && q.p.n}（${q.p && q.p.c}）の地形はどれ？` })[q.kind],
     body(q, done) {
-      if (onFig(q)) return '<div class="q-map tr-q" id="q-map"><p class="tr-wait">図をつくっています</p></div><p class="q-tip">図は横に動かせる</p>'; if (q.kind !== 'pic') return '<div class="q-map" id="q-map"></div>';
+      if (onFig(q)) return '<div class="q-map tr-q" id="q-map"><p class="tr-wait">図を作っています</p></div><p class="q-tip">図は横に動かせる</p>'; if (q.kind !== 'pic') return '<div class="q-map" id="q-map"></div>';
       const pic = stepSvg(q.f[0], q.f[1]); return `<div class="q-sec${done ? '' : ' secret'}">${done ? pic : pic.replace(/aria-label="[^"]*"/, 'aria-label="地形の断面図か平面図"')}</div>`;
     },
     after(q, done, a, answer) {

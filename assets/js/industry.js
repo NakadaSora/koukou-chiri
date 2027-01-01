@@ -43,7 +43,7 @@
   function renderStart() {
     const F = I.first, sw = (href, color, name, text) => ({ href, cls: 'st-c', mark: `<i style="--z:${color}"></i>`, name, text });
     const ranks = (c, m, n) => list(c, m).slice(0, n).map(x => us(nm(x[0]))).join('、');
-    const over = { trade: `<div class="map-ui ui-season"><button type="button" data-sm="prod" aria-pressed="true">産出</button><button type="button" data-sm="exp" aria-pressed="false">輸出</button></div>`, top: '<div class="map-key low"><span>産出が1位の国と、世界にしめる割合</span></div>', order: '<div class="map-key low"><span>数字は、工場がふえた順</span></div>' };
+    const over = { trade: `<div class="map-ui ui-season"><button type="button" data-sm="prod" aria-pressed="true">産出</button><button type="button" data-sm="exp" aria-pressed="false">輸出</button></div>`, top: '<div class="map-key low"><span>産出が1位の国と、世界に占める割合</span></div>', order: '<div class="map-key low"><span>数字は、工場が増えた順</span></div>' };
     const rows = t => t.res ? t.res.map(([c, w]) => ({ href: '#res/' + c, cls: 'st-only', name: R[c].name, text: `${w}。産出1位は${ranks(c, 'prod', 1)}` }))
       : t.more ? t.more.map(c => ({ href: '#res/' + c, cls: 'st-only', name: R[c].name, text: `産出の上位は、${ranks(c, 'prod', 3)}<br>輸出の上位は、${ranks(c, 'exp', 3)}` }))
       : t.src ? t.src.map(([s, w]) => sw('#power/' + s, P[s].color, P[s].name, w))
@@ -53,12 +53,12 @@
     const lit = t => t.map === 'power' ? t.src.map(([s]) => ({ id: s, name: P[s].name, color: P[s].color, on: LANDS.filter(k => topSrc(k) === s) }))
       : t.map === 'order' ? ORDER.slice(1).map((color, i) => ({ id: String(i + 1), code: i + 1, name: '番目', color, on: t.names.filter(x => x[1] === i + 1).map(x => x[0]) })) : null;
     startSheet($('#start'), {
-      lead: `資源と製品は${RES.length}、工業地域は${PLACES.length}。1つずつ覚える前に、とれる国・電気・工場の場所が決まるしくみを、${F.length}つだけ見ておく。`,
+      lead: `資源と製品は${RES.length}、工業地域は${PLACES.length}。1つずつ覚える前に、採れる国・電気・工場の場所が決まる仕組みを、${F.length}つだけ見ておく。`,
       items: F.map(t => ({
         title: t.title, text: t.text, world: !t.view, one: !!t.src, over: over[t.map], lit: lit(t), rows: rows(t), go: { href: t.go[0], text: t.go[1], attr: t.go[2] ? ` data-go="${t.go[2]}"` : '' },
         why: t.why && Object.assign({}, t.why, { fig: `<figure class="st-paper"><figcaption>${fig.title(t.why.fig)}</figcaption>${fig(t.why.fig)}</figure>` })
       })),
-      end: `資源ごとの産地や使いみちは「資源と製品」に、国ごとの電気は「発電」に、${PLACES.length}の地域は「工業地域」にある。`
+      end: `資源ごとの産地や使い道は「資源と製品」に、国ごとの電気は「発電」に、${PLACES.length}の地域は「工業地域」にある。`
     });
     $('#start').addEventListener('click', e => { const l = e.target.closest('a'); if (!l) return; goTour = l.dataset.go || null; fresh = l.hash.includes('/') ? 1 : 2; });
     $$('.st-map').forEach((el, i) => {
@@ -99,7 +99,7 @@
       const span = [8, 9, 7, 13, 11];
       legend.innerHTML = I.resGroups.map((g, i) => `<div class="cg" style="grid-column:span ${span[i]}"><span>${g.name.replace('・', '・<br>')}</span>${g.codes.map(c => `<button type="button" class="cb" data-res="${c}" style="--n:${R[c].name.length + 1.6}">${R[c].name}</button>`).join('')}</div>`).join('');
     } else if (mode === 'power') {
-      legend.innerHTML = `<div class="lg"><span class="lg-name">その国で、いちばん多い発電の色。押すと、その発電の割合の地図になる</span><div class="lg-cells">${SRC.map(s => `<button type="button" class="lc" data-src="${s}" style="--s:1;${zs(P[s].color)}">${P[s].name}</button>`).join('')}</div></div><div class="lg-tools"><button type="button" id="clear">色分けに<wbr>もどす</button></div>`;
+      legend.innerHTML = `<div class="lg"><span class="lg-name">その国で、最も多い発電の色。押すと、その発電の割合の地図になる</span><div class="lg-cells">${SRC.map(s => `<button type="button" class="lc" data-src="${s}" style="--s:1;${zs(P[s].color)}">${P[s].name}</button>`).join('')}</div></div><div class="lg-tools"><button type="button" id="clear">色分けに<wbr>戻す</button></div>`;
     } else {
       legend.innerHTML = G.map(g => `<div class="lg" style="--s:${g.codes.length}">${groupBtn(g, g.color)}<div class="lg-cells">${g.codes.map(c => `<button type="button" class="lc" data-code="${c}" title="${U[c].name}" style="--s:1;${zs(U[c].color)}">${U[c].short}</button>`).join('')}</div></div>`).join('') +
         '<div class="lg-tools"><button type="button" id="clear">すべて<wbr>表示</button></div>';
@@ -134,8 +134,8 @@
   }
   function drawKey() {
     const k = [], sq = (c, t) => k.push(`<i class="sq" style="--z:${c}"></i>${t}`);
-    if (mode === 'res' && res && !land) { k.push(`世界の${base(res, metric)}にしめる割合`); STEP.forEach((s, i) => sq(RAMP[metric][i], s + '%〜')); }
-    if (mode === 'power' && src && (!land || tour)) { k.push('その国の発電にしめる割合'); PSTEP.forEach((s, i) => sq(PRAMP[src][i], s + '%〜')); }
+    if (mode === 'res' && res && !land) { k.push(`世界の${base(res, metric)}に占める割合`); STEP.forEach((s, i) => sq(RAMP[metric][i], s + '%〜')); }
+    if (mode === 'power' && src && (!land || tour)) { k.push('その国の発電に占める割合'); PSTEP.forEach((s, i) => sq(PRAMP[src][i], s + '%〜')); }
     if (mode === 'ind') beltsOn().forEach(b => k.push(`<i class="ln" style="--z:${I.belts[b].color}"></i>${I.belts[b].name}`));
     $('#key').hidden = !k.length; $('#key').innerHTML = k.map(t => `<span${t.startsWith('<') ? '' : ' class="cap"'}>${t}</span>`).join('');
     const b = $('#metric'), two = mode === 'res' && res && !land && second(res); b.hidden = !two;
@@ -221,7 +221,7 @@
   const firsts = () => `<div class="bars top1"><h3>産出・生産が1位の国<small>押すと、その地図に変わる</small></h3><div class="bars-cols">${[0, 8, 16].map(i => `<div>${RES.slice(i, i + 8).map(c => { const [k, v] = list(c, 'prod')[0]; return bar(`data-res="${c}"`, R[c].name, v, 100, BAR.prod, `${us(nm(k)).replace('共和国', '')} ${pct(v)}`); }).join('')}</div>`).join('')}</div></div>`;
   function landRes(k) {
     const col = (f, t, color) => { const r = RES.map(c => [c, f(c)]).filter(x => x[1]).map(([c, m]) => [c, m, rankOf(c, m, k)]).filter(x => x[2]).map(([c, m, i]) => [c, m, list(c, m)[i - 1][1]]).sort((a, b) => b[2] - a[2]).slice(0, 7); return `<div><h4>${t}</h4>${r.length ? r.map(([c, m, v]) => bar(`data-res="${c}" data-m="${m}"`, R[c].name + (m === 'prod' ? '' : `の${met(c, m)}`), v, Math.max(r[0][2], 12), BAR[m], pct(v))).join('') : '<p style="font-size:12.5px;color:var(--ink2)">上位の統計に出てくるものがない。</p>'}</div>`; };
-    return bars([col(() => 'prod', '世界の産出・生産にしめる割合')].concat(RES.some(c => second(c) && rankOf(c, second(c), k)) ? [col(second, '世界の輸出・埋蔵量にしめる割合')] : []));
+    return bars([col(() => 'prod', '世界の産出・生産に占める割合')].concat(RES.some(c => second(c) && rankOf(c, second(c), k)) ? [col(second, '世界の輸出・埋蔵量に占める割合')] : []));
   }
   function drawStrip() {
     let title, html;
@@ -230,13 +230,13 @@
       else if (res) { const m = second(res); title = `${R[res].name}の上位の国${resPins().length ? 'と産地' : ''}<small>国を押すと、その国の資源と製品</small>`; html = bars([resCol(res, 'prod')].concat(m ? [resCol(res, m)] : [])) + R[res].fig.slice(1).map(k => figCard(k, res)).join('') + resPins().map(spotCard).join(''); }
       else { title = '世界1位の国'; html = firsts(); }
     } else if (mode === 'power') {
-      if (tour) { title = 'この話に出てくる国をくらべる'; html = figCard('mix', land, tour.show) + figCard('plants'); }
-      else if (land) { title = `${nm(land)}と、世界・日本をくらべる`; html = figCard('mix', land, ['WORLD', 'JP'].concat(land === 'JP' ? [] : land)) + figCard('plants'); }
-      else if (src) { title = `${P[src].name}の多い国<small>押すと、その国の発電の内わけ</small>`; html = bars([`<div><h4>主な国の発電にしめる割合</h4>${rows(byShare(src), P[src].color, 7)}</div>`, `<div><h4>世界の${P[src].name}にしめる割合</h4>${rows(byAmount(src), P[src].color, 7)}</div>`]) + figCard('plants'); }
-      else { const T = LANDS.map(k => [k, 100 * PW.c[k][7] / PW.c.WORLD[7]]).sort((a, b) => b[1] - a[1]); title = '発電のちがいをくらべる<small>国を押すと、その国の内わけ</small>'; html = figCard('mix') + figCard('plants') + bars([`<div><h4>世界の発電の量にしめる割合（${PW.y}年）</h4>${rows(T, '#d9992c', 7)}</div>`]); }
+      if (tour) { title = 'この話に出てくる国を比べる'; html = figCard('mix', land, tour.show) + figCard('plants'); }
+      else if (land) { title = `${nm(land)}と、世界・日本を比べる`; html = figCard('mix', land, ['WORLD', 'JP'].concat(land === 'JP' ? [] : land)) + figCard('plants'); }
+      else if (src) { title = `${P[src].name}の多い国<small>押すと、その国の発電の内訳</small>`; html = bars([`<div><h4>主な国の発電に占める割合</h4>${rows(byShare(src), P[src].color, 7)}</div>`, `<div><h4>世界の${P[src].name}に占める割合</h4>${rows(byAmount(src), P[src].color, 7)}</div>`]) + figCard('plants'); }
+      else { const T = LANDS.map(k => [k, 100 * PW.c[k][7] / PW.c.WORLD[7]]).sort((a, b) => b[1] - a[1]); title = '発電の違いを比べる<small>国を押すと、その国の内訳</small>'; html = figCard('mix') + figCard('plants') + bars([`<div><h4>世界の発電の量に占める割合（${PW.y}年）</h4>${rows(T, '#d9992c', 7)}</div>`]); }
     } else if (tour) { title = 'この話に出てくる場所<small>押すと地図が動く</small>'; html = shown().map(spotCard).join(''); }
-    else if (!sel.length) { title = '工場の場所が決まるしくみ'; html = ['weber', 'steel', 'shift', 'chain'].map(k => figCard(k)).join(''); }
-    else { const one = sel.length === 1; title = one ? `${U[sel[0]].name}の代表的な工業地域<small>押すと地図が動く</small>` : 'くらべる'; html = (one ? U[sel[0]].fig.slice(1) : [...new Set(sel.map(c => U[c].fig[0]))].slice(0, 4)).map(k => figCard(k)).join('') + (sel.length > 3 ? '' : shown().map(spotCard).join('')); }
+    else if (!sel.length) { title = '工場の場所が決まる仕組み'; html = ['weber', 'steel', 'shift', 'chain'].map(k => figCard(k)).join(''); }
+    else { const one = sel.length === 1; title = one ? `${U[sel[0]].name}の代表的な工業地域<small>押すと地図が動く</small>` : '比べる'; html = (one ? U[sel[0]].fig.slice(1) : [...new Set(sel.map(c => U[c].fig[0]))].slice(0, 4)).map(k => figCard(k)).join('') + (sel.length > 3 ? '' : shown().map(spotCard).join('')); }
     strip.innerHTML = `<h2>${title}</h2><div class="cards figs-row">${html}</div>`;
   }
   strip.addEventListener('click', e => {
@@ -271,16 +271,16 @@
   const sub = t => `<h3 style="font-size:12.5px;color:var(--ink2);margin-bottom:6px">${t}</h3>`, link = c => `<button type="button" data-res="${c}" style="font-weight:700;text-decoration:underline;text-underline-offset:3px">${R[c].name}</button>`;
   const tours = (L, k, body) => tourList(L, tour, body, { key: k });
   const pFig = (k, a, b) => `<figure class="p-fig" style="margin:0 0 16px">${fig(k, a, b)}<figcaption>${fig.title(k)}</figcaption></figure>`;
-  const resIntro = () => `<div class="p-intro"><h2>資源か、国を選ぶ</h2><p>上の帯で資源を選ぶと、とれる国が割合に応じて光る。地図で国を押すと、その国の得意な資源と製品がわかる。選ぶ前は、どれかで1位の国が光る。</p></div>${tours(I.resTours, 'rtour', t => `<div class="p-btns"><button type="button" class="btn" data-res="${t.res}">${R[t.res].name}の説明を見る</button></div>`)}
+  const resIntro = () => `<div class="p-intro"><h2>資源か、国を選ぶ</h2><p>上の帯で資源を選ぶと、採れる国が割合に応じて光る。地図で国を押すと、その国の得意な資源と製品が分かる。選ぶ前は、どれかで1位の国が光る。</p></div>${tours(I.resTours, 'rtour', t => `<div class="p-btns"><button type="button" class="btn" data-res="${t.res}">${R[t.res].name}の説明を見る</button></div>`)}
     <h3 class="p-sec">大地の古さで覚える</h3><div style="padding:0 22px">${pFig('orebody')}</div>
-    <h3 class="p-sec">まぎらわしい組</h3><ul class="split">${[['iron', 'coal', '安定陸塊と、古期造山帯'], ['bauxite', 'alumi', '熱帯の土と、電気の安い国'], ['cobalt', 'copper', 'どちらもカッパーベルト。銅の1位はチリ'], ['lithium', 'nickel', '電池の材料。オーストラリアとチリ、インドネシア'], ['platinum', 'chrome', 'どちらも1位は南アフリカ共和国']].map(([a, b, x]) => `<li style="grid-template-columns:1fr"><span><b>${link(a)} と ${link(b)}</b><br>${x}</span></li>`).join('')}</ul>
-    <p class="note"><b>産出と輸出を分けて覚える</b>たくさんとれても、自分の国で使いきる国は、輸出が少ない。石炭と鉄鉱石の中国がその例。</p>`;
+    <h3 class="p-sec">紛らわしい組</h3><ul class="split">${[['iron', 'coal', '安定陸塊と、古期造山帯'], ['bauxite', 'alumi', '熱帯の土と、電気の安い国'], ['cobalt', 'copper', 'どちらもカッパーベルト。銅の1位はチリ'], ['lithium', 'nickel', '電池の材料。オーストラリアとチリ、インドネシア'], ['platinum', 'chrome', 'どちらも1位は南アフリカ共和国']].map(([a, b, x]) => `<li style="grid-template-columns:1fr"><span><b>${link(a)} と ${link(b)}</b><br>${x}</span></li>`).join('')}</ul>
+    <p class="note"><b>産出と輸出を分けて覚える</b>たくさん採れても、自分の国で使い切る国は、輸出が少ない。石炭と鉄鉱石の中国がその例。</p>`;
   function resPanel(c) {
     const k = R[c], g = I.resGroups.find(x => x.codes.includes(c)), m = second(c), other = metric === 'prod' ? m : 'prod', pins = resPins().length, f = k.fig[0];
     return `<div class="cr-head"><h2>${k.name}</h2><p>${g.name}</p></div>
       <div class="p-body"><p class="p-catch">${k.catch}</p>
-      <dl><dt>${made(c) ? 'つくられる所' : 'とれる所'}</dt><dd>${fmt(k.cond)}</dd></dl>${pFig(f, c)}
-      <dl><dt>上位の国</dt><dd>${fmt(k.trade)}</dd><dt>${c === 'car' || c === 'ship' || c === 'manu' ? '特徴' : '使いみち'}</dt><dd>${fmt(k.use)}</dd></dl>
+      <dl><dt>${made(c) ? '作られる所' : '採れる所'}</dt><dd>${fmt(k.cond)}</dd></dl>${pFig(f, c)}
+      <dl><dt>上位の国</dt><dd>${fmt(k.trade)}</dd><dt>${c === 'car' || c === 'ship' || c === 'manu' ? '特徴' : '使い道'}</dt><dd>${fmt(k.use)}</dd></dl>
       <p class="p-trap"><b>間違えやすい点</b>${fmt(k.trap)}</p>
       ${m || pins ? `<div class="p-btns">${m ? `<button type="button" class="btn" data-metric="${other}">${met(c, other)}の地図にする</button>` : ''}${pins ? `<button type="button" class="btn" data-pins>${layers.pins ? '産地の名前を消す' : '産地の名前を出す'}</button>` : ''}</div>` : ''}</div>`;
   }
@@ -299,26 +299,26 @@
 
   /* ---- 解説：発電 ---- */
   const swatches = L => `<div class="sw-k">${L.map(s => `<span><i style="--z:${srcColor(s)}"></i>${srcName(s)}</span>`).join('')}</div>`, ALL = PW.keys;
-  const powerIntro = () => `<div class="p-intro"><h2>発電の種類か、国を選ぶ</h2><p>選ぶ前の地図は、その国でいちばん多い発電の色で塗ってある。同じ色の国に、どんな共通点があるか見てみよう。</p></div>${tours(I.powerTours, 'ptour', powerTour)}
-    <h3 class="p-sec">世界の発電の内わけ</h3><div style="padding:0 22px">${landMix('WORLD')}</div>
-    <h3 class="p-sec">国の自然と、電気</h3><ul class="split wide-k">${[['hydro', '山があり、雨や雪が多い'], ['geo', '火山がある'], ['coal', '石炭がとれる'], ['gas', '石油や天然ガスがとれる、または輸入しやすい'], ['wind', '強い風や、日照にめぐまれる'], ['nuke', '資源が少なく、国が進めた']].map(([s, t]) => `<li><i class="box-k" style="${zs(P[s].color)}"></i><span><b>${P[s].name}</b><br>${t}</span></li>`).join('')}</ul>`;
+  const powerIntro = () => `<div class="p-intro"><h2>発電の種類か、国を選ぶ</h2><p>選ぶ前の地図は、その国で最も多い発電の色で塗ってある。同じ色の国に、どんな共通点があるか見てみよう。</p></div>${tours(I.powerTours, 'ptour', powerTour)}
+    <h3 class="p-sec">世界の発電の内訳</h3><div style="padding:0 22px">${landMix('WORLD')}</div>
+    <h3 class="p-sec">国の自然と、電気</h3><ul class="split wide-k">${[['hydro', '山があり、雨や雪が多い'], ['geo', '火山がある'], ['coal', '石炭が採れる'], ['gas', '石油や天然ガスが採れる、または輸入しやすい'], ['wind', '強い風や、日照に恵まれる'], ['nuke', '資源が少なく、国が進めた']].map(([s, t]) => `<li><i class="box-k" style="${zs(P[s].color)}"></i><span><b>${P[s].name}</b><br>${t}</span></li>`).join('')}</ul>`;
   const landMix = k => `<ul class="pw-l">${ALL.map(s => [s, share(k, s)]).filter(x => x[1] >= .1).sort((a, b) => b[1] - a[1]).map(([s, v], _, L) => `<li>${P[s] ? `<button type="button" data-src="${s}">${srcName(s)}</button>` : `<span>${srcName(s)}</span>`}<span class="tr"><i style="--v:${v / L[0][1]};--z:${srcColor(s)}"></i><b>${pct(v)}</b></span></li>`).join('')}</ul>`;
   function srcPanel(s) {
     const p = P[s];
     return `<div class="lf-head" style="${zs(p.color)}"><h2>${p.name}</h2><p>世界の発電の${pct(share('WORLD', s))}</p></div><div class="p-body"><p class="p-catch">${p.catch}</p><dl><dt>多い国</dt><dd>${fmt(p.where)}</dd><dt>発電所のある所</dt><dd>${fmt(p.site)}</dd></dl>
       ${pFig('mix', s)}<div class="gb"><div><h3>良い点</h3>${fmt(p.good)}</div><div><h3>困る点</h3>${fmt(p.bad)}</div></div><p class="p-trap"><b>間違えやすい点</b>${fmt(p.trap)}</p></div>`;
   }
-  const powerLand = k => `${backBtn()}<div class="cr-head"${backTo() ? ' style="margin-top:12px"' : ''}><h2>${nm(k)}</h2><p>発電の内わけ（${PW.y}年）</p></div><div class="p-body">${landMix(k)}<p style="margin-bottom:14px;font-size:14px">いちばん多いのは<b>${P[topSrc(k)].name}</b>。発電の量は、世界の${pct(100 * PW.c[k][7] / PW.c.WORLD[7]).replace('0.0%', '0.1%より少ない')}。</p>
+  const powerLand = k => `${backBtn()}<div class="cr-head"${backTo() ? ' style="margin-top:12px"' : ''}><h2>${nm(k)}</h2><p>発電の内訳（${PW.y}年）</p></div><div class="p-body">${landMix(k)}<p style="margin-bottom:14px;font-size:14px">最も多いのは<b>${P[topSrc(k)].name}</b>。発電の量は、世界の${pct(100 * PW.c[k][7] / PW.c.WORLD[7]).replace('0.0%', '0.1%より少ない')}。</p>
       <div class="chips"><button type="button" data-goland="${k}">この国の資源と工業を見る</button></div>${landBtns(k)}</div>`;
-  const powerTour = t => `${sub(nm(t.land) + 'の発電の内わけ')}${landMix(t.land)}${t.src ? `<div class="p-btns"><button type="button" class="btn" data-src="${t.src}">${P[t.src].name}の説明を見る</button></div>` : ''}`;
+  const powerTour = t => `${sub(nm(t.land) + 'の発電の内訳')}${landMix(t.land)}${t.src ? `<div class="p-btns"><button type="button" class="btn" data-src="${t.src}">${P[t.src].name}の説明を見る</button></div>` : ''}`;
 
   /* ---- 解説：工業地域 ---- */
-  const box = c => `<i class="box-k" style="${zs(U[c].color)}"></i>`, ROWS = [['make', 'つくるもの'], ['why', '理由']];
+  const box = c => `<i class="box-k" style="${zs(U[c].color)}"></i>`, ROWS = [['make', '作るもの'], ['why', '理由']];
   const WITH = { ore: ['port', '臨海型を見る'], port: ['ore', '原料の産地型を見る'], city: ['clus', '集積型を見る'], clus: ['tech', '先端技術型を見る'], labor: ['tech', '先端技術型を見る'], tech: ['labor', '労働力型を見る'] };
-  const indIntro = () => `<div class="p-intro"><h2>工業地域を選ぶ</h2><p>工場は、費用がいちばん安くすむ所に建つ。何の費用が大きいかで、場所が決まる。上の帯か、地図の点を押すと、同じ理由の工業地域だけが光る。</p></div>
+  const indIntro = () => `<div class="p-intro"><h2>工業地域を選ぶ</h2><p>工場は、費用が最も安く済む所に建つ。何の費用が大きいかで、場所が決まる。上の帯か、地図の点を押すと、同じ理由の工業地域だけが光る。</p></div>
     ${tours(I.tours, 'tour', tourBody)}
     ${G.map(g => `${groupHead(g, g.color)}<ul class="split wide-k">${g.codes.map(c => goRow(`data-pick="${c}"`, box(c), `<b>${U[c].name}</b><br>${U[c].catch}`)).join('')}</ul>`).join('')}
-    <p class="note"><b>だれが考えたのか</b>${fmt('ドイツの経済学者[[ウェーバー]]が、輸送費と労働費をもとに、工場の建つ場所を説明した。教科書では「原料指向型」「市場指向型」「労働力指向型」などとよぶ。')}</p>`;
+    <p class="note"><b>誰が考えたのか</b>${fmt('ドイツの経済学者[[ウェーバー]]が、輸送費と労働費を基に、工場の建つ場所を説明した。教科書では「原料指向型」「市場指向型」「労働力指向型」などと呼ぶ。')}</p>`;
   function unitPanel(c) {
     const u = U[c], g = G.find(x => x.codes.includes(c));
     return `${groupUp(g, g.color)}<div class="lf-head" style="${zs(u.color)}"><h2>${u.name}</h2><p>教科書では「${u.full}」など</p></div><div class="p-body"><p class="p-catch">${u.catch}</p><p class="p-rule">${fmt(u.rule)}</p>${pFig(u.fig[0])}
@@ -363,9 +363,9 @@
     const head = (hs, ws) => `<colgroup>${ws.map(w => `<col style="width:${w}">`).join('')}</colgroup><thead><tr>${hs.map(h => `<th>${h}</th>`).join('')}</tr></thead>`;
     const ol = L => `<ol>${L.slice(0, 4).map(([k, v], i) => `<li>${i + 1} ${i < 3 ? `<span class="key">${nm(k)}</span>` : nm(k)} <small>${pct(v)}</small></li>`).join('')}</ol>`;
     $('#list').innerHTML = `<h2>資源と工業の一覧</h2><p class="lead">赤シートで赤い語が隠れ、押すと1つずつ出る。左の名前を押すと地図で開く。</p>
-      <h3>資源と工業製品</h3><div class="box list lf-t cr-t"><table>${head(['資源・製品', '産出・生産の上位', '輸出か埋蔵量の上位', 'とれる所・つくられる所', '使いみち・特徴', '間違えやすい点'], ['150px', '200px', '200px', '22%', '16%', 'auto'])}<tbody>${I.resGroups.map(g => `<tr class="g"><th colspan="6">${g.name}</th></tr>` + g.codes.map(c => `<tr><th scope="row"><button type="button" class="cn" data-open="#res/${c}"><span class="nm">${R[c].name}</span></button></th><td>${ol(list(c, 'prod'))}</td><td>${second(c) ? `<small style="color:var(--ink2)">${met(c, second(c))}</small>${ol(list(c, second(c)))}` : '—'}</td><td>${fmt(R[c].cond)}</td><td>${fmt(R[c].use)}</td><td>${fmt(R[c].trap)}</td></tr>`).join('')).join('')}</tbody></table></div>
+      <h3>資源と工業製品</h3><div class="box list lf-t cr-t"><table>${head(['資源・製品', '産出・生産の上位', '輸出か埋蔵量の上位', '採れる所・作られる所', '使い道・特徴', '間違えやすい点'], ['150px', '200px', '200px', '22%', '16%', 'auto'])}<tbody>${I.resGroups.map(g => `<tr class="g"><th colspan="6">${g.name}</th></tr>` + g.codes.map(c => `<tr><th scope="row"><button type="button" class="cn" data-open="#res/${c}"><span class="nm">${R[c].name}</span></button></th><td>${ol(list(c, 'prod'))}</td><td>${second(c) ? `<small style="color:var(--ink2)">${met(c, second(c))}</small>${ol(list(c, second(c)))}` : '—'}</td><td>${fmt(R[c].cond)}</td><td>${fmt(R[c].use)}</td><td>${fmt(R[c].trap)}</td></tr>`).join('')).join('')}</tbody></table></div>
       <h3>発電</h3><div class="box list lf-t cr-t"><table>${head(['発電', '割合の高い主な国', '発電の量が多い国', '発電所のある所', '良い点と困る点', '間違えやすい点'], ['170px', '200px', '200px', '20%', '22%', 'auto'])}<tbody>${SRC.map(s => `<tr><th scope="row"><button type="button" data-open="#power/${s}" style="${zs(P[s].color)}"><span class="nm">${P[s].name}</span></button></th><td>${ol(byShare(s))}</td><td>${ol(byAmount(s))}</td><td>${fmt(P[s].site)}</td><td>${fmt(P[s].good)}<br>${fmt(P[s].bad)}</td><td>${fmt(P[s].trap)}</td></tr>`).join('')}</tbody></table></div>
-      <h3>工業地域と、立地の理由</h3><div class="box list lf-t"><table>${head(['型', '決め手', 'つくるもの', '理由', '代表的な工業地域', '間違えやすい点'], ['170px', '17%', '14%', '20%', '18%', 'auto'])}<tbody>${G.map(g => `<tr class="g"><th colspan="6">${g.name}<span class="g-rule">${fmt(g.rule)}</span></th></tr>` + g.codes.map(c => `<tr><th scope="row"><button type="button" data-open="#ind/${c}" style="${zs(U[c].color)}"><span class="nm">${U[c].name}</span></button></th><td>${fmt(U[c].rule)}</td><td>${fmt(U[c].make)}</td><td>${fmt(U[c].why)}</td><td>${PLACES.filter(p => p.k === c).slice(0, 7).map(p => `<span class="key">${p.n.replace(/（.*/, '')}</span>`).join('、')}</td><td>${fmt(U[c].trap)}</td></tr>`).join('')).join('')}</tbody></table></div>
+      <h3>工業地域と、立地の理由</h3><div class="box list lf-t"><table>${head(['型', '決め手', '作るもの', '理由', '代表的な工業地域', '間違えやすい点'], ['170px', '17%', '14%', '20%', '18%', 'auto'])}<tbody>${G.map(g => `<tr class="g"><th colspan="6">${g.name}<span class="g-rule">${fmt(g.rule)}</span></th></tr>` + g.codes.map(c => `<tr><th scope="row"><button type="button" data-open="#ind/${c}" style="${zs(U[c].color)}"><span class="nm">${U[c].name}</span></button></th><td>${fmt(U[c].rule)}</td><td>${fmt(U[c].make)}</td><td>${fmt(U[c].why)}</td><td>${PLACES.filter(p => p.k === c).slice(0, 7).map(p => `<span class="key">${p.n.replace(/（.*/, '')}</span>`).join('、')}</td><td>${fmt(U[c].trap)}</td></tr>`).join('')).join('')}</tbody></table></div>
       ${window.quiz.table(I.terms)}`;
     dressKeys($('#list'));
     $('#list').onclick = e => { const b = e.target.closest('[data-open]'); if (b) location.hash = b.dataset.open; };
@@ -379,7 +379,7 @@
   const apart = c => QRES.filter(x => x === c || list(x, 'prod')[0][0] !== list(c, 'prod')[0][0]);
   const top3 = L => L.slice(0, 3).map(([k, v]) => `${nm(k)} ${pct(v)}`).join('、'), isLand = q => q.kind === 'first' || q.kind === 'mix';
   /* 色の見方。1位の国の問題は、答えるまで候補の国を同じ色で出すので、答えたあとだけ */
-  const colorScale = (q, done) => { const pw = q.kind === 'power', S = pw ? PSTEP : STEP, m = q.m || 'prod'; return window.quiz.scale([[NONE, S[0] + '%未満']].concat(S.map((s, i) => [RAMP[m][i], s + '%〜'])), pw ? '低い' : '少ない', pw ? '高い' : '多い', pw ? 'その国の発電にしめる割合' : `世界の${met(q.k || q.c, m)}にしめる割合`, done); };
+  const colorScale = (q, done) => { const pw = q.kind === 'power', S = pw ? PSTEP : STEP, m = q.m || 'prod'; return window.quiz.scale([[NONE, S[0] + '%未満']].concat(S.map((s, i) => [RAMP[m][i], s + '%〜'])), pw ? '低い' : '少ない', pw ? '高い' : '多い', pw ? 'その国の発電に占める割合' : `世界の${met(q.k || q.c, m)}に占める割合`, done); };
   /* 理由の図。答えたあとに、国や工業地域の名前を足す */
   const whyFig = (w, done) => `<div class="wy-s w">${w.fig === 'rare' ? fig('rare') : fig(w.fig, !done)}</div>`;
   function whyMap(o, done) {
@@ -401,8 +401,8 @@
     w: { res: 2, bars: 1, rhint: 1, first: 1, power: 1, phint: .5, mix: 1, uhint: 1, place: 2, term: 3 }, text: { rhint: '資源や製品の名前', phint: '発電の名前', uhint: '' }, say: q => (q.kind === 'phint' ? P : q.kind === 'uhint' ? U : R)[q.c].hint,
     terms: I.terms, termPart: t => ({ '資源': 'res', '発電とエネルギー': 'power' })[t[2]] || 'ind', apart: I.apart,
     opts: q => q.kind === 'first' ? shuffle([q.c].concat(shuffle(list(q.k, 'prod').slice(1, 7).map(x => x[0])).slice(0, 3))) : q.kind === 'power' || q.kind === 'phint' ? four(SRC, q.c) : q.kind === 'mix' ? four(LANDQ, q.c) : q.part === 'ind' ? four(CODES, q.c) : q.m === 'exp' ? EXPQ : four(q.kind === 'rhint' ? QRES : apart(q.c), q.c, resNear(q.c)),
-    title: q => ({ res: q.m === 'exp' ? '明るい国ほど、輸出が多い。どの資源？' : '明るい国ほど、産出・生産が多い。どれ？', bars: '産出・生産が、この割合になるのはどれ？', rhint: 'この特徴に合うのはどれ？', first: `${q.k && what(q.k, 'prod')}が1位の国は？`, power: '明るい国ほど、発電にしめる割合が高い。どの発電？', phint: 'この特徴に合う発電はどれ？', mix: '発電の内わけが、こうなる国は？', uhint: 'この特徴に合う工業の立地はどれ？', place: `${q.p && q.p.n}は、どの型の工業地域？` })[q.kind],
-    body: (q, done) => q.kind === 'bars' ? `<div class="q-bars"><h4>世界にしめる割合（${stat(q.c, 'prod').y}年）</h4>${list(q.c, 'prod').slice(0, 5).map(([k, v], i, s) => bar('disabled', nm(k), v, Math.max(s[0][1], 12), BAR.prod, pct(v))).join('')}</div>` : q.kind === 'mix' ? `<div class="q-mix"><div class="row">${ALL.map(s => [s, share(q.c, s)]).filter(x => x[1] >= .5).map(([s, v]) => `<span style="--v:${v};${zs(srcColor(s))}">${v >= 8 ? Math.round(v) : ''}</span>`).join('')}</div>${swatches(ALL.filter(s => share(q.c, s) >= .5))}</div>` : '<div class="q-map" id="q-map"></div>' + (['res', 'power'].includes(q.kind) || (q.kind === 'first' && done) ? colorScale(q, done) : ''),
+    title: q => ({ res: q.m === 'exp' ? '明るい国ほど、輸出が多い。どの資源？' : '明るい国ほど、産出・生産が多い。どれ？', bars: '産出・生産が、この割合になるのはどれ？', rhint: 'この特徴に合うのはどれ？', first: `${q.k && what(q.k, 'prod')}が1位の国は？`, power: '明るい国ほど、発電に占める割合が高い。どの発電？', phint: 'この特徴に合う発電はどれ？', mix: '発電の内訳が、こうなる国は？', uhint: 'この特徴に合う工業の立地はどれ？', place: `${q.p && q.p.n}は、どの型の工業地域？` })[q.kind],
+    body: (q, done) => q.kind === 'bars' ? `<div class="q-bars"><h4>世界に占める割合（${stat(q.c, 'prod').y}年）</h4>${list(q.c, 'prod').slice(0, 5).map(([k, v], i, s) => bar('disabled', nm(k), v, Math.max(s[0][1], 12), BAR.prod, pct(v))).join('')}</div>` : q.kind === 'mix' ? `<div class="q-mix"><div class="row">${ALL.map(s => [s, share(q.c, s)]).filter(x => x[1] >= .5).map(([s, v]) => `<span style="--v:${v};${zs(srcColor(s))}">${v >= 8 ? Math.round(v) : ''}</span>`).join('')}</div>${swatches(ALL.filter(s => share(q.c, s) >= .5))}</div>` : '<div class="q-map" id="q-map"></div>' + (['res', 'power'].includes(q.kind) || (q.kind === 'first' && done) ? colorScale(q, done) : ''),
     after(q, done) {
       if (q.kind === 'bars' || q.kind === 'mix') return;
       const opt = { center: innerWidth < 700 ? [150, 10] : [155, 10], tint: 0 }; let m;
@@ -419,9 +419,9 @@
       m.show('grid', false);
     },
     of: q => q.kind === 'first' ? R[q.k].name : q.kind === 'mix' ? '国ごとの発電' : null,
-    notes: q => { if (q.kind === 'mix') return []; if (q.part === 'res') { const x = R[q.k || q.c]; return [['でき方', x.cond], ['とれる国', x.trade], ['使い道', x.use], ['注意', x.trap]]; } if (q.part === 'power') { const x = P[q.c]; return [['多い国', x.where], ['場所', x.site], ['長所', x.good], ['短所', x.bad], ['注意', x.trap]]; } const x = U[q.c]; return [['見分け方', x.rule + '。'], ['理由', x.why], ['注意', x.trap]]; },
+    notes: q => { if (q.kind === 'mix') return []; if (q.part === 'res') { const x = R[q.k || q.c]; return [['でき方', x.cond], ['採れる国', x.trade], ['使い道', x.use], ['注意', x.trap]]; } if (q.part === 'power') { const x = P[q.c]; return [['多い国', x.where], ['場所', x.site], ['長所', x.good], ['短所', x.bad], ['注意', x.trap]]; } const x = U[q.c]; return [['見分け方', x.rule + '。'], ['理由', x.why], ['注意', x.trap]]; },
     qn: (q, c) => isLand(q) ? nm(c) : U[c] ? U[c].name : P[c] && q.part === 'power' ? P[c].name : R[c].name,
-    why: q => q.kind === 'first' ? `${what(q.k, 'prod')}は、${top3(list(q.k, 'prod'))}の順。` : q.kind === 'mix' ? `いちばん多いのは${P[topSrc(q.c)].name}で、${pct(share(q.c, topSrc(q.c)))}。` : q.kind === 'power' ? `主な国では、${top3(byShare(q.c))}の順に割合が高い。` : q.kind === 'phint' ? P[q.c].catch + '。' : q.p ? `${q.p.n}：${q.p.f}。` : U[q.c] ? U[q.c].catch + '。' : q.kind === 'rhint' ? R[q.c].catch + '。' : `${what(q.c, q.m || 'prod')}は、${top3(list(q.c, q.m || 'prod'))}の順。`,
+    why: q => q.kind === 'first' ? `${what(q.k, 'prod')}は、${top3(list(q.k, 'prod'))}の順。` : q.kind === 'mix' ? `最も多いのは${P[topSrc(q.c)].name}で、${pct(share(q.c, topSrc(q.c)))}。` : q.kind === 'power' ? `主な国では、${top3(byShare(q.c))}の順に割合が高い。` : q.kind === 'phint' ? P[q.c].catch + '。' : q.p ? `${q.p.n}：${q.p.f}。` : U[q.c] ? U[q.c].catch + '。' : q.kind === 'rhint' ? R[q.c].catch + '。' : `${what(q.c, q.m || 'prod')}は、${top3(list(q.c, q.m || 'prod'))}の順。`,
     link: q => q.kind === 'first' ? '#res/' + q.k : q.part === 'power' ? '#power/' + q.c : (U[q.c] ? '#ind/' : '#res/') + q.c, see: () => '地図'
   });
 

@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>環境問題と日本の自然災害のしくみ【高校地理】 | ドパ地理</title>
-<meta name="description" content="温暖化・砂漠化・酸性雨などの環境問題と、地震・津波・高潮・洪水などの日本の災害を、原因から結果までつまみで動かせる図で学ぶ。世界と日本の地図、危ない土地がわかる防災の町、赤シート、クイズつきの高校地理の学習ページ。">
+<title>環境問題と日本の自然災害の仕組み【高校地理】 | ドパ地理</title>
+<meta name="description" content="温暖化・砂漠化・酸性雨などの環境問題と、地震・津波・高潮・洪水などの日本の災害を、原因から結果までつまみで動かせる図で学ぶ。世界と日本の地図、危ない土地が分かる防災の町、赤シート、クイズ付きの高校地理の学習ページ。">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="ドパ地理">
 <meta property="og:locale" content="ja_JP">
-<meta property="og:title" content="環境問題と日本の自然災害のしくみ【高校地理】 | ドパ地理">
-<meta property="og:description" content="温暖化・砂漠化・酸性雨などの環境問題と、地震・津波・高潮・洪水などの日本の災害を、原因から結果までつまみで動かせる図で学ぶ。世界と日本の地図、危ない土地がわかる防災の町、赤シート、クイズつきの高校地理の学習ページ。">
+<meta property="og:title" content="環境問題と日本の自然災害の仕組み【高校地理】 | ドパ地理">
+<meta property="og:description" content="温暖化・砂漠化・酸性雨などの環境問題と、地震・津波・高潮・洪水などの日本の災害を、原因から結果までつまみで動かせる図で学ぶ。世界と日本の地図、危ない土地が分かる防災の町、赤シート、クイズ付きの高校地理の学習ページ。">
 <meta property="og:url" content="https://dopachiri.com/environment.html">
 <meta property="og:image" content="https://dopachiri.com/assets/ogp.png">
 <meta property="og:image:width" content="1200">
@@ -52,7 +52,7 @@
     <div class="left">
       <div class="legend" id="legend" role="group" aria-label="見るものを選ぶ"></div>
       <div class="stage mech" id="mech-fig" hidden><svg viewBox="0 0 1000 460" role="img" id="mech-svg"></svg></div>
-      <div class="stage tr-stage" id="town-fig" aria-label="防災の町の立体図" hidden><p class="tr-wait">町をつくっています</p></div>
+      <div class="stage tr-stage" id="town-fig" aria-label="防災の町の立体図" hidden><p class="tr-wait">町を作っています</p></div>
       <div class="mapbox">
         <div class="stage" id="stage" aria-label="環境問題と災害の地図"></div>
         <div class="ag-top"><div class="map-key" id="key" hidden></div></div>
@@ -65,8 +65,8 @@
         </div>
       </div>
       <div class="time" id="time" hidden>
-        <button type="button" class="play" id="play" aria-label="はじめから動かす"></button>
-        <label class="tm"><span class="tm-n" id="tm-name">図の進みぐあい</span><input type="range" id="tm-in" min="0" max="1" step="0.004" value="0"></label>
+        <button type="button" class="play" id="play" aria-label="初めから動かす"></button>
+        <label class="tm"><span class="tm-n" id="tm-name">図の進み具合</span><input type="range" id="tm-in" min="0" max="1" step="0.004" value="0"></label>
         <output id="tm-out" for="tm-in" hidden></output>
         <div class="stg" id="stg" role="group" aria-label="4つの段階"></div>
       </div>
@@ -90,18 +90,18 @@
 <footer class="credits">
   <h2>データと図について</h2>
   <ul>
-    <li>しくみの図と防災の町は、原因と結果の順番をつかむための模式図です。大きさや高さ、進む速さは、わかりやすいように変えています。</li>
-    <li>国ごとの二酸化炭素の排出量（2024年）と森林の割合は、<a href="https://data.worldbank.org/">世界銀行</a>の値です（<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>）。排出量は、土地の使い方が変わったことによる分をふくみません。もとの資料は、排出量が欧州委員会の EDGAR、森林が国連食糧農業機関（FAO）です。旧ソ連などの国は、森林の1990年の値がないので、1992〜93年の値とくらべました。</li>
+    <li>仕組みの図と防災の町は、原因と結果の順番をつかむための模式図です。大きさや高さ、進む速さは、分かりやすいように変えています。</li>
+    <li>国ごとの二酸化炭素の排出量（2024年）と森林の割合は、<a href="https://data.worldbank.org/">世界銀行</a>の値です（<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>）。排出量は、土地の使い方が変わったことによる分を含みません。元の資料は、排出量が欧州委員会の EDGAR、森林が国連食糧農業機関（FAO）です。旧ソ連などの国は、森林の1990年の値がないので、1992〜93年の値と比べました。</li>
     <li>二酸化炭素の濃さは<a href="https://gml.noaa.gov/ccgg/trends/">アメリカ海洋大気庁（NOAA）</a>、世界の平均気温は<a href="https://data.giss.nasa.gov/gistemp/">アメリカ航空宇宙局（NASA）の GISTEMP</a>、オゾンホールの面積は<a href="https://www.data.jma.go.jp/env/ozonehp/link_hole_areamax.html">気象庁</a>の値です。オゾン層の見通しは、<a href="https://csl.noaa.gov/assessments/ozone/2026/">世界気象機関などの2026年の評価</a>によります。</li>
-    <li>地震の場所は、<a href="https://earthquake.usgs.gov/earthquakes/search/">アメリカ地質調査所（USGS）</a>の一覧から、1990年以降のマグニチュード6以上をのせました。過去の地震の規模と被害は、<a href="https://www.data.jma.go.jp/eqev/data/higai/higai1996-new.html">気象庁</a>の一覧によります。東日本大震災は2026年3月の消防庁、熊本地震は2026年10月の熊本県、能登半島地震は2026年12月の報道の値です。死者の数は、災害のあとの体調の悪化などでなくなった人をふくみ、今後変わることがあります。</li>
-    <li>南海トラフの地震の確率は、<a href="https://www.jishin.go.jp/evaluation/long_term_evaluation/lte_summary/">地震調査研究推進本部</a>の2025年9月の見直しによります。計算のしかたによって、20〜50%という値も示されています。</li>
+    <li>地震の場所は、<a href="https://earthquake.usgs.gov/earthquakes/search/">アメリカ地質調査所（USGS）</a>の一覧から、1990年以降のマグニチュード6以上を載せました。過去の地震の規模と被害は、<a href="https://www.data.jma.go.jp/eqev/data/higai/higai1996-new.html">気象庁</a>の一覧によります。東日本大震災は2026年3月の消防庁、熊本地震は2026年10月の熊本県、能登半島地震は2026年12月の報道の値です。死者の数は、災害の後の体調の悪化などで亡くなった人を含み、今後変わることがあります。</li>
+    <li>南海トラフの地震の確率は、<a href="https://www.jishin.go.jp/evaluation/long_term_evaluation/lte_summary/">地震調査研究推進本部</a>の2025年9月の見直しによります。計算の仕方によって、20〜50%という値も示されています。</li>
     <li>台風の平年値、津波と火山の説明は<a href="https://www.jma.go.jp/">気象庁</a>、土砂災害の件数は国土交通省（2025年）、酸性雨の値は<a href="https://www.env.go.jp/air/acidrain/monitoring/r06/index.html">環境省</a>（2024年度）によります。防災気象情報は、2026年5月に始まった新しい形です。</li>
-    <li>豪雪地帯は、法律で指定された道府県です。割合は2010年代の値です。冷害のおこりやすい県は、1993年の作況指数などをもとに、このサイトで選びました。</li>
+    <li>豪雪地帯は、法律で指定された道府県です。割合は2010年代の値です。冷害の起こりやすい県は、1993年の作況指数などを基に、このサイトで選びました。</li>
     <li>東京の海面より低い土地の広さと人口は<a href="https://www.kouwan.metro.tokyo.lg.jp/documents/d/kouwan/38853_02_03">東京都港湾局</a>、江東区南砂の沈んだ高さは<a href="https://www.city.koto.lg.jp/380303/machizukuri/sekatsu/dojoosen/7332.html">江東区</a>によります。福島県の雪は、<a href="https://www.data.jma.go.jp/stats/etrn/view/nml_sfc_ym.php?prec_no=36&amp;block_no=47570">気象庁</a>の平年値で、1年に降る雪の深さの合計です。いわきは小名浜の値で、1991〜2008年の統計です。</li>
     <li>火山は、教科書によく出るものを選びました。四国と近畿に活火山が1つもないことは、<a href="https://www.jma.go.jp/jma/kishou/know/kazan/katsukazan_toha/katsukazan_toha.html">気象庁</a>の一覧で確かめました。酸性雨、砂漠化、海のごみの場所の円やピンは、おおよその位置です。</li>
-    <li>プレートの境界は Peter Bird（2003）の PB2002 によります。海岸線、国と都道府県の形は Natural Earth によります。おもに実効支配にもとづく線で、日本の教科書の表記と異なる所があります。</li>
+    <li>プレートの境界は Peter Bird（2003）の PB2002 によります。海岸線、国と都道府県の形は Natural Earth によります。主に実効支配に基づく線で、日本の教科書の表記と異なる所があります。</li>
     <li>乾燥帯の範囲は、<a href="https://doi.org/10.1038/s41597-023-02549-6">Beck et al. (2023)</a> の<a href="https://doi.org/10.6084/m9.figshare.21789074">月別気温・降水量</a>（1991〜2020年平均、<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>）から計算しました。</li>
-    <li>防災の町の危なさは、土地の種類ごとのめやすです。じっさいの場所は、市町村のハザードマップで確かめてください。</li>
+    <li>防災の町の危なさは、土地の種類ごとの目安です。実際の場所は、市町村のハザードマップで確かめてください。</li>
   </ul>
   <p class="copy-r">© 2026 ドパ地理<a href="about.html#rights">無断転載はお断りします</a></p>
 </footer>
@@ -112,24 +112,24 @@
 <script src="assets/data/plates.js?v=70366ed2"></script>
 <script src="assets/data/japan.js?v=104145e4"></script>
 <script src="assets/data/env-stats.js?v=37f66e29"></script>
-<script src="assets/data/env-content.js?v=82844930"></script>
-<script src="assets/data/units.js?v=3bfe4af2"></script>
-<script src="assets/data/videos.js?v=8d01cfc3"></script>
-<script src="assets/js/common.js?v=29cb189e"></script>
-<script src="assets/js/points.js?v=b0a872fd"></script>
+<script src="assets/data/env-content.js?v=74473340"></script>
+<script src="assets/data/units.js?v=98fc8353"></script>
+<script src="assets/data/videos.js?v=acd0e040"></script>
+<script src="assets/js/common.js?v=0a1a9387"></script>
+<script src="assets/js/points.js?v=ae80e04a"></script>
 <script src="assets/js/sound.js?v=99d11de2"></script>
-<script src="assets/js/cheer.js?v=eed657f7"></script>
-<script src="assets/js/quiz.js?v=49cf547d"></script>
+<script src="assets/js/cheer.js?v=951fd1e6"></script>
+<script src="assets/js/quiz.js?v=ba4f2882"></script>
 <script src="assets/js/geomap.js?v=11f09c0e"></script>
 <script src="assets/js/relief.js?v=bdf234d4"></script>
 <script src="assets/js/terrain-scenes.js?v=7c5306e8"></script>
-<script src="assets/js/mech.js?v=ea17cd0d"></script>
-<script src="assets/js/mech-dis.js?v=e0212552"></script>
-<script src="assets/js/env-figs.js?v=c54099b5"></script>
-<script src="assets/js/environment.js?v=66ef9494"></script>
-<script src="assets/data/links.js?v=53ddbca2"></script>
+<script src="assets/js/mech.js?v=2249e8c0"></script>
+<script src="assets/js/mech-dis.js?v=65d9cf2c"></script>
+<script src="assets/js/env-figs.js?v=746d35c3"></script>
+<script src="assets/js/environment.js?v=717a3544"></script>
+<script src="assets/data/links.js?v=cd51e258"></script>
 <script src="assets/js/links.js?v=c5358894"></script>
-<script src="assets/js/videos.js?v=ea421ba7"></script>
-<script src="assets/js/feedback.js?v=1648407a"></script>
+<script src="assets/js/videos.js?v=2002bc94"></script>
+<script src="assets/js/feedback.js?v=86a97c85"></script>
 </body>
 </html>

@@ -17,7 +17,7 @@ window.LINKS = {
 
     'environment#env/desert': '砂漠化', 'environment#env/aral': '塩害とアラル海', 'environment#env/forest': '熱帯林の減少', 'environment#dis/trench': '海溝型の地震', 'environment#dis/tsunami': '津波', 'environment#town/fan': '谷の出口の危なさ',
 
-    'agriculture#map/rice': 'アジア式稲作農業', 'agriculture#map/med': '地中海式農業', 'agriculture#map/plant': 'プランテーション農業', 'agriculture#crop/cotton': '綿花の産地', 'agriculture#crop/palm': '油やしの産地', 'agriculture#food/ground': '世界の主な漁場', 'agriculture#food/aqua': '養殖のさかんな国',
+    'agriculture#map/rice': 'アジア式稲作農業', 'agriculture#map/med': '地中海式農業', 'agriculture#map/plant': 'プランテーション農業', 'agriculture#crop/cotton': '綿花の産地', 'agriculture#crop/palm': '油やしの産地', 'agriculture#food/ground': '世界の主な漁場', 'agriculture#food/aqua': '養殖の盛んな国',
 
     'industry#res/oil': '石油の産出国', 'industry#res/coal': '石炭の産出国', 'industry#res/iron': '鉄鉱石の産出国', 'industry#res/copper': '銅の産出国', 'industry#res/bauxite': 'ボーキサイトの産出国', 'industry#power/geo': '地熱発電', 'industry#ind/tech': '先端技術型の工業',
 
@@ -27,32 +27,32 @@ window.LINKS = {
   pair: [
     /* ---- 気候 ---- */
     ['climate#map/Am+Aw+Cw+Cfa', 'agriculture#map/rice', '夏の季節風がもたらす雨が、水田に必要な水になる。'],
-    ['climate#map/Cs', 'agriculture#map/med', '乾く夏は、乾燥に強いオリーブやぶどう。雨の降る冬は、小麦をつくる。'],
+    ['climate#map/Cs', 'agriculture#map/med', '乾く夏は、乾燥に強いオリーブやぶどう。雨の降る冬は、小麦を作る。'],
     ['climate#map/Af+Am+Aw', 'industry#res/bauxite', '高温で雨の多い土地では、ほかの成分が流され、アルミニウムのもとが土に残る。'],
-    ['climate#map/BS', 'environment#env/desert', '砂漠のまわりの草原で、放牧や畑を広げすぎると、砂漠化が進む。'],
-    ['climate#map/BW', 'agriculture#food/ground', 'ペルー沖の冷たい海は魚をふやし、となりの海岸には、雨の降らない砂漠をつくる。'],
+    ['climate#map/BS', 'environment#env/desert', '砂漠の周りの草原で、放牧や畑を広げすぎると、砂漠化が進む。'],
+    ['climate#map/BW', 'agriculture#food/ground', 'ペルー沖の冷たい海は魚を増やし、隣の海岸には、雨の降らない砂漠を作る。'],
 
     /* ---- 大地形 ---- */
     ['landform#map/shield', 'industry#res/iron', '大昔の海の底にたまった鉄が、安定陸塊の古い地層に多く残っている。'],
-    ['landform#map/old', 'industry#res/coal', '古期造山帯のまわりには、大昔の植物がうまってできた良質な石炭が多い。'],
-    ['landform#map/alp', 'industry#res/oil', 'ペルシア湾のまわりでは、曲がってふくらんだ地層に石油がたまっている。'],
+    ['landform#map/old', 'industry#res/coal', '古期造山帯の周りには、大昔の植物が埋まってできた良質な石炭が多い。'],
+    ['landform#map/alp', 'industry#res/oil', 'ペルシア湾の周りでは、曲がって膨らんだ地層に石油がたまっている。'],
     ['landform#map/pac', 'industry#res/copper', '火山の多い造山帯では、マグマの熱で銅が集まって鉱床になる。'],
-    ['landform#map/sub', 'environment#dis/trench', '沈み込む海のプレートに引きずられた陸のプレートが、はね上がって地震がおきる。'],
-    ['landform#map/spread+sub', 'industry#power/geo', '火山の多い所では、地下の熱で電気をつくれる。ケニアとアイスランドが代表。'],
+    ['landform#map/sub', 'environment#dis/trench', '沈み込む海のプレートに引きずられた陸のプレートが、跳ね上がって地震が起きる。'],
+    ['landform#map/spread+sub', 'industry#power/geo', '火山の多い所では、地下の熱で電気を作れる。ケニアとアイスランドが代表。'],
 
     /* ---- 小地形 ---- */
-    ['terrain#river/fantop+fanmid+fanend', 'environment#town/fan', '扇状地は、谷から出た土砂が積もってできた。いまも土石流がとどきやすい。'],
+    ['terrain#river/fantop+fanmid+fanend', 'environment#town/fan', '扇状地は、谷から出た土砂が積もってできた。今も土石流が届きやすい。'],
     ['terrain#river/upland', 'population#city/ro', '水を得にくい台地は、江戸時代に新田として開かれた。'],
-    ['terrain#coast/ria', 'environment#dis/tsunami', '奥ほどせまい入り江では、津波が集まって高くなる。'],
-    ['terrain#glacier/fjord', 'agriculture#food/aqua', '波のおだやかな深い入り江で、サーモンを育てる。ノルウェーとチリが中心。'],
+    ['terrain#coast/ria', 'environment#dis/tsunami', '奥ほど狭い入り江では、津波が集まって高くなる。'],
+    ['terrain#glacier/fjord', 'agriculture#food/aqua', '波の穏やかな深い入り江で、サーモンを育てる。ノルウェーとチリが中心。'],
 
     /* ---- 農業 ---- */
-    ['agriculture#map/rice', 'population#pop/n', '米は同じ広さから多くとれるので、せまい土地で多くの人がくらせる。'],
-    ['agriculture#map/plant', 'trade#trade/CI', '植民地だった時代に、輸出用として広められたカカオが、いまも国の輸出を支えている。'],
+    ['agriculture#map/rice', 'population#pop/n', '米は同じ広さから多くとれるので、狭い土地で多くの人が暮らせる。'],
+    ['agriculture#map/plant', 'trade#trade/CI', '植民地だった時代に、輸出用として広められたカカオが、今も国の輸出を支えている。'],
     ['agriculture#crop/cotton', 'environment#env/aral', '綿花畑に川の水を使いすぎて、アラル海が小さくなった。'],
-    ['agriculture#crop/palm', 'environment#env/forest', '油やしの農園を広げるために、東南アジアの熱帯林が切りひらかれてきた。'],
+    ['agriculture#crop/palm', 'environment#env/forest', '油やしの農園を広げるために、東南アジアの熱帯林が切り開かれてきた。'],
 
     /* ---- 地図と時差 ---- */
-    ['maps#map/delhi', 'industry#ind/tech', 'インドはアメリカと昼夜がほぼ逆。アメリカの夜のあいだに仕事を進められることが、ソフトウェアの仕事がのびた理由の1つ。']
+    ['maps#map/delhi', 'industry#ind/tech', 'インドはアメリカと昼夜がほぼ逆。アメリカの夜の間に仕事を進められることが、ソフトウェアの仕事が伸びた理由の1つ。']
   ]
 };

@@ -130,7 +130,7 @@
       const spot = (x, y, s, z) => { c.beginPath(); c.arc(this.X(x), this.Y(y), (this.opt.small ? 2.4 : 1.7) * k, 0, 7); c.fillStyle = z; c.fill(); c.strokeStyle = '#fff'; c.lineWidth = 2; c.stroke(); if (names && s) this.text(c, s, this.X(x), this.Y(y) + 6.2 * k); };
       if (n === 2) { const p = this.cross(0, 1); p.forEach(q => spot(...q, '', '#ff8d6b')); if (names) this.text(c, 'このどちらか', this.X((p[0][0] + p[1][0]) / 2), this.Y((p[0][1] + p[1][1]) / 2) + 5); }
       if (n === 1 && names) this.text(c, 'この円の上の、どこか', this.X(SATS[0][1] + SATS[0][3] * .72), this.Y(SATS[0][2] - SATS[0][3] * .5));
-      if (n === 3) { this.ring(c, ...ME, 5.6 * k, '#fff'); if (names) this.text(c, '1点で合わない', this.X(ME[0]), this.Y(ME[1]) - 7.5 * k); } if (n === 4) spot(...ME, 'いまいる場所', '#0071e3');
+      if (n === 3) { this.ring(c, ...ME, 5.6 * k, '#fff'); if (names) this.text(c, '1点で合わない', this.X(ME[0]), this.Y(ME[1]) - 7.5 * k); } if (n === 4) spot(...ME, '今いる場所', '#0071e3');
     }
     cross(i, j) { const [, x0, y0, r] = SATS[i], [, x1, y1, s] = SATS[j], d = hypot(x1 - x0, y1 - y0), q = (r * r - s * s + d * d) / 2 / d, h = Math.sqrt(max(0, r * r - q * q)), mx = x0 + (x1 - x0) * q / d, my = y0 + (y1 - y0) * q / d; return [[mx + (y1 - y0) * h / d, my - (x1 - x0) * h / d], [mx - (y1 - y0) * h / d, my + (x1 - x0) * h / d]]; }
     /* 宇宙から見た町。光の種類で、見え方が変わる */
@@ -142,7 +142,7 @@
         const K = []; for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) K.push(kind(x + .5, y + .5)); this.img = Object.fromEntries(Object.entries(C).map(([b, z]) => [b, raster((x, y) => { const g = (grain(x + 3, y + 7) - .5) * 26; return z[K[floor(y) * W + floor(x)]].map(v => clamp(v + g, 0, 255)); })]));
       }
       c.imageSmoothingEnabled = false; const put = (b, a) => { c.globalAlpha = a; c.drawImage(this.img[b], P.x, P.y, W * k, H * k); c.globalAlpha = 1; }, f = this.fade == null ? 1 : this.fade; if (f < 1 && this.was) put(this.was, 1); put(this.b, f); c.imageSmoothingEnabled = true;
-      if (this.opt.small && !this.opt.names) return; ({ rgb: [['森', 20, 14], ['川', 88, 24], ['町', 74, 58]], nir: [['植物は明るい', 24, 14], ['水は暗い', 88, 23]], tir: [['町は熱い', 76, 59], ['川はつめたい', 88, 23], ['森もすずしい', 22, 14]] })[this.b].forEach(([s, x, y]) => this.text(c, s, this.X(x), this.Y(y)));
+      if (this.opt.small && !this.opt.names) return; ({ rgb: [['森', 20, 14], ['川', 88, 24], ['町', 74, 58]], nir: [['植物は明るい', 24, 14], ['水は暗い', 88, 23]], tir: [['町は熱い', 76, 59], ['川は冷たい', 88, 23], ['森も涼しい', 22, 14]] })[this.b].forEach(([s, x, y]) => this.text(c, s, this.X(x), this.Y(y)));
     }
   }
   GisTown.LAYERS = LAYERS; GisTown.VIEWS = VIEWS;

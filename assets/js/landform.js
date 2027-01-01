@@ -140,22 +140,22 @@
   function heights(on) {
     const col = ks => PLACES.filter(p => p.h && ks.includes(p.k)).sort((a, b) => b.h - a.h).slice(0, 7);
     const row = p => `<button type="button" class="bar${on.length && !on.includes(p.k) ? ' dim' : ''}" data-id="${p.id}" title="${p.peak}　約${p.h.toLocaleString()}m"><span>${p.n.replace(/（.*?）|山脈$/g, '')}</span><span class="tr"><i style="--v:${p.h / 8850};${zs(p.color)}"></i><b>${p.h.toLocaleString()}m</b></span></button>`;
-    return `<div class="bars"><h3>山の高さくらべ<small>最高峰のおよその高さ</small></h3><div class="bars-cols"><div>${col(['pac', 'alp']).map(row).join('')}</div><div>${col(['old']).map(row).join('')}</div></div></div>`;
+    return `<div class="bars"><h3>山の高さ比べ<small>最高峰のおよその高さ</small></h3><div class="bars-cols"><div>${col(['pac', 'alp']).map(row).join('')}</div><div>${col(['old']).map(row).join('')}</div></div></div>`;
   }
   /* プレートごとの代表の速さ（内側の1点） */
   const speed = c => { const a = PL.arrows.find(x => x[0] === c && !x[5]); return Math.hypot(a[3], a[4]); };
   function speeds() {
     const list = PCODES.map(c => [c, speed(c)]).sort((a, b) => b[1] - a[1]), row = ([c, v]) => `<button type="button" class="bar${plate && plate !== c ? ' dim' : ''}" data-plate="${c}"><span>${P[c].name.replace('プレート', '')}</span><span class="tr"><i style="--v:${v / 8};${zs(P[c].color)}"></i><b>${v < .5 ? '1cm未満' : v.toFixed(0) + 'cm'}</b></span></button>`;
-    return `<div class="bars"><h3>動く速さくらべ<small>1年に動く距離。海洋プレートに速いものが多い</small></h3><div class="bars-cols"><div>${list.slice(0, 7).map(row).join('')}</div><div>${list.slice(7).map(row).join('')}</div></div></div>`;
+    return `<div class="bars"><h3>動く速さ比べ<small>1年に動く距離。海洋プレートに速いものが多い</small></h3><div class="bars-cols"><div>${list.slice(0, 7).map(row).join('')}</div><div>${list.slice(7).map(row).join('')}</div></div></div>`;
   }
   function drawStrip() {
     let title, html;
-    if (mode === 'plate') { title = plate ? 'くらべると<small>選んだプレートの速さと、まわりの境界</small>' : 'プレートの速さと境界'; html = speeds() + (plate ? neighbors(plate).slice(0, 3).map(n => figCard(n[0])).join('') : figCard('spread') + figCard('sub')); }
-    else if (tour) { title = tour.spots.length ? 'この話に出てくる場所<small>押すと地図が動く</small>' : '境界の火山とくらべる'; html = tour.figs.slice(1).map(figCard).join('') + tour.spots.map(id => spotCard(PLACES.find(p => p.id === id))).join(''); }
+    if (mode === 'plate') { title = plate ? '比べると<small>選んだプレートの速さと、周りの境界</small>' : 'プレートの速さと境界'; html = speeds() + (plate ? neighbors(plate).slice(0, 3).map(n => figCard(n[0])).join('') : figCard('spread') + figCard('sub')); }
+    else if (tour) { title = tour.spots.length ? 'この話に出てくる場所<small>押すと地図が動く</small>' : '境界の火山と比べる'; html = tour.figs.slice(1).map(figCard).join('') + tour.spots.map(id => spotCard(PLACES.find(p => p.id === id))).join(''); }
     else if (!sel.length) { title = 'プレートの境界を横から見る<small>押すと地図で光る</small>'; html = EDGES.map(k => `<button type="button" class="fig" data-code="${k}"><h3>${sample(k)}${FIG[k]}</h3>${section(k)}</button>`).join(''); }
     else {
       const one = sel.length === 1, figs = one ? U[sel[0]].fig.filter(f => f !== mainFig(sel[0])) : [...new Set(sel.flatMap(c => U[c].fig))].slice(0, 4);
-      title = one ? `${U[sel[0]].name}の代表的な場所<small>押すと地図が動く</small>` : 'くらべる'; html = figs.map(figCard).join('') + (sel.some(c => U[c].heights) ? heights(sel.filter(c => U[c].heights)) : '') + (sel.length > 2 ? '' : places().map(spotCard).join(''));
+      title = one ? `${U[sel[0]].name}の代表的な場所<small>押すと地図が動く</small>` : '比べる'; html = figs.map(figCard).join('') + (sel.some(c => U[c].heights) ? heights(sel.filter(c => U[c].heights)) : '') + (sel.length > 2 ? '' : places().map(spotCard).join(''));
     }
     strip.innerHTML = `<h2>${title}</h2><div class="cards figs-row">${html}</div>`;
   }
@@ -198,11 +198,11 @@
     ${tourList(L.tours, tour, tourBody)}
     <h3 class="p-sec">大地の古さ</h3>${splitList(G.filter(g => g.kind === 'zone'))}
     <h3 class="p-sec">プレートの境界</h3>${splitList(G.filter(g => g.kind === 'line'))}
-    <p class="note"><b>教科書の言葉について</b>最近の教科書では、プレートの境界に沿って今も動いている地域を「変動帯」、それ以外を「安定大陸」「安定地域」などと呼ぶものがふえた。造山帯は大地が<b>できた時代</b>、変動帯は<b>今の動き</b>に注目した言葉。テンシャン山脈のように、古期造山帯で変動帯でもある所もある。</p>`;
+    <p class="note"><b>教科書の言葉について</b>最近の教科書では、プレートの境界に沿って今も動いている地域を「変動帯」、それ以外を「安定大陸」「安定地域」などと呼ぶものが増えた。造山帯は大地が<b>できた時代</b>、変動帯は<b>今の動き</b>に注目した言葉。テンシャン山脈のように、古期造山帯で変動帯でもある所もある。</p>`;
   const ROWS = [['land', 'できる地形'], ['quake', '地震と火山'], ['why', 'なぜそうなるか'], ['res', '資源'], ['where', '代表的な場所']];
   function unitPanel(c) {
     const u = U[c], g = groupOf(c);
-    return `${groupUp(g, g.color)}<div class="lf-head${u.line ? ' ln' : ''}" style="${zs(u.color)}">${u.line ? sample(c) : ''}<h2>${u.name}</h2><p>${g.codes.length > 1 ? g.name + (u.line ? 'のひとつ' : '') + '　' : ''}${u.line ? '' : `陸地の約${Math.round(share[c])}%`}</p></div>
+    return `${groupUp(g, g.color)}<div class="lf-head${u.line ? ' ln' : ''}" style="${zs(u.color)}">${u.line ? sample(c) : ''}<h2>${u.name}</h2><p>${g.codes.length > 1 ? g.name + (u.line ? 'の一つ' : '') + '　' : ''}${u.line ? '' : `陸地の約${Math.round(share[c])}%`}</p></div>
       <div class="p-body"><p class="p-catch">${u.catch}</p><p class="p-rule">${fmt(u.rule)}</p><div class="p-fig">${section(mainFig(c))}</div>
       <dl>${ROWS.filter(r => u[r[0]]).map(([k, n]) => `<dt>${u.line || k !== 'land' ? n : '地形'}</dt><dd>${fmt(u[k])}</dd>`).join('')}</dl>
       <p class="p-trap"><b>間違えやすい点</b>${fmt(u.trap)}</p>
@@ -224,14 +224,14 @@
     });
     return EDGES.filter(t => len[t]).map(t => [t, Object.keys(len[t]).sort((a, b) => len[t][b] - len[t][a])]);
   }
-  const plateIntro = () => `<div class="p-intro"><h2>プレートを選ぶ</h2><p>地球の表面は、厚さ100kmほどのかたい岩石の板が、十数枚に分かれておおっている。その1枚1枚がプレート。</p></div>
-    <h3 class="p-sec">線の見分けかた</h3><ul class="split wide-k">${EDGES.map(c => `<li>${chip(c)}<span><b>${U[c].full}</b><br>${fmt(U[c].rule)}</span></li>`).join('')}</ul>
+  const plateIntro = () => `<div class="p-intro"><h2>プレートを選ぶ</h2><p>地球の表面は、厚さ100kmほどの硬い岩石の板が、十数枚に分かれて覆っている。その1枚1枚がプレート。</p></div>
+    <h3 class="p-sec">線の見分け方</h3><ul class="split wide-k">${EDGES.map(c => `<li>${chip(c)}<span><b>${U[c].full}</b><br>${fmt(U[c].rule)}</span></li>`).join('')}</ul>
     <h3 class="p-sec">2種類のプレート</h3><ul class="split"><li style="grid-template-columns:1fr"><span><b>大陸プレート</b><br>厚くて軽い。沈みにくいので、古い岩石が残る。</span></li><li style="grid-template-columns:1fr"><span><b>海洋プレート</b><br>薄くて${fmt('[[重い]]')}（密度が大きい）。海嶺で生まれ、海溝で沈んで消える。</span></li></ul>
-    <p class="note"><b>日本のまわりは4枚</b>${fmt('[[太平洋]]と[[フィリピン海]]の2枚の海洋プレートが、[[北アメリカ]]と[[ユーラシア]]の2枚の下へ沈む。')}<br><button type="button" class="btn" data-japan style="margin-top:10px">日本のまわりを見る</button></p>`;
+    <p class="note"><b>日本の周りは4枚</b>${fmt('[[太平洋]]と[[フィリピン海]]の2枚の海洋プレートが、[[北アメリカ]]と[[ユーラシア]]の2枚の下へ沈む。')}<br><button type="button" class="btn" data-japan style="margin-top:10px">日本の周りを見る</button></p>`;
   function platePanel(c) {
     const p = P[c], v = speed(c);
     return `<div class="lf-head" style="${zs(p.color)}"><h2>${p.name}</h2><p>${v < .5 ? 'ほとんど動いていない' : `1年に約${v.toFixed(0)}cm動く`}</p></div>
-      <div class="p-body"><p class="p-rule">${fmt(p.about)}</p><dl><dt>できる地形</dt><dd>${fmt(p.land)}</dd>${p.japan ? `<dt>日本との関係</dt><dd>${fmt(p.japan)}</dd>` : ''}<dt>まわりの境界</dt></dl>
+      <div class="p-body"><p class="p-rule">${fmt(p.about)}</p><dl><dt>できる地形</dt><dd>${fmt(p.land)}</dd>${p.japan ? `<dt>日本との関係</dt><dd>${fmt(p.japan)}</dd>` : ''}<dt>周りの境界</dt></dl>
       <ul class="nb">${neighbors(c).map(([t, os]) => `<li>${chip(t)}<span><b>${U[t].name}</b><br>${os.map(o => P[o].name.replace('プレート', '')).join('、')}</span></li>`).join('')}</ul>
       <div class="p-btns"><button type="button" class="btn" data-plook="${c}">地図を寄せる</button></div></div>`;
   }

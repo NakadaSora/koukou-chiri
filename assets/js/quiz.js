@@ -28,7 +28,7 @@
 (function () {
   'use strict';
   const { $, shuffle, store, fmt, soft, dressKeys } = window.CHIRI;
-  const MODES = [['mix', 'まぜて', '図、地図、文の問題をまぜて出す。'], ['fig', '図と地図', '図、地図、グラフを見て答える。'], ['word', '用語を選ぶ', '説明を読んで、合う用語や名前を選ぶ。'], ['write', '用語を書く', '説明を読んで、用語や名前を紙に書く。答えを見て、書けたかどうかを自分でつける。']];
+  const MODES = [['mix', '混ぜて', '図、地図、文の問題を混ぜて出す。'], ['fig', '図と地図', '図、地図、グラフを見て答える。'], ['word', '用語を選ぶ', '説明を読んで、合う用語や名前を選ぶ。'], ['write', '用語を書く', '説明を読んで、用語や名前を紙に書く。答えを見て、書けたかどうかを自分で付ける。']];
   const NUMS = [10, 20, 30], MOST = 30, plain = s => String(s).replace(/\[\[|\]\]/g, ''), eq = (a, b) => String(a) === String(b), calm = matchMedia('(prefers-reduced-motion: reduce)');
   /* 似たもの（near）を2つまで入れて、4つの選択肢をつくる。並びは all の順 */
   const four = (all, c, near) => { const n = shuffle((near || []).filter(x => x !== c && all.includes(x))).filter((x, i, a) => a.indexOf(x) === i).slice(0, 2), o = n.concat(shuffle(all.filter(x => x !== c && !n.includes(x)))).slice(0, 3).concat(c); return all.filter(x => o.includes(x)); };
@@ -118,15 +118,15 @@
     const FIRST = ($('.tabs a[href="#start"]').textContent.match(/\d/) || [''])[0];      // 「まずこの◯つ」の数は、入口のタブの名前からとる
     function setup() {
       const L = pool(), n = core() ? L.length : Math.min(set.n, L.length), M = missed().length, all1 = whole(), rest = core() ? L.filter(q => !P.has(q.id)).length : 0, half = rest > 0 && rest < n;
-      el.innerHTML = `<h2>${u.name}</h2><p class="lead">${core() ? '' : 'テストの範囲にしぼって解ける。'}間違えた所は、最後に見直せる。</p>
+      el.innerHTML = `<h2>${u.name}</h2><p class="lead">${core() ? '' : 'テストの範囲に絞って解ける。'}間違えた所は、最後に見直せる。</p>
         <div class="box q-set">
           ${u.core ? `<div role="group" aria-label="出す問題"><h3>出す問題</h3><div class="q-seg n2">${btn('c', 'core', core(), '重要')}${btn('c', 'all', !core(), '全部')}</div><p aria-live="polite">${core() ? `<strong class="q-from">「<span>まずこの${FIRST}つ</span>」と「<span>重要ポイント</span>」から出題されます！</strong>全部で${all().filter(q => !q.write).length}問あるうちの、先に解きたい${L.length}問。${u.coreSay}` : '範囲、種類、問題数を選んで解く。'}</p></div>` : ''}
           ${core() ? '' : `<div role="group" aria-label="範囲"><h3>範囲<small>いくつでも選べる</small></h3><div class="q-pick">${btn('p', '', all1, '全部')}${u.parts.map(([p, name]) => btn('p', p, !all1 && set.p.includes(p), name)).join('')}</div></div>
           <div role="group" aria-label="問題の種類"><h3>問題の種類</h3><div class="q-seg">${MODES.map(([m, name]) => btn('m', m, m === set.m, name)).join('')}</div><p>${MODES.find(m => m[0] === set.m)[2]}</p></div>
           <div role="group" aria-label="問題数"><h3>問題数</h3><div class="q-seg n3">${NUMS.map(x => btn('n', x, x === set.n, x + '問')).join('')}</div><p aria-live="polite">${L.length ? `選んだ範囲の問題は、全部で${L.length}問。` : 'この範囲に、この種類の問題はない。範囲か種類を変える。'}</p></div>`}
         </div>
-        <div class="q-go">${half ? `<button type="button" class="btn main" data-rest>まだの${rest}問を解く</button>` : ''}<button type="button" class="btn${half ? '' : ' main'}" data-start${n ? '' : ' disabled'}>${half ? `${n}問をはじめから` : `${n ? n + '問' : ''}はじめる`}</button>${M ? `<button type="button" class="btn" data-redo>間違えた問題だけ解く（${Math.min(M, MOST)}問）</button>` : ''}<a class="btn" href="#quiz/all/${from()}">問題と解説の一覧</a></div>
-        <p class="q-note">間違えた問題は、この端末に残る。正解すると消える。${best() && !core() ? `<br>最高記録　${best()} / 10（範囲「全部」、種類「まぜて」、10問のとき）` : ''}</p>${core() ? `<div class="q-way">${P.way('#quiz')}</div>` : ''}`;
+        <div class="q-go">${half ? `<button type="button" class="btn main" data-rest>まだの${rest}問を解く</button>` : ''}<button type="button" class="btn${half ? '' : ' main'}" data-start${n ? '' : ' disabled'}>${half ? `${n}問を初めから` : `${n ? n + '問' : ''}始める`}</button>${M ? `<button type="button" class="btn" data-redo>間違えた問題だけ解く（${Math.min(M, MOST)}問）</button>` : ''}<a class="btn" href="#quiz/all/${from()}">問題と解説の一覧</a></div>
+        <p class="q-note">間違えた問題は、この端末に残る。正解すると消える。${best() && !core() ? `<br>最高記録　${best()} / 10（範囲「全部」、種類「混ぜて」、10問のとき）` : ''}</p>${core() ? `<div class="q-way">${P.way('#quiz')}</div>` : ''}`;
     }
 
     /* ---- 結果 ---- */
@@ -134,7 +134,7 @@
       const N = Z.res.length, ok = Z.res.filter(Boolean).length, miss = Z.qs.slice(0, N).filter((q, i) => !Z.res[i]), end = N >= Z.qs.length, send = Z.full && !Z.redo && end, old = Z.face; if (!old && Z.record && N === 10 && ok > best()) { Z.rec = best() > 0; store.set(key('best'), ok); }
       if (!old && end) window.STATS.log('quiz_done');
       /* 間違えた問題は、「問題と解説」と同じ形（問いの文、答えたあとの図、選択肢、答え、理由）で出す。答えが「ア」だけの問題も、その場で見直せる */
-      L = miss; const row = q => { const w = reason(q); return `<section>${ask(q)}<div class="q-exp">${picks(q)}<p class="q-an"><span class="key">${numOf(q, q.c)}${qn(q, q.c)}</span><a href="${href(q)}"${rowOf(q) ? ` data-term="${rowOf(q)}"` : ''}>${see(q)}で見る</a></p>${w ? `<p>${w}</p>` : ''}${isTerm(q) ? '' : `<p class="q-w"><a href="${noteOf(q)}">くわしい解説</a></p>`}</div></section>`; };
+      L = miss; const row = q => { const w = reason(q); return `<section>${ask(q)}<div class="q-exp">${picks(q)}<p class="q-an"><span class="key">${numOf(q, q.c)}${qn(q, q.c)}</span><a href="${href(q)}"${rowOf(q) ? ` data-term="${rowOf(q)}"` : ''}>${see(q)}で見る</a></p>${w ? `<p>${w}</p>` : ''}${isTerm(q) ? '' : `<p class="q-w"><a href="${noteOf(q)}">詳しい解説</a></p>`}</div></section>`; };
       const again = `<button type="button" class="btn${miss.length ? '' : ' main'}" data-start>もう一度</button>`;
       el.innerHTML = `<div class="gm q-res"><div class="gm-place${send ? ' to-send' : ''}"><h3 role="heading" aria-level="2">結果</h3><p><b>${ok}</b><small>/ ${N}問正解</small></p></div></div>${Z.rec ? '<p class="lead">最高記録を更新。</p>' : ''}
         ${miss.length ? `<h3 class="q-mh">間違えた問題<small>${miss.length}問</small></h3><div class="box q-list">${miss.map(row).join('')}</div>` : `<p class="lead">${end ? '全問正解。' : 'ここまで、全部正解。'}</p>`}
@@ -175,18 +175,18 @@
       const [r, ...more] = g, N = notesOf(r), had = [why(r)].concat(N.map(x => plain(x[1])));
       const shape = q => { let t = title(q).replace(/\d+時(\d+分)?/g, '◯時'); [q.city && q.city.n, q.p && `${q.p.n}（${q.p.c}）`, q.p && q.p.n, qn(q, q.c), name].filter(x => x && x !== t).forEach(x => { t = t.split(x).join('◯◯'); }); return t; }, kinds = {}; more.forEach(q => { const t = shape(q); kinds[t] = (kinds[t] || 0) + 1; });
       return `<section id="qa-${no(r) + 1}">${ask(r)}<div class="q-exp">${picks(r)}<p class="q-an"><span class="key">${numOf(r, r.c)}${qn(r, r.c)}</span>${linkOf(r)}</p>${reason(r) ? `<p>${reason(r)}</p>` : ''}
-        ${N.length ? `<details${innerWidth > 760 ? ' open' : ''}><summary>くわしい解説</summary><dl>${N.map(([k, t]) => `<dt>${k}</dt><dd>${fmt(t)}</dd>`).join('')}</dl></details>` : ''}</div>
+        ${N.length ? `<details${innerWidth > 760 ? ' open' : ''}><summary>詳しい解説</summary><dl>${N.map(([k, t]) => `<dt>${k}</dt><dd>${fmt(t)}</dd>`).join('')}</dl></details>` : ''}</div>
         ${more.length ? `<details class="q-more"><summary><b>似た問題　${more.length}問</b><small>${Object.entries(kinds).slice(0, 5).map(([t, n]) => t + (n > 1 ? `（${n}）` : '')).join('　')}${Object.keys(kinds).length > 5 ? '　など' : ''}</small></summary><div class="q-subs">${more.map(q => { const w = reason(q, had); had.push(why(q)); return `<div class="q-sub" id="qa-${no(q) + 1}">${ask(q)}${picks(q)}<p class="q-an"><span class="key">${numOf(q, q.c)}${qn(q, q.c)}</span>${qn(q, q.c) === qn(r, r.c) ? '' : linkOf(q)}</p>${w ? `<p>${w}</p>` : ''}</div>`; }).join('')}</div></details>` : ''}</section>`;
     }
     function listAll({ p, n }) {
       L = items(p); const [G, F] = groups(L), folded = G.reduce((s, x) => s + x.g.length - 1, 0), T = [...new Set(F.map(title))];
-      el.innerHTML = `<h2>問題と解説</h2><p class="lead">クイズに出る問題を、図・選択肢・答えつきで並べた。解いたあとに使う。赤シートを使うと、答えと図の名前が隠れる。</p>
+      el.innerHTML = `<h2>問題と解説</h2><p class="lead">クイズに出る問題を、図・選択肢・答え付きで並べた。解いた後に使う。赤シートを使うと、答えと図の名前が隠れる。</p>
         <nav class="q-pick" aria-label="範囲">${(u.core ? [['core', '重要']] : []).concat(u.parts).map(([x, name]) => `<a href="#quiz/all/${x}"${x === p ? ' aria-current="true"' : ''}>${name}</a>`).join('')}</nav>
-        <p class="q-note">全部で${L.length}問。${folded ? '答えが同じ問題は、1問だけを出して、残りは「似た問題」に折りたたんだ。' : ''}選択肢は、解くたびに入れかわる問題もある。</p>
+        <p class="q-note">全部で${L.length}問。${folded ? '答えが同じ問題は、1問だけを出して、残りは「似た問題」に折り畳んだ。' : ''}選択肢は、解くたびに入れ替わる問題もある。</p>
         ${G.length > 5 ? `<nav class="q-toc" aria-label="目次">${G.map(x => `<button type="button" data-jump="qa-${no(x.g[0]) + 1}">${x.name}</button>`).join('')}</nav>` : ''}
         <div class="q-tool">${folded ? '<button type="button" data-fold aria-pressed="false">似た問題を全部開く</button>' : ''}${G.length && F.length ? '<button type="button" data-jump="qs-w">用語の問題へ</button>' : ''}</div>
         <div class="box q-list">${G.map(group).join('')}${T.map((t, i) => { const X = F.filter(q => title(q) === t); return `<div class="q-flat"${i ? '' : ' id="qs-w"'}><h3>${t}<small>${X.length}問</small></h3><ul>${X.map(q => { const w = reason(q); return `<li id="qa-${no(q) + 1}"><p>${say(q)}</p>${picks(q)}<p class="q-an"><span class="key">${numOf(q, q.c)}${qn(q, q.c)}</span></p>${w ? `<p class="w">${w}</p>` : ''}</li>`; }).join('')}</ul></div>`; }).join('')}</div>
-        <div class="q-go"><a class="btn main" href="#quiz">クイズにもどる</a></div>`;
+        <div class="q-go"><a class="btn main" href="#quiz">クイズに戻る</a></div>`;
       dressKeys(el); const at = n != null && $('#qa-' + n, el), fold = at && at.closest('.q-more'); if (fold) fold.open = true; sizes(); el.querySelectorAll('.q-pic').forEach(b => eye.observe(b));
       if (at) { at.classList.add('hit'); at.scrollIntoView({ block: 'start' }); }
     }
@@ -251,7 +251,7 @@
       const now = () => F && F.qs[F.i], miss = () => F.qs.filter((q, i) => !F.res[i]);
       function draw() {
         const q = now(), done = F && F.a != null, full = base.every(x => P.has(x.id));
-        root.innerHTML = `<header><h3>${FIRST}つ読んだら、<em>クイズ</em></h3><p>${full ? '全部の明かりがついた。' : `上の${FIRST}つを読めば、全部解ける。`}</p><ol class="st-lamps" aria-label="${N}問中${base.filter(x => P.has(x.id)).length}問 正解ずみ">${base.map(x => `<li${q && q.id === x.id ? ' class="now"' : ''}>${P.lamp(x.id)}</li>`).join('')}</ol></header>
+        root.innerHTML = `<header><h3>${FIRST}つ読んだら、<em>クイズ</em></h3><p>${full ? '全部の明かりがついた。' : `上の${FIRST}つを読めば、全部解ける。`}</p><ol class="st-lamps" aria-label="${N}問中${base.filter(x => P.has(x.id)).length}問 正解済み">${base.map(x => `<li${q && q.id === x.id ? ' class="now"' : ''}>${P.lamp(x.id)}</li>`).join('')}</ol></header>
           ${q ? paper(q, F.a, `${base.findIndex(x => x.id === q.id) + 1} / ${N}${done ? '' : hits(hit, '中')}`, done ? verdict(q, F.a, hit, F.i + 1 < F.qs.length ? '次へ' : '結果を見る') : '')
           : `${F ? `<div class="gm q-res"><div class="gm-place"><h3 role="heading" aria-level="4">結果</h3><p><b>${F.res.filter(Boolean).length}</b><small>/ ${F.qs.length}問正解</small></p></div></div>` : ''}<div class="q-go">${F && miss().length ? `<button type="button" class="btn main" data-miss>間違えた${miss().length}問をもう一度</button>` : '<button type="button" class="btn" data-again>もう一度解く</button>'}</div>`}`;
         art();
