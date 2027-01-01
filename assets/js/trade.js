@@ -35,12 +35,12 @@
   const onMap = () => !['trade', 'goods', 'shop'].includes(mode), job = () => sel || 'j3', small = () => innerWidth < 760, land = () => sel || 'JP', good = () => sel || 'oil', nets = () => sel || 'net', trip = () => tripOf(sel);
   const rec = (c, y) => (T.y[y || year] || {})[c], has = (c, y) => !!rec(c, y);
 
-  /* 見どころの道すじ。タブの順に、見どころのある画面をならべる。「次の見どころ」は、この順に進む（common.js の tourPath） */
+  /* 重要ポイントの道すじ。タブの順に、重要ポイントのある画面をならべる。「次の重要ポイント」は、この順に進む（common.js の tourPath） */
   tourPath([['#trade', '国の貿易', D.tradeTours], ['#goods', '品目の流れ', D.goodsTours], ['#top', '輸出1位の地図', D.topTours], ['#move', '交通', D.moveTours], ['#route', '遠回りくらべ', D.routeTours], ['#net', '通信と観光', D.netTours], ['#shop', '商業', SH.tours], ['#serv', '産業の地図', SH.jobTours]]);
 
   /* ==== まずこの6つ ==== */
   /* 上から読むだけの1枚。文は trade-content.js の first、形は common.js の startSheet。図と地図は動かせない小さなもの */
-  let started = false, goTour = null;      // goTour は、入口から開く見どころの番号
+  let started = false, goTour = null;      // goTour は、入口から開く重要ポイントの番号
   function renderStart() {
     const F = D.first, row = ([href, text]) => {
       const [m, a, b] = href.slice(1).split('/'), p = m === 'move' && b && place(b), c = m === 'trade' ? famCol(b) : p ? D.move[a].color : DICT[m][a].color;
@@ -54,7 +54,7 @@
         title: t.title, text: t.text, world: t.map !== 'flow', rows: t.rows.map(row), over: t.code === 'net' ? key('net') : '', lit: lit(t), go: { href: t.go[0], text: t.go[1], attr: ` data-go="${t.go[2]}"` },
         why: t.why && Object.assign({}, t.why, { fig: `<div class="st-figs">${t.why.figs.map(k => `<figure><figcaption>${fig.title(k)}</figcaption>${fig(k)}</figure>`).join('')}</div>` })
       })),
-      end: `国ごとの相手国と品目、${GC.length}品目の流れ、海峡と港と空港、観光の順位、商業は、それぞれのタブにある。`, next: ['図', '変わって']
+      end: `国ごとの相手国と品目、${GC.length}品目の流れ、海峡と港と空港、観光の順位、商業は、それぞれのタブにある。`
     });
     $('#start').addEventListener('click', e => { const l = e.target.closest('a'); if (l) goTour = l.dataset.go || null; });
     $$('.st-map').forEach((el, i) => {
@@ -326,7 +326,7 @@
   function drawPanel() {
     panel.innerHTML = tour ? INTRO[mode]() : mode === 'trade' ? (sub ? itemPanel(land(), sub) : sel ? landPanel(sel) : INTRO.trade()) : mode === 'goods' ? (sel ? goodPanel(sel, sub) : INTRO.goods()) : mode === 'top' ? (sub ? topPanel(sub) : sel ? famPanel(sel) : INTRO.top())
       : mode === 'move' ? (sub ? placePanel(place(sub)) : sel ? movePanel(sel) : INTRO.move()) : mode === 'route' ? (sel ? routePanel(sel) : INTRO.route()) : mode === 'shop' ? (sel ? (shop.isEra(sel) ? shop.eraPanel(sel) : shop.kindPanel(sel)) : INTRO.shop()) : mode === 'serv' ? (sub ? shop.jobLand(job(), sub) : sel ? shop.jobPanel(sel) : INTRO.serv()) : sub ? netLand(sub) : sel ? netPanel(sel) : INTRO.net();
-    panelTop(!tour && (sel || sub) && ['home', mode === 'top' || mode === 'move' || mode === 'shop' ? 'すべて表示' : '見どころの一覧へ']); dressKeys(panel);
+    panelTop(!tour && (sel || sub) && ['home', mode === 'top' || mode === 'move' || mode === 'shop' ? 'すべて表示' : '重要ポイントの一覧へ']); dressKeys(panel);
   }
   panel.addEventListener('click', e => {
     const got = k => { const x = e.target.closest(`[data-${k}]`); return x ? x.dataset[k] : null; }; let v;
@@ -393,7 +393,7 @@
     key: 'trade', name: '貿易と交通クイズ',
     parts: [['trade', '国の貿易'], ['goods', '品目の流れ'], ['move', '交通'], ['net', '通信と観光'], ['shop', '商業']],
     bank: () => [].concat(LC.map(c => ({ kind: 'land', c, part: 'trade' })), ['good', 'ghint'].flatMap(kind => GC.map(c => ({ kind, c, part: 'goods' }))), D.famOrder.map(c => ({ kind: 'fam', c, part: 'trade goods' })), SPOT.map(c => ({ kind: 'spot', c, part: 'move', txt: true })), HINTED.map(c => ({ kind: 'phint', c, part: 'move', noWrite: !['strait', 'port', 'river'].includes(place(c).g) })), RANK.map(c => ({ kind: 'rank', c, part: rankOf(c).href.startsWith('#net') ? 'net' : 'move' })), shop.quiz.bank()),
-    reasons: D.reasons, whyFig, whyMap, core: D.core, coreSay: '物や人がなぜそう動くのかを、図と地図で考える。',
+    reasons: D.reasons, whyFig, whyMap, core: D.core, first: D.firstQuiz, coreSay: '物や人がなぜそう動くのかを、図と地図で考える。',
     w: { land: 1, shop: .5, shint: .5, good: 1, ghint: 1, fam: 1, spot: 1, phint: 1, tri: .5, rank: .5, term: 3 }, text: { ghint: '', phint: '場所の名前', shint: '店の種類' }, say: q => q.kind === 'shint' ? shop.quiz.say(q) : (q.kind === 'ghint' ? D.goods[q.c] : place(q.c)).hint,
     terms: D.terms, termPart: t => ({ '交通': 'move', '通信と観光': 'net', '商業・サービス業': 'shop' })[t[2]] || 'trade goods', apart: D.apart,
     writeOnly: n => /^[A-Z]+$/.test(n) || n === 'デジタルデバイド',      // 頭文字だけの用語と、説明から選ぶのがやさしすぎる用語

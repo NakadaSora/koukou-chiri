@@ -5,6 +5,9 @@ window.CHIRI = (function () {
   const sum = a => a.reduce((x, y) => x + y, 0), sign = n => String(n).replace('-', '−');
   /* [[語]] を、赤シートで隠せる赤い文字にする */
   const fmt = s => s.replace(/\[\[(.+?)\]\]/g, '<span class="key">$1</span>');
+  /* 題名や選択肢のような短い文を、言葉の途中で折り返さない。折り返してよい所（ひらがなや「、。」のあとの、漢字・カタカナ・数字の前）に <wbr> を入れる。「お茶」「ご飯」の「お」「ご」のあとには入れない。
+   * Chrome は CSS の word-break: auto-phrase が同じことをするので、そのまま。iPhone の Safari は使えないので、keep-all と、この <wbr> で同じ見え方にする */
+  const soft = CSS.supports('word-break', 'auto-phrase') ? s => s : s => String(s).replace(/<[^>]*>|[ぁ-ぉか-こさ-ん、。？！）」』](?=[一-龠々ァ-ヴA-Za-z0-9「『（])/g, m => m[0] === '<' ? m : m + '<wbr>');
   /* 塗りの上の文字は、明るさを見て黒か白にする */
   const inkOn = h => {
     const v = [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255).map(x => x <= .04045 ? x / 12.92 : ((x + .055) / 1.055) ** 2.4);
@@ -28,7 +31,7 @@ window.CHIRI = (function () {
    * どの単元も同じ形にする。地図は、できあがった .st-map に呼ぶ側が描く。
    * o.items = [{ title, text, world（世界全体の地図か）, over（地図に重ねる HTML）, lit（下の帯で光らせるもの。litUp を見る）, one（名前と説明を続けて書くか）,
    *              rows: [{ href, cls, mark, name, text }], go: { href, attr, text }, why: { fig, title, lead, rows: [[見出し, 文, 色か型]] } }]
-   * いちばん下は、見どころへのカード（nextCard）。o.next = [図の呼び名, 見どころを押すとどうなるか]、o.end はその下の、ほかの中身がどこにあるか */
+   * いちばん下は、ここまでのまとめのクイズ（quiz.js の first）と、進みぐあい（points.js の way）。o.end はその下の、ほかの中身がどこにあるか */
   const startSheet = (root, o) => {
     const row = r => `<li><a href="${r.href}"${r.cls ? ` class="${r.cls}"` : ''}>${r.mark || ''}<span><b>${r.name}</b>${r.text}</span></a></li>`;
     const why = w => `${w.fig}<div class="st-text st-why"><h4>${w.title}</h4><p>${fmt(w.lead)}</p><dl>${w.rows.map(([k, v, z]) => `<dt${z[0] === '#' ? ` style="--z:${z}"` : ` class="${z}"`}>${k}</dt><dd>${fmt(v)}</dd>`).join('')}</dl></div>`;
@@ -38,8 +41,8 @@ window.CHIRI = (function () {
         <ul${t.one ? ' class="one"' : ''}>${t.rows.map(row).join('')}</ul>
         ${t.go ? `<a class="st-go" href="${t.go.href}"${t.go.attr || ''}>${t.go.text || 'まとめて地図で見る'}</a>` : ''}</div>
         ${t.why ? why(t.why) : ''}</li>`).join('')}</ol>
-      ${nextCard(o.next)}<p class="st-end">${o.end}</p>`;
-    dressKeys(root);
+      <section class="st-q" id="st-q" aria-label="ここまでのクイズ"></section><div class="st-way"></div><p class="st-end">${o.end}</p>`;
+    dressKeys(root); window.quiz.first($('#st-q', root)); window.POINTS.refresh();
   };
 
   /* 押すと光る図。下の帯か、図の中を押すと、その1つだけが光る。もう一度押すか、ほかの所を押すと全部にもどる。
@@ -134,40 +137,38 @@ window.CHIRI = (function () {
   };
   document.addEventListener('click', reveal, true); document.addEventListener('keydown', reveal, true);
 
-  /* ==== 見どころの道すじ ====
-   * 「まずこの◯つ」→ 見どころ → クイズ、と続けて進めるようにする。進む順はいつも同じ。見たかどうかの印や記録は付けない（開いても、読んだかどうかはわからないため）。
-   * PATH は、見どころのある画面の並び。各単元の js が tourPath([[番地, 名前, 見どころの配列], …]) でわたす */
+  /* ==== 重要ポイントの道すじ ====
+   * 「まずこの◯つ」→ 重要ポイント → クイズ、と続けて進めるようにする。進む順はいつも同じ。どこまで解いたかは points.js が数える。
+   * PATH は、重要ポイントのある画面の並び。各単元の js が tourPath([[番地, 名前, 重要ポイントの配列], …]) でわたす */
   const pairs = L => L.map((x, i) => Array.isArray(x) ? x : [x, i]);
   let PATH = [];
   const tourPath = P => { PATH = P.map(([href, name, L]) => ({ href, name, list: pairs(L) })); };
-  /* 見どころの下に、いつも1つ出す */
-  const TO_QUIZ = '<div class="tour-n"><b>見どころの次は、クイズ</b><a class="btn main" href="#quiz/core">クイズへ</a></div>';
-  /* 開いた見どころの終わりに出す、次へのボタン。その画面の最後なら、次の画面の1つ目へ。単元の最後なら TO_QUIZ */
+  const path = () => PATH, seeks = p => { const i = p.list.findIndex(([t]) => !window.POINTS.has(t.title)); return p.list[Math.max(0, i)][1]; };      // seeks は、その画面で次に読む行の番号
+  /* 解いたあとに出す、次へ進む行。まだ解いていないものを、すぐ下から順にさがす。この画面を全部解いたら次の画面へ、重要ポイントを全部解いたらクイズへ */
   const tourNext = (L, open, key) => {
-    const n = L[L.findIndex(([t]) => t === open) + 1]; if (n) return `<div class="tour-n"><button type="button" class="btn main tour-next" data-${key}="${n[1]}">次の見どころ</button></div>`;
-    const k = PATH.findIndex(p => p.list.some(([t]) => t === open)), to = k >= 0 && PATH[k + 1];
-    return to ? `<div class="tour-n"><a class="btn main" href="${to.href}" data-seek="${to.list[0][1]}">次は「${to.name}」の見どころ</a></div>` : TO_QUIZ;
-  };
-  /* 「まずこの◯つ」のいちばん下のカード。いつも見どころへ案内する。左に案内とボタン、右に、はじめの画面の見どころの題名。題名を押すと、その見どころが開く */
-  const nextCard = ([pic, how]) => {
-    const { href, list } = PATH[0], to = i => `href="${href}" data-seek="${i}"`;
-    return `<div class="box st-next"><div class="st-nt"><h3>次は、見どころ</h3><p>ここまでは入口。ここからが、いちばん大事な所。押すと${pic}が${how}、「なぜ？」がわかる。クイズの「重要」も、<span>見どころから出る。</span></p><a class="btn main" ${to(list[0][1])}>${pic}をひらいて見る</a></div>
-        <ul>${list.map(([t, i]) => `<li><a ${to(i)}><span>${t.title}</span><i aria-hidden="true"></i></a></li>`).join('')}</ul></div>`;
+    const S = window.POINTS, k = L.findIndex(([t]) => t === open), n = L.slice(k + 1).concat(L.slice(0, k)).find(([t]) => !S.has(t.title)), line = s => `<span><small>次へ</small><b>${soft(s)}</b></span>`;
+    if (n) return `<button type="button" class="ask-n tour-next" data-${key}="${n[1]}">${line(n[0].title)}</button>`;
+    const i = PATH.findIndex(p => p.list.some(([t]) => t === open)), to = PATH.slice(i + 1).concat(PATH.slice(0, i)).find(p => p.list.some(([t]) => !S.has(t.title)));
+    return to ? `<a class="ask-n" href="${to.href}" data-seek="${seeks(to)}">${line(`「${to.name}」の重要ポイント`)}</a>` : `<a class="ask-n" href="#quiz/core">${line('クイズ「重要」')}</a>`;
   };
 
-  /* ==== 見どころ ====
-   * 押すと、その行の下に中身が開く。開くのは1つだけで、開いている行をもう一度押すと閉じる。
-   * L は見どころの配列（または [見どころ, 番号] の組）、open は開いている見どころ、body はその中身の HTML。
-   * o = { title, key（ボタンの data-◯◯。はじめは tour）, home（閉じるときの data-◯◯。はじめは home）, mark（題名の右の印） }
+  /* ==== 重要ポイント ====
+   * いちばん読んでほしい所。地図の海と同じ濃い色の面に、明かりをならべる。押すと、その行の下に中身が開く。開くのは1つだけで、開いている行をもう一度押すと閉じる。
+   * 中身は、説明と図、そのすぐ下に1問（points.js の ask）。正解すると、その行の明かりがともる。図のほかの中身とつながる単元は、1問の下に出す。
+   * L は重要ポイントの配列（または [重要ポイント, 番号] の組）、open は開いているもの、body はその中身の HTML。
+   * o = { key（ボタンの data-◯◯。はじめは tour）, home（閉じるときの data-◯◯。はじめは home）, mark（題名の右の印） }
    * 開く・閉じるの動きは、ほかのボタンと同じく各ページの panel の click で決める */
-  /* 30秒の動画がある見どころ（data/videos.js）には、動画の1場面を見せたボタンを付ける。押したあとの動きは videos.js */
-  const videoBtn = t => { const v = (window.VIDEOS || []).find(x => x.tour === t.title); return v ? `<button type="button" class="tour-v" data-video="${v.id}"><span class="tv-p" style="background-image:url(assets/video/${v.id}.jpg)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.2v13.6a1 1 0 0 0 1.5.86l11.2-6.8a1 1 0 0 0 0-1.72L9.5 4.34A1 1 0 0 0 8 5.2z"/></svg></span><span class="tv-t">動画を見る<small>30秒・音が出ます</small></span></button>` : ''; };
+  /* 30秒の動画がある重要ポイント（data/videos.js）には、動画の1場面を見せたボタンを付ける。押したあとの動きは videos.js */
+  const videoBtn = t => { const v = (window.VIDEOS || []).find(x => x.tour === t.title); return v ? `<button type="button" class="tour-v" data-video="${v.id}"><span class="tv-p" style="background-image:url(assets/video/${v.id}.jpg)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.2v13.6a1 1 0 0 0 1.5.86l11.2-6.8a1 1 0 0 0 0-1.72L9.5 4.34A1 1 0 0 0 8 5.2z"/></svg></span><span class="tv-t">動画で見る<small>30秒・音が出ます</small></span></button>` : ''; };
+  /* 中身を、はじめの図と、そのほかに分ける */
+  const split = html => { const b = document.createElement('div'); b.innerHTML = html; const f = b.firstElementChild, fig = f && f.matches('.p-fig') ? f.outerHTML : ''; if (fig) f.remove(); return [fig, b.innerHTML.trim()]; };
   const tourList = (list, open, body, o = {}) => {
-    const L = pairs(list), key = o.key || 'tour', end = open && tourNext(L, open, key);
-    return `<h3 class="p-sec">${o.title || '見どころ'}</h3><div class="tours">${L.map(([t, i]) => {
-      const on = t === open;
-      return `<div class="tour${on ? ' on' : ''}" data-row="${i}"><h4><button type="button" data-${on ? o.home || 'home' : key}="${i}" aria-expanded="${on}"><span>${t.title}</span>${o.mark ? o.mark(t) : ''}<i aria-hidden="true"></i></button></h4>${on ? `<div class="p-body tour-b">${videoBtn(t)}<p>${fmt(t.text)}</p><button type="button" class="btn tour-up" data-see>上の図を見る</button>${body(t)}${end}</div>` : ''}</div>`;
-    }).join('')}</div>${end === TO_QUIZ ? '' : TO_QUIZ}`;
+    const S = window.POINTS, L = pairs(list), key = o.key || 'tour', at = (PATH.find(p => p.list.some(([t]) => t === L[0][0])) || {}).href, go = !open && L.find(([t]) => !S.has(t.title));
+    return `<section class="kp" data-at="${at}"><header class="kp-h">${S.head(L)}</header><div class="tours">${L.map(([t, i]) => {
+      const on = t === open, nx = go && go[0] === t, [fig, more] = on ? split(body(t)) : [];
+      return `<div class="tour${on ? ' on' : nx ? ' nx' : ''}" data-row="${i}"><h4><button type="button" data-${on ? o.home || 'home' : key}="${i}" aria-expanded="${on}">${S.lamp(t.title)}<span>${soft(t.title)}</span>${nx ? '<em>ここから</em>' : ''}${o.mark ? o.mark(t) : ''}<i aria-hidden="true"></i></button></h4>${on
+        ? `<div class="p-body tour-b">${videoBtn(t)}<p class="tour-t">${S.text(t)}</p><button type="button" class="btn tour-up" data-see>上の図を見る</button>${fig}</div>${S.ask(t, () => tourNext(L, t, key))}<div class="p-body tour-b tour-m">${more}</div>` : ''}</div>`;
+    }).join('')}</div><div class="kp-way">${S.way(at)}</div></section>`;
   };
   const panelBox = $('#panel'), calmly = () => matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
   /* 地図や図を見せる。スマホの縦では、図の上のはしを画面の上のバーのすぐ下にそろえ、光った所と説明の出だしを続けて見せる（settle より後に動かす）。
@@ -178,7 +179,7 @@ window.CHIRI = (function () {
     if (!upright.matches) { el.scrollIntoView({ behavior: calmly(), block }); return; }
     setTimeout(() => { const b = el.closest('.mapbox') || el; scrollTo({ top: b.getBoundingClientRect().top + scrollY - $('.top').offsetHeight, behavior: calmly() }); });
   };
-  /* 解説を書きかえたあとの位置。見どころが開いたままなら動かさず、ほかの所から開いたときはその行を、それ以外は先頭を見せる */
+  /* 解説を書きかえたあとの位置。重要ポイントが開いたままなら動かさず、ほかの所から開いたときはその行を、それ以外は先頭を見せる */
   let lastTour = '';
   /* 何かを選んでいるときの解説のいちばん上に、選ぶ前へもどすボタンを置く。グループ全体や1つ前へ行くボタンがあれば、右にならべる。
    * all は [押したときの data-◯◯, 名前]。はじめから同じ働きのボタンがある解説では、その名前を使う */
@@ -190,35 +191,38 @@ window.CHIRI = (function () {
     const n = bar.nextElementSibling; if (n && n.style.height === '12px') n.remove(); else if (n) n.style.marginTop = '';
   }
   const panelTop = all => {
+    const P = $('.kp', panelBox), i = $('.p-intro', panelBox); if (P && i) i.before(P);      // いちばん大事な所なので、画面の説明より先に見せる
     if (all) allBar(all);
-    const r = $('.tour.on', panelBox), id = r ? $('h4', r).textContent : '';
+    const r = $('.tour.on', panelBox), id = r ? $('h4 span', r).textContent : '';
     if (!r) { panelBox.scrollTop = 0; document.documentElement.classList.remove('tour-first'); } else if (id !== lastTour) panelBox.scrollTop += r.getBoundingClientRect().top - panelBox.getBoundingClientRect().top;
     lastTour = id;
   };
-  /* 「まずこの◯つ」から来たときと、「次の見どころ」で進んだときの位置。開いた見どころが、図といっしょに見える所にする。
-   * 解説が図の下にある画面では、開いた見どころを図のすぐ下に出し（unit.css の .tour-first。見どころを閉じるまで）、図の上のはしを上のバーのすぐ下にそろえる。図がたてに長いときは、見どころの出だしが見える所まで送る。
-   * 解説の枠が右にある画面では、「見どころ」の見出しから見せる。開いた行が枠の下のほうになるときは、その行から見せる */
+  /* 「まずこの◯つ」から来たときと、「次の重要ポイント」で進んだときの位置。開いた重要ポイントが、図といっしょに見える所にする。
+   * 解説が図の下にある画面では、開いた重要ポイントを図のすぐ下に出し（unit.css の .tour-first。重要ポイントを閉じるまで）、図の上のはしを上のバーのすぐ下にそろえる。図がたてに長いときは、重要ポイントの出だしが見える所まで送る。
+   * 解説の枠が右にある画面では、見出しから1問の終わりまでが枠に入るなら、ついた明かりも見えるように見出しから見せる。入らなければ、その行から見せる */
   function seeTour() {
     const r = $('.tour.on', panelBox), y = e => e.getBoundingClientRect().top; if (!r) return;
     $('h4 button', r).focus({ preventScroll: true });
-    if (getComputedStyle(panelBox).overflowY === 'auto') { const h = r.parentNode.previousElementSibling; panelBox.scrollTop += (y(r) - y(h) < panelBox.clientHeight * .4 ? y(h) - 16 : y(r)) - y(panelBox); return; }
+    if (getComputedStyle(panelBox).overflowY === 'auto') { const h = r.parentNode.previousElementSibling, q = ($('.ask', r) || r).getBoundingClientRect().bottom; panelBox.scrollTop += (q - y(h) < panelBox.clientHeight ? y(h) : y(r)) - y(panelBox); return; }
     setTimeout(() => { const s = $$('.stage').find(x => x.offsetParent), b = s && (s.closest('.mapbox') || s); if (b) scrollTo({ top: scrollY + Math.max(y(b) - $('.top').offsetHeight, y(r) + Math.min(r.offsetHeight, 190, innerHeight * .25) - innerHeight), behavior: calmly() }); });
   }
   if (panelBox) {
     let hold = null, walk = false;
-    /* 見どころへのリンク。data-seek は行の番号。「まずこの◯つ」の項目の data-go も同じで、こちらは各単元が先に開いている。
-     * 画面が切りかわったあとに、まだ開いていなければ、その行を押したのと同じことをする */
+    /* 重要ポイントへのリンク。data-seek は行の番号。「まずこの◯つ」の項目の data-go も同じで、こちらは各単元が先に開いている。
+     * 画面が切りかわったあとに、まだ開いていなければ、その行を押したのと同じことをする。もうその画面にいるときは、すぐに開く */
     document.addEventListener('click', e => {
       const a = e.target.closest('a[data-seek], #start a[data-go]'); if (!a || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
       const i = (a.dataset.seek || a.dataset.go).replace(/\D/g, ''), to = a.hash.split('/')[0];
-      addEventListener('hashchange', ev => {
-        if ('#' + (ev.newURL.split('#')[1] || '').split('/')[0] !== to) return;
+      const open = ev => {
+        if (ev && '#' + (ev.newURL.split('#')[1] || '').split('/')[0] !== to) return;
         const row = () => $(`.tour[data-row="${i}"] h4 button`, panelBox), all = $('.p-all', panelBox); if (!row() && all) all.click();      // 前に選んだものが残っているときは、一覧にもどす
         const b = row(); if (!b) return; document.documentElement.classList.add('tour-first');
         if (b.getAttribute('aria-expanded') === 'true') seeTour(); else { walk = true; b.click(); walk = false; }
-      }, { once: true });
+      };
+      if (location.hash === a.hash) { e.preventDefault(); open(); } else addEventListener('hashchange', open, { once: true });
     });
     panelBox.addEventListener('click', e => {
+      if (e.target.closest('[data-reply], [data-sound]')) { hold = null; return; }      // 1問に答えたとき（points.js）
       if (walk || e.target.closest('.tour-next')) { document.documentElement.classList.add('tour-first'); hold = { next: true }; return; }
       const r = e.target.closest('.tour'), b = r && e.target.closest('button'); hold = b ? { id: r.dataset.row, y: r.getBoundingClientRect().top, head: !!b.closest('h4') } : null;
       if (e.target.closest('[data-see]')) { const s = $$('.stage').find(x => x.offsetParent); if (s) showFig(s, s.offsetHeight > innerHeight * .8 ? 'start' : 'center'); }
@@ -233,7 +237,7 @@ window.CHIRI = (function () {
       if (r.classList.contains('on')) {
         if (!own && document.documentElement.classList.contains('tour-first')) return seeTour();
         const p = panelBox.getBoundingClientRect(), a = r.getBoundingClientRect(), top = own ? p.top : $('.top').getBoundingClientRect().bottom, end = own ? Math.min(p.bottom, innerHeight) : innerHeight;
-        /* スマホの縦では、開いた見どころの図を先に見せる。図が縦に長く、説明が画面のずっと下になるときは動かさない（「上の図を見る」で行ける） */
+        /* スマホの縦では、開いた重要ポイントの図を先に見せる。図が縦に長く、説明が画面のずっと下になるときは動かさない（「上の図を見る」で行ける） */
         const fig = upright.matches && $$('.stage').find(x => x.offsetParent), far = fig ? r.getBoundingClientRect().top - (fig.closest('.mapbox') || fig).getBoundingClientRect().top + $('.top').offsetHeight : 1e4;
         if (far < innerHeight + 130) { showFig(fig); return; }
         by(Math.max(Math.min(a.bottom + 12 - end, a.top - top), Math.min(0, a.top - top)), calmly());
@@ -250,7 +254,7 @@ window.CHIRI = (function () {
       const b = $('.p-all', panelBox) || $('.tour.on h4 button', panelBox); if (b) b.click();
       const z = $$('#zoom [data-zoom="0"]').find(x => x.offsetParent); if (z) z.click();
     }
-    setTimeout(() => { scrollTo(0, 0); a.focus({ preventScroll: true }); });      // 見どころを閉じたあとの位置合わせ（settle）より後にする
+    setTimeout(() => { scrollTo(0, 0); a.focus({ preventScroll: true }); });      // 重要ポイントを閉じたあとの位置合わせ（settle）より後にする
   });
 
   /* 地図に重ねた部品の位置。国名の札がかくれないようによける */
@@ -276,5 +280,5 @@ window.CHIRI = (function () {
   /* 一覧表は、ページを開いて少したってから、見えない所で作っておく。検索サイトが読むのは開いたときの中身だけで、押すまで作らないと、用語の説明が検索に出ないため（作るのにかかるのは数ミリ秒） */
   const listSoon = f => addEventListener('load', () => setTimeout(f, 400), { once: true });
 
-  return { $, $$, listSoon, sum, sign, fmt, inkOn, latlon, shuffle, same, store, share, dressKeys, startSheet, litUp, groupBtn, groupUp, groupHead, goRow, pickRow, PICK_NOTE, tourPath, tourList, panelTop, showFig, covered, tidyTags, AT };
+  return { $, $$, listSoon, sum, sign, fmt, soft, inkOn, latlon, shuffle, same, store, share, dressKeys, startSheet, litUp, groupBtn, groupUp, groupHead, goRow, pickRow, PICK_NOTE, tourPath, path, seeks, tourList, panelTop, showFig, covered, tidyTags, AT };
 })();

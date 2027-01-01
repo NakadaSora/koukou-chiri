@@ -27,7 +27,7 @@
   $('#clear').onclick = () => { pick([]); map.view(null); };
   const toggle = c => pick(sel.length === 1 && sel[0] === c ? [] : [c]);
   function pick(codes, keepTour) {
-    if (!keepTour) { const had = tour; tour = null; if (had) ['currents', 'belts'].forEach(n => setLayer(n, false)); map.reset(); }      // 見どころで寄せた地図と、重ねた線を元に戻す
+    if (!keepTour) { const had = tour; tour = null; if (had) ['currents', 'belts'].forEach(n => setLayer(n, false)); map.reset(); }      // 重要ポイントで寄せた地図と、重ねた線を元に戻す
     focus = null;
     sel = CODES.filter(c => codes.includes(c));
     const h = '#map' + (sel.length ? '/' + sel.join('+') : '');
@@ -42,7 +42,7 @@
     .map(([k, a, b]) => ({ from: a, to: b, color: WIND[k], w: 5, bend: a[1] > 0 ? .24 : -.24 }));
   const WIND_NAMES = [['trade', 236, 12], ['trade', 103, -17], ['west', 185, 41, { small: [139, 43] }], ['west', 112, -45], ['trade', 218, -17, { zoom: .45 }], ['west', 226, -45, { zoom: .45 }]].map(([k, lon, lat, o]) => Object.assign({ lon, lat, text: k === 'trade' ? '貿易風' : '偏西風', color: WIND[k] }, o));      // zoom .45 は、せまい画面では出さない
   const soft = o => Object.assign({}, o, { drift: 6, alpha: .72 }), SOFT = { flows: WINDS.map(f => Object.assign(soft(f), { w: 2.6 })), names: WIND_NAMES.map(n => Object.assign(soft(n), { zoom: n.zoom || .3 })) };      // 「地図」のタブ用
-  /* 見どころの、アジアの季節風。[lon, lat, lon, lat] は夏（海から大陸へ）の向きで、冬は逆 */
+  /* 重要ポイントの、アジアの季節風。[lon, lat, lon, lat] は夏（海から大陸へ）の向きで、冬は逆 */
   const MONSOON = [[60, 5, 74, 17], [83, 6, 91, 20], [116, 7, 109, 21], [143, 18, 127, 32]];
   function monsoon(s) {
     map.setFlows(MONSOON.map(([a, b, c, d]) => ({ from: s > 0 ? [a, b] : [c, d], to: s > 0 ? [c, d] : [a, b], color: '#ffffff', w: 5 })));
@@ -144,7 +144,7 @@
     if (e.target.closest('[data-home]')) { ['currents', 'belts'].forEach(n => setLayer(n, false)); pick([]); map.view(null); }
   });
 
-  /* 見どころの道すじ。タブの順に、見どころのある画面をならべる。「次の見どころ」は、この順に進む（common.js の tourPath） */
+  /* 重要ポイントの道すじ。タブの順に、重要ポイントのある画面をならべる。「次の重要ポイント」は、この順に進む（common.js の tourPath） */
   tourPath([['#map', '地図', tours]]);
 
   /* ==== まずこの6つ ==== */
@@ -200,7 +200,7 @@
         go: t.codes.length > 1 && !t.say ? { href: '#map/' + CODES.filter(c => t.codes.includes(c)).join('+') } : null,
         why: t.why ? { fig: `<div class="st-fig">${FIGS[t.why.fig]()}</div>`, title: t.why.title, lead: t.why.lead, rows: t.why.rows.map(([k, v], j) => [k, v, t.winds ? WIND[j ? 'west' : 'trade'] : j ? 'hi' : 'lo']) } : null
       })),
-      end: `${CODES.length}の気候それぞれの条件・植生・土壌・農業は、「地図」と「一覧表」にある。`, next: ['地図', '光って']
+      end: `${CODES.length}の気候それぞれの条件・植生・土壌・農業は、「地図」と「一覧表」にある。`
     });
     $$('.st-map').forEach((el, i) => {
       const t = F[i], m = new GeoMap(el, { zones: window.CLIMATE_ZONES, colors, interactive: false, active: t.codes.length ? t.codes : null, center: t.center, zoom: t.zoom || 1 });
@@ -337,7 +337,7 @@
     parts: [['sys', '気候のしくみ']].concat(G.map(g => [g.id, short(g)])),
     bank: () => ['map', 'hint', 'tap'].flatMap(kind => CODES.map(c => ({ kind, c, part: groupOf(c).id }))).concat(JS.map(s => ({ kind: 'graph', c: s.k, x: s.id, s, part: groupOf(s.k).id }))),
     reasons: window.CLIMATE.reasons, whyMap: (o, done) => Object.assign({ zones: window.CLIMATE_ZONES, colors }, done && o.lit ? { active: o.lit } : null), whyFig,
-    core: window.CLIMATE.core, coreSay: 'なぜそこに分布するかを、図と地図で考える。',
+    core: window.CLIMATE.core, first: window.CLIMATE.firstQuiz, coreSay: 'なぜそこに分布するかを、図と地図で考える。',
     w: { map: 3, graph: 3, hint: 2, tap: 2, term: 3 }, text: { hint: '気候の名前' }, say: q => Z[q.c].hint,
     terms: window.CLIMATE.terms, termPart: t => t[4] || 'sys', apart: window.CLIMATE.apart,
     opts: q => choices(q.c), opt: (q, c) => `<span class="code">${c}</span>${Z[c].name}`,

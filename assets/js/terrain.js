@@ -16,12 +16,12 @@
   const calm = matchMedia('(prefers-reduced-motion: reduce)'), smooth = () => calm.matches ? 'auto' : 'smooth';
   const mark = h => { if (location.hash !== h) history.replaceState(null, '', h); };
 
-  /* 見どころの道すじ。タブの順に、見どころのある画面をならべる。「次の見どころ」は、この順に進む（common.js の tourPath） */
+  /* 重要ポイントの道すじ。タブの順に、重要ポイントのある画面をならべる。「次の重要ポイント」は、この順に進む（common.js の tourPath） */
   tourPath([['river', '河川'], ['coast', '海岸'], ['reef', 'サンゴ礁'], ['glacier', '氷河'], ['karst', 'カルスト']].map(([s, name]) => ['#' + s, name, T.tours.map((t, i) => [t, i]).filter(([t]) => t.scene === s)]));
 
   /* ==== まずこの6つ ==== */
   /* 上から読むだけの1枚。文は terrain-content.js の first、形は common.js の startSheet。図は動かせない小さなもの */
-  let goTour = null, clean = false;      // 入口から開くとき。見どころの番号と、前に選んだものを消すかどうか
+  let goTour = null, clean = false;      // 入口から開くとき。重要ポイントの番号と、前に選んだものを消すかどうか
   function renderStart() {
     const F = T.first, row = ([k, text]) => { const g = G.find(x => x.id === k), codes = g ? g.codes : [k], c = codes[0]; return { href: `#${U[c].scene}/${codes.join('+')}`, cls: 'st-c', mark: `<i style="--z:${U[c].color}"></i>`, name: g ? g.name : U[c].name, text }; };
     /* 押すと光る地形。横の一覧と同じまとまりにする。図にない地形が一覧にあるときは、光っている地形を1つずつ */
@@ -32,7 +32,7 @@
         title: t.title, text: t.text, lit: lit(t), rows: t.rows.map(row), go: { href: t.go[0], text: t.go[1], attr: t.go[2] == null ? '' : ` data-go="${t.go[2]}"` },
         why: t.why && Object.assign({}, t.why, { fig: `<div class="st-figs">${t.why.figs.map(([k, i, cap]) => `<figure${STEPS[k].frames[i][2] ? ' class="wide"' : ''}><figcaption>${cap}</figcaption>${stepSvg(k, i)}</figure>`).join('')}</div>` })
       })),
-      end: `${CODES.length}の地形のでき方、地形図での見え方、日本と世界の例は、「河川」から「カルスト」までのタブにある。`, next: ['図', '光って']
+      end: `${CODES.length}の地形のでき方、地形図での見え方、日本と世界の例は、「河川」から「カルスト」までのタブにある。`
     });
     $('#start').addEventListener('click', e => { const l = e.target.closest('a'); if (!l) return; goTour = l.dataset.go || null; clean = true; });
     /* 土地の計算に時間がかかるので、図は1枚ずつ順に描く */
@@ -235,7 +235,7 @@
     key: 'terrain', name: '小地形クイズ',
     parts: [['river', '河川'], ['coast', '海岸'], ['reef', 'サンゴ礁'], ['glacier', '氷河'], ['karst', 'カルスト']],
     bank: () => [].concat(FLAT_OK.map(c => ({ kind: 'flat', c })), ['tap', 'lit', 'hint'].flatMap(kind => CODES.map(c => ({ kind, c }))), PICS.map(f => ({ kind: 'pic', c: f[2], x: f[0] + f[1], f })), T.places.filter(p => p.quiz !== 0).map(p => ({ kind: 'place', c: ansOf(p), x: p.id, p }))).map(q => Object.assign(q, { part: U[codesOf(q.c)[0]].scene, tok: codesOf(q.c) })),
-    reasons: T.reasons, whyFig, core: T.core, coreSay: 'その地形ができる理由と、土地の使い方の理由を、図で考える。',
+    reasons: T.reasons, whyFig, core: T.core, first: T.firstQuiz, coreSay: 'その地形ができる理由と、土地の使い方の理由を、図で考える。',
     w: { flat: 1, tap: 2, lit: 2, hint: 2, pic: 1, place: 2, term: 3 }, text: { hint: '地形の名前' }, say: q => U[q.c].hint,
     terms: T.terms, termPart: t => ({ '河川': 'river', '海岸': 'coast', '氷河': 'glacier', 'カルスト': 'karst' })[t[2]],
     opts: q => q.kind === 'pic' && q.f[3] ? shuffle(q.f[3].concat(q.c)) : q.kind === 'place' ? four(q.c, ks(q.p)) : four(q.c),

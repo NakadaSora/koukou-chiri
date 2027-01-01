@@ -22,12 +22,12 @@
   const calm = matchMedia('(prefers-reduced-motion: reduce)');
   const onMap = () => mode !== 'tree' && mode !== 'sea', one = () => sel.length === 1 ? sel[0] : null;
 
-  /* 見どころの道すじ。タブの順に、見どころのある画面をならべる。「次の見どころ」は、この順に進む（common.js の tourPath） */
+  /* 重要ポイントの道すじ。タブの順に、重要ポイントのある画面をならべる。「次の重要ポイント」は、この順に進む（common.js の tourPath） */
   tourPath([['#faith', '宗教', D.faithTours], ['#lang', '言語', D.langTours], ['#nation', '民族と国境', D.nationTours], ['#union', '国家群', D.unionTours], ['#sea', '領土と海', D.seaTours]]);
 
   /* ==== まずこの6つ ==== */
   /* 上から読むだけの1枚。文は culture-content.js の first、形は common.js の startSheet。図と地図は動かせない小さなもの */
-  let started = false, goTour = null;      // goTour は、入口から開く見どころの番号
+  let started = false, goTour = null;      // goTour は、入口から開く重要ポイントの番号
   function renderStart() {
     const T = D.first, figs = (L, cls) => `<div class="st-figs${cls || ''}">${L.map(k => `<figure><figcaption>${fig.title(k)}</figcaption>${fig(k)}</figure>`).join('')}</div>`;
     const row = ([href, text]) => { const [m, a] = href.slice(1).split('/'), g = D.faithGroups.find(x => x.codes.length > 1 && x.codes.join('+') === a), c = a.split('+')[0], x = DICT[m][c]; return { href, cls: 'st-c', mark: `<i style="--z:${x.color}"></i>`, name: g ? g.name : x.name, text: fmt(text) }; };
@@ -46,7 +46,7 @@
         over: t.map === 'lang' ? '<div class="map-ui ui-season"><button type="button" data-sm="lang" aria-pressed="true">語族</button><button type="button" data-sm="off" aria-pressed="false">公用語</button></div>' : '',
         lit: lit(t, t.map), why: t.why && Object.assign({}, t.why, { fig: figs(t.why.figs) })
       })),
-      end: '宗派や語族、24の民族問題、国家群の加盟国、日本のまわりの海は、それぞれのタブにある。', next: ['地図', '光って']
+      end: '宗派や語族、24の民族問題、国家群の加盟国、日本のまわりの海は、それぞれのタブにある。'
     });
     $('#start').addEventListener('click', e => { const l = e.target.closest('a'); if (l) goTour = l.dataset.go || null; });
     $$('.st-map').forEach((el, i) => {
@@ -288,7 +288,7 @@
   function drawPanel() {
     const c = one(), g = (mode === 'faith' || mode === 'tree') && D.faithGroups.find(x => same(sel, x.codes));
     panel.innerHTML = tour ? INTRO[mode]() : cur && mode === 'nation' ? itemPanel(item(cur)) : cur && mode === 'union' ? landPanel(cur) : g ? groupPanel(g) : c ? PANEL[mode](c) : sel.length ? head(sel.map(x => F[x].name).join('・'), '', F[sel[0]].color) + `<div class="p-body"><ul class="facts">${sel.map(x => `<li><b>${F[x].name}</b>　${F[x].catch}</li>`).join('')}</ul></div>` : INTRO[mode]();
-    panelTop(!tour && (cur || sel.length) && ['home', mode === 'union' ? '見どころの一覧へ' : 'すべて表示']); dressKeys(panel);
+    panelTop(!tour && (cur || sel.length) && ['home', mode === 'union' ? '重要ポイントの一覧へ' : 'すべて表示']); dressKeys(panel);
   }
   const toPanel = () => { if (innerWidth <= 1080) panel.scrollIntoView({ block: 'start' }); };      // 解説が地図の下にある画面では、解説の先頭を見せる
   panel.addEventListener('click', e => {
@@ -304,7 +304,7 @@
     else if (got('home') != null) { const back = tour && origin; if (back && back !== mode) enter(back); pick([]); if (back && onMap()) home(); }
   });
   function startTour(t) {
-    /* 見どころが別の見かた（公用語、日本の海など）のときは、先に切り替える。閉じるときは、もとの見かた（origin）に戻す */
+    /* 重要ポイントが別の見かた（公用語、日本の海など）のときは、先に切り替える。閉じるときは、もとの見かた（origin）に戻す */
     const m = t.view && typeof t.view === 'string' ? t.view : mode;
     if (!tour) origin = mode; if (m !== mode) enter(m);
     pick(t.codes || (t.code ? [t.code] : []), t, t.id); if (mode === 'sea' && t.code && SS.mid[t.code]) { nmile = SS.mid[t.code]; drawSea(); }
@@ -367,7 +367,7 @@
     key: 'culture', name: '民族・宗教・国家クイズ',
     parts: [['faith', '宗教'], ['lang', '言語'], ['nation', '民族と国境'], ['union', '国家群'], ['sea', '領土と海']],
     bank: () => { const of = (part, o) => Object.entries(o).flatMap(([kind, cs]) => cs.map(c => ({ kind, c, part }))); return [].concat(of('faith', { fmap: FC.filter(c => c !== 'jew' && c !== 'sikh'), fhint: FC, tree: FC }), of('lang', { lmap: LC.filter(c => ZN.lang.share[c] >= .4), omap: D.offOrder }), LC.map(c => ({ kind: 'lhint', c, part: 'lang', noWrite: ['iso', 'ieo', 'indig'].includes(c) })), of('nation', { imap: ISS, who: WHO, border: BD }), of('union', { umap: UC, uhint: UC }), of('sea', { ship: SHIP, shint: D.seaOrder })); },
-    reasons: D.reasons, whyFig, whyMap, core: D.core, coreSay: '宗教や言葉、国境がなぜそうなったのかを、図と地図で考える。',
+    reasons: D.reasons, whyFig, whyMap, core: D.core, first: D.firstQuiz, coreSay: '宗教や言葉、国境がなぜそうなったのかを、図と地図で考える。',
     w: { fmap: 1, fhint: .5, tree: .5, lmap: 1, lhint: .5, omap: .5, imap: 1, who: .5, border: .5, umap: 1, uhint: 1, ship: 1, shint: 1, term: 3 }, text: { fhint: '宗教の名前', lhint: '語族や言葉のなかまの名前', uhint: '国家群の名前', shint: '範囲の名前', who: '' }, say: q => q.kind === 'who' ? item(q.c).f + '。' : QD[q.kind][q.c].hint,
     terms: D.terms, termPart: (t, n) => ({ '国家と国境': 'nation', '国家群': 'union', '領土と海': 'sea' })[t[2]] || (/語/.test(n) ? 'lang' : /宗教|神教|ハラール|ラマダーン/.test(n) ? 'faith' : 'nation'), apart: D.apart,
     opts(q) {

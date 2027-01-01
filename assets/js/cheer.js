@@ -257,15 +257,15 @@
     /* 単元のクイズの正解。押した瞬間に画面がゆれて、暗い海になる。押した所から光の波が広がり、世界地図に明かりがつく。波が届くと、数字が決まって、もう1回ゆれる。さいごに、数字が「◯問連続」（1問目は「正解」）の所へもどる
      * 続くほど、ゆれ・数字・光が強くなる。ときどき金色になり、世界中に明かりがともる（lucky）
      * n 何問続けて正解しているか / at 押した所 [x, y] / to 数字がもどる所 / back 前に間違えた問題か / low 次の問題がもう出ているとき（用語を書く）。問題をかくさないように、下だけを暗くする
-     * calm 「動きを減らす」の端末。画面は動かさず、音だけにする
+     * calm 「動きを減らす」の端末。画面は動かさず、音だけにする / box ゆらす所（なければ #quiz）/ word 全部の明かりがついたときの [大きい字, 下の文]。数字のかわりに出し、かならず金色にする
      * 押すじゃまはしない。読み上げには、クイズの「◯問連続」の文字を使う。音は sound.js */
-    run(n, { at, to, back, low, calm, lucky: must }) {
-      this.hush(); const t = n < 2 ? .15 : Math.min(1, .28 + .72 * (n - 2) / 13), num = n > 1, gold = !calm && (lucky(n) || !!must), c = gold ? '#ffd35c' : this.hue(n), sec = low ? .8 : (num ? .8 + t * .6 : back ? 1.05 : .7) + (gold ? .55 : 0), el = document.createElement('div'), st = el.style;
+    run(n, { at, to, back, low, calm, lucky: must, box, word }) {
+      this.hush(); const t = word ? .7 : n < 2 ? .15 : Math.min(1, .28 + .72 * (n - 2) / 13), num = n > 1 && !word, big = word || (back ? TALK.back : null), gold = !calm && (lucky(n) || !!must || !!word), c = gold ? '#ffd35c' : this.hue(n), sec = low ? .8 : (word ? 1.3 : num ? .8 + t * .6 : back ? 1.05 : .7) + (gold ? .55 : 0), el = document.createElement('div'), st = el.style;
       if (window.SOUND) window.SOUND.right({ n, t, gold, back, hit: HIT, end: sec, side: side(t) }); if (calm) return;
-      el.className = 'q-lit' + (low ? ' low' : '') + (gold ? ' gold' : '') + (num ? '' : back ? ' txt' : ' one'); el.setAttribute('aria-hidden', 'true');
+      el.className = 'q-lit' + (low ? ' low' : '') + (gold ? ' gold' : '') + (num ? '' : big ? ' txt' : ' one'); el.setAttribute('aria-hidden', 'true');
       Object.entries({ '--t': t.toFixed(3), '--sec': sec + 's', '--hit': HIT + 's', '--c': c, '--x': at[0] + 'px', '--y': at[1] + 'px' }).forEach(([k, v]) => st.setProperty(k, v));
-      el.innerHTML = `<div><b>${num ? `<i class="was">${n - 1}</i><i>${n}</i>` : [...(back ? TALK.back[0] : '正解')].map((x, i) => `<i style="--i:${i}">${x}</i>`).join('')}</b>${num ? `<span>${GAL ? '問れんちゃん♡' : '問連続正解'}</span>` : ''}${num || back ? `<small>${lines(back ? TALK.back[1] : TALK.run[Math.min(n - 2, TALK.run.length - 1)])}</small>` : ''}</div>`; document.body.append(el);
-      const ttl = el.firstChild, all = [$('#quiz'), $('.top'), el]; shine(el, $('b', ttl), c, gold ? .8 : .2 + t * .3, gold, right(at[0], at[1], c, t)); quake(all, 4 + t * 3, 240);
+      el.innerHTML = `<div><b>${num ? `<i class="was">${n - 1}</i><i>${n}</i>` : [...(big ? big[0] : '正解')].map((x, i) => `<i style="--i:${i}">${x}</i>`).join('')}</b>${num ? `<span>${GAL ? '問れんちゃん♡' : '問連続正解'}</span>` : ''}${num || big ? `<small>${lines(big ? big[1] : TALK.run[Math.min(n - 2, TALK.run.length - 1)])}</small>` : ''}</div>`; document.body.append(el);
+      const ttl = el.firstChild, all = [box || $('#quiz'), $('.top'), el]; shine(el, $('b', ttl), c, gold ? .8 : .2 + t * .3, gold, right(at[0], at[1], c, t)); quake(all, 4 + t * 3, 240);
       wait(HIT * 1000 + 60, () => { quake(all, 5 + t * 6 + (gold ? 2 : 0)); if (GAL) pop($('b', ttl), 30 + t * 60 | 0, 'burst', ['leo', 'check', 'hana', 'cho', 'yume', 'night'][n % 6], true); });
       /* 数字が、「◯問連続」の札に吸いこまれる */
       wait(sec * 1000, () => home(ttl, to, () => { to.style.setProperty('--c', c); to.classList.add('got'); bump(to, 1.45); }));

@@ -55,7 +55,7 @@
       const L = J[k], a = L[0], z = last(k), up = z[3] - a[3], now = z[1] >= 50 ? '働く人の半分より多くが、[[第1次産業]]。' : z[3] >= 70 ? '働く人の7割より多くが、[[第3次産業]]。' : z[2] >= 30 ? '工業や建設で働く人が、世界の中でも多い。' : '';
       return `<button type="button" class="back" data-up>${D.jobs[x].name}の地図へ</button><div class="cr-head" style="margin-top:12px"><h2>${h.nm(k)}</h2></div><div class="p-body"><table class="rk sh-t"><thead><tr><th>働く人の割合</th><th>${a[0]}年</th><th>${z[0]}年</th></tr></thead><tbody>${JC.slice().reverse().map(j => `<tr><th scope="row">${D.jobs[j].name}</th><td>${pc(a[D.jobs[j].i])}</td><td><b>${pc(z[D.jobs[j].i])}</b></td></tr>`).join('')}</tbody></table><p style="margin:14px 0">${fmt(now)}第3次産業は、${a[0]}年から${Math.abs(up) < 1 ? 'ほとんど変わらない' : `${Math.round(Math.abs(up))}ポイント${up > 0 ? 'ふえた' : 'へった'}`}。</p><figure class="p-fig" style="margin:0 0 16px">${fig.tri(k === 'JP' ? ['JP'] : ['JP', k], k, h.nm)}<figcaption>線は年ごとの動き。大きい点が2025年${k === 'JP' ? '' : '。うすい線は日本'}</figcaption></figure></div>`;
     };
-    /* 見どころの中 */
+    /* 重要ポイントの中 */
     const tour = t => (t.fig ? pFig(t.fig) : '') + (t.tri ? `<figure class="p-fig" style="margin:0 0 16px">${fig.tri(t.tri, null, h.nm)}<figcaption>大きい点が2025年。線は${t.tri.includes('JP') ? '1991年から（日本は1950年から）' : '1991年から'}の動き</figcaption></figure>` : '') + (t.bars ? `<div class="sh-b">${share()}</div>` : '') + (t.rows ? `<ul class="split" style="margin:0 0 14px">${t.rows.map(([a, b]) => `<li style="grid-template-columns:1fr"><span><b>${a}</b><br>${fmt(b)}</span></li>`).join('')}</ul>` : '') + h.tourLink(t.link);
 
     /* ---- 一覧表 ---- */

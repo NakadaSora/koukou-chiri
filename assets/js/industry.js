@@ -33,12 +33,12 @@
   const topNames = (c, m) => list(c, m).filter(x => AT[x[0]]).slice(0, 5).map(([k, v]) => at(k, `${rankOf(c, m, k)} ${us(nm(k))} ${pct(v)}`, true));
   const powerColors = () => { const o = blank(); LANDS.forEach(k => { o[k] = P[topSrc(k)].color; }); return o; };
 
-  /* 見どころの道すじ。タブの順に、見どころのある画面をならべる。「次の見どころ」は、この順に進む（common.js の tourPath） */
+  /* 重要ポイントの道すじ。タブの順に、重要ポイントのある画面をならべる。「次の重要ポイント」は、この順に進む（common.js の tourPath） */
   tourPath([['#res', '資源と製品', I.resTours], ['#power', '発電', I.powerTours], ['#ind', '工業地域', I.tours]]);
 
   /* ==== まずこの6つ ==== */
   /* 上から読むだけの1枚。文は industry-content.js の first、形は common.js の startSheet。地図は動かせない小さなもの */
-  let goTour = null, fresh = 0;      // 入口から開くとき。見どころと、前に選んだものを消すかどうか（1 地図の位置だけ、2 すべて）
+  let goTour = null, fresh = 0;      // 入口から開くとき。重要ポイントと、前に選んだものを消すかどうか（1 地図の位置だけ、2 すべて）
   const ORDER = ['', '#e0553f', '#a57be0', '#4f97ea', '#f0b13c', '#86cf78'];
   function renderStart() {
     const F = I.first, sw = (href, color, name, text) => ({ href, cls: 'st-c', mark: `<i style="--z:${color}"></i>`, name, text });
@@ -58,7 +58,7 @@
         title: t.title, text: t.text, world: !t.view, one: !!t.src, over: over[t.map], lit: lit(t), rows: rows(t), go: { href: t.go[0], text: t.go[1], attr: t.go[2] ? ` data-go="${t.go[2]}"` : '' },
         why: t.why && Object.assign({}, t.why, { fig: `<figure class="st-paper"><figcaption>${fig.title(t.why.fig)}</figcaption>${fig(t.why.fig)}</figure>` })
       })),
-      end: `資源ごとの産地や使いみちは「資源と製品」に、国ごとの電気は「発電」に、${PLACES.length}の地域は「工業地域」にある。`, next: ['地図', '光って']
+      end: `資源ごとの産地や使いみちは「資源と製品」に、国ごとの電気は「発電」に、${PLACES.length}の地域は「工業地域」にある。`
     });
     $('#start').addEventListener('click', e => { const l = e.target.closest('a'); if (!l) return; goTour = l.dataset.go || null; fresh = l.hash.includes('/') ? 1 : 2; });
     $$('.st-map').forEach((el, i) => {
@@ -264,7 +264,7 @@
       const b = on.getBoundingClientRect(), r = legend.getBoundingClientRect(), tools = $('.lg-tools', legend);
       if (b.left < r.left + 8 || b.right > (tools ? tools.getBoundingClientRect().left : r.right) - 8) legend.scrollBy({ left: b.left - r.left - r.width / 2 + b.width / 2, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
     }
-    drawStrip(); panelTop(!tour && (land || (mode === 'res' ? res : mode === 'power' ? src : sel.length)) && ['home', mode === 'res' ? '見どころの一覧へ' : 'すべて表示']); dressKeys(panel);
+    drawStrip(); panelTop(!tour && (land || (mode === 'res' ? res : mode === 'power' ? src : sel.length)) && ['home', mode === 'res' ? '重要ポイントの一覧へ' : 'すべて表示']); dressKeys(panel);
   }
 
   /* ---- 解説：資源と製品 ---- */
@@ -397,7 +397,7 @@
     parts: [['res', '資源と製品'], ['power', '発電'], ['ind', '工業地域']],
     bank: () => [].concat(['res', 'bars', 'rhint'].flatMap(kind => QRES.map(c => ({ kind, c, m: 'prod', x: kind === 'res' ? 'prod' : null, part: 'res' }))), EXPQ.map(c => ({ kind: 'res', c, m: 'exp', x: 'exp', part: 'res' })), QRES.filter(k => list(k, 'prod').length > 3).map(k => ({ kind: 'first', c: list(k, 'prod')[0][0], k, x: k, tok: [k], part: 'res' })),
       SRC.map(c => ({ kind: 'power', c, part: 'power' })), SRC.map(c => ({ kind: 'phint', c, part: 'power' })), LANDQ.map(c => ({ kind: 'mix', c, part: 'power' })), CODES.map(c => ({ kind: 'uhint', c, part: 'ind' })), PLACES.filter(p => p.quiz !== 0).map(p => ({ kind: 'place', c: p.k, x: p.id, p, part: 'ind' }))),
-    reasons: I.reasons, whyFig, whyMap, core: I.core, coreSay: 'その資源や工場がなぜそこにあるのかを、図と地図で考える。',
+    reasons: I.reasons, whyFig, whyMap, core: I.core, first: I.firstQuiz, coreSay: 'その資源や工場がなぜそこにあるのかを、図と地図で考える。',
     w: { res: 2, bars: 1, rhint: 1, first: 1, power: 1, phint: .5, mix: 1, uhint: 1, place: 2, term: 3 }, text: { rhint: '資源や製品の名前', phint: '発電の名前', uhint: '' }, say: q => (q.kind === 'phint' ? P : q.kind === 'uhint' ? U : R)[q.c].hint,
     terms: I.terms, termPart: t => ({ '資源': 'res', '発電とエネルギー': 'power' })[t[2]] || 'ind', apart: I.apart,
     opts: q => q.kind === 'first' ? shuffle([q.c].concat(shuffle(list(q.k, 'prod').slice(1, 7).map(x => x[0])).slice(0, 3))) : q.kind === 'power' || q.kind === 'phint' ? four(SRC, q.c) : q.kind === 'mix' ? four(LANDQ, q.c) : q.part === 'ind' ? four(CODES, q.c) : q.m === 'exp' ? EXPQ : four(q.kind === 'rhint' ? QRES : apart(q.c), q.c, resNear(q.c)),

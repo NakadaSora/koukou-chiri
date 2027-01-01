@@ -31,7 +31,7 @@
   const here = () => page + location.hash, unitOf = a => a.split('#')[0];
   const last = () => { const v = read(), n = v.length; while (v.length && unitOf(v[v.length - 1].to) !== page) v.pop(); if (v.length < n) write(v); return v[v.length - 1]; };
   /* いま見ているものの名前。何も選んでいないときは、単元の名前だけにする */
-  const title = () => { if (!location.hash.includes('/')) return ''; const h = $('.tour.on h4') || $('h2'); return L.name[here()] || (h ? h.textContent.trim() : ''); };
+  const title = () => { if (!location.hash.includes('/')) return ''; const h = $('.tour.on h4 span') || $('h2'); return L.name[here()] || (h ? h.textContent.trim() : ''); };
   const leave = (to, why) => { const f = last(), v = read(); if (f && f.at === to) v.pop(); else v.push({ at: here(), to, why: why || '', name: title() }); write(v); };
   const bar = document.createElement('div'); bar.className = 'ret'; bar.hidden = true; top.after(bar);
   function drawBar() {
@@ -56,7 +56,7 @@
   }
   function draw(again) {
     const old = panel.querySelector('.lk'); if (old && again !== true) return; if (old) old.remove();
-    ($('.tour-b') || panel).insertAdjacentHTML('beforeend', html());      // 見どころが開いているときは、その中身の終わりに出す
+    ($('.tour-m') || panel).insertAdjacentHTML('beforeend', html());      // 重要ポイントが開いているときは、その中身の終わり（1問の下）に出す
   }
   const all = () => { drawBar(); draw(); };
   /* 解説が書きかわるたびに付け直す */

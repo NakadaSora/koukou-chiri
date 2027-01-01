@@ -19,8 +19,8 @@
 h1, h2, h3, h4, .btn, .tabs a, .units a, .brand, .lg-name, .lg-tools button, .map-ui button, .p-catch, .g-tag, .gal-btn, .sheet-btn, .p-up, .p-all, .seg :is(a, button), .q-seg button, .q-pick button, .tg, .cap { font-family: var(--maru); }
 h2, h3, h4, .p-catch, .tabs a[aria-current], .units a[aria-current] { -webkit-text-stroke: .3px currentColor; }      /* 丸い書体は太さが1つなので、少しふくらませる */
 
-/* 題名と見出し。線が細い書体なので、字と同じ色のふちで太らせる。解説の文、見どころの題、地図の字、覚える語には使わない */
-.hero h1, .hero p, .g-tag, .hero-abc button .code, .hero .btn, .p-intro h2, :is(.wrap, .wide, .quiz) > h2, .strip h2, .p-sec, .btn.main, .lg-tools button, .gal-btn { font-family: var(--pop) !important; font-weight: 400 !important; -webkit-text-stroke: .028em currentColor; }
+/* 題名と見出し。線が細い書体なので、字と同じ色のふちで太らせる。解説の文、重要ポイントの題、地図の字、覚える語には使わない */
+.hero h1, .hero p, .g-tag, .hero-abc button .code, .hero .btn, .p-intro h2, :is(.wrap, .wide, .quiz) > h2, .strip h2, .p-sec, .kp-h h3, .prog h3, .btn.main, .lg-tools button, .gal-btn { font-family: var(--pop) !important; font-weight: 400 !important; -webkit-text-stroke: .028em currentColor; }
 .p-intro h2, :is(.wrap, .wide, .quiz) > h2 { -webkit-text-stroke-width: .035em; } .strip h2 small { font-family: var(--maru); -webkit-text-stroke: 0; }
 @media (min-width: 961px) { .tabs a { font-family: var(--pop); font-weight: 400; -webkit-text-stroke: .02em currentColor; } .tabs a[aria-current] { font-weight: 400; } }
 
@@ -70,10 +70,8 @@ body[data-unit=game] .gm .pin.hot { box-shadow: none; filter: drop-shadow(0 0 3p
 .p-head { position: relative; padding-bottom: 29px; background-image: linear-gradient(rgba(255, 255, 255, .42), transparent 46%); } .p-head::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 13px; background: var(--stone), linear-gradient(#c22a7c, #c22a7c); background-size: 13px 13px, 13px 13px, auto; background-repeat: round; }
 .p-rule { box-shadow: inset 0 0 0 2px #ffb3d6; border-radius: 18px; }
 .p-body dt, .p-sec { display: table; padding: 0 11px; border-radius: 14px 14px 14px 3px; background: #d9107e; color: #fff; font-family: var(--maru); font-size: 11.5px; line-height: 1.8; margin-bottom: 4px; } .p-sec { margin: 14px 22px 8px; font-size: 13px; }
-.p-sec:has(+ .tours) { margin: 18px 22px 8px; padding: 1px 17px 2px; border-radius: 20px 20px 20px 4px; font-size: 22px; line-height: 1.45; color: #fff; }
-@media (max-width: 760px) and (orientation: portrait) { .from-video .p-sec:has(+ .tours) { margin: 8px 22px 6px; font-size: 19px; } }
 .p-trap { padding: 12px 15px 14px; border: 0; border-radius: 18px; background: #1d0715; color: #fff; } .p-trap b:first-child { color: #ff9fd0; font-family: var(--maru); } .p-trap a { color: #ffb9da; }
-.tour h4 button > i { border-color: #e6007a; } .tour.on { box-shadow: inset 0 0 0 2px #ffb3d6; }
+.kp { box-shadow: inset 0 4px 0 #ff1f8f; } .kp-h h3, .st-q header h3 { -webkit-text-stroke: .05em currentColor; } .tour.nx h4 button, .ask-n, .prog-r.now { box-shadow: 0 0 0 3px #ff5fb0; } .tour.nx h4 button > i { border-color: #e6007a; } .tour .dots .sw { box-shadow: 0 0 0 1.5px #fff; }
 .q-bar i.now { background: #e6007a; } .q-card, .box:not(.list) { box-shadow: 0 0 0 3px #ffb3d6; }
 
 /* 覚える語。赤い字に黄色いマーカーを引いて、ピンクにうもれないようにする。赤シートのときは、ふだんのまま */

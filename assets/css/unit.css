@@ -61,7 +61,8 @@
 .card header small { font-weight: 400; font-size: 12px; color: var(--ink2); overflow: hidden; text-overflow: ellipsis; }
 .card p { font-size: 12px; color: var(--ink2); line-height: 1.5; }
 
-.panel { position: sticky; top: calc(var(--bar) + var(--ret, 0px)); height: calc(100vh - var(--bar) - var(--ret, 0px)); overflow-y: auto; background: var(--paper); border-left: 1px solid var(--line); overscroll-behavior: contain; }
+html { overflow-x: clip; }      /* 正解の演出で画面がゆれるとき、Windows などで横のスクロールバーが出ないように */
+.panel { position: sticky; top: calc(var(--bar) + var(--ret, 0px)); height: calc(100vh - var(--bar) - var(--ret, 0px)); overflow: hidden auto; background: var(--paper); border-left: 1px solid var(--line); overscroll-behavior: contain; }
 .p-head { padding: 18px 22px 16px; background: var(--z); color: var(--zi); }
 .p-head .code { font-size: 56px; line-height: 1; letter-spacing: -.03em; }
 .p-head h2 { font-size: 21px; font-weight: 600; margin-top: 8px; }
@@ -79,7 +80,6 @@
 .p-intro h2 { font-size: 24px; font-weight: 600; margin-bottom: 7px; }
 .p-intro p { font-size: 14px; color: var(--ink2); }
 .p-sec { padding: 14px 22px 4px; font-size: 13px; font-weight: 600; color: var(--ink2); }
-.p-sec:has(+ .tours) { margin: 22px 22px 4px; padding: 0; font-size: 26px; color: var(--ink); }      /* 「見どころ」の見出し。いちばん大事な所なので、解説の題（24px）より大きく、濃くする */
 .split { margin: 6px 22px 12px; }
 .split li { display: grid; grid-template-columns: 30px 1fr; gap: 8px; padding: 7px 0; border-top: 1px solid var(--line2); font-size: 14px; line-height: 1.55; align-items: baseline; }
 /* 押せる行。右はしに「›」 */
@@ -88,22 +88,51 @@
 .split li.go button::after { content: ""; align-self: center; width: 7px; height: 7px; border: solid var(--ink3); border-width: 1.5px 1.5px 0 0; transform: rotate(45deg); }
 .split li.go button:hover { background: var(--bg); } .split li.go button:hover::after { border-color: var(--ink); }
 .split .code { font-size: 19px; text-align: center; border-radius: var(--r-s); background: var(--z); color: var(--zi); line-height: 28px; }
-/* 見どころ。押した行の下に中身が開く（開くのは1つだけ）。形は common.js の tourList */
-.tours { padding: 4px 14px 16px; } .tour { border-top: 1px solid var(--line2); }
-.tour h4 button { display: flex; gap: 10px; align-items: center; width: 100%; padding: 10px 8px; font-size: 14.5px; font-weight: 600; line-height: 1.45; text-align: left; border-radius: var(--r-m); } .tour h4 button:hover { background: var(--bg); } .tour h4 button:focus-visible { outline-offset: -3px; } .tour h4 span:first-child { flex: 1; }
-.tour h4 button > i { flex: none; width: 7px; height: 7px; margin: -4px 3px 0 0; border: solid var(--ink3); border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); } .tour h4 button:hover > i { border-color: var(--ink); }
-.tour.on { margin: 0 -6px; border-top-color: transparent; border-radius: var(--r-l); background: var(--bg); overflow: hidden; } .tour.on + .tour { border-top-color: transparent; }
-.tour.on h4 button { padding: 12px 14px 8px; border-radius: 0; background: none; font-size: 16px; } .tour.on h4 button > i { margin-top: 5px; transform: rotate(225deg); }
-.tour-b.p-body { padding: 2px 14px 18px; } .tour-b :is(.p-rule, .btn:not(.main)) { background: #fff; } .tour-b .btn:not(.main):hover { background: var(--fill); } .tour-b > p:first-child { margin-bottom: 14px; } .tour-b > :last-child { margin-bottom: 0; } .tour-b .cmp { padding: 0; } .tour-b .cmp h3:first-child { margin-top: 0; } .tour-b .p-fig { margin-bottom: 14px; }
+/* ---- 重要ポイント ----
+ * いちばん読んでほしい所なので、地図の海と同じ濃い色の面にする。濃い面は「学ぶ道すじ」（重要ポイント、まとめのクイズ、進みぐあい）だけに使う。
+ * 白い行は「次に押す所」。金色は「正解して、明かりがついた」。押した行の下に中身が開く（開くのは1つだけ）。形は common.js の tourList と points.js */
+.kp, .st-q, .prog { --gold: #ffd24a; --dim: rgba(255, 255, 255, .13); background: var(--sea); color: #fff; }
+.kp { padding: 20px 0 22px; }
+.kp-h { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; align-items: baseline; padding: 0 22px 14px; }
+.kp-h h3 { font-size: 29px; font-weight: 600; line-height: 1.3; letter-spacing: .01em; } .kp h3 em, .st-q h3 em { font-style: normal; color: var(--gold); }
+.kp-n { font-size: 16px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; } .kp-n b { font-size: 29px; font-weight: 600; color: var(--gold); }
+.kp-s { grid-column: 1 / -1; font-size: 15px; line-height: 1.6; word-break: auto-phrase; }
+.lamp { display: block; flex: none; width: 17px; height: 17px; border-radius: 50%; box-shadow: inset 0 0 0 2px rgba(255, 255, 255, .5); } .lamp.on { background: var(--gold); box-shadow: 0 0 13px 2px rgba(255, 210, 74, .6); }
+.lamp.got { animation: lamp-got .9s ease-out; } @keyframes lamp-got { 30% { box-shadow: 0 0 0 9px rgba(255, 210, 74, .35), 0 0 34px 14px var(--gold); } }
+.tour { border-top: 1px solid rgba(255, 255, 255, .17); } .tour:last-child { border-bottom: 1px solid rgba(255, 255, 255, .17); }
+.tour h4 button { display: flex; gap: 13px; align-items: center; width: 100%; min-height: 52px; padding: 10px 20px 10px 22px; font-size: 15.5px; font-weight: 600; line-height: 1.45; text-align: left; transition: background .2s; } .tour h4 button:hover { background: var(--dim); } .tour h4 button:focus-visible { outline: 3px solid #fff; outline-offset: -4px; } .tour h4 span:first-of-type { flex: 1; word-break: keep-all; word-break: auto-phrase; overflow-wrap: anywhere; }
+.tour h4 button > i { flex: none; width: 8px; height: 8px; margin: -4px 3px 0 0; border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); opacity: .8; }
+.tour.nx { border-color: transparent; } .tour.nx + .tour { border-color: transparent; } .tour.nx h4 button { display: grid; grid-template-columns: auto 1fr auto auto; gap: 2px 13px; width: auto; min-width: calc(100% - 20px); margin: 0 10px; padding: 12px 10px 12px 12px; border-radius: 12px; background: #fff; color: var(--ink); } .tour.nx h4 button:focus-visible { outline-color: var(--act); } .tour.nx .lamp { box-shadow: inset 0 0 0 2px var(--ink3); } .tour.nx h4 em { grid-area: 1 / 2; justify-self: start; } .tour.nx h4 span:first-of-type { grid-area: 2 / 2; font-size: 17px; } .tour.nx h4 button > :is(.lamp, .dots, .sw, i) { grid-row: 1 / 3; }
+.tour h4 em, .prog-t em { flex: none; padding: 1px 9px; border-radius: var(--r-s); background: var(--gold); color: var(--ink); font-size: 12.5px; font-style: normal; line-height: 1.7; white-space: nowrap; }
+.tour.on h4 button { padding-block: 15px 13px; font-size: 18px; } .tour.on h4 button > i { margin-top: 5px; transform: rotate(225deg); }
+.tour-b.p-body { padding: 18px 22px 20px; background: var(--bg); color: var(--ink); } .tour-b :is(.p-rule, .btn:not(.main)) { background: #fff; } .tour-b .btn:not(.main):hover { background: var(--fill); } .tour-b > p:first-child { margin-bottom: 14px; } .tour-b > :last-child { margin-bottom: 0; } .tour-b .cmp { padding: 0; } .tour-b .cmp h3:first-child { margin-top: 0; } .tour-b .p-fig { margin-bottom: 14px; }
+.tour-b > .tour-t { margin-bottom: 0; font-size: 16px; line-height: 1.9; } .tour-t ~ * { margin-top: 16px; } .tour-t mark, .ask-s mark { padding: 2px 0; background: #ffe58a; color: inherit; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.tour-m:not(:has(*)) { display: none; }
 .tour-up { display: none; }
-/* 開いた見どころの終わりの「次の見どころ」と、見どころの下の「見どころの次は、クイズ」（common.js の tourNext と TO_QUIZ） */
-.tour-n { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; } .tour-b > * + .tour-n { margin-top: 18px; } .tours + .tour-n { max-width: 440px; padding: 14px 22px 18px; }
-.tour-n > b { font-size: 18px; font-weight: 600; line-height: 1.4; } .tour-n .btn { min-height: 44px; } .tour-n > .btn:only-child { flex: 1; }
-/* 30秒の動画（videos.js）。見どころの題名のすぐ下に、動画の1場面と再生の印が付いた青いボタンを出す。押すと縦長の画面が開く */
-.tour-v { display: flex; align-items: center; gap: 14px; width: 100%; max-width: 380px; margin: 0 0 14px; padding: 7px; border-radius: 14px; background: var(--act); color: #fff; text-align: left; transition: background .2s, transform .2s; } .tour-v:hover { background: var(--act2); } .tour-v:active { transform: scale(.98); } .tour-v + p { margin-bottom: 14px; }
-.tv-p { flex: none; display: flex; align-items: center; justify-content: center; width: 112px; height: 72px; border-radius: 9px; background: #0a1e29 50% 42% / cover; } .tv-p svg { width: 38px; height: 38px; padding: 8px 7px 8px 9px; border-radius: 50%; background: #fff; fill: var(--act); box-shadow: 0 2px 8px rgba(0, 0, 0, .35); }
-.tv-t { font-size: 17px; font-weight: 600; line-height: 1.4; } .tv-t small { display: block; margin-top: 2px; font-size: 12.5px; font-weight: 400; opacity: .92; }
+/* 1つ開いているあいだは、上の見出しを小さくして、説明と問題を多く見せる */
+.kp:has(.tour.on) { padding-top: 12px; } .kp:has(.tour.on) .kp-h { padding-bottom: 9px; } .kp:has(.tour.on) h3 { font-size: 19px; } .kp:has(.tour.on) .kp-n b { font-size: 21px; } .kp:has(.tour.on) .kp-s { display: none; }
+/* 読んだらすぐ解く1問。はじめは選択肢が白い行。正解すると選択肢は静かになり、「次へ」が白い行になる */
+.tour .ask { position: relative; padding: 20px 22px 22px; } .ask h5 { margin: 0; font-size: 19px; font-weight: 600; line-height: 1.4; color: var(--gold); } .ask-q { margin: 7px 0 14px; font-size: 16.5px; font-weight: 600; line-height: 1.65; } .ask :is(.ask-q, .ask-b, .ask-n b) { word-break: keep-all; word-break: auto-phrase; overflow-wrap: anywhere; }
+.ask .q-snd { right: 20px; top: 20px; background: var(--dim); color: #fff; }
+.ask-o { display: grid; gap: 8px; } .ask-b { min-height: 48px; padding: 9px 15px; border-radius: var(--r-m); background: #fff; color: var(--ink); font-size: 15px; font-weight: 600; line-height: 1.5; text-align: left; transition: background .2s, color .2s; } .ask-b:enabled:hover { background: #dcebf4; } .ask-b:focus-visible, .ask-n:focus-visible, .prog a:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+.ask-b:disabled { cursor: default; background: var(--dim); color: rgba(255, 255, 255, .72); } .ask-b.bad { text-decoration: line-through; } .ask-b.good { background: var(--gold); color: var(--ink); } .ask-b.pop { animation: q-pop .42s cubic-bezier(.2, .8, .3, 1); }
+.ask-r { display: flex; gap: 9px; align-items: center; margin-top: 15px; font-size: 16px; font-weight: 600; line-height: 1.5; } .ask-r .q-run { margin: 0; background: #071c27; } .ask-s { margin-top: 7px; font-size: 16px; line-height: 1.9; color: var(--ink); } .ask-s .key { color: var(--key); }
+.ask-n { display: flex; gap: 12px; align-items: center; width: 100%; min-height: 60px; margin-top: 14px; padding: 10px 18px; border-radius: 12px; background: #fff; color: var(--ink); text-align: left; text-decoration: none; transition: background .2s; } .ask-n:hover { background: #dcebf4; } .ask-n span { flex: 1; } .ask-n small { display: block; font-size: 13px; font-weight: 600; line-height: 1.5; } .ask-n b { display: block; font-size: 17px; font-weight: 600; line-height: 1.45; }
+.ask-n::after, .prog-r::after { content: ""; flex: none; width: 9px; height: 9px; border: solid currentColor; border-width: 2px 2px 0 0; transform: rotate(45deg); }
+/* 進みぐあい。3つの段に、正解した数と、のびる帯。次に行く所だけを白い行にする */
+.prog { padding: 20px 22px 4px; } .prog h3 { margin-bottom: 10px; font-size: 19px; font-weight: 600; line-height: 1.4; } .prog h3 em { margin-left: 10px; font-style: normal; color: var(--gold); }
+.prog-r { position: relative; display: flex; gap: 14px; align-items: center; min-height: 56px; margin-top: 8px; padding: 8px 16px 14px; border-radius: 12px; background: var(--dim); color: inherit; text-decoration: none; transition: background .2s; } .prog-r:hover { background: rgba(255, 255, 255, .22); } .prog-r::after { width: 8px; height: 8px; border-width: 1.5px 1.5px 0 0; opacity: .8; }
+.prog-t { display: flex; flex: 1; flex-wrap: wrap; gap: 3px 10px; align-items: center; } .prog-t b { font-size: 16px; font-weight: 600; line-height: 1.4; } .prog-n { font-size: 14px; font-variant-numeric: tabular-nums; white-space: nowrap; } .prog-n b { font-size: 21px; font-weight: 600; } .prog-r.all .prog-n b { color: var(--gold); }
+.prog-b { position: absolute; left: 16px; right: 16px; bottom: 8px; height: 4px; border-radius: 2px; background: rgba(255, 255, 255, .2); overflow: hidden; } .prog-b::before { content: ""; display: block; width: var(--p); height: 100%; border-radius: 2px; background: var(--gold); transition: width .5s; }
+.prog-r.now { background: #fff; color: var(--ink); } .prog-r.now:hover { background: #dcebf4; } .prog-r.now .prog-b { background: var(--fill); } .prog-r.now .prog-b::before { background: #e5a900; }
+.prog-s { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 4px; } .prog-s a { padding: 5px 11px; border-radius: 9px; background: var(--dim); color: inherit; font-size: 13.5px; line-height: 1.5; text-decoration: none; } .prog-s a:hover { background: rgba(255, 255, 255, .24); } .prog-s small { margin-left: 7px; font-size: 12.5px; font-variant-numeric: tabular-nums; } .prog-s .all small { color: var(--gold); } .prog-s [aria-current] { box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, .7); }
+.q-way { margin-top: 26px; } .q-way .prog, .st-way .prog { padding: 22px 24px 24px; border-radius: var(--r-l); }
+/* 30秒の動画（videos.js）。重要ポイントの題名のすぐ下に、動画の1場面と、再生の印を出す。青い面に文を書くと広告に見えるので、動画そのものに見える形にする。押すと縦長の画面が開く */
+.tour-v { display: flex; align-items: center; gap: 14px; width: 100%; max-width: 380px; margin: 0 0 16px; padding: 0; border-radius: var(--r-m); background: #fff; color: var(--ink); text-align: left; overflow: hidden; transition: background .2s; } .tour-v:hover { background: var(--fill); }
+.tv-p { flex: none; display: flex; align-items: center; justify-content: center; width: 128px; height: 76px; background: #0a1e29 50% 42% / cover; } .tv-p svg { width: 40px; height: 40px; padding: 9px 8px 9px 10px; border-radius: 50%; background: rgba(0, 0, 0, .58); fill: #fff; box-shadow: 0 0 0 2px #fff; }
+.tv-t { font-size: 16.5px; font-weight: 600; line-height: 1.4; } .tv-t small { display: block; margin-top: 2px; font-size: 13px; font-weight: 400; }
 /* ホームから来たとき、上のボタンが画面の下にかくれていたら、見えるまで、画面の下に同じはたらきのボタンを出す */
+.btn.vid-bar { background: var(--sea); color: #fff; } .btn.vid-bar:hover { background: #1b4152; }
 .vid-bar { position: fixed; left: 50%; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); z-index: 30; gap: 8px; min-height: 52px; padding: 0 26px 0 20px; font-size: 17px; font-weight: 600; white-space: nowrap; transform: translateX(-50%); box-shadow: 0 0 0 3px #fff, 0 6px 24px rgba(0, 0, 0, .45); } .vid-bar:active { transform: translateX(-50%) scale(.97); } .vid-bar[hidden] { display: none; } .vid-bar svg { width: 22px; height: 22px; fill: currentColor; }
 .vid { width: min(calc(100vw - 28px), calc((100vh - 110px) * .5625)); width: min(calc(100vw - 28px), calc((100dvh - 110px) * .5625)); max-width: 450px; padding: 0; border: 0; border-radius: var(--r-l); background: #0a1e29; color: #fff; overflow: hidden; box-shadow: 0 12px 48px rgba(0, 0, 0, .4); } .vid::backdrop { background: rgba(0, 0, 0, .6); }
 .vid video { display: block; width: 100%; aspect-ratio: 9 / 16; background: #0a1e29; } .vid video:focus-visible { outline: 0; }
@@ -209,7 +238,7 @@ details { margin-top: 10px; font-size: 13px; } summary { cursor: pointer; color:
 .q-bar { display: flex; gap: 4px; margin-bottom: 16px; }
 .q-bar i { flex: 1; height: 4px; border-radius: 2px; background: var(--line); } .q-bar i.now { background: var(--ink); } .q-bar i.o { background: var(--ok); } .q-bar i.x { background: var(--ng); }
 .q-card { padding: 24px 26px 28px; }
-.q-card h3 { font-size: 21px; font-weight: 600; margin-bottom: 16px; } .q-card h3 small { display: block; font-size: 13px; color: var(--ink2); font-weight: 400; }
+.q-card h3 { font-size: 21px; font-weight: 600; margin-bottom: 16px; word-break: keep-all; word-break: auto-phrase; overflow-wrap: anywhere; } .q-card h3 small { display: block; font-size: 13px; color: var(--ink2); font-weight: 400; }
 .q-map { height: min(46vh, 400px); border-radius: var(--r-m); }
 .q-chart { max-width: 560px; margin: 0 auto; }
 /* 数の大きさで塗った地図の、色の見方 */
@@ -256,11 +285,11 @@ details { margin-top: 10px; font-size: 13px; } summary { cursor: pointer; color:
 
 @media (max-width: 1080px) {
   #v-map.on { display: block; }
-  .tour-up { display: inline-block; margin-bottom: 14px; }
+  .tour-up { display: inline-block; }
   .has-ret { --ret: 0px; } .ret { position: static; flex-wrap: wrap; gap: 0 10px; padding: 7px 6px 8px 12px; } .ret a { flex: 0 1 auto; } .ret p { order: 3; flex: 1 0 100%; padding: 5px 8px 0 2px; font-size: 13.5px; }
   .panel { position: static; height: auto; border-left: 0; overflow: visible; }
   .stage { height: clamp(300px, 52vh, 56vw); }
-  /* 見どころの一覧が出ているあいだは、一覧を下の図の帯（.strip）より上に出す。
+  /* 重要ポイントの一覧が出ているあいだは、一覧を下の図の帯（.strip）より上に出す。
    * 1つ選んだあとは、地図の印を押すとその図が見えるように、帯を地図のすぐ下に残す */
   #v-map.on:has(> .panel .tours) { display: flex; flex-direction: column; align-items: stretch; }
   #v-map:has(> .panel .tours) > .left { display: contents; } #v-map:has(> .panel .tours) .strip { order: 1; }
@@ -277,7 +306,7 @@ details { margin-top: 10px; font-size: 13px; } summary { cursor: pointer; color:
   .wrap, .wide { padding: 26px 14px 40px; } .wrap > h2, .wide > h2 { font-size: 26px; } .lead { font-size: 15px; margin-bottom: 20px; }
   .q-opts { grid-template-columns: 1fr 1fr; } .q-card { padding: 16px 14px 18px; } .q-map { height: 280px; }
   .q-list { padding: 0 16px 4px; } .q-list > section, .q-subs, .q-flat li { grid-template-columns: minmax(0, 1fr); } .q-list > section { gap: 10px; padding: 18px 0 20px; } .q-more small { display: block; margin: 0; } .q-pick a { min-height: 40px; padding: 4px 13px; } .q-exp summary { min-height: 32px; padding: 5px 0; } .q-pic .q-fig { max-width: 460px; margin: 0 auto; }
-  .q-opts.three { grid-template-columns: 1fr; } .q-set { padding: 2px 16px; } .q-set > div { padding: 16px 0; } .q-pick button { min-height: 40px; padding: 4px 13px; } .q-seg button { min-height: 38px; padding: 0 2px; font-size: 13px; } .q-a { font-size: 23px; }
+  .q-opts.three:not(.abc) { grid-template-columns: 1fr; } .q-set { padding: 2px 16px; } .q-set > div { padding: 16px 0; } .q-pick button { min-height: 40px; padding: 4px 13px; } .q-seg button { min-height: 38px; padding: 0 2px; font-size: 13px; } .q-a { font-size: 23px; }
 }
 
 /* ---- スマホの地図と図 ----
@@ -352,7 +381,7 @@ details { margin-top: 10px; font-size: 13px; } summary { cursor: pointer; color:
 .q-opts.txt .opt { text-wrap: balance; }
 /* クイズの理由の図。たてに長い2枚は、スマホでも横にならべる。世界の地図2枚は、広く出す */
 .q-why:not(.n2, .n3) .wy-s { grid-column: 1 / -1; } .q-why.n2 .wy-s.hf { grid-column: auto; } .q-why.n2:has(> .hf) { width: min(100%, 460px); } .q-why.n2:has(> .half) { width: min(100%, 780px); } .wy-m.half .wy-c { top: auto; bottom: 6px; right: auto; left: 6px; }
-/* TikTok の動画の続きを開いたとき（videos.js）。スマホの縦では、開いた見どころを図のすぐ下に出す。ほかの所を押したら、いつもの並びにもどる */
-@media (max-width: 760px) and (orientation: portrait) { .from-video #panel .p-intro { display: none; } .from-video .p-sec:has(+ .tours) { margin: 6px 22px 2px; font-size: 20px; } .from-video #panel .tours { display: flex; flex-direction: column; } .from-video #panel .tour.on { order: -1; } }
-/* 「まずこの◯つ」から来たときと、「次の見どころ」で進んだとき（common.js の seeTour）。解説が図の下にある画面では、開いている見どころを図のすぐ下に出す。見どころを閉じたら、いつもの並びにもどる */
-@media (max-width: 1080px) { .tour-first #panel .p-intro { display: none; } .tour-first .p-sec:has(+ .tours) { margin: 12px 22px 2px; } .tour-first #panel .tours { display: flex; flex-direction: column; } .tour-first #panel .tour.on { order: -1; } }
+/* TikTok の動画の続きを開いたとき（videos.js）。スマホの縦では、開いた重要ポイントを図のすぐ下に出す。ほかの所を押したら、いつもの並びにもどる */
+@media (max-width: 760px) and (orientation: portrait) { .from-video #panel .p-intro { display: none; } .from-video #panel .tours { display: flex; flex-direction: column; } .from-video #panel .tour.on { order: -1; } }
+/* .tour-first は、「まずこの◯つ」から来たときと、「次へ」で進んだとき（common.js の seeTour）。解説が図の下にある画面では、開いている重要ポイントを図のすぐ下に出す。重要ポイントを閉じたら、いつもの並びにもどる */
+@media (max-width: 1080px) { .tour-first #panel .p-intro { display: none; } .tour-first #panel .tours { display: flex; flex-direction: column; } .tour-first #panel .tour.on { order: -1; } }

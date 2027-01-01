@@ -1,10 +1,10 @@
-/* 30秒の動画。ホームの「30秒動画でわかる『なぜ？』」、そこから開いた単元のページで見どころを開くところ、見どころの「動画を見る」で開く小さな画面。
- * 動画の一覧は assets/data/videos.js。「動画を見る」のボタンは、見どころをならべる所（common.js の tourList）が付ける */
+/* 30秒の動画。ホームの「30秒動画でわかる『なぜ？』」、そこから開いた単元のページで重要ポイントを開くところ、重要ポイントの「動画で見る」で開く小さな画面。
+ * 動画の一覧は assets/data/videos.js。「動画で見る」のボタンは、重要ポイントをならべる所（common.js の tourList）が付ける */
 (function () {
   'use strict';
   const list = window.VIDEOS;
 
-  /* ホーム。行を押すと、続きの見どころを開く。番地の ?see= で、アクセス解析から、どの行が押されたかがわかる */
+  /* ホーム。行を押すと、続きの重要ポイントを開く。番地の ?see= で、アクセス解析から、どの行が押されたかがわかる */
   const home = document.getElementById('videos');
   if (home) {
     const row = v => { const [p, h] = v.page.split('#'); return `<li><a href="${p}?see=${v.id}#${h}">${v.q}</a></li>`; };
@@ -33,19 +33,19 @@
   }
   document.addEventListener('click', e => { const b = e.target.closest('[data-video]'), v = b && list.find(x => x.id === b.dataset.video); if (v) play(v); });
 
-  /* ?see= の見どころを、押したときと同じように開く。開いたら番地から ?see= を消す（読みこみ直したときに、また開かないように） */
+  /* ?see= の重要ポイントを、押したときと同じように開く。開いたら番地から ?see= を消す（読みこみ直したときに、また開かないように） */
   const id = new URLSearchParams(location.search).get('see'), v = id && list.find(x => x.id === id); if (!v) return;
   const row = [...document.querySelectorAll('#panel .tours h4 button')].find(b => b.querySelector('span').textContent === v.tour);
   if (row) {
     if (row.getAttribute('aria-expanded') !== 'true') row.click();
-    /* スマホでは、画面の説明とほかの見どころが先にならぶと、動画の続きが画面の下にかくれる。ほかの所を押すまでは、続きを図のすぐ下に出す（unit.css の .from-video） */
+    /* スマホでは、画面の説明とほかの重要ポイントが先にならぶと、動画の続きが画面の下にかくれる。ほかの所を押すまでは、続きを図のすぐ下に出す（unit.css の .from-video） */
     const root = document.documentElement; root.classList.add('from-video');
     /* 図が大きいページでは、動画のボタンが画面の下にかくれる。半分見えるまでは、画面の下に同じボタンを出す */
-    const btn = document.querySelector('#panel .tour.on [data-video]'), bar = document.createElement('button'); bar.type = 'button'; bar.className = 'btn main vid-bar'; bar.dataset.video = v.id; bar.hidden = true;
-    bar.innerHTML = btn.querySelector('svg').outerHTML + '動画を見る（30秒）'; document.body.append(bar);
+    const btn = document.querySelector('#panel .tour.on [data-video]'), bar = document.createElement('button'); bar.type = 'button'; bar.className = 'btn vid-bar'; bar.dataset.video = v.id; bar.hidden = true;
+    bar.innerHTML = btn.querySelector('svg').outerHTML + '動画で見る（30秒）'; document.body.append(bar);
     const eye = new IntersectionObserver(L => { const e = L[L.length - 1]; bar.hidden = !btn.isConnected || e.intersectionRatio > .45 || e.boundingClientRect.top < innerHeight / 2; }, { threshold: [0, .25, .46, .7, 1] }); eye.observe(btn);
     const drop = () => { eye.disconnect(); bar.remove(); }, end = () => { root.classList.remove('from-video'); drop(); }; bar.addEventListener('click', drop);
-    document.addEventListener('click', e => { if (e.target.closest('#panel button:not([data-see], [data-video]), #panel a, .stage, .strip')) end(); }, true); addEventListener('hashchange', end);
+    document.addEventListener('click', e => { if (e.target.closest('#panel button:not([data-see], [data-video], [data-reply], [data-sound]), #panel a, .stage, .strip')) end(); }, true); addEventListener('hashchange', end);
   }
   try { history.replaceState(null, '', location.pathname + location.hash); } catch (e) { /* ファイルを直接開いたとき、番地を変えられないブラウザがある */ }
 })();

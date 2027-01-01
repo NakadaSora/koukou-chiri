@@ -47,7 +47,7 @@ window.foodView = function (o) {
     if (land) { const q = {}; LANDS.forEach(k => { q[k] = NONE; }); q[land] = '#ffd35c'; m.setZones(W, q); m.setActive([land]); }
     else { const [q, on] = colorsOf(c); m.setZones(W, q); m.setActive(on.length ? on : ['none']); }
     marks(); key(); panel.innerHTML = land ? landPanel(land) : item && !tour ? itemPanel(item) : intro(); drawStrip();
-    o.after((land || (item && !tour)) && ['fhome', '見どころの一覧へ']);
+    o.after((land || (item && !tour)) && ['fhome', '重要ポイントの一覧へ']);
   }
   function key() {
     const el = $('#key'), c = cur(); $('#metric').hidden = true; el.hidden = !!land; if (land) return;

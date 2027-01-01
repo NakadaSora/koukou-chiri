@@ -15,12 +15,12 @@
   const small = () => innerWidth < 760, onMech = () => mode === 'env' || mode === 'dis', onMap = () => mode === 'where' || mode === 'japan', code = () => sel || { env: 'warm', dis: 'trench', where: 'co2', japan: 'quake', town: null }[mode];
   const risk = () => mode === 'town' && D.risk[sel], land = () => mode === 'town' && D.land[sel], wet = () => risk() && risk().water !== 'calm';
 
-  /* 見どころの道すじ。タブの順に、見どころのある画面をならべる。「次の見どころ」は、この順に進む（common.js の tourPath） */
+  /* 重要ポイントの道すじ。タブの順に、重要ポイントのある画面をならべる。「次の重要ポイント」は、この順に進む（common.js の tourPath） */
   tourPath([['#env', '環境問題', D.tours.env], ['#where', '世界の地図', D.tours.where], ['#dis', '日本の災害', D.tours.dis], ['#japan', '日本の地図', D.tours.japan], ['#town', '防災の町', D.tours.town]]);
 
   /* ==== まずこの5つ ==== */
   /* 上から読むだけの1枚。文は env-content.js の first、形は common.js の startSheet。図と地図は動かせない小さなもの */
-  let started = false, goTour = null;      // goTour は、入口から開く見どころの番号
+  let started = false, goTour = null;      // goTour は、入口から開く重要ポイントの番号
   function renderStart() {
     const F = D.first, sq = (c, s) => `<span><i class="sq" style="--z:${c}"></i>${s}</span>`, box = (cap, L) => `<div class="map-key low"><span class="cap">${cap}</span>${L}</div>`;
     const KEY = {
@@ -33,7 +33,7 @@
     startSheet($('#start'), {
       pic: '図', lead: `環境問題は${EC.length}つ、日本の災害は${DC.length}ある。1つずつ見る前に、どこで、なぜおこるのかを${F.length}つだけ見ておく。`,
       items: F.map(x => ({ title: x.title, text: x.text, world: x.map === 'where', rows: x.rows.map(row), over: x.code ? KEY[x.code]() : '', lit: x.map === 'town' ? x.names.map(([k]) => ({ id: k, name: D.land[k].name, color: D.land[k].color })) : null, go: { href: x.go[0], text: x.go[1], attr: ` data-go="${x.go[2]}"` }, why: x.why && Object.assign({}, x.why, { fig: `<div class="st-figs">${x.why.figs.map(pic).join('')}</div>` }) })),
-      end: `${EC.length + DC.length}の図は、原因から被害までを4つの段階に分けて動かせる。条約と警戒レベルは、一覧表にある。`, next: ['図', '動いて']
+      end: `${EC.length + DC.length}の図は、原因から被害までを4つの段階に分けて動かせる。条約と警戒レベルは、一覧表にある。`
     });
     $('#start').addEventListener('click', e => { const l = e.target.closest('a'); if (l) goTour = l.dataset.go || null; });
     $$('.st-map').forEach((el, i) => {
@@ -230,7 +230,7 @@
   const landPanel = c => { const d = D.land[c]; return head(d.name, '', d.color) + `<div class="p-body"><p class="p-catch">${d.catch}</p><p style="margin-bottom:14px">${fmt(d.text)}</p>${dl([['地形図での見分け方', d.map], ['気をつけること', d.note]])}<h3 class="sm-h">この土地の、災害のおこりやすさ</h3><ul class="rsk">${RC.map((k, i) => `<li><button type="button" data-land="${k}">${D.risk[k].name}</button>${mark3(d.r[i])}</li>`).join('')}</ul></div>`; };
   function drawPanel() {
     panel.innerHTML = tour ? INTRO[mode]() : onMech() ? (sel ? itemPanel(sel) : INTRO[mode]()) : onMap() ? (sub ? (spot(sub) ? spotPanel(spot(sub)) : landC(sub)) : sel ? mapPanel(sel) : INTRO[mode]()) : risk() ? riskPanel(sel) : land() ? landPanel(sel) : INTRO.town();
-    panelTop(!tour && (sel || sub) && ['home', '見どころの一覧へ']); dressKeys(panel);
+    panelTop(!tour && (sel || sub) && ['home', '重要ポイントの一覧へ']); dressKeys(panel);
   }
   panel.addEventListener('click', e => {
     const got = k => { const x = e.target.closest(`[data-${k}]`); return x ? x.dataset[k] : null; }; let v;
@@ -294,7 +294,7 @@
     parts: [['env', '環境問題'], ['dis', '日本の災害'], ['town', '防災の町']],
     bank: () => [].concat(['fig', 'next'].flatMap(kind => EC.concat(DC).map(c => ({ kind, c, part: EC.includes(c) ? 'env' : 'dis' }))), Object.keys(WQ).map(c => ({ kind: 'where', c, part: 'env' })), Object.keys(JQ).map(c => ({ kind: 'jp', c, part: 'dis' })), Object.keys(LQ).map(land => ({ kind: 'land', land, c: LQ[land], x: land, tok: [land], part: 'town' })),
       ['flood', 'liquid', 'shake'].map(risk => ({ kind: 'home', risk, c: 'upland', x: risk, part: 'town' })), ['ppm', 'temp', 'hole'].map(c => ({ kind: 'graph', c, part: 'env' })), TREATQ.map(c => ({ kind: 'treaty', c, part: 'env' }))),
-    reasons: D.reasons, whyFig, whyMap, core: D.core, coreSay: '環境問題や災害が、なぜそこでおこるのかを、図と地図で考える。',
+    reasons: D.reasons, whyFig, whyMap, core: D.core, first: D.firstQuiz, coreSay: '環境問題や災害が、なぜそこでおこるのかを、図と地図で考える。',
     w: { fig: 2, next: 1, where: 1, jp: 1, land: 1, home: .5, graph: .5, treaty: 1, term: 3 }, text: { treaty: '会議や条約の名前' }, say: q => treaty(q.c)[2],
     terms: D.terms, termPart: t => ({ '環境': 'env', '災害': 'dis', '防災': 'town' })[t[2]],
     opts(q) {

@@ -22,12 +22,12 @@
 
   const mk = (shape, c) => `<svg viewBox="0 0 14 14" aria-hidden="true">${{ tri: '<path d="M7 1L13 12H1Z"', box: '<path d="M2 2H12V12H2Z"', dia: '<path d="M7 1L13 7L7 13L1 7Z"', dot: '<circle cx="7" cy="7" r="5.4"' }[shape]} fill="${c}" stroke="#fff" stroke-width="1.4"/></svg>`;
 
-  /* 見どころの道すじ。タブの順に、見どころのある画面をならべる。「次の見どころ」は、この順に進む（common.js の tourPath） */
+  /* 重要ポイントの道すじ。タブの順に、重要ポイントのある画面をならべる。「次の重要ポイント」は、この順に進む（common.js の tourPath） */
   tourPath([['#map', '造山帯と境界', L.tours]]);
 
   /* ==== まずこの6つ ==== */
   /* 上から読むだけの1枚。文は landform-content.js の first、形は common.js の startSheet。地図は動かせない小さなもの */
-  let goTour = null, fresh = false;      // 入口から開くとき。見どころの番号と、前に選んだものを消すかどうか
+  let goTour = null, fresh = false;      // 入口から開くとき。重要ポイントの番号と、前に選んだものを消すかどうか
   function renderStart() {
     const F = L.first, group = id => G.find(g => g.id === id);
     const row = t => ([k, name, text, href]) => Object.assign({ href, name, text }, t.map === 'res' ? { cls: 'st-s', mark: mk(L.resources[k].shape, L.resources[k].color) } : U[k] ? { cls: 'st-l', mark: `<span class="smp">${sample(k)}</span>` } : { cls: 'st-c', mark: `<i style="--z:${group(k) ? group(k).color : k}"></i>` });
@@ -39,7 +39,7 @@
         over: t.map === 'quake' ? `<div class="map-key low"><span>${mk('tri', '#ff5a3c')}火山</span><span>${mk('dot', '#e0147a')}大地震</span></div>` : '',
         lit: lit(t), why: t.why && { title: t.why.title, lead: t.why.lead, rows: t.why.rows, fig: `<div class="st-figs">${t.why.figs.map(k => `<figure><figcaption>${FIG[k]}</figcaption>${section(k)}</figure>`).join('')}</div>` }
       })),
-      end: `造山帯や境界の地形・資源・代表的な場所は「造山帯と境界」に、${PCODES.length}枚のプレートは「プレート」にある。`, next: ['地図', '光って']
+      end: `造山帯や境界の地形・資源・代表的な場所は「造山帯と境界」に、${PCODES.length}枚のプレートは「プレート」にある。`
     });
     $('#start').addEventListener('click', e => { const a = e.target.closest('[data-go]'); if (a) goTour = +a.dataset.go; const l = e.target.closest('a'); fresh = !!l && !l.hash.includes('/'); });
     $$('.st-map').forEach((el, i) => {
@@ -82,7 +82,7 @@
   const toggle = c => pick(sel.length === 1 && sel[0] === c ? [] : [c]);
   const mark = h => { if (location.hash !== h) history.replaceState(null, '', h); };
   function pick(codes, keepTour) {
-    if (!keepTour) { if (tour) Object.keys(layers).forEach(n => setLayer(n, false)); tour = null; map.reset(); }      // 見どころで寄せた地図と、重ねた線を元に戻す
+    if (!keepTour) { if (tour) Object.keys(layers).forEach(n => setLayer(n, false)); tour = null; map.reset(); }      // 重要ポイントで寄せた地図と、重ねた線を元に戻す
     sel = CODES.filter(c => codes.includes(c)); mark('#map' + (sel.length ? '/' + sel.join('+') : '')); render();
   }
   function pickPlate(c, look) { plate = c; map.reset(); mark('#plate' + (c ? '/' + c : '')); render(); if (c && look !== false && ['AR', 'CA', 'CO', 'SC', 'JF', 'PS', 'AN'].includes(c)) map.view(P[c].look); }
@@ -288,7 +288,7 @@
     parts: [['zone', '造山帯と安定陸塊'], ['edge', 'プレートの境界'], ['plate', 'プレートの名前']],
     bank: () => [].concat(ZONES.map(c => ({ kind: 'zone', c, part: 'zone' })), ['edge', 'sec'].flatMap(kind => EDGES.map(c => ({ kind, c, part: 'edge' }))), CODES.map(c => ({ kind: 'hint', c, part: U[c].line ? 'edge' : 'zone' })), ['plate', 'tap'].flatMap(kind => BIG.map(c => ({ kind, c, part: 'plate' }))),
       PLACES.filter(p => p.quiz !== 0).map(p => U[p.k].line ? { kind: 'where', c: p.k, x: p.id, p, part: 'edge' } : { kind: 'range', c: rangeOf(p.k), x: p.id, p, part: 'zone' })),
-    reasons: L.reasons, whyMap, whyFig, core: L.core, coreSay: '地形・地震・資源がそこにある理由を、図と地図で考える。',
+    reasons: L.reasons, whyMap, whyFig, core: L.core, first: L.firstQuiz, coreSay: '地形・地震・資源がそこにある理由を、図と地図で考える。',
     w: { zone: 1, edge: 1, sec: 1, where: 1, hint: 1, plate: 1, tap: 1, range: 3, term: 3 }, text: { hint: '大地や境界の名前' }, say: q => U[q.c].hint,
     terms: L.terms, termPart: t => ({ '大地の古さと形': 'zone', 'プレート': 'edge plate', '火山と日本列島': 'edge' })[t[2]],
     opts: q => { const f = { zone: () => some(ZONES, q.c, 4), hint: () => some(U[q.c].line ? EDGES : ZONES, q.c, 4), plate: () => some(BIG, q.c, 4), range: () => Object.keys(RANGE) }[q.kind]; return f ? f() : EDGES; },

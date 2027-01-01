@@ -52,16 +52,18 @@ ol.st > li { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1f
 .st-map.town { overflow: hidden; background: linear-gradient(#c9dce6, #e9f1f4 70%); }
 .st-figs .wide { grid-column: 1 / -1; }
 .st-paper { align-self: center; margin: 0; padding: 22px 24px; } .st-paper > svg { width: 100%; max-width: 500px; margin: 0 auto; } .st-paper figcaption { max-width: 500px; margin: 0 auto 8px; font-size: 13.5px; font-weight: 600; }
-/* いちばん下の「次は、見どころ」（common.js の nextCard）。右の題名は、進んだ先の見どころの一覧と同じ形にする */
-.st-next { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 0 28px; margin-top: 20px; padding: 28px; }
-.st-nt h3 { font-size: 26px; font-weight: 600; line-height: 1.35; } .st-nt p { margin: 8px 0 18px; font-size: 15px; line-height: 1.85; word-break: auto-phrase; } .st-nt p span { white-space: nowrap; } .st-nt .btn { min-height: 46px; padding: 8px 28px; font-size: 16px; }
-.st-next li + li { border-top: 1px solid var(--line2); } .st-next li a { display: flex; gap: 10px; align-items: center; min-height: 44px; padding: 8px; border-radius: var(--r-m); font-size: 15px; font-weight: 600; line-height: 1.45; text-decoration: none; } .st-next li a:hover { background: var(--bg); } .st-next li span { flex: 1; }
-.st-next li i { flex: none; width: 7px; height: 7px; margin-right: 3px; border: solid var(--ink3); border-width: 1.5px 1.5px 0 0; transform: rotate(45deg); }
+/* いちばん下のまとめのクイズ（quiz.js の first）と、進みぐあい（points.js の way）。濃い面の色は unit.css の .kp と同じ */
+.st-q { margin-top: 20px; padding: 32px 28px 30px; border-radius: var(--r-l); } .st-q > * { max-width: 860px; margin-inline: auto; }
+.st-q header { display: grid; grid-template-columns: 1fr auto; gap: 4px 24px; align-items: center; margin-bottom: 20px; } .st-q header h3 { font-size: 32px; font-weight: 600; line-height: 1.3; } .st-q header p { grid-row: 2; font-size: 16px; line-height: 1.6; }
+.st-lamps { display: flex; gap: 15px; grid-row: 1 / 3; grid-column: 2; align-items: center; } .st-lamps .lamp { width: 24px; height: 24px; } .st-lamps .now .lamp:not(.on) { box-shadow: inset 0 0 0 2.5px #fff; }
+.st-q .q-card { color: var(--ink); } .st-q .q-opts.txt:not(.three) { grid-template-columns: repeat(2, minmax(0, 1fr)); } .st-q .q-opts.txt .opt { word-break: keep-all; word-break: auto-phrase; overflow-wrap: anywhere; } .st-q .q-res { margin-bottom: 0; } .st-q .q-res .gm-place { background-color: #0a2431; } .st-q .q-go .btn:is(.btn, .main) { background: var(--dim); color: #fff; } .st-q .q-go .btn:is(.btn, .main):hover { background: rgba(255, 255, 255, .24); }
+.st-way { margin-top: 12px; } .st-way .prog > * { max-width: 860px; margin-inline: auto; }
 .st-end { max-width: 46em; margin-top: 18px; color: var(--ink2); }
 
 @media (max-width: 900px) { ol.st > li { grid-template-columns: minmax(0, 1fr); } .st-map { height: auto; min-height: 0; aspect-ratio: 2.1; } .st-map.st-flow { aspect-ratio: auto; } .st-map.st-paperbox { aspect-ratio: auto; border: 0; border-bottom: 1px solid var(--line2); } }
 @media (max-width: 760px) {
-  .st-map, .st-map.world { aspect-ratio: 1.85; } .st-map .map-key { padding: 4px 8px; gap: 2px 9px; font-size: 11px; } .st-map.st-pyr { gap: 6px; padding: 14px 12px; } .st-map.relief { aspect-ratio: 1.6; } .st-map .rl .key, .st-map .tw .key { padding: 1px 4px; font-size: 11px; } .st-figs .wide .st-t { font-size: 22px; } .st-text { padding: 20px 18px 22px; } .st-text h3 { font-size: 19px; } .st-cell text { font-size: 24px; } .st-paper { padding: 16px 12px; } .st-next { display: block; padding: 22px 18px 12px; } .st-nt .btn { width: 100%; } .st-next ul { margin-top: 14px; }
+  .st-map, .st-map.world { aspect-ratio: 1.85; } .st-map .map-key { padding: 4px 8px; gap: 2px 9px; font-size: 11px; } .st-map.st-pyr { gap: 6px; padding: 14px 12px; } .st-map.relief { aspect-ratio: 1.6; } .st-map .rl .key, .st-map .tw .key { padding: 1px 4px; font-size: 11px; } .st-figs .wide .st-t { font-size: 22px; } .st-text { padding: 20px 18px 22px; } .st-text h3 { font-size: 19px; } .st-cell text { font-size: 24px; } .st-paper { padding: 16px 12px; }
+  .st-q { margin-inline: -14px; padding: 28px 14px 24px; border-radius: 0; } .st-q header { display: block; margin-bottom: 16px; } .st-q header h3 { font-size: 27px; } .st-q header p { font-size: 15px; } .st-lamps { margin-top: 14px; } .st-q .q-opts.txt:not(.three):has(.opt:not(:empty)) { grid-template-columns: 1fr; } .st-way { margin: 0 -14px; } .st-way .prog { padding: 6px 14px 28px; border-radius: 0; }
   .st-abc { margin: 8px 12px 14px; } .st-abc.names button { padding: 5px 4px; font-size: 11.5px; } .st-abc.names:has(button:nth-child(6)) button { flex-basis: 30%; }
   .st-map.st-paperbox, .st-map.st-flow { aspect-ratio: auto; } .st-map.st-flow { padding: 8px 4px; }
 }
@@ -78,7 +80,7 @@ ol.st > li { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1f
 /* はじめての人への、使い方の案内の吹き出し（guide.js）。上のバーの中に置くので、動かしてもタブの下から離れない */
 .gd { position: absolute; left: 12px; width: min(330px, calc(100% - 24px)); padding: 16px 18px; border-radius: var(--r-l); background: var(--paper); box-shadow: 0 10px 40px rgba(0, 0, 0, .28); line-height: 1.7; }
 .gd::before { content: ''; position: absolute; left: var(--x); top: -7px; width: 16px; height: 16px; margin-left: -8px; border-radius: 3px 0 0; background: inherit; transform: rotate(45deg); }
-.gd-d::before { top: auto; bottom: -7px; border-radius: 0 0 3px; } .gd-r::before { left: auto; right: -7px; top: var(--y); margin: -8px 0 0; border-radius: 0 3px 0 0; }      /* 見どころの一覧を指すとき。gd-d は下、gd-r は右を指す */
+.gd-d::before { top: auto; bottom: -7px; border-radius: 0 0 3px; } .gd-r::before { left: auto; right: -7px; top: var(--y); margin: -8px 0 0; border-radius: 0 3px 0 0; }      /* 重要ポイントの一覧を指すとき。gd-d は下、gd-r は右を指す */
 .gd small { display: block; font-size: 12px; color: var(--ink2); } .gd b { display: block; font-size: 18px; line-height: 1.5; } .gd p { margin-top: 4px; font-size: 14.5px; word-break: auto-phrase; }
 .gd-go { display: flex; justify-content: flex-end; gap: 8px; margin-top: 12px; } .gd-go .btn { min-width: 84px; } .gd-go .gd-back { margin-right: auto; } @media (max-width: 374px) { .gd-go .btn { min-width: 70px; padding-left: 10px; padding-right: 10px; } }      /* 「戻る」は左、「とじる」「次へ」は右 */
 #v-map.gd-push { padding-top: var(--gd); } @media (min-width: 1081px) { #v-map.gd-push { padding-top: 0; } #v-map.gd-push > .left { padding-top: var(--gd); } }      /* 「地図」の案内のあいだ、帯と地図を吹き出しの下へずらす */

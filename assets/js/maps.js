@@ -41,7 +41,7 @@
     return `<svg class="nl${o.dark ? ' dk' : ''}" viewBox="0 0 ${W} 124" role="img" aria-label="経度と時差の数直線">${s}</svg>`;
   }
 
-  /* ==== 見どころの図 ==== */
+  /* ==== 重要ポイントの図 ==== */
   const FIGS = {
     spin: () => { const hours = [0, 3, 6, 9, 12, 15, 18, 21].map(h => { const a = (h / 24 * 360 - 270) * Math.PI / 180; return `<text x="${(150 + 102 * Math.cos(a)).toFixed(1)}" y="${(118 - 98 * Math.sin(a) + 5).toFixed(1)}" text-anchor="middle">${h}時</text>`; }).join('');
       return `<svg class="mf" viewBox="0 0 300 236" role="img" aria-label="北極の真上から見た地球"><path d="M150 38A80 80 0 0 1 150 198Z" fill="#0f2d3c" transform="rotate(-90 150 118)"/><path d="M150 38A80 80 0 0 0 150 198Z" fill="#ffd76a" transform="rotate(-90 150 118)"/><circle cx="150" cy="118" r="80" fill="none" stroke="#1d1d1f" stroke-width="1.5"/><circle cx="150" cy="118" r="3.5" fill="#fff" stroke="#1d1d1f" stroke-width="1.4"/>${hours}<path d="M117 151A47 47 0 0 0 183 151" fill="none" stroke="#1d1d1f" stroke-width="2.4"/><path d="M189 145l-13 2 8 9z" fill="#1d1d1f"/><text x="150" y="108" text-anchor="middle" fill="#fff">北極</text></svg><p class="mf-c">北極の真上から見た地球。太陽は下にある。地球は左まわりに回る。</p>`; },
@@ -60,7 +60,7 @@
   /* 印の名前に、その都市の時刻をつける */
   const stamp = (d, now, off) => { d.map.markers.forEach(m => { const c = city(m.id), L = local(off(c), now), s = m.el.firstElementChild; s.textContent = `${c.n} ${d.map.w < 560 ? '' : dayTag(L.day)}${digi(L.m)}`; m.w = s.offsetWidth; }); d.map._place(); };
 
-  /* 見どころの道すじ。タブの順に、見どころのある画面をならべる。「次の見どころ」は、この順に進む（common.js の tourPath） */
+  /* 重要ポイントの道すじ。タブの順に、重要ポイントのある画面をならべる。「次の重要ポイント」は、この順に進む（common.js の tourPath） */
   tourPath([['#proj', '地図', M.ptours], ['#map', '時差', M.tours], ['#stat', '統計地図', SM.tours], ['#gis', 'GIS', GM.tours]]);
 
   /* ==== まずこの8つ ==== */
@@ -72,7 +72,7 @@
       lead: '図法は「何が正しいか」だけ、時差は15でわるだけ、統計地図は「わった数か、合計か」だけ。名前や計算を覚える前に、8つだけ見ておく。',
       items: F.map(t => ({ title: t.title, text: t.text, world: ['day', 'date'].includes(t.map), rows: t.rows.map(row), go: { href: t.go[0], text: t.go[1], attr: t.go[2] == null ? '' : ` data-go="${t.go[2]}"` },
         lit: t.map === 'circles' ? names.map(([id, name]) => ({ id, name, color: zoneOf(id) })) : t.map === 'pair' ? names.slice(1, 3).map(([id, name]) => ({ id, name, color: zoneOf(id) })) : t.map === 'stat' ? [['pop', '人口の合計を塗る', '#c3ced3'], ['dens', '人口密度を塗る', SM.groups[0].color], ['circle', '人口の合計を円で', SM.groups[1].color]].map(([id, name, color]) => ({ id, name, color })) : null })),
-      end: '図法ごとの正しいものとくずれるものは「地図」に、時刻を動かして都市ごとの時差を見るのは「時差」にある。7つの描き方は「統計地図」に、町の地図を重ねて調べるのは「GIS」にある。', next: ['地図', '動いて']
+      end: '図法ごとの正しいものとくずれるものは「地図」に、時刻を動かして都市ごとの時差を見るのは「時差」にある。7つの描き方は「統計地図」に、町の地図を重ねて調べるのは「GIS」にある。'
     });
     $('#start').addEventListener('click', e => { const a = e.target.closest('[data-go]'); if (a) goTour = +a.dataset.go; const l = e.target.closest('a'); fresh = !!l && !l.hash.includes('/'); });
     $$('.st-map').forEach((el, i) => {
@@ -358,7 +358,7 @@
       [6, 12, 18, 0].map(h => ({ kind: 'sun', c: String(h), part: 'date' })),
       PJ.flatMap(p => [{ kind: 'which', c: p, part: 'proj' }, { kind: 'right', c: P[p].g, x: p, pj: p, part: 'proj' }]), Q.hints.map(([p, s], i) => ({ kind: 'hint', c: p, x: i, s, part: 'proj' })),
       ['merc', 'azim'].flatMap(p => ['gc', 'rh'].map(k => ({ kind: 'path', c: k, x: p, pj: p, part: 'proj' }))), Q.far.map(f => ({ kind: 'far', c: farBest(f), x: f[1], f, part: 'proj' })), Q.facts.map((f, i) => ({ kind: 'fact', c: f[2], x: i, s: f[1], f, part: f[0], noWrite: true }))),
-    reasons: M.reasons, whyFig, whyAfter, core: M.core, coreSay: '図法、時差、統計地図、GISの「なぜ」を、地図と図で考える。',
+    reasons: M.reasons, whyFig, whyAfter, core: M.core, first: M.firstQuiz, coreSay: '図法、時差、統計地図、GISの「なぜ」を、地図と図で考える。',
     w: { calc: 3, back: 1, gap: 1, fly: 1, sun: 1, which: 1, right: 1, path: 1, far: 1, hint: 1, fact: 2, term: 3 }, text: { fact: '', back: '日付と時刻', gap: '時差', fly: '日付と時刻', hint: '図法の名前' },
     say: q => q.kind === 'back' ? `${q.city.n}が10日の${hm(q.base)}のとき、日本は何日の何時？　${q.city.n}の標準時の経線は、${meri(q.city.std)}。${q.city.dst ? 'サマータイムは考えない。' : ''}` : q.kind === 'gap' ? `標準時の経線が、${meri(q.g[0])}の国と${meri(q.g[1])}の国。2つの国の時刻の差は？` : q.kind === 'fly' ? q.F.say : q.s,
     terms: M.terms, termPart: t => ({ 図法: 'proj', 統計地図: 'stat', GIS: 'gis' })[t[2]] || 'date', apart: [['統計地図', '主題図', '地理院地図'], ['絶対分布図', 'ドットマップ', '図形表現図', '等値線図', '流線図', 'カルトグラム（変形地図）'], ['相対分布図', '階級区分図（コロプレスマップ）', 'メッシュマップ'], ['GNSS（全球測位衛星システム）', 'GPS', '準天頂衛星システム（みちびき）'], ['正角図法', 'メルカトル図法'], ['正積図法', 'サンソン図法', 'モルワイデ図法', 'グード図法（ホモロサイン図法）'], ['標準時', '協定世界時（UTC）']],

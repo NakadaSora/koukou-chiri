@@ -22,8 +22,8 @@
 <link rel="icon" href="assets/icon-192.png?v=7c68f62c" type="image/png" sizes="192x192">
 <link rel="apple-touch-icon" href="assets/icon-180.png?v=fcbd96cd">
 <link rel="stylesheet" href="assets/css/site.css?v=f240b7a7">
-<link rel="stylesheet" href="assets/css/home.css?v=5017b5af">
-<script src="assets/js/gal.js?v=80a44660"></script>
+<link rel="stylesheet" href="assets/css/home.css?v=fc9d595c">
+<script src="assets/js/gal.js?v=5b993f52"></script>
 <script src="assets/js/stats.js?v=b55e9cb2"></script>
 </head>
 <body>
@@ -42,7 +42,9 @@
       (function () {
         const a = document.getElementById('cont'), L = [...document.querySelectorAll('#units .u-list a')];
         const draw = () => { let v = ''; try { v = localStorage.getItem('chiri-last') || ''; } catch (e) { /* 覚えられない環境では出さない */ } const u = L.find(x => x.getAttribute('href') === v.split('#')[0]); a.hidden = !u; if (u) { a.href = v; a.lastElementChild.innerHTML = u.innerHTML; } };
-        draw(); addEventListener('pageshow', e => { if (e.persisted) draw(); });      // 「戻る」で、前のホームがそのまま出たとき
+        /* どこまで解いたか。1問でも正解した単元だけ、名前の下に「7 / 23問」と、金色の線を出す。数は points.js が残した chiri-way */
+        const way = () => { let W = {}; try { W = JSON.parse(localStorage.getItem('chiri-way')) || {}; } catch (e) { /* 読めないときは出さない */ } L.forEach(x => { const [n, N] = W[x.getAttribute('href').replace('.html', '')] || []; if (n) { x.dataset.way = `${n} / ${N}問`; x.style.setProperty('--p', n / N * 100 + '%'); } }); };
+        draw(); way(); addEventListener('pageshow', e => { if (e.persisted) { draw(); way(); } });      // 「戻る」で、前のホームがそのまま出たとき
       })();
       </script>
       <a class="btn first" href="climate.html#start/first">はじめての人はここから</a>
@@ -58,7 +60,7 @@
 </footer>
 <script src="assets/data/world.js?v=eed103c5"></script>
 <script src="assets/data/climate-zones.js?v=41cfcfe6"></script>
-<script src="assets/data/climate-content.js?v=44182ce9"></script>
+<script src="assets/data/climate-content.js?v=93b4535a"></script>
 <script src="assets/js/geomap.js?v=11f09c0e"></script>
 <script>
 (function () {
@@ -92,8 +94,8 @@
   units.addEventListener('toggle', () => { if (units.open && list.getBoundingClientRect().bottom > innerHeight - 12) scrollBy({ top: list.getBoundingClientRect().bottom - innerHeight + 12, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); });
 })();
 </script>
-<script src="assets/data/videos.js?v=63096067"></script>
-<script src="assets/js/videos.js?v=b8b1647b"></script>
+<script src="assets/data/videos.js?v=8d01cfc3"></script>
+<script src="assets/js/videos.js?v=ea421ba7"></script>
 <script src="assets/js/feedback.js?v=1648407a"></script>
 </body>
 </html>

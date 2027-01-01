@@ -18,7 +18,7 @@
   const met = (c, m) => m === 'prod' && /頭数$/.test(item(c, m)) ? '頭数' : MET[m], what = (c, m) => met(c, m) === '頭数' ? item(c, m) : item(c, m) + 'の' + MET[m];
   const tag = c => `<span class="tag" style="${zs(U[c].color)}">${U[c].short}</span>`;
 
-  /* 見どころの道すじ。タブの順に、見どころのある画面をならべる。「次の見どころ」は、この順に進む（common.js の tourPath） */
+  /* 重要ポイントの道すじ。タブの順に、重要ポイントのある画面をならべる。「次の重要ポイント」は、この順に進む（common.js の tourPath） */
   tourPath([['#map', '農業地域', A.tours], ['#crop', '作物の産地', A.cropTours], ['#food', '食料・水産・林業', window.FOOD.tours]]);
 
   /* ==== まずこの7つ ==== */
@@ -39,7 +39,7 @@
         rows: t.groups ? G.map(g => sw('#map/' + g.codes.join('+'), g.color, g.name, fmt(g.rule))) : t.crop ? t.more.map(c => ({ href: '#crop/' + c, cls: 'st-only', name: C[c].name, text: `生産の上位は、${ranks(c, 'prod', 2)}<br>輸出の上位は、${ranks(c, 'exp', 3)}` })) : t.codes.map(c => sw('#map/' + c, U[c].color, U[c].name, U[c].catch)),
         go: t.codes ? { href: '#map/' + CODES.filter(c => t.codes.includes(c)).join('+'), attr: t.tour == null ? '' : ` data-go="${t.tour}"` } : null
       })),
-      end: `${CODES.length}の農業地域のやり方や作物は「農業地域」に、${CROPS.length}の作物の産地は「作物の産地」に、食料不足や漁業、木材は「食料・水産・林業」にある。`, next: ['地図', '光って']
+      end: `${CODES.length}の農業地域のやり方や作物は「農業地域」に、${CROPS.length}の作物の産地は「作物の産地」に、食料不足や漁業、木材は「食料・水産・林業」にある。`
     });
     $('#start').addEventListener('click', e => { const a = e.target.closest('[data-go]'); if (a) goTour = +a.dataset.go; });
     $$('.st-map').forEach((el, i) => {
@@ -211,7 +211,7 @@
       paint(); panel.innerHTML = land ? landPanel(land) : crop && !cropTour ? cropPanel(crop) : cropIntro();
     }
     marks(); drawKey(); drawStrip();
-    settle(mode === 'map' ? !tour && sel.length && ['home', 'すべて表示'] : (land || (crop && !cropTour)) && ['chome', '見どころの一覧へ']);
+    settle(mode === 'map' ? !tour && sel.length && ['home', 'すべて表示'] : (land || (crop && !cropTour)) && ['chome', '重要ポイントの一覧へ']);
   }
   /* 書きかえたあとの位置合わせ */
   function settle(all) {
@@ -329,7 +329,7 @@
     parts: [['zone', '農業地域'], ['crop', '作物の産地'], ['food', '食料・水産・林業']],
     bank: () => [].concat(['zone', 'zhint'].flatMap(kind => CODES.map(c => ({ kind, c, part: 'zone' }))), PLACES.filter(p => p.quiz !== 0).map(p => ({ kind: 'place', c: p.k, x: p.id, p, part: 'zone' })),
       CROPS.map(c => ({ kind: 'crop', c, m: 'prod', x: 'prod', part: 'crop' })), EXPS.map(c => ({ kind: 'crop', c, m: 'exp', x: 'exp', part: 'crop' })), ['bars', 'chint'].flatMap(kind => CROPS.map(c => ({ kind, c, m: 'prod', part: 'crop' }))), EXPS.map(k => ({ kind: 'first', c: list(k, 'exp')[0][0], k, x: k, tok: [k], part: 'crop' })), food.bank()),
-    reasons: A.reasons, whyFig, whyMap, core: A.core, coreSay: 'その農業がなぜそこでおこなわれるのかを、図と地図で考える。',
+    reasons: A.reasons, whyFig, whyMap, core: A.core, first: A.firstQuiz, coreSay: 'その農業がなぜそこでおこなわれるのかを、図と地図で考える。',
     w: { zone: 2, zhint: 1, place: 1, crop: 2, bars: .5, chint: .5, first: 1, food: 1, sea: .5, fhint: .5, term: 3 }, text: { zhint: '農業の名前', chint: '作物や家畜の名前', fhint: '', sea: '漁場の名前' },
     say: q => q.kind === 'zhint' ? U[q.c].hint : q.kind === 'chint' ? C[q.c].hint : q.kind === 'fhint' ? FD.items[q.c].hint : food.ground(q.c).hint,
     terms: A.terms.concat(FD.terms), termPart: t => ({ '考え方': 'zone', 'しくみ': 'zone', '社会': 'zone crop' })[t[2]] || 'food',

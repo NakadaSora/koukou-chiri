@@ -19,12 +19,12 @@
   const colorOf = (i, v) => { let q = 0; binsOf(i).forEach((b, n) => { if (v >= b) q = n + 1; }); return RAMP[rampOf(i)][q]; };
   const keyText = i => { const u = i === 'p' ? ['1000万人〜', '5000万人〜', '1億人〜', '5億人〜'] : binsOf(i).map(b => sign(b) + '〜'); return [(i === 'p' ? '1000万人' : sign(binsOf(i)[0])) + '未満'].concat(u); };
 
-  /* 見どころの道すじ。タブの順に、見どころのある画面をならべる。「次の見どころ」は、この順に進む（common.js の tourPath） */
+  /* 重要ポイントの道すじ。タブの順に、重要ポイントのある画面をならべる。「次の重要ポイント」は、この順に進む（common.js の tourPath） */
   tourPath([['#pyr', '人口ピラミッド', D.pyrTours], ['#pop', '世界の人口', D.popTours], ['#city', '都市と村落', D.cityTours], ['#mega', '世界の都市', D.megaTours]]);
 
   /* ==== まずこの6つ ==== */
   /* 上から読むだけの1枚。文は population-content.js の first、形は common.js の startSheet。図と地図は動かせない小さなもの */
-  let started = false, goTour = null, fresh = false;      // 入口から開くとき。見どころの番号と、前に選んだものを消すかどうか
+  let started = false, goTour = null, fresh = false;      // 入口から開くとき。重要ポイントの番号と、前に選んだものを消すかどうか
   const base = () => { const c = {}; Object.keys(W.rings).forEach(k => { c[k] = NONE; }); return c; };
   function renderStart() {
     const F = D.first, key = i => `<div class="map-key low"><span class="cap">${I[i].key}</span>${keyText(i).map((s, n) => `<span><i class="sq" style="--z:${RAMP[rampOf(i)][n]}"></i>${s}</span>`).join('')}</div>`;
@@ -36,7 +36,7 @@
         go: { href: t.go[0], text: t.go[1], attr: ` data-go="${t.go[2]}"` },
         why: t.why && Object.assign({}, t.why, { fig: `<div class="st-figs">${t.why.figs.map(k => `<figure><figcaption>${fig.title(k)}</figcaption>${fig(k)}</figure>`).join('')}</div>` })
       })),
-      end: '人口の指標は「世界の人口」に、国ごとの形は「人口ピラミッド」に、地区と都市問題、村落の形は「都市と村落」に、大都市と都市の種類は「世界の都市」にある。', next: ['図', '動いて']
+      end: '人口の指標は「世界の人口」に、国ごとの形は「人口ピラミッド」に、地区と都市問題、村落の形は「都市と村落」に、大都市と都市の種類は「世界の都市」にある。'
     });
     $('#start').addEventListener('click', e => { const l = e.target.closest('a'); if (!l) return; goTour = l.dataset.go || null; fresh = true; });
     $$('.st-map').forEach((el, i) => {
@@ -284,7 +284,7 @@
     drawTime(); drawStrip();
     const on = $('[aria-pressed=true]', legend);
     if (on && legend.scrollWidth > legend.clientWidth) { const b = on.getBoundingClientRect(), r = legend.getBoundingClientRect(); if (b.left < r.left + 8 || b.right > r.right - 8) legend.scrollBy({ left: b.left - r.left - r.width / 2 + b.width / 2, behavior: calm ? 'auto' : 'smooth' }); }
-    panelTop(!tour && (mode === 'pyr' ? type || pk : mode === 'pop' ? land || ind : mode === 'city' ? opened || zone.length : kind) && ['home', mode === 'mega' ? 'すべて表示' : '見どころの一覧へ']); dressKeys(panel);
+    panelTop(!tour && (mode === 'pyr' ? type || pk : mode === 'pop' ? land || ind : mode === 'city' ? opened || zone.length : kind) && ['home', mode === 'mega' ? 'すべて表示' : '重要ポイントの一覧へ']); dressKeys(panel);
   }
 
   /* ---- 解説 ---- */
@@ -389,7 +389,7 @@
     parts: [['pyr', '人口ピラミッド'], ['pop', '世界の人口'], ['city', '都市と村落'], ['mega', '世界の都市']],
     bank: () => [].concat(['shape', 'hint'].flatMap(kind => D.typeOrder.map(c => ({ kind, c, part: 'pyr' }))), Object.values(REAL).flat().map(c => ({ kind: 'real', c, part: 'pyr' })), YEARS.map(c => ({ kind: 'year', c, part: 'pyr' })), INDQ.map(c => ({ kind: 'ind', c, part: c === 'u' ? 'pop mega' : 'pop' })),
       ZQ.map(([s, c]) => ({ kind: 'zone', c, s, x: s, part: 'city' })), VILLAGE.concat(MODELS, TOWNS).map(c => ({ kind: 'scene', c, part: 'city' })), D.places.filter(x => KQ.includes(x.k) && x.quiz !== 0).map(p => ({ kind: 'place', c: p.k, x: p.id, p, part: 'mega' }))),
-    reasons: D.reasons, whyFig, whyMap, core: D.core, coreSay: '人がなぜ増え、移り、集まるのかを、図と地図で考える。',
+    reasons: D.reasons, whyFig, whyMap, core: D.core, first: D.firstQuiz, coreSay: '人がなぜ増え、移り、集まるのかを、図と地図で考える。',
     w: { shape: .5, hint: .5, real: 1, year: 1, ind: 2, zone: 1, scene: 1, place: 2, term: 3 }, text: { hint: '人口ピラミッドの型' }, say: q => T[q.c].hint,
     terms: D.terms, termPart: (t, n) => t[2] === '村落' ? 'city' : t[2] === '都市' ? 'city mega' : /爆発|転換|ボーナス|オーナス|高齢/.test(n) ? 'pyr pop' : 'pop',
     opts: q => ({ shape: () => some(D.typeOrder, q.c), hint: () => some(D.typeOrder, q.c), real: () => shuffle([q.c].concat(Object.values(REAL).filter(L => !L.includes(q.c)).map(one))), year: () => YEARS,
