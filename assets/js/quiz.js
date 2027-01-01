@@ -259,7 +259,7 @@
       /* 図。中の id は、#quiz の中の図とぶつからないように、いつも消す（図は、近づいたときに、もう一度 draw で描く） */
       function art() { const q = now(); if (live && q && !(q.kind in text) && u.after) u.after(q, F.a != null, F.a, pick, root); root.querySelectorAll('[id^="q-"]').forEach(x => x.removeAttribute('id')); }
       function pick(c) {
-        if (F.a != null) return; const q = now(), ok = eq(c, q.c); F.a = c; F.res.push(ok); hit = ok ? hit + 1 : 0; const back = note(q, ok); draw();
+        if (F.a != null) return; const q = now(), ok = eq(c, q.c); if (!F.res.length) window.STATS.log('first_start'); F.a = c; F.res.push(ok); hit = ok ? hit + 1 : 0; const back = note(q, ok); draw();
         const n = $('[data-next]', root); n.focus({ preventScroll: true }); if (n.getBoundingClientRect().bottom > innerHeight) n.scrollIntoView({ block: 'end', behavior: calm.matches ? 'auto' : 'smooth' }); if (ok) party(root, hit, back);
       }
       /* 次の問題や結果を、上のバーのすぐ下から見せる */
@@ -268,7 +268,7 @@
         const b = e.target.closest('button'), d = b && !b.disabled && b.dataset; if (!d) return;
         if (d.ans != null) return pick(d.ans); if (d.next == null && d.miss == null && d.again == null) return;
         window.CHEER.hush(); if (d.next != null) { F.i++; F.a = null; } else begin(d.miss != null ? miss() : base); draw(); show(); if (now()) return;
-        const box = $('.gm-place', root); window.STATS.log('quiz_done'); window.CHEER.quiz(box, $('p > b', box), { hit: F.res.filter(Boolean).length, n: F.qs.length, end: true }, calm.matches || document.hidden, calm.matches && !document.hidden);
+        const box = $('.gm-place', root); window.STATS.log('first_done'); window.CHEER.quiz(box, $('p > b', box), { hit: F.res.filter(Boolean).length, n: F.qs.length, end: true }, calm.matches || document.hidden, calm.matches && !document.hidden);
       });
       begin(base.filter(q => !P.has(q.id))); draw();
       new IntersectionObserver((E, o) => { if (E.some(x => x.isIntersecting)) { o.disconnect(); live = true; if (now()) draw(); } }, { rootMargin: '700px 0px' }).observe(root);

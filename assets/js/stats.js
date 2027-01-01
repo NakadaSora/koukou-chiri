@@ -20,7 +20,8 @@
     const s = document.createElement('script'); s.async = true; s.src = 'https://www.googletagmanager.com/gtag/js?id=' + ID; document.head.append(s);
   }
 
-  /* 出来事の名前は quiz_start quiz_done game_start game_done exam_start exam_done share の7つ。どの単元かは、ページの番地でわかる */
+  /* 出来事の名前は quiz_start quiz_done game_start game_done exam_start exam_done share と、重要ポイントの1問に正解した point_ok、
+   * 「まずこの◯つ」のまとめのクイズの first_start first_done の10個。どの単元かは、ページの番地でわかる。どの問題かは送らない */
   window.STATS = { log(name) { if (live && !off()) gtag('event', name); } };
 
   /* about.html の、この端末を数えるかどうかのボタン */

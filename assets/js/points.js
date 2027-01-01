@@ -79,7 +79,7 @@ window.POINTS = (function () {
   };
   function answer(b, at) {
     const s = cur, i = +b.dataset.reply, row = b.closest('.tour'), right = s.opts[i] === s.t.ask.a; if (s.done) return;
-    if (right) { run = s.bad.length ? 0 : run + 1; s.done = true; add(s.t.title); } else { run = 0; s.bad.push(i); window.CHEER.hush(); }
+    if (right) { run = s.bad.length ? 0 : run + 1; s.done = true; if (!has(s.t.title)) window.STATS.log('point_ok'); add(s.t.title); } else { run = 0; s.bad.push(i); window.CHEER.hush(); }
     $('.tour-t', row).innerHTML = text(s.t); $('.ask', row).outerHTML = ask(s.t, s.next); dressKeys(row);
     const box = $('.ask', row), go = $('.ask-n', box), el = right ? go : $('.ask-s', box); showEnd(el); (right ? go : $('.ask-b:enabled', box)).focus({ preventScroll: true }); if (!right) return;
     const r = $('.ask-b.good', box).getBoundingClientRect(), full = shown.every(has), every = !path().some(left); if (!calm.matches) $('.ask-b.good', box).classList.add('pop');
