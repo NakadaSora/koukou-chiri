@@ -105,3 +105,11 @@ html.gal .hero-sns a { border-radius: 12px; background: linear-gradient(var(--c2
 @media (min-width: 761px) and (orientation: landscape) and (min-height: 501px) { html.gal .hero-sns { align-self: start; flex-direction: column; gap: 9px; margin: -18px 0 -10px; } html.gal .hero-sns a { min-height: 32px; } html.gal .g-sp.d { left: calc(clamp(24px, 3.4vw, 64px) + clamp(350px, 28vw, 480px) + 4px); } }
 @media (max-width: 760px), (orientation: portrait), (orientation: landscape) and (max-height: 500px) { html.gal .hero h1 { margin-left: 6px; } html.gal .g-tag { margin-left: 2px !important; } html.gal .hero-sns { margin-bottom: 12px; } html.gal .hero-sns a { padding: 0 10px; border-radius: 10px; } }
 @media (max-width: 359px) { html.gal .hero h1 { font-size: 32px; } html.gal .hero-sns a { padding: 0 7px; } }
+
+/* ホーム画面に追加（keep.js）。「単元を選択」のすぐ下の1行で、ほかのボタンと同じ面。前の日までに来た人の、スマホにだけ出る。押すと手順の箱（.fb は site.css）が開く。keep-ok は、追加したアイコンから初めて開いたときの「記録を引き継ぎました」 */
+.hero .btn.keep { display: flex; gap: 8px; width: 100%; margin-bottom: 10px; font-size: 17px; font-weight: 600; } .hero .btn.keep[hidden] { display: none; } .keep svg { flex: none; width: 19px; height: 19px; fill: currentColor; }
+.hero .keep-ok { margin: 0 0 10px; padding: 11px 10px; font-size: 16px; font-weight: 600; line-height: 1.5; text-align: center; color: #ffd75e; }
+.keep-box p { margin-top: 10px; font-size: 15px; line-height: 1.7; } .keep-box ol { margin: 16px 0 0; padding: 0; list-style: none; counter-reset: k; }
+.keep-box li { display: flex; gap: 12px; padding: 12px 0; border-top: 1px solid var(--line); font-size: 17px; line-height: 1.5; counter-increment: k; } .keep-box li::before { content: counter(k); flex: none; font-size: 20px; font-weight: 600; line-height: 1.3; } .keep-box li b { font-weight: 600; } .keep-box small { display: block; margin-top: 2px; font-size: 14px; color: var(--ink2); }
+.keep-box .fb-go { justify-content: space-between; margin-top: 10px; }
+@media (max-width: 389px) { .hero .btn.keep { margin-bottom: 8px; } }
