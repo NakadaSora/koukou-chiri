@@ -1,0 +1,37 @@
+/* 地誌のページ（region.js）。1つの地域を「なぜ？」3つで説明する。色と形の決まりは DESIGN.md
+ * 広い画面では左に地図、右に文章。スマホでは、問い、地図、答えの順 */
+.rg-in { grid-area: tabs; font-size: 14px; color: var(--ink2); white-space: nowrap; }
+.rg > h2, .rg-q, .rg-an { word-break: keep-all; overflow-wrap: break-word; text-wrap: balance; }      /* 言葉の途中で折り返さない。折ってよい所には <wbr> を入れる */
+.rg-l { display: grid; gap: 20px; }
+.rg-l > li { display: grid; grid-template: "m q" auto "m a" 1fr / minmax(0, 1.45fr) minmax(0, 1fr); overflow: hidden; }
+.rg-q { grid-area: q; display: grid; grid-template-columns: auto 1fr; gap: 12px; align-items: baseline; padding: 32px 32px 0; font-size: 23px; } .rg-q i { color: var(--ink3); font-style: normal; font-variant-numeric: tabular-nums; }
+.rg-m { grid-area: m; min-height: 450px; cursor: default; } .rg-m:is(.day, .rg-w) { min-height: 380px; }
+.rg-a { grid-area: a; padding: 14px 32px 30px; } .rg-an { font-size: 19px; font-weight: 600; line-height: 1.55; } .rg-a p + p { margin-top: 12px; } .rg-a .key, .rg-nb { white-space: nowrap; }
+.rg-go { display: inline-flex; align-items: center; gap: 5px; margin-top: 12px; padding: 6px 0; color: var(--link); font-size: 14.5px; line-height: 1.5; text-decoration: none; text-underline-offset: 3px; } .rg-go:hover { text-decoration: underline; } .rg-go::after { content: ""; flex: none; width: 6px; height: 6px; border: solid currentColor; border-width: 1.5px 1.5px 0 0; transform: rotate(45deg); }
+.rg-end { max-width: 46em; margin-top: 32px; } .rg-end h3 { font-size: 19px; } .rg-end p { margin-top: 6px; font-size: 16px; line-height: 1.85; }
+/* 地図の上の切り替えと、線の見本 */
+.rg-m :is(.ui-season, .map-key) { left: auto; right: 14px; top: 14px; } .rg-m:is(.day, .rg-w) .ui-season { left: 14px; right: auto; top: auto; bottom: 14px; } .rg-m .ui-season button { min-height: 40px; padding: 0 18px; font-size: 14px; }
+.rg-m.rg-br .ui-season { top: auto; bottom: 14px; } .rg-m.rg-tl .ui-season { left: 14px; right: auto; }
+.rg-m .map-key .ln { width: 22px; height: 0; border-top: 3px solid #fff; }
+/* 図の色の見方（FIG.map の key）。置く所は bl 左下 / br 右下 / tl 左上 / tr 右上、col は縦にならべる */
+.rg-m .rg-k { max-width: calc(100% - 28px); gap: 1px 13px; } .rg-m .rg-k:is(.bl, .br) { top: auto; bottom: 14px; } .rg-m .rg-k:is(.bl, .tl) { left: 14px; right: auto; } .rg-m .rg-k.col { flex-direction: column; }
+.rg-k i { flex: none; width: 12px; height: 12px; background: var(--z); } .rg-k .k-sq { border-radius: 2px; } .rg-k .k-dot { width: 9px; height: 9px; border-radius: 50%; } .rg-k .k-tri { clip-path: polygon(50% 4%, 100% 94%, 0 94%); } .rg-k .k-dia { width: 9px; height: 9px; transform: rotate(45deg); } .rg-k .k- { display: none; }
+.rg-k :is(.k-ln, .k-dash) { width: 22px; height: 0; background: none; border-top: 3px solid var(--z); } .rg-k .k-dash { border-top-style: dashed; }
+.rg-m.slope { position: relative; overflow: hidden; background: var(--sea); } .rg-m.slope canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+/* 入口（regions.html）。上に世界地図、下に地域の一覧 */
+.rg-map { position: relative; overflow: hidden; aspect-ratio: 2.35; border-radius: var(--r-l); background: var(--sea); }
+.rg-list { display: grid; grid-template-columns: 1fr 1fr; gap: 0 48px; margin-top: 22px; } .rg-list a { position: relative; display: block; padding: 15px 28px 15px 24px; border-bottom: 1px solid var(--line); text-decoration: none; } .rg-list i { position: absolute; left: 0; top: 21px; width: 13px; height: 13px; border-radius: 3px; background: var(--z); } .rg-list b { display: block; font-size: 17px; color: var(--link); } .rg-list span { font-size: 14px; color: var(--ink2); } .rg-list a:hover b { text-decoration: underline; text-underline-offset: 3px; }
+.rg-list a::after { content: ""; position: absolute; right: 8px; top: 50%; width: 7px; height: 7px; margin-top: -4px; border: solid var(--ink3); border-width: 1.5px 1.5px 0 0; transform: rotate(45deg); }
+/* 下の行き来 */
+.rg-nav { margin-top: 40px; padding-top: 22px; border-top: 1px solid var(--line); } .rg-nav h3 { font-size: 15px; } .rg-nav p { display: flex; flex-wrap: wrap; gap: 0 22px; margin-top: 4px; } .rg-nav :is(a, b) { padding: 8px 0; font-size: 15px; } .rg-nav a { color: var(--link); text-decoration: none; } .rg-nav a:hover { text-decoration: underline; text-underline-offset: 3px; } .rg-nav b { color: var(--ink3); }
+.rg-in a { color: var(--link); text-decoration: none; } .rg-in a:hover { text-decoration: underline; text-underline-offset: 3px; }
+
+@media (max-width: 900px) { .rg-l > li { grid-template: "q" "m" "a" / minmax(0, 1fr); } .rg-m, .rg-m:is(.day, .rg-w) { width: 100%; min-height: 0; max-height: calc(100vh - var(--bar) - 20px); aspect-ratio: 1.5; } .rg-m:is(.day, .rg-w) { aspect-ratio: 1.85; } .rg-q { padding: 26px 28px 16px; } .rg-a { padding: 20px 28px 24px; } }
+@media (max-width: 760px) {
+  .rg-map { aspect-ratio: 2.15; } .rg-list { grid-template-columns: 1fr; margin-top: 10px; } .rg-list a { padding: 12px 28px 12px 24px; } .rg-list i { top: 18px; }
+  .rg-p { --bar: 72px; } .rg-p .top h1 { white-space: normal; word-break: keep-all; line-height: 1.2; }      /* 「西アジアと中央アジア」は、せまい画面では2行に */
+  .rg-p .top { grid-template: "brand title sheet" var(--t-row) "units units units" var(--u-row) / auto 1fr auto; } .rg-in { display: none; }
+  .rg-q { padding: 20px 18px 14px; gap: 9px; font-size: 20px; } .rg-m { aspect-ratio: 1.22; } .rg-a { padding: 18px 18px 18px; } .rg-an { font-size: 18px; } .rg-end { margin-top: 26px; } .rg-end h3 { font-size: 18px; } .rg-end p { font-size: 15px; }
+  .rg-m :is(.ui-season, .map-key) { right: 10px; top: 10px; } .rg-m:is(.day, .rg-w) .ui-season { left: 10px; bottom: 10px; } .rg-m.rg-br .ui-season { top: auto; bottom: 10px; } .rg-m.rg-br .ui-season button { padding: 0 11px; } .rg-m.rg-tl .ui-season { left: 10px; right: auto; } .rg-m .rg-k { max-width: calc(100% - 20px); gap: 0 9px; font-size: 11px; } .rg-m .rg-k span { gap: 4px; } .rg-m .rg-k:is(.bl, .br) { bottom: 10px; } .rg-m .rg-k:is(.bl, .tl) { left: 10px; } .rg-k :is(.k-ln, .k-dash) { width: 16px; } .rg-m .ui-season button { padding: 0 15px; font-size: 13px; } .rg-m:is(.day, .rg-w) .ui-season button { padding: 0 12px; }
+}
+@media (max-width: 350px) { .rg-m .ui-season button { padding: 0 11px; } .rg-m:is(.day, .rg-w) .ui-season button { padding: 0 9px; } }

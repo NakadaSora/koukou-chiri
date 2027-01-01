@@ -16,15 +16,15 @@
   if (!on) return;
 
   document.documentElement.classList.add('gal');
-  document.write('<link rel="stylesheet" href="assets/css/gal.css?v=ca4a9711">');
+  document.write('<link rel="stylesheet" href="assets/css/gal.css?v=6c06cdd6">');
 
-  /* 言葉のかきかえ。文字がぴったり同じ所だけ。国や宗教の争いと災害をあつかう単元では、軽い言葉にしない */
+  /* 言葉のかきかえ。文字がぴったり同じ所だけ。国や宗教の争いと災害をあつかう単元と地誌（rg-p）では、軽い言葉にしない */
   const SAY = { 'すべて表示': 'ぜんぶ見せて', '見どころ': 'ココ見て', '次は、見どころ': '次は、ココ見て', '次の見どころ': '次は、ココ見て', '見どころの次は、クイズ': 'ココ見たら、クイズ', '地図を寄せる': '地図、寄ってみる', 'もう一度': 'もっかい', 'でもわかる地理。': 'でもわかる地理♡', 'ギャルモード': 'ふつうにもどす' };
   const FUN = { '間違えやすい点': 'ここ、まぢ注意', '正解': '正解！まぢ天才', '不正解': 'どんまい', '結果': '結果はっぴょー', '今日の順位': '今日の順位♡', '結果を送る': 'じまんする♡', 'コピーした': 'コピったよ♡', '見たい気候を選ぶ': '推しの気候、どれ？', '農業地域を選ぶ': '推しの農業、どれ？', '工業地域を選ぶ': '推しの工業地域、どれ？', 'プレートを選ぶ': '推しのプレート、どれ？' };
   /* ゲームは何度も同じ言葉が出るので、順に変える。どれも前向きに */
   const TURN = { '正解': ['正解！まぢ天才', '正解！えぐい', '正解！さすがすぎ', '正解！つよつよ', '正解！センス神', '正解！アガる', '正解！推せる'], '不正解': ['どんまい♡', 'ナイスチャレンジ', 'だいじょぶ♡ 次いこ', 'ここから、のびる♡'], '結果': ['結果はっぴょー', 'おつかれさま♡', 'どうだった？'] }, at = {};
   const next = t => { const L = TURN[t]; at[t] = at[t] === undefined ? Math.random() * L.length | 0 : (at[t] + 1) % L.length; return L[at[t]]; };
-  const wide = matchMedia('(min-width: 961px)').matches, calm = () => ['culture', 'environment'].includes(document.body && document.body.dataset.unit);
+  const wide = matchMedia('(min-width: 961px)').matches, calm = () => { const b = document.body; return !!b && (['culture', 'environment'].includes(b.dataset.unit) || b.classList.contains('rg-p')); };
   const word = t => SAY[t] || (!calm() && (TURN[t] && document.body && document.body.dataset.unit === 'game' ? next(t) : FUN[t])) || (/^まずこの\dつ$/.test(t) ? t.replace('まず', 'とりま') : null);
   const text = n => {
     const t = n.data.trim(), p = n.parentElement; if (!t || t.length > 12 || !p || p.closest('script, title, table')) return;

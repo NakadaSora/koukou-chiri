@@ -83,12 +83,12 @@ window.CHIRI = (function () {
    * 上の帯の1段目に、全単元（units.js）をいつも並べる。どこからでも1回押せば移れる。いまの単元だけ白くする */
   (function () {
     const h = $('.top h1'), units = (window.UNITS || []).filter(u => u.href); if (!h || !units.length) return;
-    const now = document.body.dataset.unit + '.html', nav = document.createElement('nav');
+    const now = document.body.dataset.unit + '.html', nav = document.createElement('nav'), at = u => u.href === now ? 'page' : u.area && document.body.classList.contains('wh-p') ? 'true' : '';      // 地誌は、地域のページ（china-whole.html など）を開いているときも白くする
     nav.className = 'units'; nav.setAttribute('aria-label', '単元');
-    nav.innerHTML = units.map(u => `<a href="${u.href}" aria-label="${u.title}"${u.href === now ? ' aria-current="page"' : ''}><span>${u.title}</span><span class="s">${u.short || u.title}</span></a>`).join('');
+    nav.innerHTML = units.map(u => `<a href="${u.href}" aria-label="${u.title}"${at(u) && ` aria-current="${at(u)}"`}><span>${u.title}</span><span class="s">${u.short || u.title}</span></a>`).join('');
     h.after(nav);
     /* ホームの「つづきから」（index.html の #cont）。最後に見ていた単元と画面（# から後ろ）を、この端末の中だけに1つ覚える。アプリごと閉じられても残るように、かくれたときにも覚える */
-    if (!units.some(u => u.href === now)) return;
+    if (!units.some(u => u.href === now && !u.area)) return;      // 地誌は覚えない。前に見ていた単元を、そのまま残す
     const keep = () => store.set('chiri-last', now + location.hash);
     keep(); addEventListener('pagehide', keep); document.addEventListener('visibilitychange', () => { if (document.hidden) keep(); });
   })();

@@ -140,3 +140,9 @@ button.pin::before { content: ""; position: absolute; inset: -10px; }
 /* さらに細いときは、単元名を読み上げだけにする（上の段の濃い字でわかる） */
 @media (max-width: 350px) { .game-btn { width: 28px; } .units a { font-size: 11.5px; } .top:has(.units) h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } .brand { display: grid; justify-items: start; font-size: 10.5px; line-height: 1.35; } .tabs { overflow-x: auto; } .tabs a, body[data-unit] .tabs a { flex: 1 0 auto; } }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+
+/* 上の帯の、いちばん最後の「地誌」。ほかはテーマごと、地誌は地域ごとで、種類がちがうので、前に細い線を1本入れて分ける */
+.units a[href="whole.html"]::before { content: ''; flex: none; width: 1px; height: 12px; margin-right: 11px; background: var(--line); }
+@media (max-width: 760px) { .units a[href="whole.html"]::before { margin-right: 4px; } }
+@media (max-width: 350px) { .units a { font-size: 11.2px; } .units a[href="whole.html"]::before { margin-right: 2px; } }
+@media (min-width: 761px) and (max-width: 800px) { html.gal .units a { padding: 0 3px; } }      /* ギャルモードの書体は幅が広いので、せまいタブレットだけつめる */
