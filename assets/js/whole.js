@@ -1,5 +1,6 @@
 /* 地誌を1枚で見るページ（america.html、china-whole.html など）
  * 地図のとなりに、位置をそろえた断面図を置く。東西の線で切るときは地図の下、南北の線で切るとき（R.turn）は地図の右。文章を読み進めると、地形、雨、農業、人、工業が、同じ図の上に重なっていく。
+ * いちばん下の、まとめの図とクイズ（#quiz）は arrows.js
  * 中身は whole-◯◯.js（window.WHOLE。書き方は whole-us.js のはじめ）、断面の数字は whole-◯◯-cut.js（window.WHOLE_CUT）、起伏の絵は assets/whole/。あとの2つは tools/build_whole.py が作る
  * 動きをへらす設定では、動いたあとの形をすぐに出す */
 (function () {
@@ -18,10 +19,10 @@
 
   /* ==== 文章 ==== */
   const say = s => fmt(s).replace(/\|/g, '<wbr>'), tail = s => { const [a, b] = s.split('|'); return fmt(a) + (b ? `<span class="rg-nb">${fmt(b)}</span>` : ''); };
-  const LINKS = `<div class="wh-d"><svg aria-hidden="true"></svg>${TOPIC.map((t, i) => `<b class="n${i}">${t}</b>`).join('')}${R.links.map(([go, a, b, t]) => `<button type="button" class="e${a}${b}" data-go="${go}" aria-pressed="false">${say(t)}</button>`).join('')}</div><p class="wh-h">${tail(R.hint)}</p>`;
-  $('#wh').innerHTML = `<h2>${say(R.title)}</h2><p class="lead">${tail(R.lead)}</p>
+  $('#wh').innerHTML = `<h2>${say(R.title)}</h2><p class="lead">${tail(R.lead)}</p><a class="rg-go wh-go" href="#quiz">最後に、クイズが${R.links.length}問</a>
     <div class="wh-b"><div class="wh-f" role="group" aria-label="${R.alt}"><canvas></canvas><div class="geomap-tip" hidden></div></div>
-    <ol class="wh-l">${R.steps.map((s, i) => `<li${i ? '' : ' class="on"'}><p class="wh-r">${s.rel.map(t => `<span>${t}</span>`).join('<i></i>')}</p><h3>${say(s.t)}</h3>${s.text.map(t => `<p>${tail(t)}</p>`).join('')}${i === LAST ? LINKS : ''}</li>`).join('')}</ol></div>
+    <ol class="wh-l">${R.steps.map((s, i) => `<li${i ? '' : ' class="on"'}><p class="wh-r">${s.rel.map(t => `<span>${t}</span>`).join('<i></i>')}</p><h3>${say(s.t)}</h3>${s.text.map(t => `<p>${tail(t)}</p>`).join('')}${i === LAST ? `<p>${tail(R.hint)}</p>` : ''}</li>`).join('')}</ol></div>
+    <section class="wh-q" id="quiz"></section>
     <section class="rg-end"><h3>${R.end.t}</h3>${R.end.go.map(([h, t]) => `<a class="rg-go" href="${h}">${t}</a>`).join('')}</section>`;
   dressKeys($('#wh'));
 
@@ -235,7 +236,7 @@
     draw(); raf = more ? requestAnimationFrame(tick) : 0;
   };
   const kick = () => { if (!raf) { last = 0; raf = requestAnimationFrame(tick); } };
-  const state = i => { if (i === now) return; now = i; const b = R.steps[i].base; if (stack[stack.length - 1][0] !== b) { if (sea) base(b); stack.push([b, 0]); } $$('.wh-d button').forEach(q => q.setAttribute('aria-pressed', +q.dataset.go === i)); wires(); kick(); };
+  const state = i => { if (i === now) return; now = i; const b = R.steps[i].base; if (stack[stack.length - 1][0] !== b) { if (sea) base(b); stack.push([b, 0]); } kick(); };
 
   /* ==== 図をなぞる ==== 縦の線の所の、標高、雨、農業、人、工業を出す */
   let held = false;
@@ -259,24 +260,16 @@
     if (i === LAST && !swept && !calm.matches) { swept = true; setTimeout(() => { if (step === LAST && !held) { sweep = .001; kick(); } }, 1500); }
   };
   addEventListener('scroll', read, { passive: true }); addEventListener('resize', read);
-  const jump = () => {      // china-whole.html#s3 のように開くと、3の場面（0から）から始まる。確認用の一覧（check-region.html）が使う
-    const s = steps[(location.hash.match(/^#s(\d)$/) || [])[1]]; if (!s) return; const b = s.getBoundingClientRect(), f = el.getBoundingClientRect(), under = b.left < f.right;
-    scrollTo({ left: 0, top: scrollY + b.top - (under ? f.height : Math.max(90, (innerHeight - b.height) / 2)), behavior: 'instant' }); read();
+  const jump = R.jump = i => {      // china-whole.html#s3 のように開くと、3の場面（0から）から始まる。クイズの「地図で見る」と、確認用の一覧（check-region.html）が使う
+    const s = steps[typeof i === 'number' ? i : (location.hash.match(/^#s(\d)$/) || [])[1]]; if (!s) return; const b = s.getBoundingClientRect(), f = el.getBoundingClientRect(), under = b.left < f.right;      // 縦に長い画面では、次の場面まで「読んでいる所」に入らない高さに止める
+    scrollTo({ left: 0, top: scrollY + b.top - (under ? Math.max(f.height, f.height + (innerHeight - f.height) * .62 - b.height - 20) : Math.max(90, (innerHeight - b.height) / 2)), behavior: 'instant' }); read();
   }; addEventListener('hashchange', jump);
-
-  /* ==== まとめの図 ==== 5つの箱と、矢印。矢印の線は、箱の位置から引く */
-  const D = $('.wh-d'), wires = () => {
-    const box = q => { const e = $(q, D); return { x: e.offsetLeft, y: e.offsetTop, w: e.offsetWidth, h: e.offsetHeight }; }, N = [0, 1, 2, 3, 4].map(i => box('.n' + i)), mid = b => [b.x + b.w / 2, b.y + b.h / 2], svg = $('svg', D); svg.setAttribute('viewBox', `0 0 ${D.offsetWidth} ${D.offsetHeight}`);
-    const edge = (b, q) => { const [x, y] = mid(b), dx = q[0] - x, dy = q[1] - y, k = Math.min((b.w / 2 + 5) / Math.abs(dx || 1e-6), (b.h / 2 + 5) / Math.abs(dy || 1e-6)); return [x + dx * k, y + dy * k]; };
-    svg.innerHTML = R.links.map(([go, a, b]) => { const p = edge(N[a], mid(N[b])), q = edge(N[b], mid(N[a])), t = Math.atan2(q[1] - p[1], q[0] - p[0]), h = v => `${(q[0] - Math.cos(t + v) * 9).toFixed(1)} ${(q[1] - Math.sin(t + v) * 9).toFixed(1)}`; return `<path class="${go === now ? 'on' : ''}" d="M${p[0].toFixed(1)} ${p[1].toFixed(1)}L${q[0].toFixed(1)} ${q[1].toFixed(1)}M${h(-.6)}L${q[0].toFixed(1)} ${q[1].toFixed(1)}L${h(.6)}"/>`; }).join('');
-  };
-  $$('button', D).forEach(b => { b.onclick = () => { sweep = 0; show(null); state(+b.dataset.go === now ? LAST : +b.dataset.go); }; });
 
   const fit = () => {
     const w = el.clientWidth, dpr = Math.min(2, window.devicePixelRatio || 1); if (!w || (w === m.w && dpr === m.dpr)) return;
     m.w = w; m.dpr = dpr; m.s = w < 560; B = m.s && R.boxSm || R.box; m.f = m.s ? TURN ? Math.max(.84, Math.min(1.1, w / 390)) : 1 : Math.max(1.2, Math.min(1.55, w / 460)); m.sh = Math.round(151.5 * m.f); m.mw = TURN ? w - m.sh : w; m.k = m.mw / (B[2] - B[0]); m.mh = Math.round((yOf(B[1]) - yOf(B[3])) * m.k); m.h = TURN ? m.mh : m.mh + m.sh; m.font = getComputedStyle(el).fontFamily; m.side = TURN ? m.s ? 12.5 : 16 : m.s ? Math.max(11, Math.min(13.5, (X(CUT.x) - 6) / 2)) : 17;      // side は、断面図の左の字の大きさ。小さい画面では、断面図にかからない大きさまで
-    el.style.height = m.h + 'px'; el.style.setProperty('--h', m.h + 'px'); cv.width = w * dpr; cv.height = m.h * dpr; bake(); draw(); wires(); read();
+    el.style.height = m.h + 'px'; el.style.setProperty('--h', m.h + 'px'); cv.width = w * dpr; cv.height = m.h * dpr; bake(); draw(); read();
   };
   if (R.fit) el.style.setProperty('--fit', R.fit);
-  fit(); new ResizeObserver(fit).observe(el); new ResizeObserver(wires).observe(D); window.GeoMap.keep(el, [cv], () => { bake(); draw(); }); read(); jump(); kick();
+  fit(); new ResizeObserver(fit).observe(el); window.GeoMap.keep(el, [cv], () => { bake(); draw(); }); read(); jump(); kick();
 })();

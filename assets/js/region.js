@@ -274,10 +274,18 @@
   const gate = $('#rg-map');
   if (gate) {
     const W = window.COUNTRIES, L = window.REGIONS.map(r => Object.assign({ list: r.lands.split(' ') }, r)), rims = L.map(r => shape(r.list, false).rim), home = {}; L.forEach(r => r.list.forEach(c => { home[c] = r; })); let hot = null;
+    /* つながりクイズ（arrows.js）の進みぐあい。1問でも解いた地域だけ、一覧に数を出す。全部光った地域は、一覧と、地図の名前のそばに明かりを付ける */
+    let way = {}; const lit = r => { const [a, n] = way[r.id] || [[], 1]; return a.length >= n; };
+    const tally = () => {
+      try { way = JSON.parse(window.CHIRI.store.get('chiri-area')) || {}; } catch (e) { way = {}; } $$('.rg-lit, .rg-list em').forEach(e => e.remove()); const all = L.filter(lit).length;
+      L.forEach(r => { const a = $(`.rg-list a[href="${r.id}.html"]`), [ok, n] = way[r.id] || [[]]; if (!a) return; a.classList.toggle('has', !!ok.length); if (ok.length) a.insertAdjacentHTML('beforeend', `<em>${lit(r) ? '<i class="lamp on"></i>' : ''}<b>${ok.length}</b> / ${n}問</em>`); });
+      if (all) $('.rg-list').insertAdjacentHTML('beforebegin', `<p class="rg-lit"><i class="lamp on"></i>光った地域<b>${all}</b> / ${L.length}</p>`);
+    };
+    tally(); addEventListener('pageshow', e => { if (e.persisted) { tally(); m.setColors(tone(), true); } });      // 「戻る」で、前の画面がそのまま出たとき
     const lift = h => '#' + [1, 3, 5].map(i => Math.round(mix(parseInt(h.substr(i, 2), 16), 255, .42)).toString(16).padStart(2, '0')).join(''), tone = () => Object.fromEntries(Object.keys(W.rings).map(c => [c, !home[c] ? '#2e4a59' : home[c] === hot ? lift(hot.color) : home[c].color]));
     const m = land(gate, { zones: W, colors: tone(), muted: '#2e4a59', onDraw(c, m) {
       const s = small(m); c.save(); m._at(c, 0); c.lineJoin = 'round'; c.strokeStyle = 'rgba(10,32,43,.9)'; c.lineWidth = 1.6 / m.k; rims.forEach(p => c.stroke(p)); c.restore();
-      L.forEach(r => { const t = r.short || r.name, size = s ? 11 : 15; r.put = [...m.toScreen(...(s && r.sm || r.at)), t.length * size / 2, size * .7]; label(c, m, [{ t, size, bold: 700, color: r.sea && r.color }], r.put[0], r.put[1], 0, 'mid'); });
+      L.forEach(r => { const t = r.short || r.name, size = s ? 11 : 15; r.put = [...m.toScreen(...(s && r.sm || r.at)), t.length * size / 2, size * .7]; label(c, m, [{ t, size, bold: 700, color: r.sea && r.color }], r.put[0], r.put[1], 0, 'mid'); if (lit(r)) { const q = size * .3; c.save(); c.shadowColor = '#ffd24a'; c.shadowBlur = size * .8 * (m.dpr || 1); c.fillStyle = '#ffd24a'; c.strokeStyle = 'rgba(8,26,36,.85)'; c.lineWidth = 1.5; c.beginPath(); c.arc(r.put[0], r.put[1] - size * 1.15, q, 0, 6.3); c.fill(); c.shadowBlur = 0; c.stroke(); c.restore(); } });
     } }, [-168, -56, 190, 80]);
     const light = r => { if (r === hot) return; hot = r; m.setColors(tone(), true); gate.style.cursor = r ? 'pointer' : ''; };
     /* 指した所の地域。名前、国の形、名前のすぐまわりの順にさがすので、小さい地域も、名前を押せば進める */
