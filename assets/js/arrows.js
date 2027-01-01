@@ -48,7 +48,7 @@
     C.innerHTML = `<div class="ask${on ? ' ok' : ''}">${window.SOUND ? window.SOUND.button() : ''}${from(a, b)}<p class="ask-q">${line(Q.q)}</p>
       ${on ? `<p class="ask-b good">${soft(Q.a)}</p>` : `<div class="ask-o">${opts.map((o, i) => `<button type="button" class="ask-b${bad.includes(i) ? ' bad' : ''}" data-pick="${i}"${bad.includes(i) ? ' disabled' : ''}>${soft(o)}</button>`).join('')}</div>`}
       <div aria-live="polite">${on ? `${ok ? `<p class="ask-r"><b>正解</b>${hue}</p>` : ''}<p class="wh-x">${see(Q)} <button type="button" data-see="${go}">地図で見る</button></p>` : bad.length ? `<p class="ask-r">おしい。答えは、この文の中にある。</p><p class="ask-s"><mark>${see(Q)}</mark></p>` : ''}</div>
-      ${on ? n < 0 ? row('もどる', '光った世界地図', 'button', ' type="button" data-end') : row('次へ', `${TOPIC[L[n][1]]}<i></i>${TOPIC[L[n][2]]}`, 'button', ` type="button" data-next aria-label="次へ。${TOPIC[L[n][1]]}から${TOPIC[L[n][2]]}"`) : ''}</div>`;
+      ${on ? n < 0 ? row('戻る', '光った世界地図', 'button', ' type="button" data-end') : row('次へ', `${TOPIC[L[n][1]]}<i></i>${TOPIC[L[n][2]]}`, 'button', ` type="button" data-next aria-label="次へ。${TOPIC[L[n][1]]}から${TOPIC[L[n][2]]}"`) : ''}</div>`;
   }
   const open = i => { if (i !== cur || lit.has(i)) { bad = []; opts = shuffle([L[i][4].a, ...L[i][4].ng]); } cur = i; ok = false; window.CHEER.hush(); card(); paint(); };
 
@@ -56,7 +56,7 @@
   function end(fresh) {
     const O = done(), me = window.REGIONS.findIndex(r => r.id === ME), turn = window.REGIONS.map((_, i) => (me + i) % O.length), to = turn.find(i => !O[i]), n = O.filter(Boolean).length;
     C.innerHTML = `<div class="ask wh-e"><p class="wh-t" tabindex="-1">${to == null ? '世界が、<wbr><em>全部光った。</em>' : soft(`${R.name}が、<em>光った。</em>`)}</p><canvas role="img" aria-label="世界地図。光った地域は、${window.REGIONS.filter((_, i) => O[i]).map(r => r.name).join('、')}"></canvas><p class="wh-n">光った地域<b>${n}</b> / ${O.length}</p>
-      ${to == null ? row('もどる', '地誌の世界地図', 'a', ' href="whole.html"') : row('次へ', window.REGIONS[to].name, 'a', ` href="${window.REGIONS[to].id}.html"`)}<button type="button" class="wh-a" data-again>もう一度解く</button></div>`;
+      ${to == null ? row('戻る', '地誌の世界地図', 'a', ' href="whole.html"') : row('次へ', window.REGIONS[to].name, 'a', ` href="${window.REGIONS[to].id}.html"`)}<button type="button" class="wh-a" data-again>もう一度解く</button></div>`;
     globe($('canvas', C), O, me, fresh);
   }
   /* 点でかいた世界地図。光った地域は金色。いま光ったばかりの地域は、まん中から外へ、順に明かりがつく（fresh 秒たってから）。小さい地域でもわかるように、輪も1つ広げる */
@@ -105,7 +105,7 @@
     if (d.pick != null) return pick(+d.pick, at);
     if (d.sound != null) { const on = window.SOUND.toggle(); $$('[data-sound]', root).forEach(x => x.setAttribute('aria-pressed', on)); return; }
     if (d.see != null) {      // その場面へ行く。もどるボタンを、場面の話題の札の右に出しておく
-      window.CHEER.hush(); $$('.wh-back').forEach(x => x.remove()); const a = document.createElement('button'); a.type = 'button'; a.className = 'rg-go wh-back'; a.textContent = 'クイズにもどる'; $('.wh-r', $$('.wh-l > li')[+d.see]).append(a);
+      window.CHEER.hush(); $$('.wh-back').forEach(x => x.remove()); const a = document.createElement('button'); a.type = 'button'; a.className = 'rg-go wh-back'; a.textContent = 'クイズに戻る'; $('.wh-r', $$('.wh-l > li')[+d.see]).append(a);
       a.onclick = () => { a.remove(); root.scrollIntoView({ block: 'start', behavior: 'instant' }); view(C.lastElementChild, true); }; return R.jump(+d.see);
     }
     if (d.arrow != null) { open(+d.arrow); view($('.ask', C)); }
