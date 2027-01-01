@@ -2,7 +2,7 @@
  * ひとことを直すときは SAY（ふだん）と GAL_SAY（ギャルモード）。決まりは3つ：
  *   ・どの順位でも前向きに。なぐさめや、順位が低いことにふれる文は書かない
  *   ・その人に本当にあてはまることだけを書く（どの組に入れるかは tone を見る）
- *   ・「 」（半角の空白）の所だけで改行する。{市} は、当てた都市の名前、{枚} は、引いたカードの枚数になる
+ *   ・「 」（半角の空白）の所だけで改行する。{市} は、当てた都市の名前になる
  * ギャルの文は、書体に入っている字だけで書く（tools/build_gal_title.py の CHARS。ない字は別の書体になる） */
 (function () {
   'use strict';
@@ -32,8 +32,8 @@
     qBest: ['自己最高を更新した。', '過去の自分を超えた。', '積み重ねが、点になった。'],
     qGood: ['その調子。', '満点が見えてきた。', '地理の勘がさえている。', 'しっかり身についている。', '本番でも戦える。'],
     qTry: ['間違えた所が、 次の得点源になる。', '解説を読めば、 次は取れる。', '伸びるのは、ここから。', '挑んだ人だけが強くなる。', '今日の1問が、 本番の1点になる。'],
-    /* 都市あてゲームで正解したとき。cTop カードを引かずに満点、cHit 1回目で正解、cBack 2回目で正解 */
-    cTop: ['{枚}枚で見抜いた。', '満点の正解。', 'これ以上ない正解。', '{市}を見抜いた。', '文句なしの満点。'],
+    /* 都市あてゲームで正解したとき。cHit 1回目で正解、cTop そのうち満点のときに足すもの、cBack 2回目で正解 */
+    cTop: ['満点の正解。', 'これ以上ない正解。', '文句なしの満点。'],
     cHit: ['1回で決めた。', 'みごとな読み。', '{市}を見抜いた。', '手がかりがつながった。'],
     cBack: ['2回目で決めた。', '立て直した。', '粘りの正解。', '{市}にたどり着いた。'],
     run: ['その調子。', 'いい流れ。', '波に乗った。', '絶好調。', '勢いが付いてきた。', 'ゾーンに入った。', '強すぎる。', '手が付けられない。', 'ついに二桁。', '止まらない。', '圧巻。', '敵なし。', '異次元。', '伝説。', '無敵。'],      // 2問、3問、…、16問から
@@ -60,7 +60,7 @@
     qBest: ['自分こえた♡ えぐい', 'レベルアップ♡ しすぎ', 'うちら♡ つよくなってる'],
     qGood: ['まぢいけてる♡ 推せる', 'センス♡ ありすぎ', 'いいかんじ♡ のってる', 'てっぺん♡ 見えてるって', '地理力♡ もれてる'],
     qTry: ['のびしろ♡ えぐい', '解説よんだら♡ さいきょー', 'ナイスファイト♡ だいすき', 'ここから♡ 主人公ターン', 'まちがいは♡ のびるサイン'],
-    cTop: ['カード{枚}まい♡ えぐい', 'はやすぎ♡ まぢ天才', '{市}♡ よゆーじゃん', 'さいきょー♡ すきがない', 'もう地理の先生♡'],
+    cTop: ['一発とか♡ まぢ天才', '{市}♡ よゆーじゃん', 'さいきょー♡ すきがない', 'もう地理の先生♡'],
     cHit: ['一発♡ つよすぎ', 'センス♡ ありすぎ', '{市}♡ 見えてた', 'アガる♡ そのままいこ'],
     cBack: ['とりかえした♡ えらい', 'ねばった♡ えらすぎ', '{市}♡ とうちゃく', 'ラストで♡ きめた'],
     run: ['いいかんじ♡', 'のってきた♡', 'アガる♡', 'ノリにのってる♡', 'やばいって♡', 'えぐい♡', 'つよすぎ♡', 'とまらない♡', 'まぢ天才♡', 'カリスマ♡', 'レジェンド♡', 'てっぺん♡', 'さいきょー♡', 'でんせつ♡', 'もう先生♡ やって'],
@@ -275,11 +275,11 @@
     hue: n => GAL ? '#ff5fb0' : RUN[Math.min(Math.max(0, n - 2), RUN.length - 1)],
     hush() { if (window.SOUND) window.SOUND.stop(); later.splice(0).forEach(clearTimeout); document.querySelectorAll('.q-lit, .q-streak, .gm-pop.run, .gm-nova, .gm-plus').forEach(x => x.remove()); },
     /* 都市あてゲームの正解。地図の上に「正解！」の帯を出し、帯が消えると、当てた都市が光ってはじけ、取った点が浮かぶ。点が高いほど派手で、満点は金色。
-     * 押すじゃまはしない。答え合わせのカードはかくさない。stage は地図、pin は当てた都市の印。x は name 都市、pt 点、max 満点、n カードの枚数、miss まちがえた数 */
+     * 押すじゃまはしない。答え合わせのカードはかくさない。stage は地図、pin は当てた都市の印。x は name 都市、pt 点、max 満点、miss まちがえた数 */
     city(stage, pin, x, calm) {
       this.hush(); const t = .1 + .9 * x.pt / x.max, top = x.pt === x.max, sec = 1.15 + t * .45, kit = GAL ? pick('kit', Object.keys(KIT).slice(1), 3) : 'paper', c = top ? '#ffd35c' : t > .7 ? '#c6ff4a' : t > .5 ? '#5fe3ff' : '#ff9acb';
       const letters = [...(GAL ? '正解♡' : '正解！')], snd = window.SOUND; if (snd) snd.city({ t, top, at: calm ? [0] : letters.map((_, i) => .1 + .11 * i + .17), end: calm ? 0 : sec }); if (calm) return;      // .17 は、文字が落ちてくる動き（gm-slam）で、地図に当たるまで
-      const named = !GAL || /^[ァ-ヶー]+$/.test(x.name), word = pick('hit', TALK[x.miss ? 'cBack' : top ? 'cTop' : 'cHit'].filter(s => named || !s.includes('{市}')), 3).replace('{市}', () => x.name).replace('{枚}', x.n);
+      const named = !GAL || /^[ァ-ヶー]+$/.test(x.name), word = pick('hit', (x.miss ? TALK.cBack : top ? [...TALK.cTop, ...TALK.cHit] : TALK.cHit).filter(s => named || !s.includes('{市}')), 3).replace('{市}', () => x.name);
       const el = document.createElement('div'), go = (from, m, move) => pop(from, m | 0, move, kit, true); el.className = 'q-streak on-map' + (top ? ' x2' : ''); el.setAttribute('aria-hidden', 'true');
       el.style.setProperty('--t', t.toFixed(3)); el.style.setProperty('--sec', sec + 's'); el.style.setProperty('--c', c);
       el.innerHTML = `<p>${letters.map((s, i) => `<b style="--i:${i}">${s}</b>`).join('')}</p><small>${lines(word)}</small>`; stage.append(el);

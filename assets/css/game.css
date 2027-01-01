@@ -1,4 +1,4 @@
-/* 都市あてゲーム（game.html）。PCは左に地図、右にカード。スマホの縦は、地図、横に送るカード、下に残るボタンの順 */
+/* 都市あてゲーム（game.html）。PCは左に地図、右にカード。スマホの縦は、地図、カード、下に残るボタンの順 */
 /* 横に長い画面では、地図の幅を高さの1.8倍までにする。それより広いと、北と南の都市が地図からはみ出す */
 .gm { display: grid; grid-template-columns: minmax(0, 1fr) max(400px, calc(100vw - 1.8 * (100vh - var(--bar)))); height: calc(100vh - var(--bar)); height: calc(100dvh - var(--bar)); min-height: 520px; }
 .gm .mapbox { height: 100%; } .gm .stage { height: 100%; }
@@ -25,19 +25,34 @@
 .gm .pin.out { z-index: 1; opacity: .5; cursor: default; } .gm .pin.out span { text-decoration: line-through; }
 @media (max-width: 760px) { .gm .pin span { padding: 1px 5px; font-size: 10.5px; } }
 
-/* カード */
-.gm-cards { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 10px; padding: 14px; overflow-y: auto; overscroll-behavior: contain; }
-.gm-card { flex: none; padding: 12px 16px 14px; border-radius: var(--r-l); background: var(--paper); }
-.gm-card h3 { display: flex; align-items: baseline; gap: 8px; margin-bottom: 6px; font-size: 13px; color: var(--ink2); } .gm-card h3 b { font-variant-numeric: tabular-nums; color: var(--ink); }
-.gm-card p { font-size: 17px; line-height: 1.6; }
-.gm-card.new { animation: gm-in .32s cubic-bezier(.2, .8, .3, 1); } @keyframes gm-in { from { opacity: 0; transform: translateY(14px); } }
-.gm-more { display: inline-block; margin-top: 8px; font-size: 13px; color: var(--link); text-decoration: none; } .gm-more:hover { text-decoration: underline; }
-.gm-year { display: flex; flex-wrap: wrap; gap: 0 14px; margin-bottom: 2px; font-size: 12px; } .gm-year div { display: flex; align-items: baseline; gap: 5px; white-space: nowrap; } .gm-year dt { color: var(--ink2); } .gm-year dd { font-size: 16px; font-weight: 600; font-variant-numeric: tabular-nums; }
-.gm-rest { flex: none; padding: 8px 4px 0; font-size: 13px; color: var(--ink2); }
-.gm-bars { display: grid; gap: 7px; } .gm-bars li { display: grid; grid-template-columns: 7.2em 1fr 3.4em; align-items: center; gap: 8px; font-size: 14px; line-height: 1.4; } .gm-bars i { height: 14px; width: calc(var(--v) * 100%); min-width: 3px; border-radius: 3px; background: var(--z); } .gm-bars b { text-align: right; font-variant-numeric: tabular-nums; }
-.gm-pyr { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 14px; align-items: center; } .gm-pyr svg { display: block; width: 100%; height: auto; }
-.gm-pyr dl { display: grid; gap: 0; font-size: 12.5px; line-height: 1.5; } .gm-pyr dt { color: var(--ink2); } .gm-pyr dt::before { content: ""; display: inline-block; width: 9px; height: 9px; margin-right: 5px; border-radius: 3px; background: var(--z); } .gm-pyr dd { margin-bottom: 6px; font-size: 18px; font-weight: 600; font-variant-numeric: tabular-nums; }
-.gm-rank { display: grid; gap: 6px; } .gm-rank li { display: grid; grid-template-columns: 1fr auto 2.8em; align-items: baseline; gap: 8px; font-size: 15px; } .gm-rank b { font-size: 17px; } .gm-rank small { text-align: right; font-size: 13px; color: var(--ink2); }
+/* カード。2列に並べて、4枚が一目で入るようにする。広い画面では、雨温図といちばん強いヒント（lv 4）を横いっぱいにする。中の字と図の大きさは、画面ではなくカードの幅で変える（下の @container） */
+.gm-cards { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-flow: dense; align-content: start; gap: 10px; padding: 14px; overflow-y: auto; overscroll-behavior: contain; } .gm-cards.end { display: block; }
+.gm-card { container-type: inline-size; display: flex; flex-direction: column; padding: 10px 12px 12px; border-radius: var(--r-l); background: var(--paper); } .gm-res, .gm-card[data-lv="5"] { grid-column: 1 / -1; order: -1; }
+.gm-card[data-lv="2"], .gm-card[data-lv="3"], .gm-card[data-lv="4"] { order: 2; } .gm-card:is([data-k=pyr], [data-k=power], [data-k=top]) { order: 1; }      /* 図のカードを、高さのある雨温図の隣に置く */
+@media (min-width: 761px) and (min-height: 700px) { .gm-card { padding: 12px 16px 14px; } .gm-card:is([data-lv="1"], [data-lv="4"]) { grid-column: 1 / -1; } }
+@media (min-width: 761px) and (max-width: 1000px) and (min-height: 900px) { .gm-card { grid-column: 1 / -1; } }      /* 縦に持ったタブレット。カードの列がせまく、高さはあるので、1列にする */
+.gm-card h3 { margin-bottom: 4px; font-size: 15px; line-height: 1.4; } .gm-card p { font-size: 15px; line-height: 1.5; word-break: keep-all; word-break: auto-phrase; overflow-wrap: anywhere; }
+/* 配られる順は、音（sound.js の cards）に合わせる */
+.gm-card.new { animation: gm-in .32s cubic-bezier(.2, .8, .3, 1) backwards; } .gm-card.new[data-lv="2"] { animation-delay: .085s; } .gm-card.new[data-lv="3"] { animation-delay: .17s; } .gm-card.new[data-lv="4"] { animation-delay: .255s; } @keyframes gm-in { from { opacity: 0; transform: translateY(14px); } }
+/* 決め手。間違えたときだけ、いちばん上に出る。黄色く光って、白にもどる */
+.gm-card[data-lv="5"] { padding: 12px 16px 14px; } .gm-card[data-lv="5"] p { font-size: 17px; font-weight: 600; } .gm-card.new[data-lv="5"] { animation: gm-hint 2s ease-out; } @keyframes gm-hint { 0% { opacity: 0; transform: translateY(-14px); background: #ffe58a; } 16% { opacity: 1; transform: none; } 45% { background: #ffe58a; } }
+.gm-more { display: inline-block; width: fit-content; margin-top: 8px; font-size: 13px; color: var(--link); text-decoration: none; } .gm-more:hover { text-decoration: underline; }
+/* カードの中身。まず、せまいカード（スマホと、広い画面の2列の所）の形 */
+.gm-year { display: grid; margin-bottom: 2px; font-size: 12px; line-height: 1.4; } .gm-year div { display: flex; justify-content: space-between; align-items: baseline; gap: 5px; white-space: nowrap; } .gm-year dt { color: var(--ink2); } .gm-year dd { font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.gm-cg { margin: -3px 0 -4px; } .gm-cg .cg + .cg { display: none; }
+.gm-bars { flex: 1; display: grid; grid-auto-rows: minmax(21px, 1fr); gap: 3px; max-height: 128px; } .gm-bars li { position: relative; isolation: isolate; display: flex; justify-content: space-between; align-items: center; gap: 4px; padding: 0 5px; font-size: 12.5px; white-space: nowrap; } .gm-bars i { position: absolute; z-index: -1; inset: 0 auto 0 0; width: calc(var(--v) * 100%); min-width: 3px; border-radius: 3px; background: var(--z); opacity: .4; } .gm-bars b { font-variant-numeric: tabular-nums; }
+.gm-pyr { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: center; } .gm-pyr svg { display: block; width: 100%; height: 100%; min-height: 84px; max-height: 120px; }
+.gm-pyr dl { font-size: 11.5px; line-height: 1.5; } .gm-pyr dt { color: var(--ink2); } .gm-pyr dt::before { content: ""; display: inline-block; width: 9px; height: 9px; margin-right: 4px; border-radius: 3px; background: var(--z); } .gm-pyr dd { margin-bottom: 4px; font-size: 17px; font-weight: 600; line-height: 1.3; font-variant-numeric: tabular-nums; }
+.gm-rank { display: grid; gap: 4px; } .gm-rank li { display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: 0 8px; font-size: 14px; line-height: 1.4; } .gm-rank span { grid-column: 1 / -1; } .gm-rank b { font-size: 17px; } .gm-rank small { font-size: 13px; color: var(--ink2); }
+@container (max-width: 229px) { .gm-card[data-k=rain] h3 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } }      /* 見ればわかるので、題の分だけグラフを大きくする（読み上げには残す） */
+@container (max-width: 135px) { .gm-year { font-size: 11px; } .gm-year dd { font-size: 14px; } .gm-bars li { padding: 0 2px; gap: 2px; font-size: 11px; } }      /* スマホの横など、とくにせまいとき */
+@container (min-width: 230px) {
+  .gm-card p { font-size: 17px; line-height: 1.6; } .gm-more { font-size: 13px; }
+  .gm-year { display: flex; flex-wrap: wrap; gap: 0 14px; } .gm-year div { justify-content: flex-start; } .gm-year dd { font-size: 16px; } .gm-cg .cg { display: none; } .gm-cg .cg + .cg { display: block; }
+  .gm-bars { flex: none; grid-auto-rows: auto; gap: 7px; max-height: none; } .gm-bars li { display: grid; grid-template-columns: 7.2em 1fr 3.4em; gap: 8px; padding: 0; font-size: 14px; line-height: 1.4; } .gm-bars i { position: static; height: 14px; opacity: 1; } .gm-bars b { text-align: right; }
+  .gm-pyr { gap: 14px; } .gm-pyr svg { height: auto; max-height: none; } .gm-pyr dl { font-size: 12.5px; } .gm-pyr dd { margin-bottom: 6px; font-size: 18px; line-height: 1.5; }
+  .gm-rank { gap: 6px; } .gm-rank li { grid-template-columns: 1fr auto 2.8em; gap: 8px; font-size: 15px; } .gm-rank span { grid-column: auto; } .gm-rank small { text-align: right; }
+}
 
 /* 得点と結果 */
 .gm-res { flex: none; padding: 16px 18px 18px; border-radius: var(--r-l); background: var(--paper); font-size: 15px; } .gm-res h2 { font-size: 26px; } .gm-res h2 small { margin-left: 10px; font-size: 14px; font-weight: 400; color: var(--ink2); }
@@ -49,35 +64,36 @@
 /* まちがえた都市（左）と正解（右）の雨温図。gm-so は、ちがいの理由か見分け方 */
 .gm-so { margin: -4px 0 10px; font-size: 15px; line-height: 1.6; } .gm-so b { margin-right: 8px; font-size: 13px; color: var(--ink2); } .gm-vs .v { display: flex; align-items: center; gap: 7px; min-height: 26px; } .gm-vs .v i { padding: 1px 6px; border-radius: 5px; background: #e9ebee; font-size: 13px; font-style: normal; line-height: 1.4; } .gm-vs em { font-size: 17px; font-style: normal; font-weight: 700; } .gm-vs em.t { color: #d43c1f; } .gm-vs em.p { color: #2467b0; }
 .gm-vs { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: -2px 0 12px; } .gm-vs figure { min-width: 0; margin: 0; } .gm-vs figcaption { font-size: 14px; font-weight: 600; line-height: 1.4; white-space: nowrap; } .gm-vs small { display: block; font-size: 11.5px; font-weight: 400; color: var(--ink2); }
-.gm-list { margin-top: 4px; } .gm-list li { display: grid; grid-template-columns: 10.5em 1fr 3.2em; align-items: center; gap: 10px; padding: 9px 0; border-top: 1px solid var(--line2); line-height: 1.4; } .gm-list small { display: block; font-size: 12px; color: var(--ink2); } .gm-list small span { display: inline-block; margin-right: 8px; } .gm-list i { height: 8px; width: calc(var(--v) * 100%); border-radius: 4px; background: var(--ink); } .gm-list li > b { text-align: right; font-variant-numeric: tabular-nums; } .gm-list p { grid-column: 1 / -1; margin-top: -4px; font-size: 14px; line-height: 1.6; }
-.gm-first p:first-of-type { margin-top: 6px; } .gm-first dl { margin: 14px 0 4px; } .gm-first dt { font-weight: 600; } .gm-first dd { margin-bottom: 10px; color: var(--ink2); font-size: 14px; }
+.gm-list { margin-top: 4px; } .gm-list li { display: grid; grid-template-columns: 10.5em 1fr 3.2em; align-items: center; gap: 10px; padding: 9px 0; border-top: 1px solid var(--line2); line-height: 1.4; } .gm-list small { display: block; font-size: 12px; color: var(--ink2); } .gm-list i { height: 8px; width: calc(var(--v) * 100%); border-radius: 4px; background: var(--ink); } .gm-list li > b { text-align: right; font-variant-numeric: tabular-nums; } .gm-list p { grid-column: 1 / -1; margin-top: -4px; font-size: 14px; line-height: 1.6; }
+.gm-first p, .gm-first dd { word-break: keep-all; word-break: auto-phrase; overflow-wrap: anywhere; } .gm-first p:first-of-type { margin-top: 6px; } .gm-first dl { margin: 14px 0 4px; } .gm-first dt { font-weight: 600; } .gm-first dd { margin-bottom: 10px; color: var(--ink2); font-size: 14px; }
 
 /* ボタン */
-.gm-act { flex: none; padding: 12px 14px 16px; background: var(--paper); } .gm-act p { margin-bottom: 8px; font-size: 13.5px; color: var(--ink2); } .gm-act p b { margin: 0 3px; font-size: 19px; color: var(--ink); font-variant-numeric: tabular-nums; }
+.gm-act { flex: none; padding: 12px 14px 16px; background: var(--paper); } .gm-act p { margin-bottom: 8px; font-size: 13.5px; color: var(--ink2); } .gm-act p[role=status] { color: var(--ink); } .gm-act p b { margin: 0 3px; font-size: 19px; color: var(--ink); font-variant-numeric: tabular-nums; }
 .gm-act p b.x { margin: 0 8px 0 0; font-size: 16px; color: var(--ng); } .gm-act > div { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } .gm-act > .one { grid-template-columns: 1fr; } .gm-act .btn { min-height: 52px; padding: 6px 10px; font-size: 15px; } .gm-act > .btn { width: 100%; } .gm-act .btn small { display: block; font-size: 11.5px; color: var(--ink2); } .gm-act .btn.main small { color: rgba(255, 255, 255, .85); } .gm-act > div .btn { flex-direction: column; }
 .gm-act .btn:disabled { background: var(--bg); color: var(--ink2); cursor: default; transform: none; }
 
 @media (max-width: 1000px) and (min-width: 761px) { .gm { grid-template-columns: minmax(0, 1fr) 340px; } }
-/* スマホの縦。カードは横に送り、ボタンは画面の下に残す */
+/* スマホの縦。カードは地図の下に2列で並べ、ボタンは画面の下に残す */
 @media (max-width: 760px) and (orientation: portrait) {
   .gm-stat, .gm-stat > div { gap: 10px; } .gm-home span { display: none; } .gm-dots { gap: 3px; } .gm-dots i { width: 11px; }
-  .gm { display: block; height: auto; min-height: 0; } .gm .mapbox, .gm .stage { height: auto; } .gm-side { display: block; padding-inline: 0; }
-  .gm-cards { flex-direction: row; align-items: stretch; gap: 8px; padding: 10px 14px; overflow: auto hidden; overscroll-behavior: contain auto; scrollbar-width: none; } .gm-cards::-webkit-scrollbar { display: none; }
-  .gm-card { width: 190px; padding: 10px 14px 12px; } .gm-card:is([data-k=rain], [data-k=pyr], [data-k=power], [data-k=jobs], [data-k=top], [data-k=rank]) { width: min(272px, 76vw); } .gm-card p { font-size: 16px; } .gm-res { width: min(330px, 88vw); } .gm-pt b { font-size: 46px; }
-  .gm-rest { width: 1.6em; padding: 0; writing-mode: vertical-rl; text-align: center; } .gm-cards.end { display: block; } .gm-cards.end .gm-res { width: auto; }
+  .gm { display: flex; flex-direction: column; height: auto; min-height: calc(100vh - var(--bar)); min-height: calc(100svh - var(--bar)); } .gm .mapbox, .gm .stage { height: auto; } .gm-side { flex: 1; padding-inline: 0; }
+  .gm-cards { gap: 8px; padding: 10px; overflow: visible; overscroll-behavior: auto; } .gm-pt b { font-size: 46px; }
   .gm-act { position: sticky; bottom: 0; z-index: 5; padding: 8px 14px calc(10px + env(safe-area-inset-bottom)); box-shadow: 0 -1px 0 var(--line2); } .gm-act p { margin-bottom: 6px; line-height: 1.5; } .gm-act .btn { min-height: 48px; }
 }
-/* 遊んでいる間のスマホの縦。上の帯を1段にし、地図の下のボタンをたたんで、雨温図が最初から見えるようにする（緯線と国境は出したまま。拡大は指でできる）。最初の画面と5都市の結果では、もとにもどる */
+/* 遊んでいる間のスマホの縦。上の帯を1段にし、地図の下のボタンをたたんで、4枚のカードが最初から見えるようにする（緯線と国境は出したまま。拡大は指でできる）。最初の画面と5都市の結果では、もとにもどる */
 @media (max-width: 500px) and (orientation: portrait) {
   .gm-play { --bar: 44px; } .gm-play .top { grid-template: "tabs sheet" 1fr / 1fr auto; background: rgba(255, 255, 255, .86); } .gm-play :is(.brand, .units, .top h1, .map-ui) { display: none; }
-  .gm-play .mapbox { padding-bottom: 0; } .gm-play .gm-year { flex-wrap: nowrap; gap: 0 10px; font-size: 11.5px; } .gm-play .gm-year div { gap: 4px; } .gm-play .gm-year dd { font-size: 14.5px; }
+  .gm-play .mapbox { padding-bottom: 0; }
 }
 @media (max-width: 460px) { .gm-dots { display: none; } .gm-stat { padding-right: 4px; } }      /* 「1 / 5都市目」と同じことなので、せまいときは文だけにする（「音」のボタンを置く場所をあける） */
 @media (max-width: 389px) { .gm-stat, .gm-stat > div { gap: 8px; } .gm-stat .q-snd { padding: 0 5px; } .gm-stat .q-snd span { display: none; } }      /* せまいときは、スピーカーの絵だけにする */
 @media (max-width: 350px) { .gm-home { padding: 0 7px; font-size: 0; } }      /* もどるボタンも、矢印だけにする */
-@media (max-width: 350px) { .gm-play .gm-year { gap: 0 7px; font-size: 10.5px; } .gm-play .gm-year dd { font-size: 13px; } }
+@media (max-width: 350px) { .gm-year { font-size: 11px; } .gm-year dd { font-size: 14px; } .gm-bars li { padding: 0 3px; font-size: 11.5px; } }
 /* 背の低いスマホ。決め手が、下のボタンに隠れないようにつめる */
 @media (max-width: 760px) and (orientation: portrait) and (max-height: 720px) { .gm-res { padding: 12px 16px 14px; } .gm-place { margin: -12px -16px 10px; padding: 8px 12px 12px; } .gm-place b { font-size: 68px; } .gm-res h2 { font-size: 22px; } .gm-res h2 small { font-size: 13px; } .gm-pt b { font-size: 36px; } .gm-tip { font-size: 16px; line-height: 1.55; } }
+@media (max-width: 500px) and (orientation: portrait) and (max-height: 655px) {
+  .gm-play .gm-cards { padding-block: 8px; } .gm-play .gm-card:not([data-lv="5"]) { padding: 8px 12px 9px; } .gm-play .gm-year { font-size: 11.5px; line-height: 1.3; } .gm-play .gm-year dd { font-size: 14px; } .gm-play .gm-act { padding: 6px 14px calc(8px + env(safe-area-inset-bottom)); } .gm-play .gm-act .btn { min-height: 46px; }
+}
 /* スマホの横 */
 @media (orientation: landscape) and (max-height: 500px) {
   body[data-unit=game] { --bar: 36px; } body[data-unit=game] .top { grid-template: "brand tabs sheet" 1fr / auto 1fr auto; column-gap: 18px; background: rgba(255, 255, 255, .86); } body[data-unit=game] :is(.units, .top h1) { display: none; }
