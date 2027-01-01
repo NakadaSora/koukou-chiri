@@ -87,6 +87,10 @@ window.CHIRI = (function () {
     nav.className = 'units'; nav.setAttribute('aria-label', '単元');
     nav.innerHTML = units.map(u => `<a href="${u.href}" aria-label="${u.title}"${u.href === now ? ' aria-current="page"' : ''}><span>${u.title}</span><span class="s">${u.short || u.title}</span></a>`).join('');
     h.after(nav);
+    /* ホームの「つづきから」（index.html の #cont）。最後に見ていた単元と画面（# から後ろ）を、この端末の中だけに1つ覚える。アプリごと閉じられても残るように、かくれたときにも覚える */
+    if (!units.some(u => u.href === now)) return;
+    const keep = () => store.set('chiri-last', now + location.hash);
+    keep(); addEventListener('pagehide', keep); document.addEventListener('visibilitychange', () => { if (document.hidden) keep(); });
   })();
 
   /* ==== 赤シート ==== */
