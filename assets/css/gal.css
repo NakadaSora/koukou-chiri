@@ -135,7 +135,9 @@ body:has(> main > .hero) .credits { margin: 19px 0 0; padding: 14px 20px; border
   body:not([data-unit=culture], [data-unit=environment]) .pin { width: 16px; height: 16px; left: -8px; top: -8px; } body:not([data-unit=culture], [data-unit=environment]) .pin span { left: 15px; } body:not([data-unit=culture], [data-unit=environment]) .pin.left span { left: auto; right: 15px; }
 }
 @media (max-width: 500px) and (orientation: portrait) { .gm-play .top { background: #fff0f7; } }      /* 都市あてゲームで遊んでいる間は、上の帯が1段（game.css） */
-@media (max-width: 374px) { .brand { margin-left: -10px; padding: 0 7px 0 10px; } .top h1 { font-size: 14px; } }      /* 丸い書体は幅が広いので、上の段をつめる */
+@media (max-width: 450px) { .top { column-gap: 6px; } .brand { padding-right: 8px; } .sheet-btn { padding: 0 8px; } .tabs { gap: 0; padding: 0 3px; } }      /* 丸い書体は幅が広いので、上の段をつめる。単元名が長い「民族・宗教・国家」「環境問題と災害」でも、横にはみ出さないように（351〜440px で確かめた） */
+@media (max-width: 374px) { .brand { margin-left: -10px; padding: 0 6px 0 10px; } .top h1 { font-size: 13px; } .sheet-btn { padding: 0 6px; } }
+@media (max-width: 359px) { .top { column-gap: 4px; } .game-btn { width: 28px; } .exam-btn { padding: 0 5px; } }
 @media (max-width: 350px) { .hero .btn { font-size: 13px; } .hero h1 { font-size: 36px; } }
 @media (orientation: landscape) and (max-height: 500px) {
   body:has(#v-map.on) .top { background: #fff0f7; } .mapbox, .stage:is(.pst, .figst, .tr-stage, .tst, .mech) { --st: 7px; } .mapbox .stage, main .stage:is(.tst, .tr-stage) { height: calc(100vh - 98px); height: calc(100svh - 98px); } .mapbox .stage.mech svg { height: calc(100vh - 98px); height: calc(100svh - 98px); }
