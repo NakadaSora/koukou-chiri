@@ -6,10 +6,10 @@
   /* 公式アカウントへの入口。ホームの一覧のいちばん下と、動画の画面の下に出す。見ている途中のページが消えないように、別のタブで開く（ロゴは使わず、名前だけ） */
   const sns = (t, y) => [['TikTok', t, 'https://www.tiktok.com/@dopachiri_com'], ['YouTube', y, 'https://www.youtube.com/@dopachiri_com']].map(([n, s, u]) => `<a href="${u}" target="_blank" rel="noopener">${n}${s}</a>`);
 
-  /* ホーム。行を押すと、続きの重要ポイントを開く。番地の ?see= で、アクセス解析から、どの行が押されたかがわかる */
+  /* ホーム。行を押すと、続きの重要ポイントか、「なぜ？」のページを開く。番地の ?see= で、アクセス解析から、どの行が押されたかがわかる */
   const home = document.getElementById('videos');
   if (home) {
-    const row = v => { const [p, h] = v.page.split('#'); return `<li><a href="${p}?see=${v.id}#${h}">${v.q}</a></li>`; };
+    const row = v => { const [p, h] = v.page.split('#'); return `<li><a href="${p}?see=${v.id}${h ? '#' + h : ''}">${v.q}</a></li>`; };
     home.querySelector('.v-list').innerHTML = ['日本', '世界'].map(k => `<section><h2>${k}</h2><ul>${list.filter(v => v.at === k).map(row).join('')}</ul></section>`).join('') + `<section class="v-sns" aria-label="公式アカウント"><ul>${sns(' でフォローする', ' で登録する').map(a => `<li>${a}</li>`).join('')}</ul></section>`;
     home.hidden = false;
     document.addEventListener('click', e => { if (home.open && !home.contains(e.target)) home.open = false; });
