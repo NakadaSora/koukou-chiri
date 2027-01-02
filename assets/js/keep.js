@@ -4,6 +4,7 @@
  *   番地      #keep=印.確かめ.記録　　印は g ギャルモード、s この端末を数えない、- なし。記録は、JSON を縮めて（deflate）番地に使える字にしたもの
  *   足し方    アイコンは、毎回、追加したときの古い記録つきの番地で開く。1つの記録を足すのは1回だけで、正解は合わせ、最高記録は高い方を残す。今の記録を、古い記録で消さない
  *   読む所    ホーム画面から開いたアプリの中だけ。ブラウザで開いたときは読まずに消す（人からもらった番地で、記録が変わらないように）
+ *   Android   追加しても同じ Chrome で開くので、引き継ぎはいらない。アイコンから開いた人を stats.js が見分けられるように、番地に #icon だけを付ける
  * gal.js と stats.js より先に読む（ギャルモードと「数えない」を、はじめの画面から効かせるため） */
 (function () {
   'use strict';
@@ -56,7 +57,7 @@
   if (!window.document) return;
 
   /* ==== ホーム画面から開いたとき ==== */
-  const app = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
+  const app = navigator.standalone === true || matchMedia('(display-mode: standalone), (display-mode: minimal-ui)').matches;      // stats.js の icon と同じ見分け方
   const strip = () => { if (location.hash.startsWith(TAG)) history.replaceState(null, '', location.pathname + location.search); };
   const m = location.hash.match(/^#keep=([gs-]+)\.([0-9a-z]+)\.([\w-]+)$/);
   if (app && m && sum(m[3]) === m[2] && get(DONE) !== m[2]) {
@@ -73,7 +74,7 @@
   const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
   const STEPS = {
     iphone: ['画面の下の<b>「…」</b>を押して、<b>「共有」</b>を選ぶ。<small>共有のボタンが見えているときは、それを押す。</small>', '<b>「ホーム画面に追加」</b>を選ぶ。<small>見えないときは、「その他」を押すか、上へ動かす。</small>', '<b>「追加」</b>を押す。'],
-    android: ['画面の右上の<b>「︙」</b>を押す。', '<b>「ホーム画面に追加」</b>を選ぶ。', '<b>「追加」</b>を押す。']
+    android: ['画面の右上の<b>「︙」</b>を押す。', '<b>「インストールしてショートカットを作成」</b>を選ぶ。<small>見えないときは、「ホーム画面に追加」を選ぶ。</small>', '<b>「インストール」</b>を押す。<small>もう一度出たら、また押す。「追加」と出たときは、それを押す。</small>']      // 2027年1月の Chrome の言葉。小さい字は、前の Chrome のため
   };
   window.KEEP.row = b => {
     let now = false; try { now = sessionStorage.getItem(DONE) === '1'; sessionStorage.removeItem(DONE); } catch (e) { /* 出さないだけ */ }
@@ -85,7 +86,8 @@
       const box = document.createElement('dialog'), A = android; box.className = 'fb keep-box'; box.setAttribute('aria-labelledby', 'keep-t');
       box.innerHTML = `<h2 id="keep-t">ホーム画面に追加</h2><p>アイコンを押すだけで、ドパ地理が開きます。<br>今までの記録も${A ? '、そのまま使えます' : '引き継ぎます'}。</p><ol>${STEPS[A ? 'android' : 'iphone'].map(x => `<li><span>${x}</span></li>`).join('')}</ol><div class="fb-go"><button type="button" class="btn" data-hide>この案内を消す</button><button type="button" class="btn main" data-x>閉じる</button></div>`;
       box.onclick = e => { if (e.target.closest('[data-hide]')) { set(HIDE, '1'); b.hidden = true; } if (e.target.closest('button')) box.close(); }; box.onclose = () => box.remove();
-      if (!A && window.CompressionStream) try { const h = await pack(all()); history.replaceState(null, '', h); } catch (e) { /* 番地に入れられないときは、手順だけを出す */ }      // 閉じても番地に残す。手順を読んで、閉じてから追加する人がいるため
+      if (A) history.replaceState(null, '', '#icon');
+      else if (window.CompressionStream) try { const h = await pack(all()); history.replaceState(null, '', h); } catch (e) { /* 番地に入れられないときは、手順だけを出す */ }      // 閉じても番地に残す。手順を読んで、閉じてから追加する人がいるため
       document.body.append(box); box.showModal();
     };
     document.addEventListener('click', e => { if (e.target.closest('.fb-way')) strip(); }, true);      // 「要望・間違いの報告」で送る番地に、記録を入れない

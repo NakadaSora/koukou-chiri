@@ -110,6 +110,6 @@ html.gal .hero-sns a { border-radius: 12px; background: linear-gradient(var(--c2
 .hero .btn.keep { display: flex; gap: 8px; width: 100%; margin-bottom: 10px; font-size: 17px; font-weight: 600; } .hero .btn.keep[hidden] { display: none; } .keep svg { flex: none; width: 19px; height: 19px; fill: currentColor; }
 .hero .keep-ok { margin: 0 0 10px; padding: 11px 10px; font-size: 16px; font-weight: 600; line-height: 1.5; text-align: center; color: #ffd75e; }
 .keep-box p { margin-top: 10px; font-size: 15px; line-height: 1.7; } .keep-box ol { margin: 16px 0 0; padding: 0; list-style: none; counter-reset: k; }
-.keep-box li { display: flex; gap: 12px; padding: 12px 0; border-top: 1px solid var(--line); font-size: 17px; line-height: 1.5; counter-increment: k; } .keep-box li::before { content: counter(k); flex: none; font-size: 20px; font-weight: 600; line-height: 1.3; } .keep-box li b { font-weight: 600; } .keep-box small { display: block; margin-top: 2px; font-size: 14px; color: var(--ink2); }
+.keep-box li { display: flex; gap: 12px; padding: 12px 0; border-top: 1px solid var(--line); font-size: 17px; line-height: 1.5; word-break: auto-phrase; counter-increment: k; } .keep-box li::before { content: counter(k); flex: none; font-size: 20px; font-weight: 600; line-height: 1.3; } .keep-box li b { font-weight: 600; } .keep-box small { display: block; margin-top: 2px; font-size: 14px; color: var(--ink2); }
 .keep-box .fb-go { justify-content: space-between; margin-top: 10px; }
 @media (max-width: 389px) { .hero .btn.keep { margin-bottom: 8px; } }
