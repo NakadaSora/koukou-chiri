@@ -72,17 +72,33 @@
   let pics = {}, sea = null, later = 0;
   const pic = fn => { const S = m.k * m.dpr, q = document.createElement('canvas'), x = q.getContext('2d'); q.width = m.mw * m.dpr; q.height = m.mh * m.dpr; x.setTransform(S, 0, 0, S, -B[0] * S, -yOf(B[3]) * S); fn(x); return q; };
   const relief = (x, a) => { if (!img.shade.naturalWidth) return; x.globalAlpha = a; x.globalCompositeOperation = 'hard-light'; lay(x, img.shade); x.globalCompositeOperation = 'source-over'; x.globalAlpha = 1; };
-  const base = k => pics[k] || (pics[k] = pic(x => {
-    x.fillStyle = dye('#2e4a59'); x.fillRect(PIC[0] - 10, -130, PIC[2] - PIC[0] + 20, 260); relief(x, .4);
+  const land = (x, k, z, plain) => {      // z は、経度1度のpx / plain は、まわりの国の起伏を描かないとき
+    x.fillStyle = dye('#2e4a59'); x.fillRect(PIC[0] - 10, -130, PIC[2] - PIC[0] + 20, 260); if (!plain) relief(x, .4);
     x.save(); x.clip(home); PAINT[k](x); relief(x, 1); x.restore();
-    x.lineJoin = 'round'; x.strokeStyle = 'rgba(255,255,255,.75)'; x.lineWidth = 1.6 / m.k; x.stroke(many ? rim : home);      // 海の側の半分は、次の海でかくれる
-    if (many) { x.strokeStyle = 'rgba(255,255,255,.42)'; x.lineWidth = .8 / m.k; x.stroke(inner); }
-    x.save(); x.setTransform(1, 0, 0, 1, 0, 0); x.drawImage(sea, 0, 0); x.restore();
+    x.lineJoin = 'round'; x.strokeStyle = 'rgba(255,255,255,.75)'; x.lineWidth = 1.6 / z; x.stroke(many ? rim : home);      // 海の側の半分は、次の海でかくれる
+    if (many) { x.strokeStyle = 'rgba(255,255,255,.42)'; x.lineWidth = .8 / z; x.stroke(inner); }
+  }, water = (x, z) => { x.fillStyle = dye('#0f2d3c'); x.fill(outside, 'evenodd'); x.fill(lakes); x.strokeStyle = 'rgba(255,255,255,.3)'; x.lineWidth = .8 / z; x.stroke(lakes); };
+  const base = k => pics[k] || (pics[k] = pic(x => {
+    land(x, k, m.k); x.save(); x.setTransform(1, 0, 0, 1, 0, 0); x.drawImage(sea, 0, 0); x.restore();
   }));
   const bake = () => {
     if (!m.w) return; clearTimeout(later); pics = {};
-    sea = pic(x => { x.fillStyle = dye('#0f2d3c'); x.fill(outside, 'evenodd'); x.fill(lakes); x.strokeStyle = 'rgba(255,255,255,.3)'; x.lineWidth = .8 / m.k; x.stroke(lakes); });
-    stack.forEach(([n]) => base(n)); const more = () => { const k = Object.keys(PAINT).find(k => !pics[k]); if (k) { base(k); later = setTimeout(more, 50); } }; later = setTimeout(more, 300);
+    sea = pic(x => water(x, m.k));
+    stack.forEach(([n]) => base(n)); const more = () => { const k = Object.keys(PAINT).find(k => !pics[k]); if (k) { base(k); later = setTimeout(more, 50); } }; later = setTimeout(more, 300); site();
+  };
+  /* クイズの問いの下の、小さい地図（arrows.js が使う）。問いに出てくる町 P を光らせ、目印の町を添える。答えの手がかりになるもの（資源など）は出さない
+   * P は { t 名前, sub 2行目, at [経度, 緯度], box [西, 南, 東, 北], near { 目印の町: [経度, 緯度]… } }。字は、P は点の右、目印は点の左 */
+  let site = () => {}; R.site = (q, P) => {
+    site = () => {
+      const w = q.clientWidth, d = Math.min(2, devicePixelRatio || 1), [l, s, r, n] = P.box, z = w / (r - l), h = Math.round((yOf(s) - yOf(n)) * z), x = q.getContext('2d'); if (!q.isConnected || !w) return;
+      q.width = w * d; q.height = h * d; x.setTransform(z * d, 0, 0, z * d, -l * z * d, -yOf(n) * z * d); land(x, 'terrain', z, l < PIC[0] || r > PIC[2]); water(x, z);      // 絵（R.pic）より広い地図では、まわりの国の起伏が途中で切れるので、描かない
+      x.setTransform(d, 0, 0, d, 0, 0); x.fillStyle = dye('#0f2d3c'); x.globalAlpha = .34; x.fillRect(0, 0, w, h); x.globalAlpha = 1; x.lineJoin = 'round';
+      const to = (a, b) => [(a - l) * z, (yOf(b) - yOf(n)) * z], font = getComputedStyle(q).fontFamily, text = (t, a, b, size, color, align) => { x.font = `600 ${size}px ${font}`; x.textAlign = align; x.strokeStyle = DARK; x.lineWidth = 4; x.strokeText(t, a, b); x.fillStyle = color; x.fillText(t, a, b); };
+      const dot = (a, b, r, color) => { x.beginPath(); x.arc(a, b, r, 0, 7); x.strokeStyle = DARK; x.lineWidth = 4; x.stroke(); x.fillStyle = color; x.fill(); };
+      Object.entries(P.near).forEach(([t, p]) => { const [a, b] = to(...p); dot(a, b, 3.4, '#fff'); text(t, a - 9, b + 4.6, 13, '#fff', 'right'); });
+      const [a, b] = to(...P.at), g = x.createRadialGradient(a, b, 0, a, b, 26); g.addColorStop(0, 'rgba(255,238,170,.95)'); g.addColorStop(.3, 'rgba(255,214,110,.5)'); g.addColorStop(1, 'rgba(255,200,80,0)'); x.fillStyle = g; x.beginPath(); x.arc(a, b, 26, 0, 7); x.fill();
+      dot(a, b, 5.4, '#ffd24a'); text(P.t, a + 13, b + (P.sub ? 0 : 6), 17, '#ffd24a', 'left'); if (P.sub) text(P.sub, a + 13, b + 17, 13, '#fff', 'left');
+    }; site();
   };
 
   /* ==== 図に重ねるもの ==== */
@@ -260,7 +276,7 @@
     if (i === LAST && !swept && !calm.matches) { swept = true; setTimeout(() => { if (step === LAST && !held) { sweep = .001; kick(); } }, 1500); }
   };
   addEventListener('scroll', read, { passive: true }); addEventListener('resize', read);
-  const jump = R.jump = i => {      // china-whole.html#s3 のように開くと、3の場面（0から）から始まる。クイズの「地図で見る」と、確認用の一覧（check-region.html）が使う
+  const jump = R.jump = i => {      // china-whole.html#s3 のように開くと、3の場面（0から）から始まる。クイズの「説明を見る」と、確認用の一覧（check-region.html）が使う
     const s = steps[typeof i === 'number' ? i : (location.hash.match(/^#s(\d)$/) || [])[1]]; if (!s) return; const b = s.getBoundingClientRect(), f = el.getBoundingClientRect(), under = b.left < f.right;      // 縦に長い画面では、次の場面まで「読んでいる所」に入らない高さに止める
     scrollTo({ left: 0, top: scrollY + b.top - (under ? Math.max(f.height, f.height + (innerHeight - f.height) * .62 - b.height - 20) : Math.max(90, (innerHeight - b.height) / 2)), behavior: 'instant' }); read();
   }; addEventListener('hashchange', jump);

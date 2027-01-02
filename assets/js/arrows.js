@@ -2,7 +2,9 @@
  *   図      まとめの図。5つの箱（地形、気候、農業、工業か資源、人）と、矢印。矢印の言葉は、はじめは「？」で、正解すると、線が光って言葉が出る。
  *           つながる矢印が全部光った箱は、金色になる。「？」か言葉を押すと、その矢印の問題が出る
  *   問題    矢印1本に1問。中身は whole-◯◯.js の links の5つ目 { q 問い, a 答え, ng [ちがう選択肢3つ], see 答えが書いてある所（その場面の題か文の、ひと続きの文。2か所に分かれるときは配列） }。
+ *           問いに知らない町が出るときは、at を足すと、問いの下に、その町を光らせた小さい地図が出る（書き方は whole.js の R.site の前）
  *           まちがえたら、その選択肢だけを消して、see の文を見せる。正解するまで、何度でも選べる
+ *   説明    問題のいちばん下の行（.wh-see）を押すと、もとになる場面へとぶ。とんだ先の説明の下には、クイズへ戻る行（.wh-back）を出す。場面の題は答えの手がかりになるので、正解したあとだけ出す
  *   おわり  矢印が全部光ったら、世界地図（whole-dots.js）のその地域が光り、次の地域（whole-list.js の順で、まだ光っていない所）へ進む行を出す
  * 数えるのは、正解した問題だけ。保存するのは、この端末の localStorage の chiri-area。ページの名前ごとに [光った矢印（「01」なら地形から気候）, 全部の数]。入口の一覧と地図（region.js）も使う */
 (function () {
@@ -43,14 +45,32 @@
   /* ==== 問題 ==== */
   const from = (a, b) => `<p class="wh-r"><span>${TOPIC[a]}</span><i></i><span>${TOPIC[b]}</span></p>`, see = Q => [].concat(Q.see).map(s => /。$/.test(s) ? s : s + '。').join('');
   const row = (small, big, tag, attr) => `<${tag} class="ask-n"${attr}><span><small>${small}</small><b>${big}</b></span></${tag}>`;
+  const shape = ([w, s, e, n]) => ((e - w) / (window.GeoMap.yOf(s) - window.GeoMap.yOf(n))).toFixed(3);      // 小さい地図の、横と縦の割合
   function card() {
-    if (cur < 0) return end(); const [go, a, b, , Q] = L[cur], on = lit.has(cur), n = next(), hue = run > 1 && ok ? `<i class="q-run" style="--c:${window.CHEER.hue(run)}">${run}問連続</i>` : '';
-    C.innerHTML = `<div class="ask${on ? ' ok' : ''}">${window.SOUND ? window.SOUND.button() : ''}${from(a, b)}<p class="ask-q">${line(Q.q)}</p>
+    if (cur < 0) return end(); const [go, a, b, , Q] = L[cur], on = lit.has(cur), n = next(), above = `上の「${TOPIC[a]}<i></i>${TOPIC[b]}」の説明を見る`, hue = run > 1 && ok ? `<i class="q-run" style="--c:${window.CHEER.hue(run)}">${run}問連続</i>` : '';
+    C.innerHTML = `<div class="ask${on ? ' ok' : ''}">${window.SOUND ? window.SOUND.button() : ''}${from(a, b)}<p class="ask-q">${line(Q.q)}</p>${Q.at ? `<canvas class="wh-m" role="img" aria-label="${R.name}の地図。${Q.at.t}は、${Q.at.sub}にある" style="aspect-ratio: ${shape(Q.at.box)}"></canvas>` : ''}
       ${on ? `<p class="ask-b good">${soft(Q.a)}</p>` : `<div class="ask-o">${opts.map((o, i) => `<button type="button" class="ask-b${bad.includes(i) ? ' bad' : ''}" data-pick="${i}"${bad.includes(i) ? ' disabled' : ''}>${soft(o)}</button>`).join('')}</div>`}
-      <div aria-live="polite">${on ? `${ok ? `<p class="ask-r"><b>正解</b>${hue}</p>` : ''}<p class="wh-x">${see(Q)} <button type="button" data-see="${go}">地図で見る</button></p>` : bad.length ? `<p class="ask-r">おしい。答えは、この文の中にある。</p><p class="ask-s"><mark>${see(Q)}</mark></p>` : ''}</div>
-      ${on ? n < 0 ? row('戻る', '光った世界地図', 'button', ' type="button" data-end') : row('次へ', `${TOPIC[L[n][1]]}<i></i>${TOPIC[L[n][2]]}`, 'button', ` type="button" data-next aria-label="次へ。${TOPIC[L[n][1]]}から${TOPIC[L[n][2]]}"`) : ''}</div>`;
+      <div aria-live="polite">${on ? `${ok ? `<p class="ask-r"><b>正解</b>${hue}</p>` : ''}<p class="wh-x">${see(Q)}</p>` : bad.length ? `<p class="ask-r">おしい。答えは、この文の中にある。</p><p class="ask-s"><mark>${see(Q)}</mark></p>` : ''}</div>
+      ${on ? n < 0 ? row('戻る', '光った世界地図', 'button', ' type="button" data-end') : row('次へ', `${TOPIC[L[n][1]]}<i></i>${TOPIC[L[n][2]]}`, 'button', ` type="button" data-next aria-label="次へ。${TOPIC[L[n][1]]}から${TOPIC[L[n][2]]}"`) : ''}
+      <button type="button" class="wh-see" data-see="${go}" aria-label="上の「${TOPIC[a]}から${TOPIC[b]}」の説明を見る${on ? `。${name(R.steps[go].t)}` : ''}"><span>${on ? `<small>${above}</small><b>${say(R.steps[go].t)}</b>` : `<b>${above}</b>`}</span></button></div>`; if (Q.at) R.site($('.wh-m', C), Q.at);
   }
-  const open = i => { if (i !== cur || lit.has(i)) { bad = []; opts = shuffle([L[i][4].a, ...L[i][4].ng]); } cur = i; ok = false; window.CHEER.hush(); card(); paint(); };
+  const open = i => { if (i !== cur || lit.has(i)) { bad = []; opts = shuffle([L[i][4].a, ...L[i][4].ng]); } cur = i; ok = false; window.CHEER.hush(); unback(); card(); paint(); };
+
+  /* ==== 説明へとぶ、戻る ====
+   * 答えたあとの自動の動きのとちゅうで押されると、Safari では次のコマで元の所へ引き戻されるので、0.25秒のあいだ、コマごとに合わせ直す（go は、何回呼んでも同じ所へ動くもの）。
+   * クイズの面の高さは、正解のゆれに左右されない offsetTop で測る */
+  let trip = 0, back = null, was = 0; const high = () => root.offsetTop - scrollY;      // back 戻る行 / was とぶ前の、クイズの面の高さ
+  const hold = go => { const my = ++trip, t = performance.now(), f = () => { if (my !== trip) return; go(); if (performance.now() - t < 250) requestAnimationFrame(f); }; f(); };
+  function unback() { if (back) { back.parentNode.classList.remove('seen'); back.remove(); back = null; } }
+  function visit(k) {
+    const li = $$('.wh-l > li')[k], h = $('h3', li); window.CHEER.hush(); unback(); was = high();
+    back = document.createElement('button'); back.type = 'button'; back.className = 'wh-back'; back.innerHTML = '<span>クイズに戻る</span>'; li.append(back); li.classList.add('seen');
+    back.onclick = () => { unback(); hold(() => { const d = high() - was; if (Math.abs(d) >= 1) scrollTo({ left: 0, top: scrollY + d, behavior: 'instant' }); }); const s = $('.wh-see', C); if (s) s.focus({ preventScroll: true }); };
+    h.tabIndex = -1; h.focus({ preventScroll: true });
+    /* 小さい画面で、戻る行が下に切れるときは、切れる分だけ送る。題が図の下（横に並ぶときは、上のバーの下）にかくれる手前まで */
+    const f = $('.wh-f'), edge = () => li.getBoundingClientRect().left < f.getBoundingClientRect().right ? f.getBoundingClientRect().bottom : bar();
+    hold(() => { R.jump(k); const d = Math.min(back.getBoundingClientRect().bottom + 12 - innerHeight, h.getBoundingClientRect().top - edge() - 12); if (d > 0) scrollBy({ top: d, behavior: 'instant' }); });
+  }
 
   /* ==== おわりの面 ==== fresh は、いま光ったばかりか */
   function end(fresh) {
@@ -89,7 +109,7 @@
   }
   function pick(i, at) {
     const Q = L[cur][4], right = opts[i] === Q.a, me = cur; if (lit.has(cur) || bad.includes(i)) return; if (!live) { live = true; window.STATS.log('area_start'); }
-    if (!right) { run = 0; bad.push(i); window.CHEER.hush(); card(); view($('.ask-s', C)); $('.ask-b:enabled', C).focus({ preventScroll: true }); return; }
+    if (!right) { run = 0; bad.push(i); window.CHEER.hush(); card(); view($('.wh-see', C)); $('.ask-b:enabled', C).focus({ preventScroll: true }); return; }
     const r = $(`[data-pick="${i}"]`, C).getBoundingClientRect(), g = $$('g', D)[me], p = pills[me], all = lit.size + 1 === N; run = bad.length ? 0 : run + 1; lit.add(me); ok = true; keep();
     [...$$('.new', D)].forEach(e => e.classList.remove('new')); g.classList.add('new'); p.classList.add('new'); D.classList.toggle('all', all); if (all) { cur = -1; live = false; window.STATS.log('area_done'); }
     if (!all) { card(); paint(); view($('.ask-n', C)); $('.ask-n', C).focus({ preventScroll: true }); } else paint();
@@ -104,13 +124,10 @@
     const b = e.target.closest('button'), d = b && !b.disabled && b.dataset; if (!d) return;
     if (d.pick != null) return pick(+d.pick, at);
     if (d.sound != null) { const on = window.SOUND.toggle(); $$('[data-sound]', root).forEach(x => x.setAttribute('aria-pressed', on)); return; }
-    if (d.see != null) {      // その場面へ行く。もどるボタンを、場面の話題の札の右に出しておく
-      window.CHEER.hush(); $$('.wh-back').forEach(x => x.remove()); const a = document.createElement('button'); a.type = 'button'; a.className = 'rg-go wh-back'; a.textContent = 'クイズに戻る'; $('.wh-r', $$('.wh-l > li')[+d.see]).append(a);
-      a.onclick = () => { a.remove(); root.scrollIntoView({ block: 'start', behavior: 'instant' }); view(C.lastElementChild, true); }; return R.jump(+d.see);
-    }
+    if (d.see != null) return visit(+d.see);
     if (d.arrow != null) { open(+d.arrow); view($('.ask', C)); }
     if (d.next != null) { open(next()); view($('.ask', C)); $('.ask-b:enabled', C).focus({ preventScroll: true }); }
-    if (d.end != null) { window.CHEER.hush(); cur = -1; end(); paint(); }
+    if (d.end != null) { window.CHEER.hush(); unback(); cur = -1; end(); paint(); }
     if (d.again != null) { lit = new Set(); run = 0; live = false; D.classList.remove('all'); $$('.new', D).forEach(x => x.classList.remove('new')); open(0); view($('.ask', C)); $('.ask-b', C).focus({ preventScroll: true }); }
   });
 

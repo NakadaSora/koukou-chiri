@@ -10,7 +10,7 @@
 /* いまの話題。まとめの図と同じ、箱と矢印の形 */
 .wh-r { display: flex; align-items: center; gap: 9px; margin-bottom: 14px; font-size: 20px; font-weight: 600; line-height: 1.2; } .wh-r span { padding: 9px 18px; border-radius: var(--r-m); background: #fff; }
 .wh-r i { position: relative; width: 26px; height: 2.4px; border-radius: 2px; background: currentColor; } .wh-r i::after { content: ''; position: absolute; top: -3.3px; right: 0; width: 9px; height: 9px; border: solid currentColor; border-width: 2.4px 2.4px 0 0; border-radius: 1px; transform: rotate(45deg); }
-.wh-l h3 { margin-top: 4px; font-size: 25px; word-break: keep-all; overflow-wrap: break-word; } .wh-l h3 ~ p { margin-top: 12px; font-size: 16px; line-height: 1.85; } .wh-l .key { white-space: nowrap; } .wh-r .wh-back { min-height: 44px; margin: -12px 0 -12px auto; font-size: 15px; font-weight: 600; white-space: nowrap; }
+.wh-l h3 { margin-top: 4px; font-size: 25px; word-break: keep-all; overflow-wrap: break-word; } .wh-l h3 ~ p { margin-top: 12px; font-size: 16px; line-height: 1.85; } .wh-l .key { white-space: nowrap; }
 /* なぞったときに出る札 */
 .wh-f .geomap-tip { padding: 9px 14px 10px; } .wh-f .geomap-tip span { margin-left: 8px; font-size: 12.5px; color: var(--ink2); } .wh-f dl { display: grid; grid-template-columns: auto auto; gap: 0 10px; margin-top: 2px; } .wh-f dt { color: var(--ink2); }
 /* ---- つながりクイズ（arrows.js） ----
@@ -28,11 +28,17 @@
 .wh-d .lit { opacity: 0; } .wh-d .on .lit { opacity: 1; stroke: var(--gold); stroke-width: 3; stroke-dasharray: 1; } .wh-d .on .tip { stroke-dasharray: none; } .wh-d .on .glow { opacity: .22; stroke-width: 11; } .wh-d .run { opacity: 0; } .wh-d .now:not(.on) .run { opacity: 1; stroke-width: 5; stroke-dasharray: .09 1.2; }
 /* 問題 */
 .wh-c { min-width: 0; } .wh-c .ask { position: relative; } .wh-c .wh-r { min-height: 30px; margin-bottom: 0; padding-right: 76px; font-size: 19px; } .wh-c .wh-r span { padding: 5px 13px; background: var(--dim); } .wh-c .q-snd { right: 0; top: 1px; } .wh-c .ask-q { margin: 12px 0 14px; font-size: 19px; line-height: 1.55; } .wh-c p.ask-b { display: flex; align-items: center; }
-.wh-x { margin-top: 8px; font-size: 15.5px; line-height: 1.8; word-spacing: 6px; } .wh-x button { display: inline; word-spacing: 0; color: #8fd0ff; font-size: 14.5px; text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; }
-.wh-c .ask-s { color: #fff; } .wh-c .ask-s mark { color: var(--ink); } .ask-n b i { position: relative; display: inline-block; width: 22px; height: 2.2px; margin: 0 9px; border-radius: 2px; background: currentColor; vertical-align: .3em; } .ask-n b i::after { content: ''; position: absolute; top: -3px; right: 0; width: 8px; height: 8px; border: solid currentColor; border-width: 2.2px 2.2px 0 0; border-radius: 1px; transform: rotate(45deg); }
+.wh-m { display: block; width: 100%; margin: 0 0 14px; border-radius: var(--r-m); }      /* 問いに出てくる町の場所（at） */
+.wh-x { margin-top: 8px; font-size: 15.5px; line-height: 1.8; word-spacing: 6px; }
+.wh-c .ask-s { color: #fff; } .wh-c .ask-s mark { color: var(--ink); } :is(.ask-n, .wh-see) i { position: relative; display: inline-block; width: 22px; height: 2.2px; margin: 0 9px; border-radius: 2px; background: currentColor; vertical-align: .3em; } :is(.ask-n, .wh-see) i::after { content: ''; position: absolute; top: -3px; right: 0; width: 8px; height: 8px; border: solid currentColor; border-width: 2.2px 2.2px 0 0; border-radius: 1px; transform: rotate(45deg); }
+/* 説明へとぶ行と、とんだ先でクイズへ戻る行。形は、まとめのクイズ（start.css の .st-see と .st-back）とそろえる。場面の文は短いので、戻る行は画面に貼りつけず、文のすぐ下に置く（貼りつけると、スマホで文の終わりにかぶる） */
+.wh-see, .wh-back { display: flex; gap: 14px; align-items: center; width: 100%; color: #fff; text-align: left; transition: background .2s; } .wh-see span, .wh-back span { flex: 1; } .wh-see::after, .wh-back::after { content: ''; flex: none; width: 9px; height: 9px; margin: 5px 4px 0 0; border: solid currentColor; border-width: 2px 0 0 2px; transform: rotate(45deg); }
+.wh-see { min-height: 56px; margin-top: 16px; padding: 10px 0; border-top: 1px solid rgba(255, 255, 255, .28); } .wh-see:hover { background: rgba(255, 255, 255, .08); } .wh-see:focus-visible { outline: 3px solid var(--gold); outline-offset: -3px; } .wh-see b { display: block; font-size: 16px; font-weight: 600; line-height: 1.5; word-break: keep-all; overflow-wrap: anywhere; } .wh-see small { display: block; font-size: 13.5px; line-height: 1.5; } .wh-see i { width: 17px; margin: 0 7px 0 6px; }
+.wh-back { flex: none; min-height: 56px; margin-top: 22px; padding: 10px 20px; border-radius: 12px; background: var(--sea); font-size: 17px; font-weight: 600; } .wh-back:hover { background: #1b4152; } .wh-back::after { margin: -5px 4px 0 0; transform: rotate(225deg); } .wh-back:focus-visible { outline: 3px solid var(--link); outline-offset: 2px; }
+.wh-l h3:focus { outline: none; } .seen h3 { animation: wh-seen 1.8s ease-out; } @keyframes wh-seen { 0%, 45% { background: #ffe58a; box-shadow: 0 0 0 6px #ffe58a; } }
 /* おわり。世界地図の、この地域が光る */
 .wh-e { text-align: center; } .wh-t { font-size: 29px; font-weight: 600; line-height: 1.35; word-break: keep-all; word-break: auto-phrase; overflow-wrap: anywhere; outline: none; } .wh-e canvas { display: block; width: 100%; aspect-ratio: 800 / 296; margin: 14px 0 8px; } .wh-n { font-size: 16px; font-weight: 600; font-variant-numeric: tabular-nums; } .wh-n b { margin-left: 12px; font-size: 29px; font-weight: 600; color: var(--gold); }
-.gal .wh-q { --dim: #4c2955; } .gal .wh-d path { stroke: #85618d; } .gal .wh-d .now path { stroke: #fff; } .gal .wh-d .on .lit { stroke: var(--gold); } .gal .wh-x button { color: #ffb0da; }      /* ギャルモードの紫の面に、箱と線を合わせる */
+.gal .wh-q { --dim: #4c2955; } .gal .wh-d path { stroke: #85618d; } .gal .wh-d .now path { stroke: #fff; } .gal .wh-d .on .lit { stroke: var(--gold); }      /* ギャルモードの紫の面に、箱と線を合わせる */
 .wh-a { min-height: 44px; margin-top: 8px; padding: 0 16px; font-size: 15px; text-decoration: underline; text-underline-offset: 3px; }
 @media (prefers-reduced-motion: no-preference) {
   .wh-d .now:not(.on) .run { animation: wh-run 1.9s linear infinite; } @keyframes wh-run { from { stroke-dashoffset: .09; } to { stroke-dashoffset: -1.02; } }
@@ -53,7 +59,8 @@
 }
 /* 背の低い画面（iPhone SE など）。図と問題が1つの画面に入るように、さらに小さくする。正解したあとは、図を見ればわかる「地形から気候」の札を出さない */
 @media (max-width: 620px) and (max-height: 600px) {
-  .wh-d { grid-template-rows: 32px 50px 32px 50px 32px; } .wh-d b { font-size: 16px; } .wh-d button { min-width: 28px; min-height: 28px; padding: 2px 7px; } .wh-d button.on { padding-inline: 4px; font-size: 12.5px; line-height: 1.2; } .wh-c { margin-top: 13px; } .wh-c .ok :is(.wh-r, .q-snd) { display: none; } .wh-c .ok .ask-q { margin-top: 0; }
+  .wh-d { grid-template-rows: 32px 50px 32px 50px 32px; } .wh-d b { font-size: 16px; } .wh-d button { min-width: 28px; min-height: 28px; padding: 2px 7px; } .wh-d button.on { padding-inline: 4px; font-size: 12.5px; line-height: 1.2; } .wh-c { margin-top: 13px; } .wh-c .ok :is(.wh-r, .q-snd) { display: none; } .wh-c .ok .ask-q { margin-top: 0; } .wh-back { min-height: 50px; margin-top: 12px; }
+  .wh-c .ask:is(.ok, :has(.ask-s)) .wh-m { display: none; }      /* 答えたあとは、場所の地図をしまう。間違えたときの黄色い文と、正解して光る矢印を、画面に入れるため */
   .wh-t { font-size: 24px; } .wh-e canvas { margin: 8px 0 4px; } .wh-n b { font-size: 25px; } .wh-e .ask-n { min-height: 54px; margin-top: 8px; padding-block: 7px; }
 }
 @media (max-width: 760px) { .wh-b { margin: 0 -14px; } .wh-l { padding: 0 18px; } .wh-l h3 { font-size: 20px; } .wh-q { margin: 0 -14px; padding: 24px 18px 30px; } }
