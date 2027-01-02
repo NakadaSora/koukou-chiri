@@ -253,31 +253,45 @@
 
     /* ---- まとめのクイズ ----
      * 「まずこの◯つ」のいちばん下に出す（common.js の startSheet が呼ぶ）。first の問題を、項目の順に1問ずつ。はじめから1問目が見えていて、正解するたびに、上の明かりが1つともる。
-     * 前に正解した問題はとばす。全部正解ずみなら「もう一度」だけを出す。図は、画面に近づいてから描く */
+     * 前に正解した問題はとばす。全部正解ずみなら「もう一度」だけを出す。図は、画面に近づいてから描く
+     * 問題の下の行（.st-see）を押すと、上の同じ番号の説明へとぶ。とんだ先の説明の下には、いまの問題へ戻る行（.st-back）を出す。題名は答えの手がかりになるので、答えたあとだけ出す */
     window.quiz.first = root => {
       const base = FIRSTS.map(id => all().find(q => q.id === id)).filter(Boolean), N = base.length, bar = () => $('.top').getBoundingClientRect().bottom; if (!N) { root.remove(); return; }
       let F = null, live = false, hit = 0;
       const begin = L => { F = L.length ? { qs: L.map(ready), i: 0, res: [], a: null } : null; hit = 0; };
       const now = () => F && F.qs[F.i], miss = () => F.qs.filter((q, i) => !F.res[i]);
+      const items = root.parentNode.querySelectorAll('ol.st > li'), nth = () => FIRSTS.indexOf(now().id), name = k => $('h3', items[k]).innerHTML.replace(/^<i>.*?<\/i>/, '');
+      const see = k => items[k] ? `<button type="button" class="st-see" data-read="${k}"><span>${F.a == null ? `<b>上の「${k + 1}」の説明を見る</b>` : `<small>上の「${k + 1}」の説明を見る</small><b>${soft(name(k))}</b>`}</span></button>` : '';
+      /* far は、あと何px動かすか。答えたあとの自動の動きのとちゅうで押されると、Safari では次のコマで元の所へ引き戻されるので、0.25秒のあいだ、コマごとに合わせ直す。
+       * クイズの面の高さは、正解のゆれに左右されない offsetTop で測る（ゆれている面の中のものの offsetTop は、基準が変わるので使えない） */
+      let trip = 0; const move = far => { const my = ++trip, t = performance.now(), go = () => { if (my !== trip) return; const d = far(); if (Math.abs(d) >= 1) scrollTo({ top: scrollY + d, behavior: 'instant' }); if (performance.now() - t < 250) requestAnimationFrame(go); }; go(); };
+      const high = () => root.offsetTop - scrollY; let back = null, from = 0;      // high はクイズの面の高さ、back は戻る行、from は、とぶ前の high
+      const unback = () => { if (back) { back.parentNode.classList.remove('seen'); back.remove(); back = null; } };
+      function jump(k) {
+        window.CHEER.hush(); unback(); from = high(); const li = items[k], h = $('h3', li);      // 正解の光が、説明の上に残らないように消す
+        back = document.createElement('button'); back.type = 'button'; back.className = 'st-back'; back.innerHTML = `<span>クイズの${k + 1}問目に戻る</span>`; li.append(back); li.classList.add('seen');
+        back.onclick = () => { unback(); move(() => high() - from); $('.st-see', root).focus({ preventScroll: true }); };
+        h.tabIndex = -1; h.focus({ preventScroll: true }); move(() => li.getBoundingClientRect().top - $('.top').offsetHeight - 10);
+      }
       function draw() {
         const q = now(), done = F && F.a != null, full = base.every(x => P.has(x.id));
         root.innerHTML = `<header><h3>${FIRST}つ読んだら、<em>クイズ</em></h3><p>${full ? '全部の明かりがついた。' : `上の${FIRST}つを読めば、全部解ける。`}</p><ol class="st-lamps" aria-label="${N}問中${base.filter(x => P.has(x.id)).length}問 正解済み">${base.map(x => `<li${q && q.id === x.id ? ' class="now"' : ''}>${P.lamp(x.id)}</li>`).join('')}</ol></header>
           ${q ? paper(q, F.a, `${base.findIndex(x => x.id === q.id) + 1} / ${N}${done ? '' : hits(hit, '中')}`, done ? verdict(q, F.a, hit, F.i + 1 < F.qs.length ? '次へ' : '結果を見る') : '')
           : `${F ? `<div class="gm q-res"><div class="gm-place"><h3 role="heading" aria-level="4">結果</h3><p><b>${F.res.filter(Boolean).length}</b><small>/ ${F.qs.length}問正解</small></p></div></div>` : ''}<div class="q-go">${F && miss().length ? `<button type="button" class="btn main" data-miss>間違えた${miss().length}問をもう一度</button>` : '<button type="button" class="btn" data-again>もう一度解く</button>'}</div>`}`;
-        art();
+        if (q) $('.q-card', root).insertAdjacentHTML('beforeend', see(nth())); art();
       }
       /* 図。中の id は、#quiz の中の図とぶつからないように、いつも消す（図は、近づいたときに、もう一度 draw で描く） */
       function art() { const q = now(); if (live && q && !(q.kind in text) && u.after) u.after(q, F.a != null, F.a, pick, root); root.querySelectorAll('[id^="q-"]').forEach(x => x.removeAttribute('id')); }
       function pick(c) {
-        if (F.a != null) return; const q = now(), ok = eq(c, q.c); if (!F.res.length) window.STATS.log('first_start'); F.a = c; F.res.push(ok); hit = ok ? hit + 1 : 0; const back = note(q, ok); draw();
-        const n = $('[data-next]', root), end = n.parentNode; n.focus({ preventScroll: true }); if (end.getBoundingClientRect().bottom > innerHeight) end.scrollIntoView({ block: 'end', behavior: calm.matches ? 'auto' : 'smooth' }); if (ok) party(root, hit, back);
+        if (F.a != null) return; const q = now(), ok = eq(c, q.c); if (!F.res.length) window.STATS.log('first_start'); F.a = c; F.res.push(ok); hit = ok ? hit + 1 : 0; const old = note(q, ok); draw();
+        const n = $('[data-next]', root), end = $('.st-see', root) || n.parentNode; n.focus({ preventScroll: true }); if (end.getBoundingClientRect().bottom > innerHeight) end.scrollIntoView({ block: 'end', behavior: calm.matches ? 'auto' : 'smooth' }); if (ok) party(root, hit, old);
       }
       /* 次の問題や結果を、上のバーのすぐ下から見せる */
       const show = () => { const y = $('.q-card, .q-res', root).getBoundingClientRect().top; if (y < bar() || y > innerHeight * .4) scrollBy({ top: y - bar() - 12, behavior: 'instant' }); };
       root.addEventListener('click', e => {
         const b = e.target.closest('button'), d = b && !b.disabled && b.dataset; if (!d) return;
-        if (d.ans != null) return pick(d.ans); if (d.next == null && d.miss == null && d.again == null) return;
-        window.CHEER.hush(); if (d.next != null) { F.i++; F.a = null; } else begin(d.miss != null ? miss() : base); draw(); show(); if (now()) return;
+        if (d.ans != null) return pick(d.ans); if (d.read != null) return jump(+d.read); if (d.next == null && d.miss == null && d.again == null) return;
+        window.CHEER.hush(); unback(); if (d.next != null) { F.i++; F.a = null; } else begin(d.miss != null ? miss() : base); draw(); show(); if (now()) return;
         const box = $('.gm-place', root); window.STATS.log('first_done'); window.CHEER.quiz(box, $('p > b', box), { hit: F.res.filter(Boolean).length, n: F.qs.length, end: true }, calm.matches || document.hidden, calm.matches && !document.hidden);
       });
       begin(base.filter(q => !P.has(q.id))); draw();
