@@ -219,7 +219,7 @@
   function open() {
     /* 1回目のまちがいを残して閉じた人の続き。日の途中でカードを直して公開すると候補も変わるので、その都市が候補にないときは、選ぶところから始める */
     const g = G.day && G.day.miss && cur().opts.find(s => s.name === G.day.miss);
-    if (C) C.hush(); Object.assign(G, { n: G.day ? Math.max(R.deal, Math.min(last(), G.day.n)) : R.deal, guess: null, miss: null, done: false }); pins(cur().opts.map(s => [s, ME])); map.setFlows([]); map.view(null);
+    if (C) C.hush(); if (window.CHARA) window.CHARA.load(); Object.assign(G, { n: G.day ? Math.max(R.deal, Math.min(last(), G.day.n)) : R.deal, guess: null, miss: null, done: false }); pins(cur().opts.map(s => [s, ME])); map.setFlows([]); map.view(null);
     cards.className = 'gm-cards'; cards.innerHTML = cur().deck.slice(0, G.n).map(x => card(cur().c, x, 'new')).join(''); rewind(); drawStat(); if (g) fail(g); else drawAct(); toTop(); if (S) S.cards(G.n);
   }
   /* 前のルールだけ。カードを1枚引く */
@@ -259,7 +259,8 @@
     pins(G.res.map(r => [at(r.c), GOAL])); map.setFlows([]); map.view(null);
     cards.className = 'gm-cards end'; cards.innerHTML = `<section class="gm-res">${G.day && window.RANK ? '<div class="gm-place" id="place" role="status"></div>' : party && !G.day ? '<div class="gm-place g-only" id="cheer" role="status"><h3>結果</h3></div>' : ''}${party && !G.day ? '' : `<h2>${G.day ? `今日の5都市<small>${dateOf(G.day.day)}</small>` : '結果'}</h2>${C && !G.day ? '<p class="gm-cheer" id="cheer" role="status"></p>' : ''}`}<p class="gm-pt"><b id="pt">${num(sum)}</b>点<small>${num(R.max[0] * D.per)}点満点</small></p><p class="gm-km"><b>${G.res.filter(r => r.hit).length} / ${D.per}都市 正解</b>${G.day ? '次は午前0時から' : up ? was ? `最高記録。前の記録は${num(was)}点` : '最初の記録' : was ? `これまでの最高は${num(was)}点` : ''}</p>
       <ul class="gm-list">${G.res.map(r => `<li><span><b>${r.c.id}</b><small>${how(r)}</small></span><i style="--v:${r.pt / R.max[0]}"></i><b>${num(r.pt)}</b><p>${point(r.c).text}</p></li>`).join('')}</ul></section>`;
-    rewind(); drawStat(); drawAct(); toTop(); count($('#pt'), sum); if (G.day) place(); else if (C) { const el = $('#cheer'); if (party) C.dress(el); C.done(el, G.res, up && was > 0, calm.matches || document.hidden); }
+    rewind(); drawStat(); drawAct(); toTop(); count($('#pt'), sum); const part = sum / R.max[0] / D.per; G.cast = C ? C.stand(stage.parentNode, part, calm.matches || document.hidden) : { go() { } }; if (!G.day || !window.RANK) setTimeout(G.cast.go, calm.matches ? 0 : 900, false);      // 今日の5都市では、順位が決まるまで待つ（place）
+    if (G.day) place(); else if (C) { const el = $('#cheer'); if (party) C.dress(el); C.done(el, G.res, up && was > 0, calm.matches || document.hidden); }
     if (S && !G.day && sum && !document.hidden) S.total(calm.matches ? { ticks: [], slam: .02, part: sum / R.max[0] / D.per, pops: [] } : { ticks: [.03, .07, .11, .16, .22, .29, .37, .47, .58], slam: .7, part: sum / R.max[0] / D.per, pops: [] });      // 0.7秒は、点を数え上げる時間（count）
   }
   /* 人数と順位。点数を1回だけ送ってから数える。開き直すたびに、今の順位に変わる。人数は、少ない日も1人目から出す。
@@ -277,8 +278,8 @@
       if (!still) for (const [i, ms] of slow.entries()) { me.textContent = any(Math.max(9, r.all), r.n); if (S && el.isConnected) S.tick((i + 1) / slow.length); await wait(ms); }
       if (!el.isConnected) return; me.textContent = num(r.n); el.classList.add('on', 'n' + Math.min(4, r.n));
       el.querySelector('p').removeAttribute('aria-hidden');
-      if (C) C.rank(el, me, r, G.res, still); if (S && pt && !document.hidden) S.land(r.n === 1 ? 1 : r.n < 4 ? .8 : .5);
-    } catch (e) { clearInterval(roll); if (el.isConnected) el.innerHTML = '<h3>順位を読みこめなかった</h3><button type="button" class="btn" data-do="place">もう一度</button>'; }
+      if (C) C.rank(el, me, r, G.res, still); g.cast.go(r.n === 1 && r.all > 1 && pt > 0); if (S && pt && !document.hidden) S.land(r.n === 1 ? 1 : r.n < 4 ? .8 : .5);
+    } catch (e) { clearInterval(roll); g.cast.go(false); if (el.isConnected) el.innerHTML = '<h3>順位を読みこめなかった</h3><button type="button" class="btn" data-do="place">もう一度</button>'; }
   }
   cards.addEventListener('click', e => { if (e.target.closest('[data-do=place]')) place(); });
   const dateOf = day => { const d = new Date(day * 864e5); return `${d.getUTCMonth() + 1}月${d.getUTCDate()}日`; };

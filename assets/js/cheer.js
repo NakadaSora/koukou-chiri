@@ -218,6 +218,22 @@
 
   const later = [], wait = (ms, f) => { later.push(setTimeout(f, ms)); };      // 時間をずらして出す演出の予約。hush で取り消す
 
+  /* ==== キャラクター（chara.js）。ふだんはドパンダ、ギャルモードではチリス。よい点のときは、もう1体もとび出してくる ====
+   * ならびは、いつもドパンダが左、チリスが右。chara.js を読まないページ（地誌など）では出さない。見た目は cheer.css の .duo */
+  const CH = window.CHARA, GOOD = .8;      // 得点の割合が、ここからなら2体
+  function duo(cls) {
+    const el = document.createElement('div'), pal = []; el.className = 'duo ' + cls; el.setAttribute('aria-hidden', 'true');
+    const add = k => {
+      const b = document.createElement('div'); b.className = 'ch ' + k; el[k === 'chiris' ? 'append' : 'prepend'](b);
+      const c = CH.add(b, k); b.addEventListener('click', e => { e.stopPropagation(); c.poke(); }); pal.push(c); return c;
+    };
+    return { el, pal, add, both() { add(CH.who); add(CH.who === 'chiris' ? 'dopanda' : 'chiris'); return this; } };
+  }
+  /* 下からとび出す。deep は、かくれている深さ（ピクセル）。着いたら then */
+  function leap(c, deep, then, sec = .5, top = 34) { c.box.classList.add('out'); c.leap(deep, top, sec, then); }
+  /* いまの点に合う顔。よい点は持ちネタ（ドパンダは大陸、チリスはサングラスと地球）、半分より多ければ笑う、そのほかは、はねるだけ */
+  const react = (c, part) => part >= GOOD ? c.poke() : part > .5 ? c.joy(300) : c.hop(220);
+
   /* ==== 結果に出す ==== */
   const LOOK = GAL ? ['leo', 'night', 'cho', 'hana', 'check', 'yume'] : ['ray', 'ring', 'beam'], HUE = ['', 'h2', 'h3'], LAND = ['land', 'drop', 'spin', 'jelly'];
   const CROWN = '<svg class="g-crown" viewBox="0 0 64 44" aria-hidden="true"><path d="M8 38 4 12l15 11L32 5l13 18 15-11-4 26z"/><path d="M32 34c-5-3.500-6.500-5.500-6.500-8 0-3.500 4.500-4.500 6.500-1.300 2-3.200 6.500-2.200 6.500 1.300 0 2.500-1.500 4.500-6.500 8z"/></svg>', TWINKLE = 'abcdef'.replace(/./g, '<i class="g-tw $&"></i>');
@@ -236,8 +252,8 @@
      * num は面の中の数字、x.send は「結果を送る」を出すか、still は動かさずに出すとき、calm はそのうち音だけ鳴らすとき */
     quiz(el, num, x, still, calm) {
       this.hush(); const word = pick('say', TALK[quizTone(x)], 9), part = x.hit / x.n, all = x.end && part === 1, c = all ? '#ffd35c' : GAL ? '#ff5fb0' : part > .7 ? '#c6ff4a' : part > .4 ? '#5fe3ff' : '#ff9acb';
-      if (GAL) this.dress(el); else { el.classList.add('globe'); el.style.setProperty('--c', c); globe(el, part, c); } this.face(el, num, word, all, x.rec, true, x.send);
-      const cnt = .45 + Math.min(x.hit, 20) * .065, slam = cnt + .24, end = slam + 1 + part * .5 + (all ? 1.3 : 0), pops = Array.from({ length: all ? 24 : Math.floor(part * 7) }, (_, i) => slam + .18 + i * (all ? .08 : .12)), tick = i => cnt * (i / x.hit) ** .75;
+      if (GAL) this.dress(el); else { el.classList.add('globe'); el.style.setProperty('--c', c); globe(el, part, c); } this.face(el, num, word, all, x.rec, true, x.send); const two = x.end && part >= GOOD, foot = CH ? this.foot(el, two, part) : null;
+      const cnt = .45 + Math.min(x.hit, 20) * .065, slam = cnt + .24, end = slam + 1 + part * .5 + (all ? 1.3 : 0) + (CH ? two ? .6 : .35 : 0), pops = Array.from({ length: all ? 24 : Math.floor(part * 7) }, (_, i) => slam + .18 + i * (all ? .08 : .12)), tick = i => cnt * (i / x.hit) ** .75;
       if (!x.hit || (still && !calm)) return; if (window.SOUND) window.SOUND.total({ ticks: calm ? [] : Array.from({ length: x.hit }, (_, i) => tick(i + 1)), slam: calm ? .02 : slam, end: calm ? 0 : end, part, all, pops: calm ? [] : pops.filter((p, i) => !all || i % 2 === 0) }); if (still) return;
       const st = document.createElement('div'); st.className = 'q-lit fin' + (all ? ' gold' : ''); st.setAttribute('aria-hidden', 'true'); Object.entries({ '--t': part.toFixed(3), '--sec': end + 's', '--hit': slam + 's', '--c': c, '--x': '50%', '--y': '40%' }).forEach(([k, v]) => st.style.setProperty(k, v));
       st.innerHTML = `<div><b>0</b><span>/ ${x.n}問正解</span><small>${lines(word)}</small></div>`; document.body.append(st);
@@ -245,8 +261,38 @@
       for (let i = 1; i <= x.hit; i++) wait(tick(i) * 1000, () => { b.textContent = i; b.animate([{ transform: 'scale(1.09)' }, { transform: 'none' }], 90); });
       wait(slam * 1000 - 60, () => { b.classList.add('done'); b.animate([{ transform: 'scale(2.2)', opacity: .2 }, { transform: 'scale(.86)', opacity: 1, offset: .2 }, { transform: 'scale(1.12)', offset: .46 }, { transform: 'scale(.985)', offset: .72 }, { transform: 'none' }], { duration: 560, easing: 'cubic-bezier(.2, .8, .3, 1)' }); });
       wait(slam * 1000 + 40, () => { quake(parts, 6 + part * 8, 400); if (GAL) pop(b, 60 + part * 80 | 0, 'burst', el.dataset.look, true); }); if (all) [.5, 1].forEach(w => wait((slam + w) * 1000, () => quake(parts, 6, 300)));
+      /* 数字が決まったゆれで、キャラクターが下からとび出す。全問正解では、着くたびに画面がゆれる。さいごは、数字といっしょに結果の面へとびうつる */
+      const D = CH ? duo('fin') : null; if (D) {
+        if (two) D.both(); else D.add(CH.who); st.append(D.el); const H = st.clientHeight, W = innerWidth, n = two ? 2.3 : 1.25, low = ttl.offsetTop + ttl.offsetHeight, room = H - 14 - low - 16, side = room < 116;      // 横にしたスマホのように、下がせまいときは、数字の左右に立つ
+        const u = side ? Math.min(130, H * .4, (W - ttl.offsetWidth) / 2 - 34) : Math.min(W > 800 ? 210 : 156, (W - 36) / n, room - 8); D.el.style.setProperty('--u', u + 'px');
+        if (side) { D.el.classList.add('side'); D.el.style.setProperty('--gap', ttl.offsetWidth + 24 + 'px'); D.el.style.top = b.offsetTop + ttl.offsetTop + b.offsetHeight - u + 'px'; } else D.el.style.top = low + Math.max(4, (room - u) * .42) + 'px';
+        foot.pal.forEach(c => c.nap(true)); D.pal.forEach((c, i) => wait((slam + i * (all ? .5 : .32)) * 1000 + 30, () => leap(c, H - D.el.offsetTop, () => { if (!all) quake(parts, 4, 240); react(c, part); })));
+        wait(end * 1000, () => { D.pal.forEach((c, i) => { const v = $('svg', c.box), f = foot.pal[i], go = () => { f.nap(false); react(f, part >= GOOD ? .6 : part); }; if (v) home(v, $('svg', f.box) || f.box, go); setTimeout(go, 480); }); });
+      }
       wait(end * 1000, () => home(ttl, num, () => bump(num, 1.25))); wait(end * 1000 + 480, () => st.remove());
-      const t0 = performance.now(), quit = () => { if (performance.now() - t0 < 400) return; later.splice(0).forEach(clearTimeout); if (window.SOUND) window.SOUND.stop(); st.animate([{ opacity: 1 }, { opacity: 0 }], 160).onfinish = () => this.hush(); }; st.addEventListener('click', quit); addEventListener('hashchange', () => this.hush(), { once: true });
+      const t0 = performance.now(), quit = () => { if (performance.now() - t0 < 400) return; later.splice(0).forEach(clearTimeout); if (window.SOUND) window.SOUND.stop(); if (foot) foot.pal.forEach(c => c.nap(false)); st.animate([{ opacity: 1 }, { opacity: 0 }], 160).onfinish = () => this.hush(); }; st.addEventListener('click', quit); addEventListener('hashchange', () => this.hush(), { once: true });
+    },
+    /* クイズの結果の面の、いちばん下の段。「結果を送る」があれば、その左右に立つ */
+    foot(el, two, part) {
+      const d = duo('foot'), b = $('.send', el); if (two) d.both(); else d.add(CH.who); el.classList.add('ch-on'); el.append(d.el);
+      if (b) { if (!two) { const gap = document.createElement('div'); gap.className = 'ch ' + CH.who; d.el[CH.who === 'chiris' ? 'prepend' : 'append'](gap); } d.el.firstChild.after(b); }
+      if (CH.calm.matches && part > .5) d.pal.forEach(c => c.set('win')); return d;
+    },
+    /* 都市あてゲームの結果。地図の下のはし（点数のカードのすぐ上）に立つ。はじめは、点数のカードをのぞきこんで待ち、go(1位か) で、点に合わせて動く。よい点か今日の1位なら、もう1体もとび出してくる
+     * map は地図の箱、part は得点の割合、still は動かさずに出すとき */
+    stand(map, part, still) {
+      if (!CH) return { go() { } }; const d = duo('map'), me = d.add(CH.who); let done = false; map.append(d.el);
+      /* スマホでは、地図の下の段の、左右のボタンの間に収める */
+      const at = s => { const e = $(s, map); return e && !e.hidden ? e.getBoundingClientRect() : null; }, l = at('.ui-layers > :last-child'), r = at('.ui-zoom'), box = map.getBoundingClientRect(); if (l && r && r.left - l.right < 340) { d.el.style.setProperty('--u', Math.max(54, Math.min(74, (r.left - l.right - 14) / 2.24)) + 'px'); d.el.style.left = (l.right + r.left) / 2 - box.left - map.clientLeft + 'px'; }
+      const deep = d.el.offsetHeight + 8;
+      const wide = innerWidth > 760 && innerWidth > innerHeight; me.set('idle'); me.look(wide ? 1 : 0, wide ? 0 : 1); if (still) me.box.classList.add('out'); else wait(250, () => leap(me, deep, () => { }));
+      return { go(first) {
+        if (done || !d.el.isConnected) return; done = true; const two = part >= GOOD || first, good = two ? 1 : part; me.look(0, 0);
+        if (!two) { if (still) { if (good > .5) me.set('win'); } else react(me, good); return; }
+        const x = me.box.getBoundingClientRect().left, pal = d.add(CH.who === 'chiris' ? 'dopanda' : 'chiris'); if (still) { pal.box.classList.add('out'); d.pal.forEach(c => c.set('win')); return; }
+        me.box.animate([{ transform: `translateX(${x - me.box.getBoundingClientRect().left}px)` }, { transform: 'none' }], { duration: 300, easing: 'cubic-bezier(.3, .7, .3, 1)' }); me.hop(260);      // よけて、場所を空ける
+        wait(160, () => leap(pal, deep, () => { quake([map], 3, 240); d.pal.forEach(c => c.poke()); }));
+      } };
     },
     /* send なら、ひとことの下に「結果を送る」を出す。それまでの場所は、cheer.css の to-send と exam.css の余白で空けておく。押したときの動きは quiz.js と exam.js */
     face(el, from, word, all, up, still, send) {
@@ -260,7 +306,7 @@
      * calm 「動きを減らす」の端末。画面は動かさず、音だけにする / box ゆらす所（なければ #quiz）/ word 全部の明かりがついたときの [大きい字, 下の文]。数字のかわりに出し、かならず金色にする
      * 押すじゃまはしない。読み上げには、クイズの「◯問連続」の文字を使う。音は sound.js */
     run(n, { at, to, back, low, calm, lucky: must, box, word }) {
-      this.hush(); const t = word ? .7 : n < 2 ? .15 : Math.min(1, .28 + .72 * (n - 2) / 13), num = n > 1 && !word, big = word || (back ? TALK.back : null), gold = !calm && (lucky(n) || !!must || !!word), c = gold ? '#ffd35c' : this.hue(n), sec = low ? .8 : (word ? 1.3 : num ? .8 + t * .6 : back ? 1.05 : .7) + (gold ? .55 : 0), el = document.createElement('div'), st = el.style;
+      this.hush(); if (CH) CH.load(); const t = word ? .7 : n < 2 ? .15 : Math.min(1, .28 + .72 * (n - 2) / 13), num = n > 1 && !word, big = word || (back ? TALK.back : null), gold = !calm && (lucky(n) || !!must || !!word), c = gold ? '#ffd35c' : this.hue(n), sec = low ? .8 : (word ? 1.3 : num ? .8 + t * .6 : back ? 1.05 : .7) + (gold ? .55 : 0), el = document.createElement('div'), st = el.style;
       if (window.SOUND) window.SOUND.right({ n, t, gold, back, hit: HIT, end: sec, side: side(t) }); if (calm) return;
       el.className = 'q-lit' + (low ? ' low' : '') + (gold ? ' gold' : '') + (num ? '' : big ? ' txt' : ' one'); el.setAttribute('aria-hidden', 'true');
       Object.entries({ '--t': t.toFixed(3), '--sec': sec + 's', '--hit': HIT + 's', '--c': c, '--x': at[0] + 'px', '--y': at[1] + 'px' }).forEach(([k, v]) => st.setProperty(k, v));
@@ -273,16 +319,21 @@
     },
     /* n 問連続のときの色。札の字も同じ色にする */
     hue: n => GAL ? '#ff5fb0' : RUN[Math.min(Math.max(0, n - 2), RUN.length - 1)],
-    hush() { if (window.SOUND) window.SOUND.stop(); later.splice(0).forEach(clearTimeout); document.querySelectorAll('.q-lit, .q-streak, .gm-pop.run, .gm-nova, .gm-plus').forEach(x => x.remove()); },
+    hush() { if (window.SOUND) window.SOUND.stop(); later.splice(0).forEach(clearTimeout); document.querySelectorAll('.q-lit, .q-streak, .gm-pop.run, .gm-nova, .gm-plus, .duo.map').forEach(x => x.remove()); },
     /* 都市あてゲームの正解。地図の上に「正解！」の帯を出し、帯が消えると、当てた都市が光ってはじけ、取った点が浮かぶ。点が高いほど派手で、満点は金色。
      * 押すじゃまはしない。答え合わせのカードはかくさない。stage は地図、pin は当てた都市の印。x は name 都市、pt 点、max 満点、miss まちがえた数 */
     city(stage, pin, x, calm) {
-      this.hush(); const t = .1 + .9 * x.pt / x.max, top = x.pt === x.max, sec = 1.15 + t * .45, kit = GAL ? pick('kit', Object.keys(KIT).slice(1), 3) : 'paper', c = top ? '#ffd35c' : t > .7 ? '#c6ff4a' : t > .5 ? '#5fe3ff' : '#ff9acb';
+      this.hush(); const t = .1 + .9 * x.pt / x.max, top = x.pt === x.max, sec = 1.15 + t * .45 + (CH ? .25 : 0), kit = GAL ? pick('kit', Object.keys(KIT).slice(1), 3) : 'paper', c = top ? '#ffd35c' : t > .7 ? '#c6ff4a' : t > .5 ? '#5fe3ff' : '#ff9acb';
       const letters = [...(GAL ? '正解♡' : '正解！')], snd = window.SOUND; if (snd) snd.city({ t, top, at: calm ? [0] : letters.map((_, i) => .1 + .11 * i + .17), end: calm ? 0 : sec }); if (calm) return;      // .17 は、文字が落ちてくる動き（gm-slam）で、地図に当たるまで
       const named = !GAL || /^[ァ-ヶー]+$/.test(x.name), word = pick('hit', (x.miss ? TALK.cBack : top ? [...TALK.cTop, ...TALK.cHit] : TALK.cHit).filter(s => named || !s.includes('{市}')), 3).replace('{市}', () => x.name);
       const el = document.createElement('div'), go = (from, m, move) => pop(from, m | 0, move, kit, true); el.className = 'q-streak on-map' + (top ? ' x2' : ''); el.setAttribute('aria-hidden', 'true');
       el.style.setProperty('--t', t.toFixed(3)); el.style.setProperty('--sec', sec + 's'); el.style.setProperty('--c', c);
       el.innerHTML = `<p>${letters.map((s, i) => `<b style="--i:${i}">${s}</b>`).join('')}</p><small>${lines(word)}</small>`; stage.append(el);
+      /* 帯の中で、「正解！」の両わきに、帯の下からとび出す。1回目で当てたら2体 */
+      if (CH) {
+        const d = duo('band'); if (top) d.both(); else d.add(CH.who); el.append(d.el); const W = el.offsetWidth, H = el.offsetHeight, free = (W - [...el.querySelectorAll('p b')].reduce((s, x) => s + x.offsetWidth, 0)) / 2, u = Math.min(H * .9, 180, Math.max(free - 10, 71)); d.el.style.setProperty('--u', u + 'px');
+        d.pal.forEach((c, i) => { c.box.style[c.kind === 'chiris' ? 'right' : 'left'] = Math.max(5, free - 10 - u * (c.kind === 'chiris' ? 1.214 : 1)) + 'px'; wait(260 + i * 130, () => leap(c, H, () => react(c, top ? 1 : .6), .4, H * .1)); });
+      }
       go(el, 40 + t * 80, 'burst'); go(el, 30 + t * 70, 'side'); if (t > .7) go(el, 30 + t * 50, 'works'); if (top) go(el, 80, 'rain');
       const a = 2 + t * 7, shake = k => quake([stage], a * k); shake(1);
       /* 帯が閉じはじめたら、都市を光らせる。時間で待つと、おそい端末では帯と重なる */

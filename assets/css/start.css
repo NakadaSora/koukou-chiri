@@ -87,6 +87,8 @@ ol.st > li.seen { overflow: clip; } ol.st > li.seen h3:focus { outline: none; } 
 .gd::before { content: ''; position: absolute; left: var(--x); top: -7px; width: 16px; height: 16px; margin-left: -8px; border-radius: 3px 0 0; background: inherit; transform: rotate(45deg); }
 .gd-d::before { top: auto; bottom: -7px; border-radius: 0 0 3px; } .gd-r::before { left: auto; right: -7px; top: var(--y); margin: -8px 0 0; border-radius: 0 3px 0 0; }      /* 重要ポイントの一覧を指すとき。gd-d は下、gd-r は右を指す */
 .gd small { display: block; font-size: 12px; color: var(--ink2); } .gd b { display: block; font-size: 18px; line-height: 1.5; } .gd p { margin-top: 4px; font-size: 14.5px; word-break: auto-phrase; }
+/* 案内のキャラクター。題の右の空いている所に入れるので、吹き出しの高さは変わらない。ギャルモードのチリスは、しっぽの分だけ横に長い */
+.gd-ch { position: absolute; right: 12px; top: 3px; width: 66px; pointer-events: none; } .gd-ch svg { display: block; width: 100%; height: auto; } .gal .gd-ch { right: 10px; top: 2px; width: 76px; }
 .gd-go { display: flex; justify-content: flex-end; gap: 8px; margin-top: 12px; } .gd-go .btn { min-width: 84px; } .gd-go .gd-back { margin-right: auto; } @media (max-width: 374px) { .gd-go .btn { min-width: 70px; padding-left: 10px; padding-right: 10px; } }      /* 「戻る」は左、「とじる」「次へ」は右 */
 #v-map.gd-push { padding-top: var(--gd); } @media (min-width: 1081px) { #v-map.gd-push { padding-top: 0; } #v-map.gd-push > .left { padding-top: var(--gd); } }      /* 「地図」の案内のあいだ、帯と地図を吹き出しの下へずらす */
 /* 案内のあいだ、まわりを暗くして、いま説明している所だけを明るく残し、光る枠で囲む（guide.js）。ページの上（.gd-spot）と、その手前に重なっている上のバーの上（.gd-bar）に、同じ暗さを1枚ずつかける。

@@ -2,6 +2,7 @@
  * 上のタブとゲームのボタンを1つずつ、吹き出しで説明する。文は climate-content.js の guide、見た目は start.css の .gd。
  * 「地図」と「重要ポイント」のあいだだけ、後ろの画面を地図に切りかえる。「地図」では気候を1つずつ実際に光らせ、「重要ポイント」では一覧そのものを指す。
  * 案内のあいだは、まわりを暗くして、いま説明している所だけを明るく残し、光る枠で囲む（start.css の .gd-dim）。
+ * 吹き出しの右上にキャラクター（chara.js。ふだんはドパンダ、ギャルモードではチリス）が出て、段ごとに顔を変え、いま説明している所に目を向ける。
  * 番地はすぐ #start に直すので、読みこみ直しや「戻る」では出ない。ほかのタブやリンクを押したら、案内は終わる */
 (function () {
   'use strict';
@@ -10,7 +11,7 @@
   const target = i => { const id = G[i][0]; return id === 'tour' ? tours() : id === 'game' ? top.querySelector('.game-btn') : nav.querySelector(`a[href="#${id}"]`); };
   const nameOf = i => G[i][0] === 'tour' ? '重要ポイント' : target(i).getAttribute('aria-label') || target(i).textContent;
   const calm = matchMedia('(prefers-reduced-motion: reduce)');
-  let box = null, spot = null, bar = null, at = 0, step = 1, moving = false, run = 0;      // step は、進むとき 1、戻るとき -1
+  let box = null, pal = null, spot = null, bar = null, at = 0, step = 1, moving = false, run = 0;      // step は、進むとき 1、戻るとき -1
 
   /* 吹き出しは、指しているタブやボタンの真下（光る枠に三角が重ならない近さ）に置き、画面のはしからはみ出さない所で止める。三角だけは、いつもタブのまん中を指す */
   function place() {
@@ -75,13 +76,20 @@
     light(at); spot.innerHTML = '<i></i>'; lid = 0; wid = innerWidth;
     box.innerHTML = `<small>使い方の案内　${at + 1} / ${G.length}</small><b>${nameOf(at)}</b><p>${G[at][1]}</p>
       <div class="gd-go">${at ? '<button type="button" class="btn gd-back" data-back>戻る</button>' : ''}${last ? '' : '<button type="button" class="btn" data-end>閉じる</button>'}<button type="button" class="btn main"${last ? ' data-end' : ''}>${last ? '完了' : '次へ'}</button></div>`;
-    room(); place(); reveal(); if (G[at][2]) show(G[at][2]);
+    room(); place(); reveal(); if (G[at][2]) show(G[at][2]); act();
     (step < 0 && box.querySelector('[data-back]') || box.querySelector('.main')).focus({ preventScroll: true });
+  }
+  /* キャラクターの動き。はじめは落ちてきて、そのあとは段が変わるたびにはねる。重要ポイントでは、目の大陸が集まってから光る（「なぜここに？」が分かる所なので） */
+  function act() {
+    if (!pal) return; box.append(pal.el); const id = G[at][0], a = (id === 'map' ? mapbox : target(at)).getBoundingClientRect(), b = pal.el.getBoundingClientRect(), x = a.left + Math.min(a.width, 300) / 2 - b.left - b.width / 2, y = a.top + Math.min(a.height, 200) / 2 - b.top - b.height / 2, n = Math.hypot(x, y) || 1;
+    pal.look(x / n, y / n); if (!pal.met) { pal.met = true; pal.set('idle', { m: 'open' }); return pal.drop(420, .36); }      // いま説明している所を見る
+    if (id === 'tour') pal.poke(); else if (id === 'map') { pal.set('idle'); pal.hop(260); pal.spin(); } else if (id === 'quiz') { pal.set('think'); pal.hop(240); } else pal.joy(300, { m: 'open' });
   }
   function end() { if (!box) return; cancelAnimationFrame(run); clearTimeout(demo); lit = false; vmap.classList.remove('gd-push'); box.remove(); box = null; moving = false; light(-1); [spot, bar].forEach(e => { e.classList.add('gd-bye'); setTimeout(() => e.remove(), 320); }); }
   function close() { dark(); end(); if (location.hash !== '#start') location.replace('#start'); }      // 「とじる」と Esc では、案内を始めた画面にもどる
   function open() {
     end(); at = 0; step = 1; box = document.createElement('div'); box.className = 'gd'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', '使い方の案内'); box.setAttribute('aria-live', 'polite');
+    if (window.CHARA) { const e = document.createElement('div'); e.className = 'gd-ch'; e.setAttribute('aria-hidden', 'true'); box.append(e); pal = CHARA.add(e); pal.el = e; }
     [spot, bar] = ['gd-spot', 'gd-bar'].map(c => { const e = document.createElement('div'); e.className = 'gd-dim ' + c; return e; });
     box.onclick = e => { const b = e.target.closest('button'); if (!b) return; if ('end' in b.dataset) { const done = at === G.length - 1, from = b.getBoundingClientRect(); close(); if (done) { scrollTo(0, 0); if (window.WELCOME) WELCOME.show(from); } return; } go(at + ('back' in b.dataset ? -1 : 1)); };      // 最後の「完了」では、いちばん上にもどして、ようこその画面を出す（welcome.js）
     document.body.append(spot); top.append(bar, box); draw();

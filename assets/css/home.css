@@ -113,3 +113,23 @@ html.gal .hero-sns a { border-radius: 12px; background: linear-gradient(var(--c2
 .keep-box li { display: flex; gap: 12px; padding: 12px 0; border-top: 1px solid var(--line); font-size: 17px; line-height: 1.5; word-break: auto-phrase; counter-increment: k; } .keep-box li::before { content: counter(k); flex: none; font-size: 20px; font-weight: 600; line-height: 1.3; } .keep-box li b { font-weight: 600; } .keep-box small { display: block; margin-top: 2px; font-size: 14px; color: var(--ink2); }
 .keep-box .fb-go { justify-content: space-between; margin-top: 10px; }
 @media (max-width: 389px) { .hero .btn.keep { margin-bottom: 8px; } }
+
+/* キャラクター（index.html と chara.js。2027-01-03、本人の希望）。ふだんはドパンダ、ギャルモードではチリス。場所は先に取ってあるので、出てきてもほかの物は動かない。
+   PCでは、地図の南太平洋に浮かぶ。--mw は地図の幅（上の .hero-map と同じ） */
+.hero-ch { padding: 0; border: 0; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation; } .hero-ch svg { display: block; width: 100%; height: auto; } .hero-ch em { position: absolute; font-size: 16px; font-style: normal; font-weight: 600; line-height: 1.3; white-space: nowrap; color: #fff; opacity: 0; transition: opacity .3s; } .hero-ch.ch-in em { opacity: 1; } html.gal .hero-ch em { font-family: var(--pop); font-weight: 400; -webkit-text-stroke: .035em currentColor; } .hero-ch:focus-visible { outline: 3px solid #fff; outline-offset: 4px; border-radius: 20px; }
+@media (min-width: 761px) and (orientation: landscape) and (min-height: 501px) {
+  .hero-text { grid-area: 1 / 1; } .hero-map { grid-area: 1 / 2; }
+  .hero-ch { grid-area: 1 / 2; place-self: center end; z-index: 1; width: calc(min(100%, (100vh - 88px) * 1.933) * .135); margin: calc(min(100%, (100vh - 88px) * 1.933) * .2) calc(min(100%, (100vh - 88px) * 1.933) * .2) 0 0; }
+  .hero-ch { position: relative; } .hero-ch em { left: 50%; top: 100%; font-size: 20px; translate: -50% 0; } html.gal .hero-ch em { left: 40%; }
+  html.gal .hero-ch { width: calc(min(100%, (100vh - 88px) * 1.933) * .165); margin-right: calc(min(100%, (100vh - 88px) * 1.933) * .175); } html.gal .g-sp.a { left: 70%; top: 37%; }      /* きらきらが、チリスの頭に重ならないように */
+}
+/* スマホと、縦に持ったタブレット。題名（4文字）のまん中の上に座る。--h1 は題名の字の大きさ。ギャルモードでは「うちら、地理さいきょー」の吹き出しを右へずらして、チリスが言っている形にする */
+@media (max-width: 760px), (orientation: portrait), (orientation: landscape) and (max-height: 500px) {
+  .hero-head { --h1: 40px; } .hero-ch { position: absolute; z-index: 2; left: calc(var(--h1) * 2); bottom: calc(100% - 6px); width: clamp(68px, 20vw, 104px); transform: translateX(-50%); } .hero-ch em { left: calc(100% + 4px); bottom: 8px; }
+  html.gal .hero-ch { --w: clamp(78px, 24vw, 118px); left: calc(var(--h1) * 2 + 8px); bottom: calc(100% - 3px); width: var(--w); transform: translateX(-42%); }      /* しっぽが右に出ているので、体のまん中で合わせる */
+  html.gal .hero-text .g-tag { position: relative; z-index: 2; margin-left: calc(var(--h1, 40px) * 2 + 8px + clamp(78px, 24vw, 118px) * .58 + 9px) !important; border-radius: 16px; white-space: nowrap; }
+  html.gal .hero-ch em { left: calc(100% - 6px); bottom: 32px; z-index: 1; padding: 1px 10px 2px; border-radius: 12px; background: #ff1f8f; font-size: 15px; rotate: -3deg; }      /* 吹き出しの上に付ける、ピンクの名札 */
+  html.gal .g-tag::before { content: ''; position: absolute; left: -7px; bottom: 5px; width: 14px; height: 12px; background: inherit; clip-path: polygon(0 100%, 60% 0, 100% 75%); }
+}
+@media (max-width: 389px) { html.gal .hero-text, html.gal .hero-head { --h1: 36px; } }
+@media (max-width: 359px) { html.gal .hero-text, html.gal .hero-head { --h1: 32px; } html.gal .g-tag { padding: 3px 10px; font-size: 12px !important; } .hero-head { --h1: 36px; } }

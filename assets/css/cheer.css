@@ -67,3 +67,11 @@
 @keyframes gm-plus { 0% { opacity: 0; transform: translateY(46px) scale(.3); } 14% { opacity: 1; transform: translateY(-6px) scale(1.25); } 24%, 78% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translateY(-16px); } }
 @keyframes q-in { from { transform: scaleY(0); } } @keyframes q-out { to { opacity: 0; transform: scaleY(.2); } }
 @media (max-width: 760px) { .q-snd { right: 10px; top: 9px; } .q-streak { --s: calc(44px + 54px * var(--t)); } .q-streak.on-map { padding-block: 8px 10px; } .q-streak.on-map small { margin-top: 2px; font-size: calc(14px + 3px * var(--t)); } .gm-nova { --r: calc(90px + 90px * var(--t)); } .gm-plus { top: -62px; font-size: 30px; } .gm-plus.dn { top: 36px; } .q-res .gm-place b { font-size: 88px; } }
+/* キャラクター（chara.js。2027-01-03、本人の希望）。--u はドパンダの幅。チリスはしっぽの分だけ広い。場所（高さ）は、絵が読める前から取っておく */
+.duo { display: flex; align-items: flex-end; justify-content: center; } .duo .ch { --r: 1; --h: .994; flex: none; display: flex; align-items: flex-end; width: calc(var(--u) * var(--r)); min-height: calc(var(--u) * var(--h)); cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation; } .duo .chiris { --r: 1.214; --h: 1.065; } .duo svg { display: block; width: 100%; height: auto; }
+.duo:is(.fin, .map, .band) .ch { visibility: hidden; } .duo .ch.out { visibility: visible !important; }
+.q-lit > .duo.fin { left: 0; right: 0; width: auto; translate: none; gap: 10px; animation: none; } .q-lit > .duo.fin.side { justify-content: space-between; left: 50%; right: auto; translate: -50% 0; width: calc(var(--gap) + var(--u) * 2.214); } .duo.fin.side .chiris:only-child { margin-left: auto; }
+.duo.foot { --u: clamp(60px, 19vw, 78px); gap: 8px; margin-top: 8px; } .gm-place .duo .btn.send { flex: none; margin: 0 0 12px; padding-inline: clamp(16px, 6vw, 28px); white-space: nowrap; } .gm-place.ch-on { padding-bottom: 6px !important; }
+.duo.map { --u: clamp(70px, 19vw, 150px); position: absolute; z-index: 4; left: 50%; bottom: 0; translate: -50% 0; gap: 4px; pointer-events: none; clip-path: inset(-80px -60px 0); } .duo.map .out { pointer-events: auto; }
+.duo.band { position: static; } .duo.band .ch { position: absolute; bottom: -2px; }
+@media (min-width: 761px) { .duo.foot { --u: 104px; gap: 18px; } }
